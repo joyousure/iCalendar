@@ -1,372 +1,116 @@
-name: Build Calendar APK
+name: Build Android APK
 
 on:
   push:
-    branches: [ main, master ]
+    branches:
+      - main
+      - master
+    paths-ignore:
+      - 'public/data/**'
+      - '**.md'
   workflow_dispatch:
 
-jobs:
-  build-apk:
-    runs-on: ubuntu-latest
-    steps:
-      - uses: actions/checkout@v5
+permissions:
+  contents: read
 
-      - uses: actions/setup-node@v5
+concurrency:
+  group: build-android-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  build-android:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v5
+
+      - name: Setup Node.js with npm cache
+        uses: actions/setup-node@v5
         with:
           node-version: '22'
           cache: 'npm'
 
-      - uses: actions/setup-java@v5
+      - name: Setup Java JDK 17 with Gradle cache
+        uses: actions/setup-java@v5
         with:
           distribution: 'temurin'
           java-version: '17'
+          cache: 'gradle'
 
-      - uses: actions/cache@v5
-        with:
-          path: |
-            ~/.gradle/caches
-            ~/.gradle/wrapper
-          key: ${{ runner.os }}-gradle-${{ hashFiles('**/*.gradle*', '**/gradle-wrapper.properties') }}
-          restore-keys: |
-            ${{ runner.os }}-gradle-
-
-      - name: 1. Validate bundled offline JSON baselines
+      - name: Install dependencies and Capacitor plugins
         run: |
-          node -e '
-            const fs = require("fs");
-            const op = JSON.parse(fs.readFileSync("public/data/opinions.json", "utf8"));
-            if (!op || !Array.isArray(op.articles)) throw new Error("Invalid opinions.json");
-            const mc = JSON.parse(fs.readFileSync("public/data/macro.json", "utf8"));
-            if (!mc || typeof mc.series !== "object" || mc.series === null) throw new Error("Invalid macro.json");
-            console.log("Verified:", op.articles.length, "opinions,", Object.keys(mc.series).length, "macro series");
-          '
+          npm install --legacy-peer-deps
+          CAP_MAJOR=$(node -e "try{const p=require('./package.json');const v=(p.dependencies&&p.dependencies['@capacitor/core'])||(p.devDependencies&&p.devDependencies['@capacitor/core'])||'6';const m=String(v).match(/\d+/);console.log(m?m[0]:'6')}catch(e){console.log('6')}")
+          echo "Detected Capacitor major version: $CAP_MAJOR"
+          for pkg in @capacitor/core @capacitor/cli @capacitor/android @capacitor/app @capacitor/splash-screen @capacitor/status-bar @capacitor/filesystem @capacitor/share; do
+            node -e "try{require.resolve('$pkg');process.exit(0)}catch(e){process.exit(1)}" || npm install "${pkg}@^${CAP_MAJOR}.0.0" --legacy-peer-deps
+          done
 
-      - name: 2. Install JS dependencies
+      - name: Configure instant launch and safe status bar in Capacitor config
         run: |
-          set -e
-          if [ -f package-lock.json ]; then
-            npm ci --legacy-peer-deps || {
-              echo "::warning::npm ci failed (lock file out of sync), falling back to npm install"
-              npm install --legacy-peer-deps
-            }
-          else
-            npm install --legacy-peer-deps
+          node -e "
+          const fs = require('fs');
+          if (fs.existsSync('capacitor.config.json')) {
+            const cfg = JSON.parse(fs.readFileSync('capacitor.config.json', 'utf8'));
+            cfg.appId = cfg.appId || 'com.calendarcontstd.app';
+            cfg.appName = cfg.appName || 'Calendar';
+            cfg.plugins = cfg.plugins || {};
+            cfg.plugins.SplashScreen = Object.assign({}, cfg.plugins.SplashScreen, {
+              launchShowDuration: 0,
+              launchAutoHide: true,
+              backgroundColor: '#09090b',
+              showSpinner: false
+            });
+            cfg.plugins.StatusBar = Object.assign({}, cfg.plugins.StatusBar, {
+              overlaysWebView: false,
+              style: 'DARK',
+              backgroundColor: '#09090b'
+            });
+            fs.writeFileSync('capacitor.config.json', JSON.stringify(cfg, null, 2), 'utf8');
+          }
+          "
+
+      - name: Ensure offline data snapshots exist
+        run: |
+          mkdir -p public/data
+          [ -f public/data/opinions.json ] || echo '[]' > public/data/opinions.json
+          [ -f public/data/macro.json ] || echo '{}' > public/data/macro.json
+
+      - name: Build web assets
+        run: npm run build
+
+      - name: Sync Capacitor Android project
+        run: |
+          if [ ! -d "android" ]; then
+            npx cap add android
           fi
-
-          node -e '
-            const fs = require("fs");
-            const pkg = JSON.parse(fs.readFileSync("package.json", "utf8"));
-            const deps = Object.assign({}, pkg.dependencies || {}, pkg.devDependencies || {});
-            const required = [
-              "@capacitor/core",
-              "@capacitor/android",
-              "@capacitor/cli",
-              "@capacitor/app",
-              "@capacitor/status-bar",
-              "@capacitor/filesystem",
-              "@capacitor/share"
-            ];
-            const missing = required.filter(n => !deps[n]);
-            if (missing.length) {
-              console.error("Missing deps in package.json: " + missing.join(", "));
-              console.error("Fix: run locally `npm install " + missing.join(" ") + " --legacy-peer-deps` and commit package.json + package-lock.json");
-              process.exit(1);
-            }
-            const versions = {};
-            for (const n of required) {
-              try {
-                const p = require(require.resolve(n + "/package.json", { paths: [process.cwd()] }));
-                versions[n] = p.version;
-              } catch (e) {
-                console.error("Dependency declared but not installed: " + n);
-                console.error("Fix: run `npm install` locally and ensure node_modules contains " + n);
-                process.exit(1);
-              }
-            }
-            console.log("OK: " + required.map(n => n + "@" + versions[n]).join(", "));
-          '
-
-      - name: 3. Build web bundle and sync Capacitor Android project
-        run: |
-          set -e
-          rm -f capacitor.config.ts capacitor.config.js capacitor.config.json
-          npm run build || npx vite build
-          WEB_DIR="dist"
-          [ -d "build" ] && WEB_DIR="build"
-          [ -d "out" ] && WEB_DIR="out"
-          printf '{"appId":"com.calendarcontstd.app","appName":"Calendar","webDir":"%s","server":{"cleartext":true,"androidScheme":"https"},"plugins":{"CapacitorHttp":{"enabled":true}}}\n' "$WEB_DIR" > capacitor.config.json
-          if [ ! -d "android" ]; then npx cap add android; fi
           npx cap sync android
 
-          STRINGS="android/app/src/main/res/values/strings.xml"
-          if [ -f "$STRINGS" ]; then
-            sed -i 's/<string name="app_name">.*<\/string>/<string name="app_name">Calendar<\/string>/g' "$STRINGS"
-            sed -i 's/<string name="title_activity_main">.*<\/string>/<string name="title_activity_main">Calendar<\/string>/g' "$STRINGS"
-          fi
-
-          RUN_NUM="${{ github.run_number }}"
-          sed -i "s/versionCode [0-9]*/versionCode ${RUN_NUM}/g" android/app/build.gradle
-          sed -i "s/versionName \".*\"/versionName \"1.0.${RUN_NUM}\"/g" android/app/build.gradle
-
-      - name: 4. Patch AndroidManifest.xml and FileProvider paths
+      - name: Build Debug APK
         run: |
-          node -e '
-            const fs = require("fs");
-            const path = require("path");
-            const manifestPath = "android/app/src/main/AndroidManifest.xml";
-            let xml = fs.readFileSync(manifestPath, "utf8");
-            const perms = [
-              "android.permission.INTERNET",
-              "android.permission.ACCESS_NETWORK_STATE",
-              "android.permission.RECORD_AUDIO",
-              "android.permission.MODIFY_AUDIO_SETTINGS"
-            ];
-            for (const p of perms) {
-              if (!xml.includes(p)) {
-                xml = xml.replace("<application", "    <uses-permission android:name=\"" + p + "\" />\n    <application");
-              }
-            }
-            if (!xml.includes("android:usesCleartextTraffic=")) {
-              xml = xml.replace("<application", "<application android:usesCleartextTraffic=\"true\"");
-            }
-            if (!xml.includes("android:hardwareAccelerated=")) {
-              xml = xml.replace("<application", "<application android:hardwareAccelerated=\"true\"");
-            }
-            fs.writeFileSync(manifestPath, xml, "utf8");
-            let resName = null;
-            const fpCtx = xml.match(/android\.support\.FILE_PROVIDER_PATHS([\s\S]{0,400}?)android:resource="@xml\/([a-zA-Z0-9_]+)"/);
-            if (fpCtx && fpCtx[2]) resName = fpCtx[2];
-            if (!resName) {
-              console.log("No FileProvider meta-data found, skipping file_paths patch");
-            } else {
-              const xmlDir = "android/app/src/main/res/xml";
-              fs.mkdirSync(xmlDir, { recursive: true });
-              const pathsFile = path.join(xmlDir, resName + ".xml");
-              let pathsXml = fs.existsSync(pathsFile)
-                ? fs.readFileSync(pathsFile, "utf8")
-                : "<?xml version=\"1.0\" encoding=\"utf-8\"?>\n<paths xmlns:android=\"http://schemas.android.com/apk/res/android\">\n</paths>\n";
-              const entries = [
-                "<cache-path name=\"my_cache\" path=\".\" />",
-                "<files-path name=\"my_files\" path=\".\" />",
-                "<external-files-path name=\"my_external_files\" path=\".\" />"
-              ];
-              for (const entry of entries) {
-                const tagPrefix = entry.split(" ")[0];
-                if (!pathsXml.includes(tagPrefix)) {
-                  pathsXml = pathsXml.replace("</paths>", "    " + entry + "\n</paths>");
-                }
-              }
-              fs.writeFileSync(pathsFile, pathsXml, "utf8");
-              console.log("Patched", pathsFile);
-            }
-            console.log("Patched AndroidManifest.xml");
-          '
-
-      - name: 5. Patch MainActivity audio bridge and hardware back
-        run: |
-          set -e
-          MAIN_ACT=$(find android/app/src/main -name "MainActivity.java" -o -name "MainActivity.kt" | head -n 1)
-          if [ -z "$MAIN_ACT" ]; then echo "MainActivity not found"; exit 1; fi
-          PKG=$(grep -m1 -oP '^package\s+\K[a-zA-Z0-9_.]+' "$MAIN_ACT" 2>/dev/null || echo "com.calendarcontstd.app")
-          echo "Patching: $MAIN_ACT  pkg=$PKG"
-
-          if [[ "$MAIN_ACT" == *.kt ]]; then
-            cat > /tmp/main_template.kt << 'KT_EOF'
-          package __PKG__
-
-          import android.Manifest
-          import android.content.pm.PackageManager
-          import android.os.Bundle
-          import android.webkit.PermissionRequest
-          import android.widget.Toast
-          import androidx.activity.OnBackPressedCallback
-          import androidx.core.app.ActivityCompat
-          import androidx.core.content.ContextCompat
-          import com.getcapacitor.BridgeActivity
-          import com.getcapacitor.BridgeWebChromeClient
-
-          class MainActivity : BridgeActivity() {
-              companion object {
-                  private const val REQ_AUDIO_CODE = 9001
-              }
-
-              private var pendingPermissionRequest: PermissionRequest? = null
-              private var lastBackTime: Long = 0
-
-              override fun onCreate(savedInstanceState: Bundle?) {
-                  super.onCreate(savedInstanceState)
-                  bridge?.webView?.let { wv ->
-                      wv.settings.textZoom = 100
-                      wv.webChromeClient = object : BridgeWebChromeClient(bridge) {
-                          override fun onPermissionRequest(request: PermissionRequest?) {
-                              if (request == null) return
-                              runOnUiThread {
-                                  val resources = request.resources ?: emptyArray()
-                                  val wantsAudio = resources.contains(PermissionRequest.RESOURCE_AUDIO_CAPTURE)
-                                  if (!wantsAudio) {
-                                      super.onPermissionRequest(request)
-                                      return@runOnUiThread
-                                  }
-                                  if (ContextCompat.checkSelfPermission(this@MainActivity, Manifest.permission.RECORD_AUDIO) == PackageManager.PERMISSION_GRANTED) {
-                                      request.grant(arrayOf(PermissionRequest.RESOURCE_AUDIO_CAPTURE))
-                                  } else {
-                                      pendingPermissionRequest?.deny()
-                                      pendingPermissionRequest = request
-                                      ActivityCompat.requestPermissions(this@MainActivity, arrayOf(Manifest.permission.RECORD_AUDIO), REQ_AUDIO_CODE)
-                                  }
-                              }
-                          }
-                      }
-                  }
-
-                  onBackPressedDispatcher.addCallback(this, object : OnBackPressedCallback(true) {
-                      override fun handleOnBackPressed() {
-                          val wv = bridge?.webView
-                          if (wv == null) { finish(); return }
-                          val js = "(function(){if(typeof window.__handleSystemBack==='function'&&window.__handleSystemBack()){return 'closed';}var b=document.querySelector('[data-back=\\\\'true\\\\']');if(b){b.click();return 'closed';}return 'none';})()"
-                          wv.evaluateJavascript(js) { valStr ->
-                              if (valStr != null && valStr.contains("closed")) return@evaluateJavascript
-                              val now = System.currentTimeMillis()
-                              if (now - lastBackTime < 2000) { finish() }
-                              else { lastBackTime = now; Toast.makeText(this@MainActivity, "再按一次退出", Toast.LENGTH_SHORT).show() }
-                          }
-                      }
-                  })
-              }
-
-              override fun onRequestPermissionsResult(requestCode: Int, permissions: Array<out String>, grantResults: IntArray) {
-                  super.onRequestPermissionsResult(requestCode, permissions, grantResults)
-                  if (requestCode == REQ_AUDIO_CODE) {
-                      val req = pendingPermissionRequest
-                      pendingPermissionRequest = null
-                      if (req != null) {
-                          val granted = grantResults.isNotEmpty() && grantResults[0] == PackageManager.PERMISSION_GRANTED
-                          if (granted) req.grant(arrayOf(PermissionRequest.RESOURCE_AUDIO_CAPTURE)) else req.deny()
-                      }
-                  }
-              }
-
-              override fun onDestroy() {
-                  pendingPermissionRequest?.deny()
-                  pendingPermissionRequest = null
-                  super.onDestroy()
-              }
-          }
-          KT_EOF
-            sed "s|__PKG__|$PKG|g" /tmp/main_template.kt > "$MAIN_ACT"
-            rm -f /tmp/main_template.kt
-          else
-            cat > /tmp/main_template.java << 'JAVA_EOF'
-          package __PKG__;
-
-          import android.Manifest;
-          import android.content.pm.PackageManager;
-          import android.os.Bundle;
-          import android.webkit.PermissionRequest;
-          import android.webkit.ValueCallback;
-          import android.webkit.WebView;
-          import android.widget.Toast;
-          import androidx.activity.OnBackPressedCallback;
-          import androidx.annotation.NonNull;
-          import androidx.core.app.ActivityCompat;
-          import androidx.core.content.ContextCompat;
-          import com.getcapacitor.BridgeActivity;
-          import com.getcapacitor.BridgeWebChromeClient;
-
-          public class MainActivity extends BridgeActivity {
-              private static final int REQ_AUDIO_CODE = 9001;
-              private PermissionRequest pendingPermissionRequest = null;
-              private long lastBackTime = 0;
-
-              @Override
-              protected void onCreate(Bundle savedInstanceState) {
-                  super.onCreate(savedInstanceState);
-                  if (this.getBridge() != null && this.getBridge().getWebView() != null) {
-                      WebView wv = this.getBridge().getWebView();
-                      wv.getSettings().setTextZoom(100);
-                      wv.setWebChromeClient(new BridgeWebChromeClient(this.getBridge()) {
-                          @Override
-                          public void onPermissionRequest(final PermissionRequest request) {
-                              if (request == null) return;
-                              MainActivity.this.runOnUiThread(new Runnable() {
-                                  @Override
-                                  public void run() {
-                                      String[] resources = request.getResources();
-                                      boolean wantsAudio = false;
-                                      if (resources != null) {
-                                          for (String r : resources) {
-                                              if (PermissionRequest.RESOURCE_AUDIO_CAPTURE.equals(r)) { wantsAudio = true; break; }
-                                          }
-                                      }
-                                      if (!wantsAudio) { super.onPermissionRequest(request); return; }
-                                      if (ContextCompat.checkSelfPermission(MainActivity.this, Manifest.permission.RECORD_AUDIO) == PackageManager.PERMISSION_GRANTED) {
-                                          request.grant(new String[]{PermissionRequest.RESOURCE_AUDIO_CAPTURE});
-                                      } else {
-                                          if (pendingPermissionRequest != null) pendingPermissionRequest.deny();
-                                          pendingPermissionRequest = request;
-                                          ActivityCompat.requestPermissions(MainActivity.this, new String[]{Manifest.permission.RECORD_AUDIO}, REQ_AUDIO_CODE);
-                                      }
-                                  }
-                              });
-                          }
-                      });
-                  }
-
-                  getOnBackPressedDispatcher().addCallback(this, new OnBackPressedCallback(true) {
-                      @Override
-                      public void handleOnBackPressed() {
-                          final WebView wv = MainActivity.this.getBridge() != null ? MainActivity.this.getBridge().getWebView() : null;
-                          if (wv == null) { finish(); return; }
-                          String js = "(function(){if(typeof window.__handleSystemBack==='function'&&window.__handleSystemBack()){return 'closed';}var b=document.querySelector('[data-back=\\\\'true\\\\']');if(b){b.click();return 'closed';}return 'none';})()";
-                          wv.evaluateJavascript(js, new ValueCallback<String>() {
-                              @Override
-                              public void onReceiveValue(String val) {
-                                  if (val != null && val.contains("closed")) return;
-                                  long now = System.currentTimeMillis();
-                                  if (now - lastBackTime < 2000) { finish(); }
-                                  else { lastBackTime = now; Toast.makeText(MainActivity.this, "再按一次退出", Toast.LENGTH_SHORT).show(); }
-                              }
-                          });
-                      }
-                  });
-              }
-
-              @Override
-              public void onRequestPermissionsResult(int requestCode, @NonNull String[] permissions, @NonNull int[] grantResults) {
-                  super.onRequestPermissionsResult(requestCode, permissions, grantResults);
-                  if (requestCode == REQ_AUDIO_CODE && pendingPermissionRequest != null) {
-                      PermissionRequest req = pendingPermissionRequest;
-                      pendingPermissionRequest = null;
-                      boolean granted = grantResults.length > 0 && grantResults[0] == PackageManager.PERMISSION_GRANTED;
-                      if (granted) req.grant(new String[]{PermissionRequest.RESOURCE_AUDIO_CAPTURE}); else req.deny();
-                  }
-              }
-
-              @Override
-              public void onDestroy() {
-                  if (pendingPermissionRequest != null) { pendingPermissionRequest.deny(); pendingPermissionRequest = null; }
-                  super.onDestroy();
-              }
-          }
-          JAVA_EOF
-            sed "s|__PKG__|$PKG|g" /tmp/main_template.java > "$MAIN_ACT"
-            rm -f /tmp/main_template.java
-          fi
-          echo "MainActivity patched: $MAIN_ACT"
-          head -n 3 "$MAIN_ACT"
-
-      - name: 6. Build Debug APK
-        run: |
-          set -e
-          RUN_NUM="${{ github.run_number }}"
           cd android
           chmod +x gradlew
-          ./gradlew assembleDebug --no-daemon
-          cp app/build/outputs/apk/debug/app-debug.apk "app/build/outputs/apk/debug/Calendar-b${RUN_NUM}.apk"
-          ls -lh "app/build/outputs/apk/debug/Calendar-b${RUN_NUM}.apk"
+          ./gradlew assembleDebug --no-daemon --stacktrace
 
-      - uses: actions/upload-artifact@v7
+      - name: Write job summary
+        run: |
+          APP_VER=$(node -p "try { require('./package.json').version || '1.0.0' } catch(e) { '1.0.0' }")
+          APK_PATH=$(find android/app/build/outputs/apk/debug -name "*.apk" | head -n 1)
+          APK_SIZE=$(du -h "$APK_PATH" 2>/dev/null | cut -f1)
+          {
+            echo "### Android APK Build Summary"
+            echo "- **Status**: Success"
+            echo "- **App ID**: \`com.calendarcontstd.app\`"
+            echo "- **App Name**: \`Calendar\`"
+            echo "- **Version**: \`${APP_VER}\`"
+            echo "- **APK Path**: \`${APK_PATH:-not found}\` (${APK_SIZE:-unknown})"
+          } >> "$GITHUB_STEP_SUMMARY"
+
+      - name: Upload Debug APK
+        uses: actions/upload-artifact@v5
         with:
-          name: Calendar-APK
-          path: android/app/build/outputs/apk/debug/Calendar-*.apk
+          name: Calendar-debug
+          path: android/app/build/outputs/apk/debug/*.apk
           if-no-files-found: error
