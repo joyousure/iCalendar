@@ -83,7 +83,6 @@ jobs:
             const path = require("path");
             const manifestPath = "android/app/src/main/AndroidManifest.xml";
             let xml = fs.readFileSync(manifestPath, "utf8");
-
             const perms = [
               "android.permission.INTERNET",
               "android.permission.ACCESS_NETWORK_STATE",
@@ -102,7 +101,6 @@ jobs:
               xml = xml.replace("<application", "<application android:hardwareAccelerated=\"true\"");
             }
             fs.writeFileSync(manifestPath, xml, "utf8");
-
             let resName = null;
             const fpCtx = xml.match(/android\.support\.FILE_PROVIDER_PATHS([\s\S]{0,400}?)android:resource="@xml\/([a-zA-Z0-9_]+)"/);
             if (fpCtx && fpCtx[2]) resName = fpCtx[2];
@@ -137,192 +135,193 @@ jobs:
           set -e
           MAIN_ACT=$(find android/app/src/main -name "MainActivity.java" -o -name "MainActivity.kt" | head -n 1)
           if [ -z "$MAIN_ACT" ]; then echo "MainActivity not found"; exit 1; fi
-          echo "Patching: $MAIN_ACT"
           PKG=$(grep -m1 -oP '^package\s+\K[a-zA-Z0-9_.]+' "$MAIN_ACT" 2>/dev/null || echo "com.calendarcontstd.app")
-          echo "Detected package: $PKG"
+          echo "Patching: $MAIN_ACT  pkg=$PKG"
 
           if [[ "$MAIN_ACT" == *.kt ]]; then
-            cat > "$MAIN_ACT" << KT_EOF
-package $PKG
+            cat > /tmp/main_template.kt << 'KT_EOF'
+          package __PKG__
 
-import android.Manifest
-import android.content.pm.PackageManager
-import android.os.Bundle
-import android.webkit.PermissionRequest
-import android.widget.Toast
-import androidx.activity.OnBackPressedCallback
-import androidx.core.app.ActivityCompat
-import androidx.core.content.ContextCompat
-import com.getcapacitor.BridgeActivity
-import com.getcapacitor.BridgeWebChromeClient
+          import android.Manifest
+          import android.content.pm.PackageManager
+          import android.os.Bundle
+          import android.webkit.PermissionRequest
+          import android.widget.Toast
+          import androidx.activity.OnBackPressedCallback
+          import androidx.core.app.ActivityCompat
+          import androidx.core.content.ContextCompat
+          import com.getcapacitor.BridgeActivity
+          import com.getcapacitor.BridgeWebChromeClient
 
-class MainActivity : BridgeActivity() {
-    companion object {
-        private const val REQ_AUDIO_CODE = 9001
-    }
+          class MainActivity : BridgeActivity() {
+              companion object {
+                  private const val REQ_AUDIO_CODE = 9001
+              }
 
-    private var pendingPermissionRequest: PermissionRequest? = null
-    private var lastBackTime: Long = 0
+              private var pendingPermissionRequest: PermissionRequest? = null
+              private var lastBackTime: Long = 0
 
-    override fun onCreate(savedInstanceState: Bundle?) {
-        super.onCreate(savedInstanceState)
-        bridge?.webView?.let { wv ->
-            wv.settings.textZoom = 100
-            wv.webChromeClient = object : BridgeWebChromeClient(bridge) {
-                override fun onPermissionRequest(request: PermissionRequest?) {
-                    if (request == null) return
-                    runOnUiThread {
-                        val resources = request.resources ?: emptyArray()
-                        val wantsAudio = resources.contains(PermissionRequest.RESOURCE_AUDIO_CAPTURE)
-                        if (!wantsAudio) {
-                            super.onPermissionRequest(request)
-                            return@runOnUiThread
-                        }
-                        if (ContextCompat.checkSelfPermission(this@MainActivity, Manifest.permission.RECORD_AUDIO) == PackageManager.PERMISSION_GRANTED) {
-                            request.grant(arrayOf(PermissionRequest.RESOURCE_AUDIO_CAPTURE))
-                        } else {
-                            pendingPermissionRequest?.deny()
-                            pendingPermissionRequest = request
-                            ActivityCompat.requestPermissions(this@MainActivity, arrayOf(Manifest.permission.RECORD_AUDIO), REQ_AUDIO_CODE)
-                        }
-                    }
-                }
-            }
-        }
+              override fun onCreate(savedInstanceState: Bundle?) {
+                  super.onCreate(savedInstanceState)
+                  bridge?.webView?.let { wv ->
+                      wv.settings.textZoom = 100
+                      wv.webChromeClient = object : BridgeWebChromeClient(bridge) {
+                          override fun onPermissionRequest(request: PermissionRequest?) {
+                              if (request == null) return
+                              runOnUiThread {
+                                  val resources = request.resources ?: emptyArray()
+                                  val wantsAudio = resources.contains(PermissionRequest.RESOURCE_AUDIO_CAPTURE)
+                                  if (!wantsAudio) {
+                                      super.onPermissionRequest(request)
+                                      return@runOnUiThread
+                                  }
+                                  if (ContextCompat.checkSelfPermission(this@MainActivity, Manifest.permission.RECORD_AUDIO) == PackageManager.PERMISSION_GRANTED) {
+                                      request.grant(arrayOf(PermissionRequest.RESOURCE_AUDIO_CAPTURE))
+                                  } else {
+                                      pendingPermissionRequest?.deny()
+                                      pendingPermissionRequest = request
+                                      ActivityCompat.requestPermissions(this@MainActivity, arrayOf(Manifest.permission.RECORD_AUDIO), REQ_AUDIO_CODE)
+                                  }
+                              }
+                          }
+                      }
+                  }
 
-        onBackPressedDispatcher.addCallback(this, object : OnBackPressedCallback(true) {
-            override fun handleOnBackPressed() {
-                val wv = bridge?.webView
-                if (wv == null) { finish(); return }
-                val js = "(function(){if(typeof window.__handleSystemBack==='function'&&window.__handleSystemBack()){return 'closed';}var b=document.querySelector('[data-back=\\\\'true\\\\']');if(b){b.click();return 'closed';}return 'none';})()"
-                wv.evaluateJavascript(js) { valStr ->
-                    if (valStr != null && valStr.contains("closed")) return@evaluateJavascript
-                    val now = System.currentTimeMillis()
-                    if (now - lastBackTime < 2000) { finish() }
-                    else { lastBackTime = now; Toast.makeText(this@MainActivity, "再按一次退出", Toast.LENGTH_SHORT).show() }
-                }
-            }
-        })
-    }
+                  onBackPressedDispatcher.addCallback(this, object : OnBackPressedCallback(true) {
+                      override fun handleOnBackPressed() {
+                          val wv = bridge?.webView
+                          if (wv == null) { finish(); return }
+                          val js = "(function(){if(typeof window.__handleSystemBack==='function'&&window.__handleSystemBack()){return 'closed';}var b=document.querySelector('[data-back=\\\\'true\\\\']');if(b){b.click();return 'closed';}return 'none';})()"
+                          wv.evaluateJavascript(js) { valStr ->
+                              if (valStr != null && valStr.contains("closed")) return@evaluateJavascript
+                              val now = System.currentTimeMillis()
+                              if (now - lastBackTime < 2000) { finish() }
+                              else { lastBackTime = now; Toast.makeText(this@MainActivity, "再按一次退出", Toast.LENGTH_SHORT).show() }
+                          }
+                      }
+                  })
+              }
 
-    override fun onRequestPermissionsResult(requestCode: Int, permissions: Array<out String>, grantResults: IntArray) {
-        super.onRequestPermissionsResult(requestCode, permissions, grantResults)
-        if (requestCode == REQ_AUDIO_CODE) {
-            val req = pendingPermissionRequest
-            pendingPermissionRequest = null
-            if (req != null) {
-                val granted = grantResults.isNotEmpty() && grantResults[0] == PackageManager.PERMISSION_GRANTED
-                if (granted) req.grant(arrayOf(PermissionRequest.RESOURCE_AUDIO_CAPTURE)) else req.deny()
-            }
-        }
-    }
+              override fun onRequestPermissionsResult(requestCode: Int, permissions: Array<out String>, grantResults: IntArray) {
+                  super.onRequestPermissionsResult(requestCode, permissions, grantResults)
+                  if (requestCode == REQ_AUDIO_CODE) {
+                      val req = pendingPermissionRequest
+                      pendingPermissionRequest = null
+                      if (req != null) {
+                          val granted = grantResults.isNotEmpty() && grantResults[0] == PackageManager.PERMISSION_GRANTED
+                          if (granted) req.grant(arrayOf(PermissionRequest.RESOURCE_AUDIO_CAPTURE)) else req.deny()
+                      }
+                  }
+              }
 
-    override fun onDestroy() {
-        pendingPermissionRequest?.deny()
-        pendingPermissionRequest = null
-        super.onDestroy()
-    }
-}
-KT_EOF
+              override fun onDestroy() {
+                  pendingPermissionRequest?.deny()
+                  pendingPermissionRequest = null
+                  super.onDestroy()
+              }
+          }
+          KT_EOF
+            sed "s|__PKG__|$PKG|g" /tmp/main_template.kt > "$MAIN_ACT"
+            rm -f /tmp/main_template.kt
           else
-            cat > "$MAIN_ACT" << JAVA_EOF
-package $PKG;
+            cat > /tmp/main_template.java << 'JAVA_EOF'
+          package __PKG__;
 
-import android.Manifest;
-import android.content.pm.PackageManager;
-import android.os.Bundle;
-import android.webkit.PermissionRequest;
-import android.webkit.ValueCallback;
-import android.webkit.WebView;
-import android.widget.Toast;
-import androidx.activity.OnBackPressedCallback;
-import androidx.annotation.NonNull;
-import androidx.core.app.ActivityCompat;
-import androidx.core.content.ContextCompat;
-import com.getcapacitor.BridgeActivity;
-import com.getcapacitor.BridgeWebChromeClient;
+          import android.Manifest;
+          import android.content.pm.PackageManager;
+          import android.os.Bundle;
+          import android.webkit.PermissionRequest;
+          import android.webkit.ValueCallback;
+          import android.webkit.WebView;
+          import android.widget.Toast;
+          import androidx.activity.OnBackPressedCallback;
+          import androidx.annotation.NonNull;
+          import androidx.core.app.ActivityCompat;
+          import androidx.core.content.ContextCompat;
+          import com.getcapacitor.BridgeActivity;
+          import com.getcapacitor.BridgeWebChromeClient;
 
-public class MainActivity extends BridgeActivity {
-    private static final int REQ_AUDIO_CODE = 9001;
-    private PermissionRequest pendingPermissionRequest = null;
-    private long lastBackTime = 0;
+          public class MainActivity extends BridgeActivity {
+              private static final int REQ_AUDIO_CODE = 9001;
+              private PermissionRequest pendingPermissionRequest = null;
+              private long lastBackTime = 0;
 
-    @Override
-    protected void onCreate(Bundle savedInstanceState) {
-        super.onCreate(savedInstanceState);
-        if (this.getBridge() != null && this.getBridge().getWebView() != null) {
-            WebView wv = this.getBridge().getWebView();
-            wv.getSettings().setTextZoom(100);
-            wv.setWebChromeClient(new BridgeWebChromeClient(this.getBridge()) {
-                @Override
-                public void onPermissionRequest(final PermissionRequest request) {
-                    if (request == null) return;
-                    MainActivity.this.runOnUiThread(new Runnable() {
-                        @Override
-                        public void run() {
-                            String[] resources = request.getResources();
-                            boolean wantsAudio = false;
-                            if (resources != null) {
-                                for (String r : resources) {
-                                    if (PermissionRequest.RESOURCE_AUDIO_CAPTURE.equals(r)) { wantsAudio = true; break; }
-                                }
-                            }
-                            if (!wantsAudio) { super.onPermissionRequest(request); return; }
-                            if (ContextCompat.checkSelfPermission(MainActivity.this, Manifest.permission.RECORD_AUDIO) == PackageManager.PERMISSION_GRANTED) {
-                                request.grant(new String[]{PermissionRequest.RESOURCE_AUDIO_CAPTURE});
-                            } else {
-                                if (pendingPermissionRequest != null) pendingPermissionRequest.deny();
-                                pendingPermissionRequest = request;
-                                ActivityCompat.requestPermissions(MainActivity.this, new String[]{Manifest.permission.RECORD_AUDIO}, REQ_AUDIO_CODE);
-                            }
-                        }
-                    });
-                }
-            });
-        }
+              @Override
+              protected void onCreate(Bundle savedInstanceState) {
+                  super.onCreate(savedInstanceState);
+                  if (this.getBridge() != null && this.getBridge().getWebView() != null) {
+                      WebView wv = this.getBridge().getWebView();
+                      wv.getSettings().setTextZoom(100);
+                      wv.setWebChromeClient(new BridgeWebChromeClient(this.getBridge()) {
+                          @Override
+                          public void onPermissionRequest(final PermissionRequest request) {
+                              if (request == null) return;
+                              MainActivity.this.runOnUiThread(new Runnable() {
+                                  @Override
+                                  public void run() {
+                                      String[] resources = request.getResources();
+                                      boolean wantsAudio = false;
+                                      if (resources != null) {
+                                          for (String r : resources) {
+                                              if (PermissionRequest.RESOURCE_AUDIO_CAPTURE.equals(r)) { wantsAudio = true; break; }
+                                          }
+                                      }
+                                      if (!wantsAudio) { super.onPermissionRequest(request); return; }
+                                      if (ContextCompat.checkSelfPermission(MainActivity.this, Manifest.permission.RECORD_AUDIO) == PackageManager.PERMISSION_GRANTED) {
+                                          request.grant(new String[]{PermissionRequest.RESOURCE_AUDIO_CAPTURE});
+                                      } else {
+                                          if (pendingPermissionRequest != null) pendingPermissionRequest.deny();
+                                          pendingPermissionRequest = request;
+                                          ActivityCompat.requestPermissions(MainActivity.this, new String[]{Manifest.permission.RECORD_AUDIO}, REQ_AUDIO_CODE);
+                                      }
+                                  }
+                              });
+                          }
+                      });
+                  }
 
-        getOnBackPressedDispatcher().addCallback(this, new OnBackPressedCallback(true) {
-            @Override
-            public void handleOnBackPressed() {
-                final WebView wv = MainActivity.this.getBridge() != null ? MainActivity.this.getBridge().getWebView() : null;
-                if (wv == null) { finish(); return; }
-                String js = "(function(){if(typeof window.__handleSystemBack==='function'&&window.__handleSystemBack()){return 'closed';}var b=document.querySelector('[data-back=\\\\'true\\\\']');if(b){b.click();return 'closed';}return 'none';})()";
-                wv.evaluateJavascript(js, new ValueCallback<String>() {
-                    @Override
-                    public void onReceiveValue(String val) {
-                        if (val != null && val.contains("closed")) return;
-                        long now = System.currentTimeMillis();
-                        if (now - lastBackTime < 2000) { finish(); }
-                        else { lastBackTime = now; Toast.makeText(MainActivity.this, "再按一次退出", Toast.LENGTH_SHORT).show(); }
-                    }
-                });
-            }
-        });
-    }
+                  getOnBackPressedDispatcher().addCallback(this, new OnBackPressedCallback(true) {
+                      @Override
+                      public void handleOnBackPressed() {
+                          final WebView wv = MainActivity.this.getBridge() != null ? MainActivity.this.getBridge().getWebView() : null;
+                          if (wv == null) { finish(); return; }
+                          String js = "(function(){if(typeof window.__handleSystemBack==='function'&&window.__handleSystemBack()){return 'closed';}var b=document.querySelector('[data-back=\\\\'true\\\\']');if(b){b.click();return 'closed';}return 'none';})()";
+                          wv.evaluateJavascript(js, new ValueCallback<String>() {
+                              @Override
+                              public void onReceiveValue(String val) {
+                                  if (val != null && val.contains("closed")) return;
+                                  long now = System.currentTimeMillis();
+                                  if (now - lastBackTime < 2000) { finish(); }
+                                  else { lastBackTime = now; Toast.makeText(MainActivity.this, "再按一次退出", Toast.LENGTH_SHORT).show(); }
+                              }
+                          });
+                      }
+                  });
+              }
 
-    @Override
-    public void onRequestPermissionsResult(int requestCode, @NonNull String[] permissions, @NonNull int[] grantResults) {
-        super.onRequestPermissionsResult(requestCode, permissions, grantResults);
-        if (requestCode == REQ_AUDIO_CODE && pendingPermissionRequest != null) {
-            PermissionRequest req = pendingPermissionRequest;
-            pendingPermissionRequest = null;
-            boolean granted = grantResults.length > 0 && grantResults[0] == PackageManager.PERMISSION_GRANTED;
-            if (granted) req.grant(new String[]{PermissionRequest.RESOURCE_AUDIO_CAPTURE}); else req.deny();
-        }
-    }
+              @Override
+              public void onRequestPermissionsResult(int requestCode, @NonNull String[] permissions, @NonNull int[] grantResults) {
+                  super.onRequestPermissionsResult(requestCode, permissions, grantResults);
+                  if (requestCode == REQ_AUDIO_CODE && pendingPermissionRequest != null) {
+                      PermissionRequest req = pendingPermissionRequest;
+                      pendingPermissionRequest = null;
+                      boolean granted = grantResults.length > 0 && grantResults[0] == PackageManager.PERMISSION_GRANTED;
+                      if (granted) req.grant(new String[]{PermissionRequest.RESOURCE_AUDIO_CAPTURE}); else req.deny();
+                  }
+              }
 
-    @Override
-    public void onDestroy() {
-        if (pendingPermissionRequest != null) { pendingPermissionRequest.deny(); pendingPermissionRequest = null; }
-        super.onDestroy();
-    }
-}
-JAVA_EOF
+              @Override
+              public void onDestroy() {
+                  if (pendingPermissionRequest != null) { pendingPermissionRequest.deny(); pendingPermissionRequest = null; }
+                  super.onDestroy();
+              }
+          }
+          JAVA_EOF
+            sed "s|__PKG__|$PKG|g" /tmp/main_template.java > "$MAIN_ACT"
+            rm -f /tmp/main_template.java
           fi
-
-          # 用 Java 语法校验刚写入的文件是否可被 javac 解析（仅检查结构，不做完整编译）
-          head -n 5 "$MAIN_ACT"
-          echo "MainActivity written: $(wc -l < "$MAIN_ACT") lines"
+          echo "MainActivity patched: $MAIN_ACT"
+          head -n 3 "$MAIN_ACT"
 
       - name: 6. Build Debug APK
         run: |
