@@ -1,6 +1,6 @@
 {
   "ok": true,
-  "syncedAt": 1796743662645,
+  "syncedAt": 1796750650324,
   "sourcesUsed": [
     "Federal Reserve",
     "CNBC Economy",
@@ -50,22 +50,22 @@
     },
     {
       "media": "Google Business",
-      "title": "Tesla-SpaceX Merger: Dan Ives Says $430 To $450 Per Share Offer Could Bring Both Sides Back To The Table - Yahoo Finance",
+      "title": "Chinese CEO working on behalf of Megaspeed diverted Nvidia AI chips to China, US indictment alleges - AP News",
+      "pubDate": "2026-12-08"
+    },
+    {
+      "media": "Google Business",
+      "title": "Microsoft president calls for regulating advanced AI like nuclear technology - NBC News",
+      "pubDate": "2026-12-08"
+    },
+    {
+      "media": "Google Business",
+      "title": "Stock Market Today: Tesla Extends Slide After Failed SpaceX Talks — Live Updates - WSJ",
       "pubDate": "2026-12-08"
     },
     {
       "media": "Google Business",
       "title": "401(k) alternative asset rule issued by Labor Department to ease litigation risk for employers - CNBC",
-      "pubDate": "2026-12-08"
-    },
-    {
-      "media": "Google Business",
-      "title": "Amazon signs content creator Kai Cenat to multiyear deal spanning Twitch and Prime Video - CNBC",
-      "pubDate": "2026-12-08"
-    },
-    {
-      "media": "Google Business",
-      "title": "US tech stocks rise as Nvidia steadies after sell-off - Financial Times",
       "pubDate": "2026-12-08"
     }
   ]
