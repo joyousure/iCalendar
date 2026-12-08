@@ -44,14 +44,46 @@ jobs:
       - name: 2. Install JS dependencies
         run: |
           set -e
-          if [ -f package-lock.json ]; then npm ci --legacy-peer-deps; else npm install --legacy-peer-deps; fi
+          if [ -f package-lock.json ]; then
+            npm ci --legacy-peer-deps || {
+              echo "::warning::npm ci failed (lock file out of sync), falling back to npm install"
+              npm install --legacy-peer-deps
+            }
+          else
+            npm install --legacy-peer-deps
+          fi
+
           node -e '
-            const pkg = require("./package.json");
+            const fs = require("fs");
+            const pkg = JSON.parse(fs.readFileSync("package.json", "utf8"));
             const deps = Object.assign({}, pkg.dependencies || {}, pkg.devDependencies || {});
-            const required = ["@capacitor/core","@capacitor/android","@capacitor/cli","@capacitor/app","@capacitor/status-bar","@capacitor/filesystem","@capacitor/share"];
+            const required = [
+              "@capacitor/core",
+              "@capacitor/android",
+              "@capacitor/cli",
+              "@capacitor/app",
+              "@capacitor/status-bar",
+              "@capacitor/filesystem",
+              "@capacitor/share"
+            ];
             const missing = required.filter(n => !deps[n]);
-            if (missing.length) { console.error("Missing Capacitor deps:", missing.join(", ")); process.exit(1); }
-            console.log("OK:", required.map(n => n + "@" + deps[n]).join(", "));
+            if (missing.length) {
+              console.error("Missing deps in package.json: " + missing.join(", "));
+              console.error("Fix: run locally `npm install " + missing.join(" ") + " --legacy-peer-deps` and commit package.json + package-lock.json");
+              process.exit(1);
+            }
+            const versions = {};
+            for (const n of required) {
+              try {
+                const p = require(require.resolve(n + "/package.json", { paths: [process.cwd()] }));
+                versions[n] = p.version;
+              } catch (e) {
+                console.error("Dependency declared but not installed: " + n);
+                console.error("Fix: run `npm install` locally and ensure node_modules contains " + n);
+                process.exit(1);
+              }
+            }
+            console.log("OK: " + required.map(n => n + "@" + versions[n]).join(", "));
           '
 
       - name: 3. Build web bundle and sync Capacitor Android project
