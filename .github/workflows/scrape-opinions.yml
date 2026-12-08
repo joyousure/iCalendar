@@ -1,0 +1,62 @@
+name: Auto Scrape Opinions & Macro
+
+on:
+  schedule:
+    - cron: '17 */4 * * *'
+  workflow_dispatch:
+
+env:
+  FORCE_JAVASCRIPT_ACTIONS_TO_NODE24: true
+
+permissions:
+  contents: write
+
+concurrency:
+  group: scrape-opinions
+  cancel-in-progress: false
+
+jobs:
+  scrape:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v5
+        with:
+          fetch-depth: 0
+
+      - uses: actions/setup-node@v5
+        with:
+          node-version: '22'
+
+      - name: Run opinions & macro scrapers with integrity guard
+        run: |
+          set -e
+          node scripts/scrape.mjs
+          node scripts/scrape-macro.mjs
+
+          node -e '
+            const fs = require("fs");
+            const op = JSON.parse(fs.readFileSync("public/data/opinions.json", "utf8"));
+            if (!op || typeof op !== "object" || !Array.isArray(op.articles)) {
+              throw new Error("Invalid public/data/opinions.json schema, aborting push.");
+            }
+            const mc = JSON.parse(fs.readFileSync("public/data/macro.json", "utf8"));
+            if (!mc || typeof mc !== "object" || typeof mc.series !== "object") {
+              throw new Error("Invalid public/data/macro.json schema, aborting push.");
+            }
+            console.log("Verified opinions:", op.articles.length, "macro sources:", (mc.sourcesUsed || []).join(","));
+          '
+
+      - name: Commit & push updated static data with rebase retry
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add public/data/opinions.json public/data/macro.json
+          if git diff --cached --quiet; then
+            echo "No changes in public/data/*.json"
+            exit 0
+          fi
+          git commit -m "chore: update public/data opinions & macro [skip ci]"
+          for i in 1 2 3; do
+            git pull --rebase origin HEAD && git push && break || sleep 2
+          done

@@ -1,0 +1,999 @@
+import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import {
+  Activity,
+  Download,
+  Loader2,
+  MapPin,
+  RefreshCw,
+  Upload,
+  X,
+} from 'lucide-react';
+import {
+  fetchLiveNetworkInfo,
+  loadCachedNetworkInfo,
+  measureRealNetworkSpeed,
+  type LiveNetworkInfo,
+} from '../utils/liveDataSync';
+import {
+  loadSpeedTestLastCache,
+  saveSpeedTestLastCache,
+  saveSpeedTestRecordIdb,
+  type SpeedTestLastCacheRecord,
+} from '../utils/offlineDb';
+import {
+  evaluateWebRtcExitDiagnosis,
+  startWebRtcExitProbe,
+  type NormalizedIp,
+  type PublicIpFetchStatus,
+} from '../utils/webrtcProbe';
+import {
+  computeSpeedtestDelta,
+  createInitialNodeProbeStates,
+  getLatencyToneClass,
+  probeSingleNodeLatency,
+  SPEED_MATRIX_NODES,
+  type NodeProbeState,
+  type SpeedNodeId,
+} from '../utils/speedtestHelpers';
+
+interface SpeedTestPanelProps {
+  isActive: boolean;
+  onClose: () => void;
+  showToast: (msg: string) => void;
+  toastDoneLabel?: string;
+}
+
+const SPEED_STOPS = [0, 5, 10, 20, 50, 100, 200, 500, 1000, 2000, 5000, 10000] as const;
+const SPEED_LABELS = ['0', '5', '10', '20', '50', '100', '200', '500', '1G', '2G', '5G', '10G'] as const;
+
+function mbpsToGaugeRatio(mbps: number): number {
+  const clamped = Math.max(0, Math.min(10000, mbps));
+  if (clamped <= 0) return 0;
+  for (let i = 0; i < SPEED_STOPS.length - 1; i += 1) {
+    const lo = SPEED_STOPS[i];
+    const hi = SPEED_STOPS[i + 1];
+    if (clamped <= hi) {
+      const segFrac = hi > lo ? (clamped - lo) / (hi - lo) : 0;
+      return (i + segFrac) / (SPEED_STOPS.length - 1);
+    }
+  }
+  return 1;
+}
+
+function formatSpeedDisplay(mbps: number) {
+  if (!mbps || mbps <= 0) {
+    return { val: '0.0', unit: 'Mbps' };
+  }
+  if (mbps >= 1000) {
+    return { val: (mbps / 1000).toFixed(2), unit: 'Gbps' };
+  }
+  return { val: mbps.toFixed(1), unit: 'Mbps' };
+}
+
+function NodeBrandIcon({ nodeId }: { nodeId: SpeedNodeId }) {
+  switch (nodeId) {
+    case 'aliyun':
+      return (
+        <svg width="13" height="13" viewBox="0 0 24 24" fill="none" className="shrink-0" aria-hidden="true">
+          <path d="M4 6h4v2.5H6.5v7H8V18H4V6zm16 0h-4v2.5h1.5v7H16V18h4V6zM9.5 11h5v2h-5v-2z" fill="#FF6A00" />
+        </svg>
+      );
+    case 'tencent':
+      return (
+        <svg width="13" height="13" viewBox="0 0 24 24" fill="none" className="shrink-0" aria-hidden="true">
+          <path d="M18.2 10.6A5.6 5.6 0 0 0 7.4 9.2 4.4 4.4 0 0 0 6.6 18h11.1a3.7 3.7 0 0 0 .5-7.4Z" fill="#006EFF" />
+          <path d="M9.5 13.5h5" stroke="#ffffff" strokeWidth="1.8" strokeLinecap="round" />
+        </svg>
+      );
+    case 'bilibili':
+      return (
+        <svg width="13" height="13" viewBox="0 0 24 24" fill="none" className="shrink-0" aria-hidden="true">
+          <path d="M7.5 4.2 10 6.8h4l2.5-2.6" stroke="#FB7299" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" />
+          <rect x="3.5" y="7" width="17" height="12.5" rx="3.2" stroke="#FB7299" strokeWidth="2" />
+          <path d="M8.5 11.5v2.6M15.5 11.5v2.6" stroke="#FB7299" strokeWidth="2" strokeLinecap="round" />
+        </svg>
+      );
+    case 'cloudflare':
+      return (
+        <svg width="13" height="13" viewBox="0 0 24 24" fill="none" className="shrink-0" aria-hidden="true">
+          <path d="M17.8 11.1a4.7 4.7 0 0 0-8.9-1.5 3.6 3.6 0 0 0-4.9 3.4 3.4 3.4 0 0 0 3.4 3.5h10.2a2.9 2.9 0 0 0 .2-5.4Z" fill="#F38020" />
+        </svg>
+      );
+    case 'github':
+      return (
+        <svg
+          width="13"
+          height="13"
+          viewBox="0 0 24 24"
+          fill="currentColor"
+          className="shrink-0 text-neutral-800 dark:text-neutral-100"
+          aria-hidden="true"
+        >
+          <path
+            fillRule="evenodd"
+            clipRule="evenodd"
+            d="M12 2C6.475 2 2 6.475 2 12c0 4.425 2.862 8.162 6.838 9.488.5.087.687-.213.687-.475 0-.238-.012-1.025-.012-1.863-2.513.463-3.163-.612-3.363-1.175-.112-.287-.6-1.175-1.025-1.412-.35-.188-.85-.65-.012-.663.787-.012 1.35.725 1.537 1.025.9 1.513 2.338 1.088 2.913.825.087-.65.35-1.087.637-1.337-2.225-.25-4.55-1.113-4.55-4.938 0-1.087.388-1.987 1.025-2.687-.1-.25-.45-1.275.1-2.65 0 0 .837-.263 2.75 1.025A9.3 9.3 0 0 1 12 6.837c.85 0 1.7.113 2.5.338 1.913-1.3 2.75-1.025 2.75-1.025.55 1.375.2 2.4.1 2.65.637.7 1.025 1.588 1.025 2.688 0 3.837-2.338 4.687-4.563 4.937.363.313.675.913.675 1.85 0 1.338-.012 2.413-.012 2.75 0 .263.187.575.687.475A10.014 10.014 0 0 0 22 12c0-5.525-4.475-10-10-10Z"
+          />
+        </svg>
+      );
+    case 'youtube':
+      return (
+        <svg width="13" height="13" viewBox="0 0 24 24" fill="none" className="shrink-0" aria-hidden="true">
+          <rect x="2.2" y="5.2" width="19.6" height="13.6" rx="4" fill="#FF0000" />
+          <path d="M10 9.4v5.2l4.8-2.6L10 9.4Z" fill="#FFFFFF" />
+        </svg>
+      );
+  }
+}
+
+export const SpeedTestPanel: React.FC<SpeedTestPanelProps> = ({
+  isActive,
+  onClose,
+  showToast,
+  toastDoneLabel = '网络测速',
+}) => {
+  const [netInfo, setNetInfo] = useState<LiveNetworkInfo>(() => loadCachedNetworkInfo());
+  const netInfoRef = useRef<LiveNetworkInfo>(netInfo);
+  netInfoRef.current = netInfo;
+
+  const [publicIpStatus, setPublicIpStatus] = useState<PublicIpFetchStatus>('loading');
+  const [webrtcIps, setWebrtcIps] = useState<NormalizedIp[]>([]);
+  const [webrtcStatus, setWebrtcStatus] = useState<'probing' | 'done'>('probing');
+
+  const [isSpeedTesting, setIsSpeedTesting] = useState(false);
+  const [speedProgress, setSpeedProgress] = useState(0);
+  const [speedPhase, setSpeedPhase] = useState<'idle' | 'ping' | 'download' | 'upload' | 'done'>('idle');
+  const [liveGaugeMbps, setLiveGaugeMbps] = useState(0);
+  const [consumedBytes, setConsumedBytes] = useState(0);
+  const [speedMetrics, setSpeedMetrics] = useState({
+    download: 0,
+    upload: 0,
+    ping: 0,
+    jitter: 0,
+  });
+
+  // Historical baseline from kv_cache (excluded from user personal backups)
+  const [previousSnapshot, setPreviousSnapshot] = useState<SpeedTestLastCacheRecord | null>(null);
+  const previousSnapshotRef = useRef<SpeedTestLastCacheRecord | null>(null);
+  const [comparisonBaseline, setComparisonBaseline] = useState<SpeedTestLastCacheRecord | null>(null);
+
+  // Per-node latency probe states & strict isolation refs
+  const [nodeStates, setNodeStates] = useState<Record<SpeedNodeId, NodeProbeState>>(
+    () => createInitialNodeProbeStates()
+  );
+  const nodeAbortMapRef = useRef<Map<SpeedNodeId, AbortController>>(new Map());
+  const nodeSeqRef = useRef<Record<SpeedNodeId, number>>({
+    aliyun: 0,
+    cloudflare: 0,
+    tencent: 0,
+    github: 0,
+    bilibili: 0,
+    youtube: 0,
+  });
+
+  const speedAbortCtrlRef = useRef<AbortController | null>(null);
+  const netInfoAbortCtrlRef = useRef<AbortController | null>(null);
+  const webrtcProbeIdRef = useRef(0);
+  const webrtcCancelRef = useRef<(() => void) | null>(null);
+  const isMountedRef = useRef(true);
+
+  useEffect(() => {
+    isMountedRef.current = true;
+    return () => {
+      isMountedRef.current = false;
+    };
+  }, []);
+
+  const cancelWebRtcProbe = useCallback(() => {
+    webrtcProbeIdRef.current += 1;
+    if (webrtcCancelRef.current) {
+      webrtcCancelRef.current();
+      webrtcCancelRef.current = null;
+    }
+  }, []);
+
+  const triggerWebRtcProbe = useCallback(() => {
+    webrtcCancelRef.current?.();
+    webrtcCancelRef.current = null;
+    const probeId = webrtcProbeIdRef.current + 1;
+    webrtcProbeIdRef.current = probeId;
+    setWebrtcStatus('probing');
+    webrtcCancelRef.current = startWebRtcExitProbe({
+      timeoutMs: 2500,
+      onSettled: (ips) => {
+        if (!isMountedRef.current || webrtcProbeIdRef.current !== probeId) return;
+        webrtcCancelRef.current = null;
+        setWebrtcIps(ips);
+        setWebrtcStatus('done');
+      },
+    });
+  }, []);
+
+  const abortAllNodeProbes = useCallback(() => {
+    nodeAbortMapRef.current.forEach((ctrl) => {
+      try {
+        ctrl.abort();
+      } catch {}
+    });
+    nodeAbortMapRef.current.clear();
+    (Object.keys(nodeSeqRef.current) as SpeedNodeId[]).forEach((id) => {
+      nodeSeqRef.current[id] += 1;
+    });
+  }, []);
+
+  const probeNodeIsolated = useCallback(async (nodeId: SpeedNodeId) => {
+    const def = SPEED_MATRIX_NODES.find((n) => n.id === nodeId);
+    if (!def) return;
+
+    const prevCtrl = nodeAbortMapRef.current.get(nodeId);
+    if (prevCtrl) {
+      try {
+        prevCtrl.abort();
+      } catch {}
+    }
+
+    const seq = (nodeSeqRef.current[nodeId] || 0) + 1;
+    nodeSeqRef.current[nodeId] = seq;
+
+    const controller = new AbortController();
+    nodeAbortMapRef.current.set(nodeId, controller);
+
+    setNodeStates((prev) => ({
+      ...prev,
+      [nodeId]: { ...prev[nodeId], status: 'probing' },
+    }));
+
+    const outcome = await probeSingleNodeLatency(def, {
+      controller,
+      timeoutMs: 5000,
+    });
+
+    if (nodeAbortMapRef.current.get(nodeId) === controller) {
+      nodeAbortMapRef.current.delete(nodeId);
+    }
+
+    if (!isMountedRef.current || nodeSeqRef.current[nodeId] !== seq || outcome.status === 'aborted') {
+      return;
+    }
+
+    setNodeStates((prev) => ({
+      ...prev,
+      [nodeId]: {
+        status: outcome.status === 'ok' ? 'ok' : 'timeout',
+        latencyMs: outcome.status === 'ok' ? outcome.latencyMs : null,
+      },
+    }));
+  }, []);
+
+  const probeAllMatrixNodes = useCallback(() => {
+    SPEED_MATRIX_NODES.forEach((node) => {
+      void probeNodeIsolated(node.id);
+    });
+  }, [probeNodeIsolated]);
+
+  const abortAllSpeedRequests = useCallback(() => {
+    if (speedAbortCtrlRef.current) {
+      speedAbortCtrlRef.current.abort();
+      speedAbortCtrlRef.current = null;
+    }
+    if (netInfoAbortCtrlRef.current) {
+      netInfoAbortCtrlRef.current.abort();
+      netInfoAbortCtrlRef.current = null;
+    }
+    cancelWebRtcProbe();
+    abortAllNodeProbes();
+    setPublicIpStatus((prev) =>
+      prev === 'loading'
+        ? netInfoRef.current.ip && netInfoRef.current.ip !== '--'
+          ? 'success'
+          : 'error'
+        : prev
+    );
+    setIsSpeedTesting(false);
+    setSpeedPhase((prev) => (prev === 'done' ? 'done' : 'idle'));
+  }, [abortAllNodeProbes, cancelWebRtcProbe]);
+
+  const refreshDualExitNetInfo = useCallback(() => {
+    netInfoAbortCtrlRef.current?.abort();
+    const ctrl = new AbortController();
+    netInfoAbortCtrlRef.current = ctrl;
+    setPublicIpStatus('loading');
+    triggerWebRtcProbe();
+
+    void fetchLiveNetworkInfo(ctrl.signal, (partial) => {
+      if (!ctrl.signal.aborted && isMountedRef.current) {
+        setNetInfo(partial);
+      }
+    })
+      .then((finalInfo) => {
+        if (ctrl.signal.aborted || !isMountedRef.current) return;
+        setNetInfo(finalInfo);
+        const hasValidIp = Boolean(finalInfo.isLive && finalInfo.ip && finalInfo.ip !== '--');
+        setPublicIpStatus(hasValidIp ? 'success' : 'error');
+      })
+      .catch(() => {
+        if (!ctrl.signal.aborted && isMountedRef.current) {
+          setPublicIpStatus('error');
+        }
+      });
+  }, [triggerWebRtcProbe]);
+
+  // Load previous kv_cache snapshot & initiate passive diagnostics on enter
+  useEffect(() => {
+    if (!isActive) {
+      abortAllSpeedRequests();
+      return;
+    }
+
+    let cancelled = false;
+    void loadSpeedTestLastCache().then((cached) => {
+      if (cancelled || !isMountedRef.current) return;
+      previousSnapshotRef.current = cached;
+      setPreviousSnapshot(cached);
+    });
+
+    refreshDualExitNetInfo();
+    probeAllMatrixNodes();
+
+    const onGlobalSync = () => {
+      if (!isMountedRef.current) return;
+      setNetInfo(loadCachedNetworkInfo());
+    };
+    const onVisibilityChange = () => {
+      if (typeof document !== 'undefined' && document.hidden) {
+        abortAllSpeedRequests();
+      }
+    };
+    window.addEventListener('app-live-sync', onGlobalSync);
+    document.addEventListener('visibilitychange', onVisibilityChange);
+
+    return () => {
+      cancelled = true;
+      window.removeEventListener('app-live-sync', onGlobalSync);
+      document.removeEventListener('visibilitychange', onVisibilityChange);
+      abortAllSpeedRequests();
+    };
+  }, [isActive, refreshDualExitNetInfo, probeAllMatrixNodes, abortAllSpeedRequests]);
+
+  const runSpeedTest = async () => {
+    if (isSpeedTesting) return;
+    speedAbortCtrlRef.current?.abort();
+    const ctrl = new AbortController();
+    speedAbortCtrlRef.current = ctrl;
+
+    // Snapshot previous record before this run for historical delta calculation
+    const baselineBeforeRun = previousSnapshotRef.current || previousSnapshot;
+    setComparisonBaseline(baselineBeforeRun);
+
+    // Zero out consumed data & active metrics immediately on retest click
+    setConsumedBytes(0);
+    setIsSpeedTesting(true);
+    setSpeedProgress(12);
+    setSpeedPhase('ping');
+    setLiveGaugeMbps(0);
+    setSpeedMetrics({
+      download: 0,
+      upload: 0,
+      ping: 0,
+      jitter: 0,
+    });
+
+    setPublicIpStatus('loading');
+    triggerWebRtcProbe();
+    probeAllMatrixNodes();
+
+    let latestNetInfo = netInfoRef.current;
+    void fetchLiveNetworkInfo(ctrl.signal, (partial) => {
+      if (!ctrl.signal.aborted && isMountedRef.current) {
+        latestNetInfo = partial;
+        setNetInfo(partial);
+      }
+    })
+      .then((finalInfo) => {
+        if (ctrl.signal.aborted || !isMountedRef.current) return;
+        latestNetInfo = finalInfo;
+        setNetInfo(finalInfo);
+        const hasValidIp = Boolean(finalInfo.isLive && finalInfo.ip && finalInfo.ip !== '--');
+        setPublicIpStatus(hasValidIp ? 'success' : 'error');
+      })
+      .catch(() => {
+        if (!ctrl.signal.aborted && isMountedRef.current) {
+          setPublicIpStatus('error');
+        }
+      });
+
+    try {
+      const result = await measureRealNetworkSpeed(
+        (phase, valueMbps, pingMs, jitterMs, bytesSoFar) => {
+          if (ctrl.signal.aborted || !isMountedRef.current) return;
+          setSpeedPhase(phase);
+          if (typeof bytesSoFar === 'number' && Number.isFinite(bytesSoFar)) {
+            setConsumedBytes(bytesSoFar);
+          }
+          if (phase === 'ping') {
+            setSpeedProgress(30);
+            setSpeedMetrics((prev) => ({ ...prev, ping: pingMs, jitter: jitterMs }));
+          } else if (phase === 'download') {
+            setSpeedProgress(68);
+            setLiveGaugeMbps(valueMbps);
+            setSpeedMetrics((prev) => ({
+              ...prev,
+              download: valueMbps,
+              ping: pingMs,
+              jitter: jitterMs,
+            }));
+          } else if (phase === 'upload') {
+            setSpeedProgress(95);
+            setLiveGaugeMbps(valueMbps);
+            setSpeedMetrics((prev) => ({ ...prev, upload: valueMbps }));
+          }
+        },
+        {
+          signal: ctrl.signal,
+          nodeMode: 'auto',
+        }
+      );
+
+      if (ctrl.signal.aborted || !isMountedRef.current) return;
+
+      setConsumedBytes(result.consumedBytes);
+      setSpeedMetrics({
+        download: result.downloadMbps,
+        upload: result.uploadMbps,
+        ping: result.pingMs,
+        jitter: result.jitterMs,
+      });
+      setLiveGaugeMbps(result.downloadMbps);
+      setSpeedProgress(100);
+      setSpeedPhase('done');
+
+      void saveSpeedTestRecordIdb({
+        id: `st_${Date.now()}`,
+        timestamp: Date.now(),
+        nodeMode: 'auto',
+        downloadMbps: result.downloadMbps,
+        uploadMbps: result.uploadMbps,
+        pingMs: result.pingMs,
+        jitterMs: result.jitterMs,
+        routeDiagnosis: latestNetInfo.routeDiagnosis || '直连网络',
+        globalIp: latestNetInfo.globalIp,
+        domesticIp: latestNetInfo.domesticIp,
+      });
+
+      // Only persist to kv_cache when downloadMbps > 0 && pingMs > 0
+      if (result.downloadMbps > 0 && result.pingMs > 0) {
+        const nextCached: SpeedTestLastCacheRecord = {
+          key: 'speedtest_last_valid_v1',
+          downloadMbps: result.downloadMbps,
+          uploadMbps: result.uploadMbps,
+          pingMs: result.pingMs,
+          jitterMs: result.jitterMs,
+          updatedAt: Date.now(),
+        };
+        previousSnapshotRef.current = nextCached;
+        setPreviousSnapshot(nextCached);
+        void saveSpeedTestLastCache({
+          downloadMbps: result.downloadMbps,
+          uploadMbps: result.uploadMbps,
+          pingMs: result.pingMs,
+          jitterMs: result.jitterMs,
+        });
+      }
+
+      showToast(toastDoneLabel);
+    } catch (err) {
+      if (err instanceof DOMException && err.name === 'AbortError') {
+        return;
+      }
+    } finally {
+      if (speedAbortCtrlRef.current === ctrl) {
+        speedAbortCtrlRef.current = null;
+      }
+      if (isMountedRef.current) {
+        setIsSpeedTesting(false);
+      }
+    }
+  };
+
+  const webrtcDiagnosis = useMemo(
+    () =>
+      evaluateWebRtcExitDiagnosis({
+        webrtcStatus,
+        webrtcIps,
+        publicIp: netInfo.ip,
+        publicIpStatus,
+      }),
+    [webrtcStatus, webrtcIps, netInfo.ip, publicIpStatus]
+  );
+
+  const deltaSummary = useMemo(() => {
+    if (speedPhase !== 'done') return null;
+    return computeSpeedtestDelta({
+      currentDownloadMbps: speedMetrics.download,
+      currentPingMs: speedMetrics.ping,
+      previous: comparisonBaseline,
+    });
+  }, [speedPhase, speedMetrics.download, speedMetrics.ping, comparisonBaseline]);
+
+  // Gauge geometry (Apple HIG semicircle arc with clean unobstructed center)
+  const cx = 180;
+  const cy = 148;
+  const rArc = 120;
+  const startDeg = 148;
+  const sweepDeg = 244;
+  const circumference = 2 * Math.PI * rArc;
+  const arcLength = circumference * (sweepDeg / 360);
+
+  const activeMbps = Math.min(10000, isSpeedTesting ? liveGaugeMbps : speedMetrics.download);
+  const gaugeRatio = isSpeedTesting
+    ? speedPhase === 'ping'
+      ? Math.max(0.015, speedProgress / 600)
+      : Math.max(0.015, mbpsToGaugeRatio(activeMbps))
+    : activeMbps > 0
+    ? Math.max(0.015, mbpsToGaugeRatio(activeMbps))
+    : 0;
+
+  const dashOffset = arcLength * (1 - gaugeRatio);
+  const totalTicks = (SPEED_STOPS.length - 1) * 4;
+  const activeDeg = startDeg + gaugeRatio * sweepDeg;
+  const activeRad = (activeDeg * Math.PI) / 180;
+  const indicatorX = cx + rArc * Math.cos(activeRad);
+  const indicatorY = cy + rArc * Math.sin(activeRad);
+
+  const isUploadPhase = speedPhase === 'upload';
+  const phaseStroke = isUploadPhase
+    ? '#8b5cf6'
+    : speedPhase === 'ping'
+    ? '#f59e0b'
+    : '#0ea5e9';
+
+  const centerDisplay = formatSpeedDisplay(activeMbps);
+  const dlDisplay = formatSpeedDisplay(speedMetrics.download);
+  const ulDisplay = formatSpeedDisplay(speedMetrics.upload);
+  const effectivePing = speedMetrics.ping > 0 ? speedMetrics.ping : netInfo.latencyMs || 0;
+  const consumedMb = consumedBytes / (1024 * 1024);
+
+  const downloadTag =
+    speedMetrics.download >= 100
+      ? '4K流畅'
+      : speedMetrics.download >= 30
+      ? '高清流畅'
+      : speedMetrics.download > 0
+      ? '日常可用'
+      : '待测';
+  const uploadTag =
+    speedMetrics.upload >= 50
+      ? '高速传输'
+      : speedMetrics.upload >= 10
+      ? '稳定上行'
+      : speedMetrics.upload > 0
+      ? '基础传档'
+      : '待测';
+  const pingTag =
+    effectivePing > 0 && effectivePing <= 45
+      ? '电竞低延迟'
+      : effectivePing > 0 && effectivePing <= 100
+      ? '响应迅速'
+      : effectivePing > 0
+      ? '常规延迟'
+      : '待测';
+
+  return (
+    <div className="h-full flex flex-col overflow-hidden">
+      {/* 1. 顶部栏：单行黄金对称 */}
+      <div className="flex items-center justify-between gap-2 pb-2.5 border-b-[0.5px] border-neutral-200/80 dark:border-white/10 shrink-0">
+        <div className="flex items-center gap-2.5 min-w-0">
+          <h2 className="text-xl font-semibold tracking-tight text-neutral-950 dark:text-neutral-50 shrink-0">
+            网络测速
+          </h2>
+          <div className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-white/75 dark:bg-white/[0.07] backdrop-blur-md border-[0.5px] border-neutral-200/80 dark:border-white/12 text-[11px] font-medium text-neutral-600 dark:text-neutral-300 tabular-nums truncate">
+            <span
+              className={`w-1.5 h-1.5 rounded-full shrink-0 animate-pulse ${
+                isSpeedTesting
+                  ? 'bg-sky-500 shadow-[0_0_6px_rgba(14,165,233,0.65)]'
+                  : 'bg-emerald-500 shadow-[0_0_6px_rgba(16,185,129,0.55)]'
+              }`}
+            />
+            <span className="truncate">
+              {isSpeedTesting ? '测速中' : '已就绪'} · 消耗 {consumedMb.toFixed(1)} MB
+            </span>
+          </div>
+        </div>
+
+        <button
+          type="button"
+          data-back="true"
+          onClick={() => {
+            abortAllSpeedRequests();
+            onClose();
+          }}
+          aria-label="关闭"
+          title="关闭"
+          className="w-9 h-9 rounded-xl bg-neutral-100/90 dark:bg-white/[0.08] hover:bg-neutral-200/80 dark:hover:bg-white/15 border border-neutral-200/70 dark:border-white/12 text-neutral-600 dark:text-neutral-300 hover:text-neutral-950 dark:hover:text-white flex items-center justify-center transition-all active:scale-95 cursor-pointer shrink-0"
+        >
+          <X className="w-4 h-4 stroke-[2.2]" />
+        </button>
+      </div>
+
+      {/* 主内容区域：竖屏流式滚动 + 平板/矮横屏左右双栏 */}
+      <div className="flex-1 min-h-0 overflow-y-auto pt-2.5 pb-24 pr-0.5">
+        <div className="flex flex-col md:grid md:grid-cols-12 md:items-start [@media(orientation:landscape)_and_(max-height:600px)]:grid [@media(orientation:landscape)_and_(max-height:600px)]:grid-cols-12 [@media(orientation:landscape)_and_(max-height:600px)]:items-start gap-2.5 sm:gap-3">
+          {/* 左栏：仪表盘 + 弧外历史对比微弱化提示 */}
+          <div className="md:col-span-5 [@media(orientation:landscape)_and_(max-height:600px)]:col-span-5 flex flex-col items-stretch">
+            <div className="relative flex flex-col items-center justify-center rounded-3xl bg-slate-50/90 dark:bg-white/[0.04] border-[0.5px] border-neutral-200/80 dark:border-white/10 px-3 pt-2.5 pb-3.5">
+              <div className="relative w-full max-w-[300px] sm:max-w-[320px] [@media(orientation:landscape)_and_(max-height:600px)]:max-w-[235px] aspect-[360/236]">
+                <svg className="w-full h-full overflow-visible" viewBox="0 0 360 236">
+                  <defs>
+                    <linearGradient id="higSpeedDownGrad" x1="0%" y1="100%" x2="100%" y2="0%">
+                      <stop offset="0%" stopColor="#38bdf8" />
+                      <stop offset="55%" stopColor="#0ea5e9" />
+                      <stop offset="100%" stopColor="#2563eb" />
+                    </linearGradient>
+                    <linearGradient id="higSpeedUpGrad" x1="0%" y1="100%" x2="100%" y2="0%">
+                      <stop offset="0%" stopColor="#818cf8" />
+                      <stop offset="100%" stopColor="#8b5cf6" />
+                    </linearGradient>
+                  </defs>
+
+                  {/* Base Track */}
+                  <circle
+                    cx={cx}
+                    cy={cy}
+                    r={rArc}
+                    transform={`rotate(${startDeg} ${cx} ${cy})`}
+                    fill="transparent"
+                    className="stroke-neutral-200/85 dark:stroke-white/[0.08]"
+                    strokeWidth="12"
+                    strokeDasharray={`${arcLength} ${circumference}`}
+                    strokeLinecap="round"
+                  />
+
+                  {/* Active Arc */}
+                  <circle
+                    cx={cx}
+                    cy={cy}
+                    r={rArc}
+                    transform={`rotate(${startDeg} ${cx} ${cy})`}
+                    fill="transparent"
+                    stroke={isUploadPhase ? 'url(#higSpeedUpGrad)' : 'url(#higSpeedDownGrad)'}
+                    strokeWidth="12"
+                    strokeDasharray={`${arcLength} ${circumference}`}
+                    strokeDashoffset={dashOffset}
+                    strokeLinecap="round"
+                    className="transition-all duration-150"
+                  />
+
+                  {/* Precision Scale Ticks */}
+                  {Array.from({ length: totalTicks + 1 }).map((_, idx) => {
+                    const deg = startDeg + (idx / totalTicks) * sweepDeg;
+                    const rad = (deg * Math.PI) / 180;
+                    const isMajor = idx % 4 === 0;
+                    const rInner = isMajor ? 102 : 105;
+                    const rOuter = 110;
+                    const x1 = cx + rInner * Math.cos(rad);
+                    const y1 = cy + rInner * Math.sin(rad);
+                    const x2 = cx + rOuter * Math.cos(rad);
+                    const y2 = cy + rOuter * Math.sin(rad);
+                    const activeTick = gaugeRatio > 0 && idx / totalTicks <= gaugeRatio + 0.001;
+                    return (
+                      <line
+                        key={idx}
+                        x1={x1}
+                        y1={y1}
+                        x2={x2}
+                        y2={y2}
+                        strokeWidth={isMajor ? 1.8 : 1}
+                        strokeLinecap="round"
+                        className={
+                          activeTick
+                            ? isUploadPhase
+                              ? 'stroke-violet-500 dark:stroke-violet-400 transition-colors duration-150'
+                              : 'stroke-sky-500 dark:stroke-sky-400 transition-colors duration-150'
+                            : isMajor
+                            ? 'stroke-neutral-400/70 dark:stroke-neutral-600'
+                            : 'stroke-neutral-300/65 dark:stroke-neutral-700/75'
+                        }
+                      />
+                    );
+                  })}
+
+                  {/* Scale Numbers */}
+                  {SPEED_LABELS.map((label, i) => {
+                    const deg = startDeg + (i / (SPEED_LABELS.length - 1)) * sweepDeg;
+                    const rad = (deg * Math.PI) / 180;
+                    const rLabel = 88;
+                    const lx = cx + rLabel * Math.cos(rad);
+                    const ly = cy + rLabel * Math.sin(rad);
+                    const isReached =
+                      gaugeRatio > 0 && i / (SPEED_LABELS.length - 1) <= gaugeRatio + 0.001;
+                    return (
+                      <text
+                        key={label}
+                        x={lx}
+                        y={ly}
+                        fontSize="10"
+                        textAnchor="middle"
+                        dominantBaseline="central"
+                        className={`font-mono tabular-nums transition-colors duration-150 ${
+                          isReached
+                            ? isUploadPhase
+                              ? 'fill-violet-600 dark:fill-violet-300 font-semibold'
+                              : 'fill-sky-600 dark:fill-sky-300 font-semibold'
+                            : 'fill-neutral-400 dark:fill-neutral-500 font-medium'
+                        }`}
+                      >
+                        {label}
+                      </text>
+                    );
+                  })}
+
+                  {/* Active Arc Tip Indicator Dot */}
+                  {gaugeRatio > 0 && (
+                    <circle
+                      cx={indicatorX}
+                      cy={indicatorY}
+                      r="5"
+                      className="fill-white dark:fill-neutral-950 transition-all duration-150"
+                      stroke={phaseStroke}
+                      strokeWidth="2.5"
+                    />
+                  )}
+                </svg>
+
+                {/* 弧心极致留白：正中央仅保留上下双行等宽数字组 */}
+                <div className="pointer-events-none absolute inset-0 flex flex-col items-center justify-center pt-5">
+                  <div className="flex items-baseline justify-center gap-1 tabular-nums">
+                    <span className="text-[34px] sm:text-[38px] [@media(orientation:landscape)_and_(max-height:600px)]:text-[28px] font-semibold tracking-tight text-neutral-950 dark:text-white leading-none">
+                      {centerDisplay.val}
+                    </span>
+                    <span className="text-xs font-medium text-neutral-500 dark:text-neutral-400">
+                      {centerDisplay.unit}
+                    </span>
+                  </div>
+                  <div className="text-[11px] font-medium text-neutral-400 dark:text-neutral-500 tabular-nums mt-1">
+                    {(activeMbps / 8).toFixed(1)} MB/s
+                  </div>
+                </div>
+              </div>
+
+              {/* 仪表盘底边居中微胶囊按钮 */}
+              <div className="flex justify-center -mt-1">
+                {isSpeedTesting ? (
+                  <button
+                    type="button"
+                    onClick={abortAllSpeedRequests}
+                    className="px-3.5 py-1 rounded-full bg-rose-500/12 hover:bg-rose-500/20 text-rose-600 dark:text-rose-400 text-[11px] font-medium transition-all active:scale-95 cursor-pointer inline-flex items-center gap-1.5 whitespace-nowrap"
+                  >
+                    <X className="w-3 h-3" />
+                    <span>停止</span>
+                  </button>
+                ) : (
+                  <button
+                    type="button"
+                    onClick={runSpeedTest}
+                    className="px-3.5 py-1 rounded-full bg-sky-500/12 hover:bg-sky-500/20 dark:bg-sky-400/15 dark:hover:bg-sky-400/25 text-sky-600 dark:text-sky-300 text-[11px] font-medium transition-all active:scale-95 cursor-pointer inline-flex items-center gap-1.5 whitespace-nowrap"
+                  >
+                    <RefreshCw className="w-3 h-3" />
+                    <span>重新测速</span>
+                  </button>
+                )}
+              </div>
+            </div>
+
+            {/* 历史对比微弱化外置（位于仪表盘卡片底缘之外） */}
+            {deltaSummary && (
+              <p className="mt-1.5 text-center text-[11px] text-neutral-400 dark:text-neutral-500 tabular-nums truncate px-2">
+                {deltaSummary.formattedLine}
+              </p>
+            )}
+          </div>
+
+          {/* 右栏 / 下栏：四宫格统一毛玻璃仪器卡片 + 底部全栈诊断卡 */}
+          <div className="md:col-span-7 [@media(orientation:landscape)_and_(max-height:600px)]:col-span-7 flex flex-col gap-2.5">
+            {/* 3. 四宫格统一毛玻璃仪器质感卡片（去花哨化） */}
+            <div className="grid grid-cols-2 gap-2 shrink-0">
+              {/* 下载 */}
+              <div className="p-2.5 sm:p-3 rounded-2xl bg-slate-50/90 dark:bg-white/[0.04] border-[0.5px] border-neutral-200/80 dark:border-white/10 flex flex-col justify-between">
+                <div className="flex items-center justify-between gap-1.5">
+                  <div className="flex items-center gap-1.5 text-[11px] font-medium text-neutral-500 dark:text-neutral-400">
+                    <Download className="w-3.5 h-3.5 text-emerald-600/75 dark:text-emerald-400/75 shrink-0" />
+                    <span>下载速率</span>
+                  </div>
+                  <span className="text-[10px] font-medium px-1.5 py-0.5 rounded bg-neutral-200/55 dark:bg-white/[0.06] text-neutral-500 dark:text-neutral-400 shrink-0">
+                    {downloadTag}
+                  </span>
+                </div>
+                <div className="text-xl sm:text-2xl font-semibold tabular-nums tracking-tight text-neutral-950 dark:text-neutral-50 my-1">
+                  {dlDisplay.val}{' '}
+                  <span className="text-xs font-normal text-neutral-500 dark:text-neutral-400">
+                    {dlDisplay.unit}
+                  </span>
+                </div>
+                <div className="text-[10.5px] text-neutral-400 dark:text-neutral-500 tabular-nums">
+                  {(speedMetrics.download / 8).toFixed(1)} MB/s
+                </div>
+              </div>
+
+              {/* 上传 */}
+              <div className="p-2.5 sm:p-3 rounded-2xl bg-slate-50/90 dark:bg-white/[0.04] border-[0.5px] border-neutral-200/80 dark:border-white/10 flex flex-col justify-between">
+                <div className="flex items-center justify-between gap-1.5">
+                  <div className="flex items-center gap-1.5 text-[11px] font-medium text-neutral-500 dark:text-neutral-400">
+                    <Upload className="w-3.5 h-3.5 text-indigo-600/75 dark:text-indigo-400/75 shrink-0" />
+                    <span>上传速率</span>
+                  </div>
+                  <span className="text-[10px] font-medium px-1.5 py-0.5 rounded bg-neutral-200/55 dark:bg-white/[0.06] text-neutral-500 dark:text-neutral-400 shrink-0">
+                    {uploadTag}
+                  </span>
+                </div>
+                <div className="text-xl sm:text-2xl font-semibold tabular-nums tracking-tight text-neutral-950 dark:text-neutral-50 my-1">
+                  {ulDisplay.val}{' '}
+                  <span className="text-xs font-normal text-neutral-500 dark:text-neutral-400">
+                    {ulDisplay.unit}
+                  </span>
+                </div>
+                <div className="text-[10.5px] text-neutral-400 dark:text-neutral-500 tabular-nums">
+                  {(speedMetrics.upload / 8).toFixed(1)} MB/s
+                </div>
+              </div>
+
+              {/* 延迟 */}
+              <div className="p-2.5 sm:p-3 rounded-2xl bg-slate-50/90 dark:bg-white/[0.04] border-[0.5px] border-neutral-200/80 dark:border-white/10 flex flex-col justify-between">
+                <div className="flex items-center justify-between gap-1.5">
+                  <div className="flex items-center gap-1.5 text-[11px] font-medium text-neutral-500 dark:text-neutral-400">
+                    <Activity className="w-3.5 h-3.5 text-sky-600/75 dark:text-sky-400/75 shrink-0" />
+                    <span>网络延迟</span>
+                  </div>
+                  <span className="text-[10px] font-medium px-1.5 py-0.5 rounded bg-neutral-200/55 dark:bg-white/[0.06] text-neutral-500 dark:text-neutral-400 shrink-0">
+                    {pingTag}
+                  </span>
+                </div>
+                <div className="text-xl sm:text-2xl font-semibold tabular-nums tracking-tight text-neutral-950 dark:text-neutral-50 my-1">
+                  {effectivePing > 0 ? effectivePing : '--'}{' '}
+                  <span className="text-xs font-normal text-neutral-500 dark:text-neutral-400">ms</span>
+                </div>
+                <div className="text-[10.5px] text-neutral-400 dark:text-neutral-500 tabular-nums">
+                  抖动 {speedMetrics.jitter} ms
+                </div>
+              </div>
+
+              {/* 地理节点 */}
+              <div className="p-2.5 sm:p-3 rounded-2xl bg-slate-50/90 dark:bg-white/[0.04] border-[0.5px] border-neutral-200/80 dark:border-white/10 flex flex-col justify-between">
+                <div className="flex items-center justify-between gap-1.5">
+                  <div className="flex items-center gap-1.5 text-[11px] font-medium text-neutral-500 dark:text-neutral-400">
+                    <MapPin className="w-3.5 h-3.5 text-amber-600/75 dark:text-amber-400/75 shrink-0" />
+                    <span>出口节点</span>
+                  </div>
+                  <span className="text-[10px] font-medium px-1.5 py-0.5 rounded bg-neutral-200/55 dark:bg-white/[0.06] text-neutral-500 dark:text-neutral-400 shrink-0 truncate max-w-[68px]">
+                    {netInfo.countryCode || 'IP定位'}
+                  </span>
+                </div>
+                <div className="text-base sm:text-lg font-semibold text-neutral-950 dark:text-neutral-50 my-1 truncate">
+                  {netInfo.city || netInfo.country || '--'}
+                </div>
+                <div className="text-[10.5px] text-neutral-400 dark:text-neutral-500 truncate">
+                  {netInfo.region || netInfo.asn || '--'}
+                </div>
+              </div>
+            </div>
+
+            {/* 4. 底部诊断卡片：公网 IP / DNS / WebRTC 出口 + 2×3【国内 vs 海外】按节点隔离单点重测矩阵 */}
+            <div className="p-3 rounded-2xl bg-slate-50/90 dark:bg-white/[0.04] border-[0.5px] border-neutral-200/80 dark:border-white/10 text-[11px] shrink-0">
+              {/* IP / ASN / DNS Row */}
+              <div className="flex items-center justify-between gap-2">
+                <div className="grid grid-cols-1 sm:grid-cols-3 gap-x-3 gap-y-1 flex-1 min-w-0">
+                  <div className="flex items-center gap-1.5 truncate">
+                    <span className="text-neutral-400 dark:text-neutral-500 shrink-0">双出口 IP:</span>
+                    <span className="font-mono tabular-nums font-medium text-neutral-800 dark:text-neutral-200 truncate">
+                      {netInfo.domesticIp && netInfo.globalIp && netInfo.domesticIp !== netInfo.globalIp
+                        ? `${netInfo.domesticIp} / ${netInfo.globalIp}`
+                        : netInfo.ip}
+                    </span>
+                  </div>
+                  <div className="flex items-center gap-1.5 truncate">
+                    <span className="text-neutral-400 dark:text-neutral-500 shrink-0">运营商:</span>
+                    <span className="font-medium text-neutral-800 dark:text-neutral-200 truncate">
+                      {netInfo.asn}
+                    </span>
+                  </div>
+                  <div className="flex items-center gap-1.5 truncate">
+                    <span className="text-neutral-400 dark:text-neutral-500 shrink-0">DNS 出口:</span>
+                    <span className="text-neutral-800 dark:text-neutral-200 truncate">
+                      {netInfo.dnsExit}
+                    </span>
+                  </div>
+                </div>
+
+                <span
+                  className={`px-2 py-0.5 rounded-full text-[10px] font-medium shrink-0 whitespace-nowrap ${
+                    netInfo.routeDiagnosis === '智能分流'
+                      ? 'bg-emerald-500/12 text-emerald-600 dark:text-emerald-400'
+                      : netInfo.routeDiagnosis === '全局代理'
+                      ? 'bg-sky-500/12 text-sky-600 dark:text-sky-400'
+                      : 'bg-neutral-200/70 dark:bg-white/[0.08] text-neutral-600 dark:text-neutral-300'
+                  }`}
+                >
+                  {netInfo.routeDiagnosis || '直连网络'}
+                </span>
+              </div>
+
+              {/* WebRTC (STUN) 出口探测行 */}
+              <div className="flex items-center justify-between gap-2 pt-2 mt-2 border-t-[0.5px] border-neutral-200/75 dark:border-white/10">
+                <div className="flex items-center gap-1.5 min-w-0 flex-1">
+                  <span className="text-neutral-400 dark:text-neutral-500 shrink-0 whitespace-nowrap">
+                    WebRTC 出口:
+                  </span>
+                  <span
+                    className="font-mono tabular-nums font-medium text-neutral-800 dark:text-neutral-200 min-w-0 truncate"
+                    title={webrtcIps.map((i) => i.display).join(', ')}
+                  >
+                    {webrtcDiagnosis.displayText}
+                    {webrtcDiagnosis.extraCount > 0 ? ` +${webrtcDiagnosis.extraCount}` : ''}
+                  </span>
+                </div>
+                <span
+                  className={`px-2 py-0.5 rounded-full text-[10px] font-medium shrink-0 whitespace-nowrap ${
+                    webrtcDiagnosis.badgeVariant === 'amber'
+                      ? 'bg-amber-500/12 text-amber-600 dark:text-amber-400'
+                      : webrtcDiagnosis.badgeVariant === 'emerald'
+                      ? 'bg-emerald-500/15 text-emerald-700 dark:text-emerald-300'
+                      : webrtcDiagnosis.badgeVariant === 'green'
+                      ? 'bg-emerald-500/12 text-emerald-600 dark:text-emerald-400'
+                      : 'bg-neutral-200/70 dark:bg-white/[0.08] text-neutral-600 dark:text-neutral-300'
+                  }`}
+                >
+                  {webrtcDiagnosis.badgeLabel}
+                </span>
+              </div>
+
+              {/* 2×3【国内 vs 海外】按节点隔离单点重测矩阵 */}
+              <div className="pt-2 mt-2 border-t-[0.5px] border-neutral-200/75 dark:border-white/10">
+                <div className="grid grid-cols-2 gap-1.5 mb-1.5 text-[10px] font-medium text-neutral-500 dark:text-neutral-400">
+                  <div className="px-0.5 truncate">国内直连</div>
+                  <div className="px-0.5 truncate">海外节点 · 点击单测</div>
+                </div>
+                <div className="grid grid-cols-2 gap-1.5">
+                  {SPEED_MATRIX_NODES.map((node) => {
+                    const state = nodeStates[node.id];
+                    const tone = getLatencyToneClass(state.latencyMs, state.status);
+                    return (
+                      <button
+                        key={node.id}
+                        type="button"
+                        onClick={() => {
+                          void probeNodeIsolated(node.id);
+                        }}
+                        className="bg-slate-100/80 dark:bg-white/[0.06] hover:bg-slate-200/70 dark:hover:bg-white/[0.1] rounded-lg px-2.5 py-1.5 active:scale-[0.98] transition-transform flex items-center justify-between gap-1.5 cursor-pointer text-left min-w-0"
+                        title={`点击重测 ${node.label}`}
+                      >
+                        <div className="flex items-center gap-1.5 min-w-0">
+                          <NodeBrandIcon nodeId={node.id} />
+                          <span className="text-[11px] font-medium text-neutral-800 dark:text-neutral-200 truncate">
+                            {node.label}
+                          </span>
+                        </div>
+                        <div className="flex items-center gap-1.5 shrink-0 tabular-nums">
+                          {state.status === 'probing' ? (
+                            <Loader2 className="w-3 h-3 animate-spin text-sky-500" />
+                          ) : (
+                            <>
+                              <span
+                                className={`w-[5px] h-[5px] rounded-full shrink-0 ${tone.dotClass}`}
+                              />
+                              <span className={`text-[11px] font-medium ${tone.textClass}`}>
+                                {tone.displayText}
+                              </span>
+                            </>
+                          )}
+                        </div>
+                      </button>
+                    );
+                  })}
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  );
+};
