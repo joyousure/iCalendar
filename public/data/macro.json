@@ -1,7 +1,72 @@
 {
   "ok": true,
-  "syncedAt": 0,
-  "sourcesUsed": [],
+  "syncedAt": 1796743662645,
+  "sourcesUsed": [
+    "Federal Reserve",
+    "CNBC Economy",
+    "Google Business"
+  ],
   "series": {},
-  "headlines": []
+  "headlines": [
+    {
+      "media": "Federal Reserve",
+      "title": "Federal Reserve Board announces approval of application by First Bancorp",
+      "pubDate": "2026-12-08"
+    },
+    {
+      "media": "Federal Reserve",
+      "title": "Federal Reserve Board finalizes rule that will allow U.S. banks and credit unions to use intermediaries to transfer funds through the FedNow® Service, the Federal Reserve’s instant payments infrastructure",
+      "pubDate": "2026-12-08"
+    },
+    {
+      "media": "Federal Reserve",
+      "title": "Agencies announce dollar thresholds for applicability of truth in lending and consumer leasing rules for consumer credit and lease transactions",
+      "pubDate": "2026-12-08"
+    },
+    {
+      "media": "Federal Reserve",
+      "title": "Agencies announce dollar thresholds for smaller loan exemption from appraisal requirements for higher-priced mortgage loans",
+      "pubDate": "2026-12-08"
+    },
+    {
+      "media": "CNBC Economy",
+      "title": "Fed survey: After a December hike, inflation worries point to another one by spring",
+      "pubDate": "2026-12-08"
+    },
+    {
+      "media": "CNBC Economy",
+      "title": "Peterson: Why this could be the last boring Fed meeting",
+      "pubDate": "2026-12-08"
+    },
+    {
+      "media": "CNBC Economy",
+      "title": "China’s $3 trillion succession-planning test for Beijing’s ‘common prosperity’",
+      "pubDate": "2026-12-07"
+    },
+    {
+      "media": "CNBC Economy",
+      "title": "AI is changing the labor market — even if it’s not killing jobs",
+      "pubDate": "2026-12-06"
+    },
+    {
+      "media": "Google Business",
+      "title": "Tesla-SpaceX Merger: Dan Ives Says $430 To $450 Per Share Offer Could Bring Both Sides Back To The Table - Yahoo Finance",
+      "pubDate": "2026-12-08"
+    },
+    {
+      "media": "Google Business",
+      "title": "401(k) alternative asset rule issued by Labor Department to ease litigation risk for employers - CNBC",
+      "pubDate": "2026-12-08"
+    },
+    {
+      "media": "Google Business",
+      "title": "Amazon signs content creator Kai Cenat to multiyear deal spanning Twitch and Prime Video - CNBC",
+      "pubDate": "2026-12-08"
+    },
+    {
+      "media": "Google Business",
+      "title": "US tech stocks rise as Nvidia steadies after sell-off - Financial Times",
+      "pubDate": "2026-12-08"
+    }
+  ]
 }
