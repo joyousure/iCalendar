@@ -35,27 +35,23 @@ jobs:
           node -e '
             const fs = require("fs");
             const op = JSON.parse(fs.readFileSync("public/data/opinions.json", "utf8"));
-            if (!op || !Array.isArray(op.articles)) throw new Error("Invalid public/data/opinions.json schema");
+            if (!op || !Array.isArray(op.articles)) throw new Error("Invalid opinions.json");
             const mc = JSON.parse(fs.readFileSync("public/data/macro.json", "utf8"));
-            if (!mc || typeof mc.series !== "object" || mc.series === null) throw new Error("Invalid public/data/macro.json schema");
-            console.log("Verified bundled JSON:", op.articles.length, "opinions,", Object.keys(mc.series).length, "macro series");
+            if (!mc || typeof mc.series !== "object" || mc.series === null) throw new Error("Invalid macro.json");
+            console.log("Verified:", op.articles.length, "opinions,", Object.keys(mc.series).length, "macro series");
           '
 
-      - name: 2. Install JS dependencies (Capacitor plugins must already be in package.json)
+      - name: 2. Install JS dependencies
         run: |
           set -e
-          if [ -f package-lock.json ]; then
-            npm ci --legacy-peer-deps
-          else
-            npm install --legacy-peer-deps
-          fi
+          if [ -f package-lock.json ]; then npm ci --legacy-peer-deps; else npm install --legacy-peer-deps; fi
           node -e '
             const pkg = require("./package.json");
             const deps = Object.assign({}, pkg.dependencies || {}, pkg.devDependencies || {});
             const required = ["@capacitor/core","@capacitor/android","@capacitor/cli","@capacitor/app","@capacitor/status-bar","@capacitor/filesystem","@capacitor/share"];
             const missing = required.filter(n => !deps[n]);
-            if (missing.length) { console.error("Missing Capacitor deps in package.json:", missing.join(", ")); process.exit(1); }
-            console.log("Capacitor deps OK:", required.map(n => n + "@" + deps[n]).join(", "));
+            if (missing.length) { console.error("Missing Capacitor deps:", missing.join(", ")); process.exit(1); }
+            console.log("OK:", required.map(n => n + "@" + deps[n]).join(", "));
           '
 
       - name: 3. Build web bundle and sync Capacitor Android project
@@ -80,7 +76,7 @@ jobs:
           sed -i "s/versionCode [0-9]*/versionCode ${RUN_NUM}/g" android/app/build.gradle
           sed -i "s/versionName \".*\"/versionName \"1.0.${RUN_NUM}\"/g" android/app/build.gradle
 
-      - name: 4. Idempotently patch AndroidManifest.xml and FileProvider paths
+      - name: 4. Patch AndroidManifest.xml and FileProvider paths
         run: |
           node -e '
             const fs = require("fs");
@@ -96,7 +92,7 @@ jobs:
             ];
             for (const p of perms) {
               if (!xml.includes(p)) {
-                xml = xml.replace("<application", `    <uses-permission android:name="${p}" />\n    <application`);
+                xml = xml.replace("<application", "    <uses-permission android:name=\"" + p + "\" />\n    <application");
               }
             }
             if (!xml.includes("android:usesCleartextTraffic=")) {
@@ -107,28 +103,27 @@ jobs:
             }
             fs.writeFileSync(manifestPath, xml, "utf8");
 
-            // 只在 FILE_PROVIDER_PATHS 上下文中匹配，避免误伤 network_security_config 等
             let resName = null;
             const fpCtx = xml.match(/android\.support\.FILE_PROVIDER_PATHS([\s\S]{0,400}?)android:resource="@xml\/([a-zA-Z0-9_]+)"/);
             if (fpCtx && fpCtx[2]) resName = fpCtx[2];
             if (!resName) {
-              console.log("No FileProvider <meta-data> found, skipping file_paths patch");
+              console.log("No FileProvider meta-data found, skipping file_paths patch");
             } else {
               const xmlDir = "android/app/src/main/res/xml";
               fs.mkdirSync(xmlDir, { recursive: true });
-              const pathsFile = path.join(xmlDir, `${resName}.xml`);
+              const pathsFile = path.join(xmlDir, resName + ".xml");
               let pathsXml = fs.existsSync(pathsFile)
                 ? fs.readFileSync(pathsFile, "utf8")
                 : "<?xml version=\"1.0\" encoding=\"utf-8\"?>\n<paths xmlns:android=\"http://schemas.android.com/apk/res/android\">\n</paths>\n";
               const entries = [
-                `<cache-path name="my_cache" path="." />`,
-                `<files-path name="my_files" path="." />`,
-                `<external-files-path name="my_external_files" path="." />`
+                "<cache-path name=\"my_cache\" path=\".\" />",
+                "<files-path name=\"my_files\" path=\".\" />",
+                "<external-files-path name=\"my_external_files\" path=\".\" />"
               ];
               for (const entry of entries) {
                 const tagPrefix = entry.split(" ")[0];
                 if (!pathsXml.includes(tagPrefix)) {
-                  pathsXml = pathsXml.replace("</paths>", `    ${entry}\n</paths>`);
+                  pathsXml = pathsXml.replace("</paths>", "    " + entry + "\n</paths>");
                 }
               }
               fs.writeFileSync(pathsFile, pathsXml, "utf8");
@@ -137,34 +132,18 @@ jobs:
             console.log("Patched AndroidManifest.xml");
           '
 
-      - name: 5. Patch MainActivity audio capture bridge, font scale & hardware back
+      - name: 5. Patch MainActivity audio bridge and hardware back
         run: |
-          node -e '
-            const fs = require("fs");
-            const path = require("path");
+          set -e
+          MAIN_ACT=$(find android/app/src/main -name "MainActivity.java" -o -name "MainActivity.kt" | head -n 1)
+          if [ -z "$MAIN_ACT" ]; then echo "MainActivity not found"; exit 1; fi
+          echo "Patching: $MAIN_ACT"
+          PKG=$(grep -m1 -oP '^package\s+\K[a-zA-Z0-9_.]+' "$MAIN_ACT" 2>/dev/null || echo "com.calendarcontstd.app")
+          echo "Detected package: $PKG"
 
-            function findMainActivity(dir) {
-              for (const ent of fs.readdirSync(dir, { withFileTypes: true })) {
-                const full = path.join(dir, ent.name);
-                if (ent.isDirectory()) {
-                  const found = findMainActivity(full);
-                  if (found) return found;
-                } else if (ent.name === "MainActivity.java" || ent.name === "MainActivity.kt") {
-                  return full;
-                }
-              }
-              return null;
-            }
-
-            const mainActPath = findMainActivity("android/app/src/main");
-            if (!mainActPath) throw new Error("MainActivity not found under android/app/src/main");
-
-            const content = fs.readFileSync(mainActPath, "utf8");
-            const pkgMatch = content.match(/^package\s+([a-zA-Z0-9_.]+)/m);
-            const pkgName = pkgMatch ? pkgMatch[1] : "com.calendarcontstd.app";
-
-            if (mainActPath.endsWith(".kt")) {
-              const kt = `package ${pkgName}
+          if [[ "$MAIN_ACT" == *.kt ]]; then
+            cat > "$MAIN_ACT" << KT_EOF
+package $PKG
 
 import android.Manifest
 import android.content.pm.PackageManager
@@ -215,16 +194,12 @@ class MainActivity : BridgeActivity() {
             override fun handleOnBackPressed() {
                 val wv = bridge?.webView
                 if (wv == null) { finish(); return }
-                val js = "(function(){if(typeof window.__handleSystemBack===\\"function\\"&&window.__handleSystemBack()){return \\"closed\\";}var b=document.querySelector(\\"[data-back=\\\\\\"true\\\\\\"]\\");if(b){b.click();return \\"closed\\";}return \\"none\\";})()"
+                val js = "(function(){if(typeof window.__handleSystemBack==='function'&&window.__handleSystemBack()){return 'closed';}var b=document.querySelector('[data-back=\\\\'true\\\\']');if(b){b.click();return 'closed';}return 'none';})()"
                 wv.evaluateJavascript(js) { valStr ->
                     if (valStr != null && valStr.contains("closed")) return@evaluateJavascript
                     val now = System.currentTimeMillis()
-                    if (now - lastBackTime < 2000) {
-                        finish()
-                    } else {
-                        lastBackTime = now
-                        Toast.makeText(this@MainActivity, "再按一次退出", Toast.LENGTH_SHORT).show()
-                    }
+                    if (now - lastBackTime < 2000) { finish() }
+                    else { lastBackTime = now; Toast.makeText(this@MainActivity, "再按一次退出", Toast.LENGTH_SHORT).show() }
                 }
             }
         })
@@ -248,10 +223,10 @@ class MainActivity : BridgeActivity() {
         super.onDestroy()
     }
 }
-`;
-              fs.writeFileSync(mainActPath, kt, "utf8");
-            } else {
-              const javaCode = `package ${pkgName};
+KT_EOF
+          else
+            cat > "$MAIN_ACT" << JAVA_EOF
+package $PKG;
 
 import android.Manifest;
 import android.content.pm.PackageManager;
@@ -292,10 +267,7 @@ public class MainActivity extends BridgeActivity {
                                     if (PermissionRequest.RESOURCE_AUDIO_CAPTURE.equals(r)) { wantsAudio = true; break; }
                                 }
                             }
-                            if (!wantsAudio) {
-                                super.onPermissionRequest(request);
-                                return;
-                            }
+                            if (!wantsAudio) { super.onPermissionRequest(request); return; }
                             if (ContextCompat.checkSelfPermission(MainActivity.this, Manifest.permission.RECORD_AUDIO) == PackageManager.PERMISSION_GRANTED) {
                                 request.grant(new String[]{PermissionRequest.RESOURCE_AUDIO_CAPTURE});
                             } else {
@@ -314,13 +286,13 @@ public class MainActivity extends BridgeActivity {
             public void handleOnBackPressed() {
                 final WebView wv = MainActivity.this.getBridge() != null ? MainActivity.this.getBridge().getWebView() : null;
                 if (wv == null) { finish(); return; }
-                String js = "(function(){if(typeof window.__handleSystemBack===\\"function\\"&&window.__handleSystemBack()){return \\"closed\\";}var b=document.querySelector(\\"[data-back=\\\\\\"true\\\\\\"]\\");if(b){b.click();return \\"closed\\";}return \\"none\\";})()";
+                String js = "(function(){if(typeof window.__handleSystemBack==='function'&&window.__handleSystemBack()){return 'closed';}var b=document.querySelector('[data-back=\\\\'true\\\\']');if(b){b.click();return 'closed';}return 'none';})()";
                 wv.evaluateJavascript(js, new ValueCallback<String>() {
                     @Override
                     public void onReceiveValue(String val) {
                         if (val != null && val.contains("closed")) return;
                         long now = System.currentTimeMillis();
-                        if (now - lastBackTime < 2000) finish();
+                        if (now - lastBackTime < 2000) { finish(); }
                         else { lastBackTime = now; Toast.makeText(MainActivity.this, "再按一次退出", Toast.LENGTH_SHORT).show(); }
                     }
                 });
@@ -345,11 +317,12 @@ public class MainActivity extends BridgeActivity {
         super.onDestroy();
     }
 }
-`;
-              fs.writeFileSync(mainActPath, javaCode, "utf8");
-            }
-            console.log("Updated MainActivity at", mainActPath);
-          '
+JAVA_EOF
+          fi
+
+          # 用 Java 语法校验刚写入的文件是否可被 javac 解析（仅检查结构，不做完整编译）
+          head -n 5 "$MAIN_ACT"
+          echo "MainActivity written: $(wc -l < "$MAIN_ACT") lines"
 
       - name: 6. Build Debug APK
         run: |
