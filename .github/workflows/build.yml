@@ -5,28 +5,28 @@ on:
     branches: [ main, master ]
   workflow_dispatch:
 
-env:
-  FORCE_JAVASCRIPT_ACTIONS_TO_NODE24: true
-
 jobs:
   build-apk:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v5
+
       - uses: actions/setup-node@v5
         with:
           node-version: '22'
           cache: 'npm'
+
       - uses: actions/setup-java@v5
         with:
           distribution: 'temurin'
           java-version: '17'
+
       - uses: actions/cache@v5
         with:
           path: |
             ~/.gradle/caches
             ~/.gradle/wrapper
-          key: ${{ runner.os }}-gradle-${{ hashFiles('**/package-lock.json') }}
+          key: ${{ runner.os }}-gradle-${{ hashFiles('**/*.gradle*', '**/gradle-wrapper.properties') }}
           restore-keys: |
             ${{ runner.os }}-gradle-
 
@@ -41,27 +41,22 @@ jobs:
             console.log("Verified bundled JSON:", op.articles.length, "opinions,", Object.keys(mc.series).length, "macro series");
           '
 
-      - name: 2. Install JS dependencies and matching Capacitor plugins
+      - name: 2. Install JS dependencies (Capacitor plugins must already be in package.json)
         run: |
           set -e
-          yes | "${ANDROID_HOME}/cmdline-tools/latest/bin/sdkmanager" --licenses > /dev/null 2>&1 || true
-          npm ci --legacy-peer-deps || npm install --legacy-peer-deps
-          CAP_VER=$(node -e '
+          if [ -f package-lock.json ]; then
+            npm ci --legacy-peer-deps
+          else
+            npm install --legacy-peer-deps
+          fi
+          node -e '
             const pkg = require("./package.json");
-            const raw = (pkg.dependencies && pkg.dependencies["@capacitor/core"]) || (pkg.devDependencies && pkg.devDependencies["@capacitor/core"]) || "^6.2.0";
-            const m = String(raw).match(/(\d+)/);
-            process.stdout.write(m ? ("^" + m[1] + ".0.0") : "^6.2.0");
-          ')
-          echo "Using Capacitor version spec: $CAP_VER"
-          npm install --no-save \
-            "@capacitor/core@${CAP_VER}" \
-            "@capacitor/android@${CAP_VER}" \
-            "@capacitor/cli@${CAP_VER}" \
-            "@capacitor/app@${CAP_VER}" \
-            "@capacitor/status-bar@${CAP_VER}" \
-            "@capacitor/filesystem@${CAP_VER}" \
-            "@capacitor/share@${CAP_VER}" \
-            --legacy-peer-deps
+            const deps = Object.assign({}, pkg.dependencies || {}, pkg.devDependencies || {});
+            const required = ["@capacitor/core","@capacitor/android","@capacitor/cli","@capacitor/app","@capacitor/status-bar","@capacitor/filesystem","@capacitor/share"];
+            const missing = required.filter(n => !deps[n]);
+            if (missing.length) { console.error("Missing Capacitor deps in package.json:", missing.join(", ")); process.exit(1); }
+            console.log("Capacitor deps OK:", required.map(n => n + "@" + deps[n]).join(", "));
+          '
 
       - name: 3. Build web bundle and sync Capacitor Android project
         run: |
@@ -70,18 +65,20 @@ jobs:
           npm run build || npx vite build
           WEB_DIR="dist"
           [ -d "build" ] && WEB_DIR="build"
+          [ -d "out" ] && WEB_DIR="out"
           printf '{"appId":"com.calendarcontstd.app","appName":"Calendar","webDir":"%s","server":{"cleartext":true,"androidScheme":"https"},"plugins":{"CapacitorHttp":{"enabled":true}}}\n' "$WEB_DIR" > capacitor.config.json
-
-          if [ ! -d "android" ]; then
-            npx cap add android
-          fi
+          if [ ! -d "android" ]; then npx cap add android; fi
           npx cap sync android
-          sed -i 's/<string name="app_name">.*<\/string>/<string name="app_name">Calendar<\/string>/g' android/app/src/main/res/values/strings.xml
 
-          BUILD_DATE=$(date +%Y%m%d)
+          STRINGS="android/app/src/main/res/values/strings.xml"
+          if [ -f "$STRINGS" ]; then
+            sed -i 's/<string name="app_name">.*<\/string>/<string name="app_name">Calendar<\/string>/g' "$STRINGS"
+            sed -i 's/<string name="title_activity_main">.*<\/string>/<string name="title_activity_main">Calendar<\/string>/g' "$STRINGS"
+          fi
+
           RUN_NUM="${{ github.run_number }}"
           sed -i "s/versionCode [0-9]*/versionCode ${RUN_NUM}/g" android/app/build.gradle
-          sed -i "s/versionName \".*\"/versionName \"1.0.${BUILD_DATE}\"/g" android/app/build.gradle
+          sed -i "s/versionName \".*\"/versionName \"1.0.${RUN_NUM}\"/g" android/app/build.gradle
 
       - name: 4. Idempotently patch AndroidManifest.xml and FileProvider paths
         run: |
@@ -110,32 +107,34 @@ jobs:
             }
             fs.writeFileSync(manifestPath, xml, "utf8");
 
-            // Locate FileProvider resource target (e.g. @xml/file_paths)
-            let resName = "file_paths";
-            const fpMatch = xml.match(/android\.support\.FILE_PROVIDER_PATHS[\s\S]*?android:resource="@xml\/([a-zA-Z0-9_]+)"/)
-              || xml.match(/android:resource="@xml\/([a-zA-Z0-9_]+)"/);
-            if (fpMatch && fpMatch[1]) resName = fpMatch[1];
-
-            const xmlDir = "android/app/src/main/res/xml";
-            fs.mkdirSync(xmlDir, { recursive: true });
-            const pathsFile = path.join(xmlDir, `${resName}.xml`);
-            let pathsXml = fs.existsSync(pathsFile)
-              ? fs.readFileSync(pathsFile, "utf8")
-              : "<?xml version=\"1.0\" encoding=\"utf-8\"?>\n<paths xmlns:android=\"http://schemas.android.com/apk/res/android\">\n</paths>\n";
-
-            const entries = [
-              `<cache-path name="my_cache" path="." />`,
-              `<files-path name="my_files" path="." />`,
-              `<external-files-path name="my_external_files" path="." />`
-            ];
-            for (const entry of entries) {
-              const tagPrefix = entry.split(" ")[0];
-              if (!pathsXml.includes(tagPrefix)) {
-                pathsXml = pathsXml.replace("</paths>", `    ${entry}\n</paths>`);
+            // 只在 FILE_PROVIDER_PATHS 上下文中匹配，避免误伤 network_security_config 等
+            let resName = null;
+            const fpCtx = xml.match(/android\.support\.FILE_PROVIDER_PATHS([\s\S]{0,400}?)android:resource="@xml\/([a-zA-Z0-9_]+)"/);
+            if (fpCtx && fpCtx[2]) resName = fpCtx[2];
+            if (!resName) {
+              console.log("No FileProvider <meta-data> found, skipping file_paths patch");
+            } else {
+              const xmlDir = "android/app/src/main/res/xml";
+              fs.mkdirSync(xmlDir, { recursive: true });
+              const pathsFile = path.join(xmlDir, `${resName}.xml`);
+              let pathsXml = fs.existsSync(pathsFile)
+                ? fs.readFileSync(pathsFile, "utf8")
+                : "<?xml version=\"1.0\" encoding=\"utf-8\"?>\n<paths xmlns:android=\"http://schemas.android.com/apk/res/android\">\n</paths>\n";
+              const entries = [
+                `<cache-path name="my_cache" path="." />`,
+                `<files-path name="my_files" path="." />`,
+                `<external-files-path name="my_external_files" path="." />`
+              ];
+              for (const entry of entries) {
+                const tagPrefix = entry.split(" ")[0];
+                if (!pathsXml.includes(tagPrefix)) {
+                  pathsXml = pathsXml.replace("</paths>", `    ${entry}\n</paths>`);
+                }
               }
+              fs.writeFileSync(pathsFile, pathsXml, "utf8");
+              console.log("Patched", pathsFile);
             }
-            fs.writeFileSync(pathsFile, pathsXml, "utf8");
-            console.log("Patched AndroidManifest.xml and", pathsFile);
+            console.log("Patched AndroidManifest.xml");
           '
 
       - name: 5. Patch MainActivity audio capture bridge, font scale & hardware back
@@ -215,11 +214,8 @@ class MainActivity : BridgeActivity() {
         onBackPressedDispatcher.addCallback(this, object : OnBackPressedCallback(true) {
             override fun handleOnBackPressed() {
                 val wv = bridge?.webView
-                if (wv == null) {
-                    finish()
-                    return
-                }
-                val js = "(function(){if(typeof window.__handleSystemBack===\"function\"&&window.__handleSystemBack()){return \"closed\";}var b=document.querySelector(\"[data-back=\\\"true\\\"]\");if(b){b.click();return \"closed\";}return \"none\";})()"
+                if (wv == null) { finish(); return }
+                val js = "(function(){if(typeof window.__handleSystemBack===\\"function\\"&&window.__handleSystemBack()){return \\"closed\\";}var b=document.querySelector(\\"[data-back=\\\\\\"true\\\\\\"]\\");if(b){b.click();return \\"closed\\";}return \\"none\\";})()"
                 wv.evaluateJavascript(js) { valStr ->
                     if (valStr != null && valStr.contains("closed")) return@evaluateJavascript
                     val now = System.currentTimeMillis()
@@ -241,11 +237,7 @@ class MainActivity : BridgeActivity() {
             pendingPermissionRequest = null
             if (req != null) {
                 val granted = grantResults.isNotEmpty() && grantResults[0] == PackageManager.PERMISSION_GRANTED
-                if (granted) {
-                    req.grant(arrayOf(PermissionRequest.RESOURCE_AUDIO_CAPTURE))
-                } else {
-                    req.deny()
-                }
+                if (granted) req.grant(arrayOf(PermissionRequest.RESOURCE_AUDIO_CAPTURE)) else req.deny()
             }
         }
     }
@@ -297,31 +289,22 @@ public class MainActivity extends BridgeActivity {
                             boolean wantsAudio = false;
                             if (resources != null) {
                                 for (String r : resources) {
-                                    if (PermissionRequest.RESOURCE_AUDIO_CAPTURE.equals(r)) {
-                                        wantsAudio = true;
-                                        break;
-                                    }
+                                    if (PermissionRequest.RESOURCE_AUDIO_CAPTURE.equals(r)) { wantsAudio = true; break; }
                                 }
                             }
                             if (!wantsAudio) {
-                                superOnPermissionRequest(request);
+                                super.onPermissionRequest(request);
                                 return;
                             }
                             if (ContextCompat.checkSelfPermission(MainActivity.this, Manifest.permission.RECORD_AUDIO) == PackageManager.PERMISSION_GRANTED) {
                                 request.grant(new String[]{PermissionRequest.RESOURCE_AUDIO_CAPTURE});
                             } else {
-                                if (pendingPermissionRequest != null) {
-                                    pendingPermissionRequest.deny();
-                                }
+                                if (pendingPermissionRequest != null) pendingPermissionRequest.deny();
                                 pendingPermissionRequest = request;
                                 ActivityCompat.requestPermissions(MainActivity.this, new String[]{Manifest.permission.RECORD_AUDIO}, REQ_AUDIO_CODE);
                             }
                         }
                     });
-                }
-
-                private void superOnPermissionRequest(PermissionRequest request) {
-                    super.onPermissionRequest(request);
                 }
             });
         }
@@ -330,22 +313,15 @@ public class MainActivity extends BridgeActivity {
             @Override
             public void handleOnBackPressed() {
                 final WebView wv = MainActivity.this.getBridge() != null ? MainActivity.this.getBridge().getWebView() : null;
-                if (wv == null) {
-                    finish();
-                    return;
-                }
+                if (wv == null) { finish(); return; }
                 String js = "(function(){if(typeof window.__handleSystemBack===\\"function\\"&&window.__handleSystemBack()){return \\"closed\\";}var b=document.querySelector(\\"[data-back=\\\\\\"true\\\\\\"]\\");if(b){b.click();return \\"closed\\";}return \\"none\\";})()";
                 wv.evaluateJavascript(js, new ValueCallback<String>() {
                     @Override
                     public void onReceiveValue(String val) {
                         if (val != null && val.contains("closed")) return;
                         long now = System.currentTimeMillis();
-                        if (now - lastBackTime < 2000) {
-                            finish();
-                        } else {
-                            lastBackTime = now;
-                            Toast.makeText(MainActivity.this, "再按一次退出", Toast.LENGTH_SHORT).show();
-                        }
+                        if (now - lastBackTime < 2000) finish();
+                        else { lastBackTime = now; Toast.makeText(MainActivity.this, "再按一次退出", Toast.LENGTH_SHORT).show(); }
                     }
                 });
             }
@@ -359,20 +335,13 @@ public class MainActivity extends BridgeActivity {
             PermissionRequest req = pendingPermissionRequest;
             pendingPermissionRequest = null;
             boolean granted = grantResults.length > 0 && grantResults[0] == PackageManager.PERMISSION_GRANTED;
-            if (granted) {
-                req.grant(new String[]{PermissionRequest.RESOURCE_AUDIO_CAPTURE});
-            } else {
-                req.deny();
-            }
+            if (granted) req.grant(new String[]{PermissionRequest.RESOURCE_AUDIO_CAPTURE}); else req.deny();
         }
     }
 
     @Override
     public void onDestroy() {
-        if (pendingPermissionRequest != null) {
-            pendingPermissionRequest.deny();
-            pendingPermissionRequest = null;
-        }
+        if (pendingPermissionRequest != null) { pendingPermissionRequest.deny(); pendingPermissionRequest = null; }
         super.onDestroy();
     }
 }
@@ -382,18 +351,17 @@ public class MainActivity extends BridgeActivity {
             console.log("Updated MainActivity at", mainActPath);
           '
 
-      - name: Build Debug APK
+      - name: 6. Build Debug APK
         run: |
           set -e
-          BUILD_DATE=$(date +%Y%m%d)
           RUN_NUM="${{ github.run_number }}"
           cd android
           chmod +x gradlew
           ./gradlew assembleDebug --no-daemon
-          cp app/build/outputs/apk/debug/app-debug.apk "app/build/outputs/apk/debug/Calendar-${BUILD_DATE}-b${RUN_NUM}.apk"
-          ls -lh "app/build/outputs/apk/debug/Calendar-${BUILD_DATE}-b${RUN_NUM}.apk"
+          cp app/build/outputs/apk/debug/app-debug.apk "app/build/outputs/apk/debug/Calendar-b${RUN_NUM}.apk"
+          ls -lh "app/build/outputs/apk/debug/Calendar-b${RUN_NUM}.apk"
 
-      - uses: actions/upload-artifact@v5
+      - uses: actions/upload-artifact@v7
         with:
           name: Calendar-APK
           path: android/app/build/outputs/apk/debug/Calendar-*.apk
