@@ -1,6 +1,6 @@
 {
   "ok": true,
-  "syncedAt": 1796801283769,
+  "syncedAt": 1796822078119,
   "sourcesUsed": [
     "Federal Reserve",
     "CNBC Economy",
@@ -30,6 +30,11 @@
     },
     {
       "media": "CNBC Economy",
+      "title": "Liesman: Fed&apos;s Warsh is set to defy Trump on rates…again",
+      "pubDate": "2026-12-09"
+    },
+    {
+      "media": "CNBC Economy",
       "title": "Trump demands lowest rates ‘of any Country’ ahead of Fed policy verdict",
       "pubDate": "2026-12-09"
     },
@@ -44,29 +49,24 @@
       "pubDate": "2026-12-08"
     },
     {
-      "media": "CNBC Economy",
-      "title": "Peterson: Why this could be the last boring Fed meeting",
-      "pubDate": "2026-12-08"
-    },
-    {
       "media": "Google Business",
-      "title": "Trump aide Natalie Harp emailed Fed officials to demand rate cut - Financial Times",
+      "title": "Stock Market Today: Tech Stocks Under Pressure Again Ahead of Fed Decision — Live Updates - WSJ",
       "pubDate": "2026-12-09"
     },
     {
       "media": "Google Business",
-      "title": "Stock futures slip as traders await Fed interest rate decision: Live updates - CNBC",
+      "title": "WINNER! One lucky ticket hits Mega Millions jackpot worth $781 million: See where the winning ticket was sold and check the lucky numbers - WKYC",
       "pubDate": "2026-12-09"
     },
     {
       "media": "Google Business",
-      "title": "US alleges Chinese CEO worked with Megaspeed to divert Nvidia technology to China - Reuters",
+      "title": "Trump reportedly emails Federal Reserve governors directly to press for lower interest rates - AP News",
       "pubDate": "2026-12-09"
     },
     {
       "media": "Google Business",
-      "title": "Why Tesla Stock Could Drop to $300 Now That a SpaceX Deal Is Dead - Barron's",
-      "pubDate": "2026-12-08"
+      "title": "Vietnam unveils plan for 86-story Trump Tower in Hanoi as it negotiates deal to reduce trade tariffs - CBS News",
+      "pubDate": "2026-12-09"
     }
   ]
 }
