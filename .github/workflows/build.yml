@@ -81,12 +81,17 @@ jobs:
           [ -f public/data/opinions.json ] || echo '[]' > public/data/opinions.json
           [ -f public/data/macro.json ] || echo '{}' > public/data/macro.json
 
+      - name: Clean legacy template files before arch gate
+        run: |
+          rm -rf app gradle build.gradle.kts settings.gradle.kts gradle.properties bun.lock
+          rm -rf services/opinions_flutter_client
+          rm -rf src/data/cn-math-taxonomy src/data/lifeGuideBook.json src/data/lifeGuideDocs.json
+
       - name: Build web assets
         run: npm run build
 
       - name: Sync Capacitor Android project
         run: |
-          rm -rf app gradle build.gradle.kts settings.gradle.kts gradle.properties
           rm -rf android
           npx cap add android
           npx cap sync android
