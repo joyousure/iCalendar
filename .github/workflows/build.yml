@@ -2,12 +2,8 @@ name: Build Android APK
 
 on:
   push:
-    branches:
-      - main
-      - master
-    paths-ignore:
-      - 'public/data/**'
-      - '**.md'
+    branches: [main, master]
+    paths-ignore: ['public/data/**', '**.md']
   workflow_dispatch:
 
 permissions:
@@ -23,112 +19,62 @@ jobs:
     timeout-minutes: 30
 
     steps:
-      - name: Checkout repository
-        uses: actions/checkout@v5
+      - uses: actions/checkout@v5
+      - uses: actions/setup-node@v5
+        with: { node-version: '22', cache: 'npm' }
+      - uses: actions/setup-java@v5
+        with: { distribution: 'temurin', java-version: '17', cache: 'gradle' }
 
-      - name: Setup Node.js with npm cache
-        uses: actions/setup-node@v5
-        with:
-          node-version: '22'
-          cache: 'npm'
-
-      - name: Setup Java JDK 17 with Gradle cache
-        uses: actions/setup-java@v5
-        with:
-          distribution: 'temurin'
-          java-version: '17'
-          cache: 'gradle'
-
-      - name: Install dependencies and Capacitor plugins
+      - name: Install dependencies & Capacitor plugins
         run: |
           npm install --legacy-peer-deps
           CAP_MAJOR=$(node -e "try{const p=require('./package.json');const v=(p.dependencies&&p.dependencies['@capacitor/core'])||(p.devDependencies&&p.devDependencies['@capacitor/core'])||'6';const m=String(v).match(/\d+/);console.log(m?m[0]:'6')}catch(e){console.log('6')}")
-          echo "Detected Capacitor major version: $CAP_MAJOR"
           for pkg in @capacitor/core @capacitor/cli @capacitor/android @capacitor/app @capacitor/splash-screen @capacitor/status-bar @capacitor/filesystem @capacitor/share; do
             node -e "try{require.resolve('$pkg');process.exit(0)}catch(e){process.exit(1)}" || npm install "${pkg}@^${CAP_MAJOR}.0.0" --legacy-peer-deps
           done
 
-      - name: Enforce iCalendar identity and Capacitor config
+      - name: Configure Capacitor & iCalendar Identity
         run: |
           node -e "
           const fs = require('fs');
-          const cfg = fs.existsSync('capacitor.config.json')
-            ? JSON.parse(fs.readFileSync('capacitor.config.json', 'utf8'))
-            : {};
-          cfg.appId = 'com.joyousure.icalendar';
-          cfg.appName = 'iCalendar';
-          cfg.webDir = 'dist';
-          cfg.server = Object.assign({}, cfg.server, { androidScheme: 'https' });
-          cfg.plugins = cfg.plugins || {};
-          cfg.plugins.CapacitorHttp = { enabled: true };
-          cfg.plugins.SplashScreen = Object.assign({}, cfg.plugins.SplashScreen, {
-            launchShowDuration: 0,
-            launchAutoHide: true,
-            backgroundColor: '#09090b',
-            showSpinner: false
-          });
-          cfg.plugins.StatusBar = Object.assign({}, cfg.plugins.StatusBar, {
-            overlaysWebView: false,
-            style: 'DARK',
-            backgroundColor: '#09090b'
-          });
+          const cfg = fs.existsSync('capacitor.config.json') ? JSON.parse(fs.readFileSync('capacitor.config.json', 'utf8')) : {};
+          Object.assign(cfg, { appId: 'com.joyousure.icalendar', appName: 'iCalendar', webDir: 'dist', server: { ...cfg.server, androidScheme: 'https' } });
+          cfg.plugins = { ...cfg.plugins, CapacitorHttp: { enabled: true }, SplashScreen: { launchShowDuration: 0, launchAutoHide: true, backgroundColor: '#09090b', showSpinner: false }, StatusBar: { overlaysWebView: false, style: 'DARK', backgroundColor: '#09090b' } };
           fs.writeFileSync('capacitor.config.json', JSON.stringify(cfg, null, 2), 'utf8');
           "
 
-      - name: Ensure offline data snapshots exist
+      - name: Prepare offline data & clean legacy files
         run: |
           mkdir -p public/data
           [ -f public/data/opinions.json ] || echo '[]' > public/data/opinions.json
           [ -f public/data/macro.json ] || echo '{}' > public/data/macro.json
+          rm -rf app gradle build.gradle.kts settings.gradle.kts gradle.properties bun.lock services/opinions_flutter_client src/data/cn-math-taxonomy src/data/lifeGuideBook.json src/data/lifeGuideDocs.json src/services/opinpions
 
-      - name: Clean legacy template files before arch gate
+      - name: Build Web Assets & Sync Capacitor Android
         run: |
-          rm -rf app gradle build.gradle.kts settings.gradle.kts gradle.properties bun.lock
-          rm -rf services/opinions_flutter_client
-          rm -rf src/data/cn-math-taxonomy src/data/lifeGuideBook.json src/data/lifeGuideDocs.json
-
-      - name: Build web assets
-        run: npm run build
-
-      - name: Sync Capacitor Android project
-        run: |
+          npm run build
           rm -rf android
           npx cap add android
           npx cap sync android
 
-      - name: Configure Android 9+ permissions, icons, and Tablet/Landscape settings
+      - name: Configure Android Manifest & Permissions
         run: |
           MANIFEST="android/app/src/main/AndroidManifest.xml"
           VARS="android/variables.gradle"
-          if [ -f "$VARS" ]; then
-            sed -i 's/minSdkVersion = [0-9]*/minSdkVersion = 28/g' "$VARS"
-          fi
+          [ -f "$VARS" ] && sed -i 's/minSdkVersion = [0-9]*/minSdkVersion = 28/g' "$VARS"
           if [ -f "$MANIFEST" ]; then
             node -e "
             const fs = require('fs');
-            let xml = fs.readFileSync('$MANIFEST', 'utf8');
-            xml = xml.replace(/android:screenOrientation=\"[^\"]*\"/g, '');
-            if (!xml.includes('usesCleartextTraffic')) {
-              xml = xml.replace('<application', '<application android:usesCleartextTraffic=\"true\" android:resizeableActivity=\"true\"');
-            }
-            const perms = [
-              'android.permission.INTERNET',
-              'android.permission.ACCESS_NETWORK_STATE',
-              'android.permission.POST_NOTIFICATIONS',
-              'android.permission.RECORD_AUDIO'
-            ];
-            for (const p of perms) {
-              if (!xml.includes(p)) {
-                xml = xml.replace('<application', '<uses-permission android:name=\"' + p + '\" />\n    <application');
-              }
-            }
+            let xml = fs.readFileSync('$MANIFEST', 'utf8').replace(/android:screenOrientation=\"[^\"]*\"/g, '');
+            if (!xml.includes('usesCleartextTraffic')) xml = xml.replace('<application', '<application android:usesCleartextTraffic=\"true\" android:resizeableActivity=\"true\"');
+            ['android.permission.INTERNET', 'android.permission.ACCESS_NETWORK_STATE', 'android.permission.POST_NOTIFICATIONS', 'android.permission.RECORD_AUDIO'].forEach(p => {
+              if (!xml.includes(p)) xml = xml.replace('<application', '<uses-permission android:name=\"' + p + '\" />\n    <application');
+            });
             fs.writeFileSync('$MANIFEST', xml, 'utf8');
             "
           fi
           if [ -f "public/pwa-512x512.png" ]; then
-            for dir in android/app/src/main/res/mipmap-*; do
-              [ -d "$dir" ] && cp public/pwa-512x512.png "$dir/ic_launcher.png" && cp public/pwa-512x512.png "$dir/ic_launcher_round.png" || true
-            done
+            for dir in android/app/src/main/res/mipmap-*; do [ -d "$dir" ] && cp public/pwa-512x512.png "$dir/ic_launcher.png" && cp public/pwa-512x512.png "$dir/ic_launcher_round.png" || true; done
           fi
 
       - name: Build Debug APK
@@ -137,23 +83,14 @@ jobs:
           chmod +x gradlew
           ./gradlew assembleDebug --no-daemon --stacktrace
 
-      - name: Write job summary
+      - name: Generate Job Summary & Upload APK
         run: |
           APP_VER=$(node -p "try { require('./package.json').version || '1.0.0' } catch(e) { '1.0.0' }")
           APK_PATH=$(find android/app/build/outputs/apk/debug -name "*.apk" | head -n 1)
           APK_SIZE=$(du -h "$APK_PATH" 2>/dev/null | cut -f1)
-          {
-            echo "### Android APK Build Summary"
-            echo "- **Status**: Success"
-            echo "- **App ID**: \`com.joyousure.icalendar\`"
-            echo "- **App Name**: \`iCalendar\`"
-            echo "- **Version**: \`${APP_VER}\`"
-            echo "- **Build Run**: \`#${{ github.run_number }}\`"
-            echo "- **APK Path**: \`${APK_PATH:-not found}\` (${APK_SIZE:-unknown})"
-          } >> "$GITHUB_STEP_SUMMARY"
+          echo -e "### Android APK Build Summary\n- **Status**: Success\n- **App ID**: \`com.joyousure.icalendar\`\n- **App Name**: \`iCalendar\`\n- **Version**: \`${APP_VER}\`\n- **Build Run**: \`#${{ github.run_number }}\`\n- **APK Path**: \`${APK_PATH:-not found}\` (${APK_SIZE:-unknown})" >> "$GITHUB_STEP_SUMMARY"
 
-      - name: Upload Debug APK
-        uses: actions/upload-artifact@v5
+      - uses: actions/upload-artifact@v5
         with:
           name: iCalendar-debug-r${{ github.run_number }}
           path: android/app/build/outputs/apk/debug/*.apk
