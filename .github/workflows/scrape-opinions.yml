@@ -2,7 +2,6 @@ name: Scrape Opinions and Macro Data
 
 on:
   schedule:
-    # 每 6 小时自动采集一次（UTC 时间 0点、6点、12点、18点）
     - cron: '0 */6 * * *'
   workflow_dispatch:
 
@@ -51,13 +50,11 @@ jobs:
           echo "New opinions.json size: ${OPINIONS_SIZE} bytes"
           echo "New macro.json size: ${MACRO_SIZE} bytes"
 
-          # 熔断保护：如果新抓取的 opinions.json 小于 5000 字节（正常约 270KB），回滚备份防止清空数据
           if [ "$OPINIONS_SIZE" -lt 5000 ] && [ -f /tmp/opinions.bak.json ]; then
             echo "::warning::opinions.json too small (${OPINIONS_SIZE}B), restoring backup!"
             cp /tmp/opinions.bak.json public/data/opinions.json
           fi
 
-          # 熔断保护：如果新抓取的 macro.json 小于 200 字节（正常约 2.5KB），回滚备份
           if [ "$MACRO_SIZE" -lt 200 ] && [ -f /tmp/macro.bak.json ]; then
             echo "::warning::macro.json too small (${MACRO_SIZE}B), restoring backup!"
             cp /tmp/macro.bak.json public/data/macro.json
