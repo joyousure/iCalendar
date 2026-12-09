@@ -1,6 +1,6 @@
 {
   "ok": true,
-  "syncedAt": 1796763949377,
+  "syncedAt": 1796801283769,
   "sourcesUsed": [
     "Federal Reserve",
     "CNBC Economy",
@@ -11,22 +11,32 @@
     {
       "media": "Federal Reserve",
       "title": "Federal Reserve Board announces approval of application by First Bancorp",
-      "pubDate": "2026-12-08"
+      "pubDate": "2026-12-09"
     },
     {
       "media": "Federal Reserve",
       "title": "Federal Reserve Board finalizes rule that will allow U.S. banks and credit unions to use intermediaries to transfer funds through the FedNow® Service, the Federal Reserve’s instant payments infrastructure",
-      "pubDate": "2026-12-08"
+      "pubDate": "2026-12-09"
     },
     {
       "media": "Federal Reserve",
       "title": "Agencies announce dollar thresholds for applicability of truth in lending and consumer leasing rules for consumer credit and lease transactions",
-      "pubDate": "2026-12-08"
+      "pubDate": "2026-12-09"
     },
     {
       "media": "Federal Reserve",
       "title": "Agencies announce dollar thresholds for smaller loan exemption from appraisal requirements for higher-priced mortgage loans",
-      "pubDate": "2026-12-08"
+      "pubDate": "2026-12-09"
+    },
+    {
+      "media": "CNBC Economy",
+      "title": "Trump demands lowest rates ‘of any Country’ ahead of Fed policy verdict",
+      "pubDate": "2026-12-09"
+    },
+    {
+      "media": "CNBC Economy",
+      "title": "Jensen Huang spotlight hides bigger shift in U.S.-China tech race",
+      "pubDate": "2026-12-09"
     },
     {
       "media": "CNBC Economy",
@@ -39,33 +49,23 @@
       "pubDate": "2026-12-08"
     },
     {
-      "media": "CNBC Economy",
-      "title": "China’s $3 trillion succession-planning test for Beijing’s ‘common prosperity’",
-      "pubDate": "2026-12-07"
-    },
-    {
-      "media": "CNBC Economy",
-      "title": "AI is changing the labor market — even if it’s not killing jobs",
-      "pubDate": "2026-12-06"
+      "media": "Google Business",
+      "title": "Trump aide Natalie Harp emailed Fed officials to demand rate cut - Financial Times",
+      "pubDate": "2026-12-09"
     },
     {
       "media": "Google Business",
-      "title": "U.S. Charges Executive With Helping Megaspeed Divert Nvidia Chips to China - The New York Times",
-      "pubDate": "2026-12-08"
+      "title": "Stock futures slip as traders await Fed interest rate decision: Live updates - CNBC",
+      "pubDate": "2026-12-09"
     },
     {
       "media": "Google Business",
-      "title": "Made Up AI Language ‘Neuralese’ Becoming Increasing Threat, Microsoft President Says - Forbes",
-      "pubDate": "2026-12-08"
+      "title": "US alleges Chinese CEO worked with Megaspeed to divert Nvidia technology to China - Reuters",
+      "pubDate": "2026-12-09"
     },
     {
       "media": "Google Business",
-      "title": "Stock Market Today: Tesla Extends Slide After Failed SpaceX Talks — Live Updates - WSJ",
-      "pubDate": "2026-12-08"
-    },
-    {
-      "media": "Google Business",
-      "title": "Commentary: Jensen Huang's rotten performance before Congress could launch a historic run of lawmaking on AI - Los Angeles Times",
+      "title": "Why Tesla Stock Could Drop to $300 Now That a SpaceX Deal Is Dead - Barron's",
       "pubDate": "2026-12-08"
     }
   ]
