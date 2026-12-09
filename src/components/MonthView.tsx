@@ -40,23 +40,15 @@ import {
   Flame,
   ArrowRight,
   Calendar as CalendarIcon,
-  StickyNote,
-  Newspaper,
   BellRing,
 } from 'lucide-react';
 import {
   UnifiedNote,
   SYSTEM_FOLDER_IDS,
-  getNotePreviewText,
   loadAllNotesIdb,
-  getNoteColorConfig,
 } from '../utils/notesDb';
-import { OpinionArticle, OFFLINE_ARCHIVED_OPINIONS } from '../data/opinionsArchivePack';
 import {
-  syncAndLoadOpinionsArchiveIdb,
-  loadOpinionsLiveCacheIdb,
   loadStudyPlan7dIdb,
-  toggleStudyPlanDayCompleteIdb,
   StudyPlan7dRecord,
   StudyPlanDayItem,
 } from '../utils/offlineDb';
@@ -102,9 +94,6 @@ export const MonthView: React.FC<MonthViewProps> = ({
   onOpenAgenda,
   onOpenCountdowns,
   onStartFocusForTask,
-  onOpenNoteForDate,
-  onOpenNoteById,
-  onOpenOpinionArticle,
   onPrev,
   onNext,
 }) => {
@@ -135,7 +124,6 @@ export const MonthView: React.FC<MonthViewProps> = ({
   const [monthTransitionDir, setMonthTransitionDir] = useState<'next' | 'prev' | null>(null);
   const [scrollParallaxY, setScrollParallaxY] = useState(0);
   const [allNotes, setAllNotes] = useState<UnifiedNote[]>([]);
-  const [allOpinions, setAllOpinions] = useState<OpinionArticle[]>(OFFLINE_ARCHIVED_OPINIONS);
   const [studyPlan7d, setStudyPlan7d] = useState<StudyPlan7dRecord | null>(null);
 
   useEffect(() => {
@@ -148,38 +136,22 @@ export const MonthView: React.FC<MonthViewProps> = ({
       const plan = await loadStudyPlan7dIdb();
       if (active) setStudyPlan7d(plan);
     };
-    const refreshOpinions = async () => {
-      const [arch, live] = await Promise.all([
-        syncAndLoadOpinionsArchiveIdb(),
-        loadOpinionsLiveCacheIdb(),
-      ]);
-      if (!active) return;
-      const map = new Map<string, OpinionArticle>();
-      (arch?.articles || OFFLINE_ARCHIVED_OPINIONS).forEach((a) => map.set(a.id, a));
-      (live?.articles || []).forEach((a) => map.set(a.id, a));
-      setAllOpinions(Array.from(map.values()));
-    };
     void refreshNotes();
     void refreshStudyPlan();
-    void refreshOpinions();
 
     const handleWeatherUpdate = () => setWeatherRevision((prev) => prev + 1);
     const handleNotesUpdated = () => void refreshNotes();
     const handleStudyPlanUpdated = () => void refreshStudyPlan();
-    const handleLiveSync = () => {
-      handleWeatherUpdate();
-      void refreshOpinions();
-    };
     window.addEventListener('weather-updated', handleWeatherUpdate);
     window.addEventListener('holiday-cn-updated', handleWeatherUpdate);
-    window.addEventListener('app-live-sync', handleLiveSync);
+    window.addEventListener('app-live-sync', handleWeatherUpdate);
     window.addEventListener('notes-updated', handleNotesUpdated);
     window.addEventListener('study-plan-updated', handleStudyPlanUpdated);
     return () => {
       active = false;
       window.removeEventListener('weather-updated', handleWeatherUpdate);
       window.removeEventListener('holiday-cn-updated', handleWeatherUpdate);
-      window.removeEventListener('app-live-sync', handleLiveSync);
+      window.removeEventListener('app-live-sync', handleWeatherUpdate);
       window.removeEventListener('notes-updated', handleNotesUpdated);
       window.removeEventListener('study-plan-updated', handleStudyPlanUpdated);
     };
@@ -232,8 +204,6 @@ export const MonthView: React.FC<MonthViewProps> = ({
     return map;
   }, [studyPlan7d]);
 
-  const selectedStudyPlanDay = studyPlanDayMap.get(selectedDateStr) || null;
-
   const reminderDateMap = useMemo(() => {
     const map = new Map<string, UnifiedNote[]>();
     for (const n of allNotes) {
@@ -249,17 +219,6 @@ export const MonthView: React.FC<MonthViewProps> = ({
     }
     return map;
   }, [allNotes]);
-
-  const selectedDayNotes = useMemo(
-    () => notesByDate.get(selectedDateStr) || [],
-    [notesByDate, selectedDateStr]
-  );
-
-  const selectedDayOpinions = useMemo(() => {
-    return allOpinions
-      .filter((art) => (art.publishedAt || '').slice(0, 10) === selectedDateStr)
-      .slice(0, 6);
-  }, [allOpinions, selectedDateStr]);
 
   const monthGrid = useMemo(
     () => generateMonthGrid(year, month, settings.firstDayOfWeek),
@@ -1417,189 +1376,6 @@ export const MonthView: React.FC<MonthViewProps> = ({
             </section>
           </div>
         </div>
-
-        {/* ==================== SECTION 3: 当日媒体评论 & 我的备忘录聚合卡片 ==================== */}
-        <section className="rounded-3xl bg-white/85 dark:bg-white/[0.06] backdrop-blur-2xl border border-white/85 dark:border-white/12 shadow-2xs p-4 sm:p-5 space-y-3.5">
-          <div className="flex flex-wrap items-center justify-between gap-2 pb-2.5 border-b border-neutral-100/90 dark:border-white/10">
-            <div className="flex items-center gap-2 min-w-0">
-              <StickyNote className="w-4 h-4 text-amber-500 shrink-0" />
-              <h3 className="text-sm font-extrabold text-neutral-900 dark:text-neutral-100 truncate">
-                {isChinese ? `${selectedDateStr} · 备忘录与媒体评论` : `${selectedDateStr} · Notes & Opinions`}
-              </h3>
-            </div>
-            {onOpenNoteForDate && (
-              <button
-                type="button"
-                onClick={() => onOpenNoteForDate(selectedDateStr)}
-                className="inline-flex items-center gap-1 px-3 py-1.5 rounded-xl bg-amber-500/15 hover:bg-amber-500/25 text-amber-700 dark:text-amber-300 text-xs font-bold transition-colors cursor-pointer shrink-0 active:scale-95"
-              >
-                <Plus className="w-3.5 h-3.5" />
-                <span>在此日期新建备忘录</span>
-              </button>
-            )}
-          </div>
-
-          {selectedStudyPlanDay && (
-            <div className="flex flex-wrap items-center justify-between gap-2 px-3 py-2.5 rounded-2xl bg-[#15803D]/[0.08] dark:bg-[#10B981]/[0.12] border border-[#15803D]/25 dark:border-[#10B981]/30">
-              <div className="flex items-center gap-2 min-w-0 flex-1">
-                <span className="w-2 h-2 rounded-full bg-[#15803D] dark:bg-[#10B981] shrink-0" />
-                <div className="min-w-0">
-                  <div className="text-xs font-extrabold text-[#15803D] dark:text-[#10B981] truncate">
-                    7 天补漏计划 · 第 {selectedStudyPlanDay.dayIndex + 1} 天
-                  </div>
-                  <div className="text-[11px] text-neutral-700 dark:text-neutral-300 truncate">
-                    {selectedStudyPlanDay.topicNames.join('、') || '综合薄弱点复测'}
-                  </div>
-                </div>
-              </div>
-              <button
-                type="button"
-                onClick={async () => {
-                  triggerHaptic('selection', hapticsEnabled);
-                  const updated = await toggleStudyPlanDayCompleteIdb(selectedDateStr);
-                  if (updated) setStudyPlan7d(updated);
-                }}
-                className={`inline-flex items-center gap-1 px-2.5 py-1.5 rounded-xl text-xs font-bold transition-colors cursor-pointer shrink-0 ${
-                  selectedStudyPlanDay.completed
-                    ? 'bg-[#15803D] dark:bg-[#10B981] text-white dark:text-neutral-950'
-                    : 'bg-white/90 dark:bg-neutral-900/80 text-[#15803D] dark:text-[#10B981] border border-[#15803D]/30 dark:border-[#10B981]/35'
-                }`}
-              >
-                <CheckCircle2 className="w-3.5 h-3.5" />
-                <span>{selectedStudyPlanDay.completed ? '已打卡完成' : '学习打卡'}</span>
-              </button>
-            </div>
-          )}
-
-          <div className="grid grid-cols-1 lg:grid-cols-2 gap-3.5">
-            {/* 我的备忘录 */}
-            <div className="space-y-2">
-              <div className="flex items-center justify-between text-xs font-bold text-neutral-500 dark:text-neutral-400 px-1">
-                <span className="flex items-center gap-1.5">
-                  <span className="w-1.5 h-1.5 rounded-full bg-amber-500" />
-                  我的备忘录
-                </span>
-                <span className="font-mono tabular-nums">{selectedDayNotes.length}</span>
-              </div>
-
-              {selectedDayNotes.length === 0 ? (
-                <div className="px-3.5 py-4 rounded-2xl bg-neutral-100/70 dark:bg-white/[0.04] text-xs text-neutral-400 dark:text-neutral-500 flex items-center justify-between gap-2">
-                  <span>该日期暂无关联备忘录</span>
-                  {onOpenNoteForDate && (
-                    <button
-                      type="button"
-                      onClick={() => onOpenNoteForDate(selectedDateStr)}
-                      className="text-amber-600 dark:text-amber-400 font-bold hover:underline cursor-pointer shrink-0"
-                    >
-                      去记录 →
-                    </button>
-                  )}
-                </div>
-              ) : (
-                <div className="space-y-1.5">
-                  {selectedDayNotes.map((note) => {
-                    const colorCfg = getNoteColorConfig(note.color);
-                    const reminderTimeText = note.reminderAt
-                      ? `${String(new Date(note.reminderAt).getHours()).padStart(2, '0')}:${String(
-                          new Date(note.reminderAt).getMinutes()
-                        ).padStart(2, '0')}`
-                      : null;
-                    return (
-                      <button
-                        key={note.id}
-                        type="button"
-                        onClick={() => onOpenNoteById?.(note.id)}
-                        className="w-full text-left px-3 py-2.5 rounded-2xl bg-neutral-100/75 dark:bg-white/[0.05] hover:bg-amber-500/10 dark:hover:bg-amber-500/15 transition-colors cursor-pointer space-y-1"
-                      >
-                        <div className="flex items-center justify-between gap-2">
-                          <span className="flex items-center gap-1.5 text-xs font-bold text-neutral-900 dark:text-neutral-100 truncate min-w-0">
-                            {note.color !== 'default' && (
-                              <span
-                                className="w-2.5 h-2.5 rounded-full border border-black/15 shrink-0"
-                                style={{ backgroundColor: colorCfg.swatchHex }}
-                              />
-                            )}
-                            <span className="truncate">{note.title || '无标题备忘录'}</span>
-                          </span>
-                          <div className="flex items-center gap-1.5 shrink-0">
-                            {reminderTimeText && (
-                              <span className="inline-flex items-center gap-0.5 text-[10px] font-bold text-rose-600 dark:text-rose-300 font-mono tabular-nums">
-                                <BellRing className="w-2.5 h-2.5" />
-                                {reminderTimeText}
-                              </span>
-                            )}
-                            {note.sourceArticle && (
-                              <span className="text-[10px] font-semibold text-amber-700 dark:text-amber-300">
-                                {note.sourceArticle.sourceName}
-                              </span>
-                            )}
-                          </div>
-                        </div>
-                        <p className="text-[11px] text-neutral-500 dark:text-neutral-400 truncate">
-                          {getNotePreviewText(note) || '点击继续编辑'}
-                        </p>
-                        {note.labels.length > 0 && (
-                          <div className="flex flex-wrap gap-1 pt-0.5">
-                            {note.labels.slice(0, 3).map((lb) => (
-                              <span
-                                key={lb}
-                                className="text-[10px] font-medium text-neutral-500 dark:text-neutral-400"
-                              >
-                                #{lb}
-                              </span>
-                            ))}
-                          </div>
-                        )}
-                      </button>
-                    );
-                  })}
-                </div>
-              )}
-            </div>
-
-            {/* 媒体评论 */}
-            <div className="space-y-2">
-              <div className="flex items-center justify-between text-xs font-bold text-neutral-500 dark:text-neutral-400 px-1">
-                <span className="flex items-center gap-1.5">
-                  <Newspaper className="w-3.5 h-3.5 text-[#991B1B] dark:text-[#FCA5A5]" />
-                  媒体评论
-                </span>
-                <span className="font-mono tabular-nums">{selectedDayOpinions.length}</span>
-              </div>
-
-              {selectedDayOpinions.length === 0 ? (
-                <div className="px-3.5 py-4 rounded-2xl bg-neutral-100/70 dark:bg-white/[0.04] text-xs text-neutral-400 dark:text-neutral-500">
-                  当日暂无对应发布日期的已收录评论
-                </div>
-              ) : (
-                <div className="space-y-1.5">
-                  {selectedDayOpinions.map((art) => (
-                    <button
-                      key={art.id}
-                      type="button"
-                      onClick={() => onOpenOpinionArticle?.(art.id)}
-                      className="w-full text-left px-3 py-2.5 rounded-2xl bg-neutral-100/75 dark:bg-white/[0.05] hover:bg-stone-200/75 dark:hover:bg-white/[0.1] transition-colors cursor-pointer space-y-0.5"
-                    >
-                      <div className="flex items-center justify-between gap-2">
-                        <span className="text-xs font-serif font-bold text-neutral-900 dark:text-neutral-100 truncate">
-                          {art.title}
-                        </span>
-                        <span className="text-[10px] font-bold text-[#991B1B] dark:text-[#FCA5A5] shrink-0">
-                          {art.sourceName}
-                        </span>
-                      </div>
-                      {art.summary && (
-                        <p className="text-[11px] text-neutral-500 dark:text-neutral-400 truncate">
-                          {art.summary}
-                        </p>
-                      )}
-                    </button>
-                  ))}
-                </div>
-              )}
-            </div>
-          </div>
-        </section>
       </div>
 
     </div>

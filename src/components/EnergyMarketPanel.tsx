@@ -1,7 +1,7 @@
 import React, { useState, useEffect, useMemo, useRef, useCallback } from 'react';
 import { createPortal } from 'react-dom';
 import {
-  ChevronLeft,
+  X,
   Plus,
   Search,
   Trash2,
@@ -829,33 +829,22 @@ const EnergyDetailDrawer: React.FC<EnergyDetailDrawerProps> = ({
         aria-label={item.name}
         className="my-auto w-full max-w-xl sm:max-w-2xl max-h-[calc(100dvh-2rem-env(safe-area-inset-top)-env(safe-area-inset-bottom))] flex flex-col overflow-hidden rounded-[22px] bg-white/96 dark:bg-neutral-900/96 [.amoled-mode_&]:bg-neutral-950 backdrop-blur-2xl border border-neutral-200/90 dark:border-neutral-800 shadow-2xl p-3 sm:p-4 gap-3 animate-modal-sheet"
       >
-        {/* Top Bar with Mandatory Left Back Button (`data-back="true"`) */}
+        {/* Top Bar with Top-Right Close Button (`data-back="true"`) */}
         <div className="shrink-0 flex items-center justify-between gap-2">
-          <div className="flex items-center gap-2 min-w-0">
-            <button
-              type="button"
-              data-back="true"
-              aria-label="返回"
-              onClick={onClose}
-              className="min-w-[40px] min-h-[40px] w-10 h-10 rounded-xl bg-neutral-100/90 dark:bg-white/[0.08] hover:bg-neutral-200/80 dark:hover:bg-white/15 border border-neutral-200/70 dark:border-white/12 text-neutral-700 dark:text-neutral-200 flex items-center justify-center active:scale-95 transition-all cursor-pointer shrink-0"
-            >
-              <ChevronLeft className="w-5 h-5" />
-            </button>
-            <div className="min-w-0">
-              <div className="flex items-center gap-2">
-                <h2 className="text-base sm:text-lg font-extrabold text-neutral-950 dark:text-white truncate">
-                  {item.name}
-                </h2>
-                {isWeekend && (
-                  <span className="px-1.5 py-0.5 rounded bg-neutral-200/80 dark:bg-white/10 text-neutral-600 dark:text-neutral-300 text-[10px] font-semibold shrink-0">
-                    周末休市
-                  </span>
-                )}
-              </div>
-              <p className="text-[11px] font-mono text-neutral-500 dark:text-neutral-400 truncate">
-                {item.exchange} · {item.symbol} · {item.unit}
-              </p>
+          <div className="min-w-0">
+            <div className="flex items-center gap-2">
+              <h2 className="text-base sm:text-lg font-extrabold text-neutral-950 dark:text-white truncate">
+                {item.name}
+              </h2>
+              {isWeekend && (
+                <span className="px-1.5 py-0.5 rounded bg-neutral-200/80 dark:bg-white/10 text-neutral-600 dark:text-neutral-300 text-[10px] font-semibold shrink-0">
+                  周末休市
+                </span>
+              )}
             </div>
+            <p className="text-[11px] font-mono text-neutral-500 dark:text-neutral-400 truncate">
+              {item.exchange} · {item.symbol} · {item.unit}
+            </p>
           </div>
 
           <div className="flex items-center gap-1.5 shrink-0">
@@ -879,6 +868,16 @@ const EnergyDetailDrawer: React.FC<EnergyDetailDrawerProps> = ({
               aria-label="刷新实时行情"
             >
               <RefreshCw className={`w-4 h-4 ${isLoading ? 'animate-spin' : ''}`} />
+            </button>
+            <button
+              type="button"
+              data-back="true"
+              aria-label="关闭"
+              title="关闭"
+              onClick={onClose}
+              className="min-w-[36px] min-h-[36px] w-9 h-9 rounded-xl bg-neutral-100/90 dark:bg-white/[0.08] hover:bg-neutral-200/80 dark:hover:bg-white/15 border border-neutral-200/70 dark:border-white/12 text-neutral-600 dark:text-neutral-300 hover:text-neutral-950 dark:hover:text-white flex items-center justify-center active:scale-95 transition-all cursor-pointer shrink-0"
+            >
+              <X className="w-4 h-4 stroke-[2.2]" />
             </button>
           </div>
         </div>
@@ -1282,20 +1281,19 @@ const EnergyWatchlistModal: React.FC<EnergyWatchlistModalProps> = ({
         className="my-auto w-full max-w-lg max-h-[calc(100dvh-2rem-env(safe-area-inset-top)-env(safe-area-inset-bottom))] flex flex-col overflow-hidden rounded-[22px] bg-white/96 dark:bg-neutral-900/96 [.amoled-mode_&]:bg-neutral-950 backdrop-blur-2xl border border-neutral-200/90 dark:border-neutral-800 shadow-2xl p-3.5 sm:p-4 gap-3 animate-modal-sheet"
       >
         <div className="shrink-0 flex items-center justify-between gap-2">
-          <div className="flex items-center gap-2 min-w-0">
-            <button
-              type="button"
-              data-back="true"
-              aria-label="返回"
-              onClick={onClose}
-              className="min-w-[40px] min-h-[40px] w-10 h-10 rounded-xl bg-neutral-100/90 dark:bg-white/[0.08] hover:bg-neutral-200/80 dark:hover:bg-white/15 border border-neutral-200/70 dark:border-white/12 text-neutral-700 dark:text-neutral-200 flex items-center justify-center active:scale-95 transition-all cursor-pointer shrink-0"
-            >
-              <ChevronLeft className="w-5 h-5" />
-            </button>
-            <h3 className="text-base font-extrabold text-neutral-950 dark:text-white truncate">
-              扩展自选能源品种
-            </h3>
-          </div>
+          <h3 className="text-base font-extrabold text-neutral-950 dark:text-white truncate">
+            扩展自选能源品种
+          </h3>
+          <button
+            type="button"
+            data-back="true"
+            aria-label="关闭"
+            title="关闭"
+            onClick={onClose}
+            className="min-w-[36px] min-h-[36px] w-9 h-9 rounded-xl bg-neutral-100/90 dark:bg-white/[0.08] hover:bg-neutral-200/80 dark:hover:bg-white/15 border border-neutral-200/70 dark:border-white/12 text-neutral-600 dark:text-neutral-300 hover:text-neutral-950 dark:hover:text-white flex items-center justify-center active:scale-95 transition-all cursor-pointer shrink-0"
+          >
+            <X className="w-4 h-4 stroke-[2.2]" />
+          </button>
         </div>
 
         <div className="flex-1 min-h-0 overflow-y-auto space-y-3 pe-0.5">

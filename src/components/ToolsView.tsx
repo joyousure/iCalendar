@@ -3,12 +3,8 @@ import { AppSettings, CalendarEvent } from '../types/calendar';
 import { CountdownItem } from '../types/countdown';
 import { getTranslation, getExtraLabels, getLocaleCode, isChineseLocale, isRtlLanguage } from '../utils/i18n';
 import { toDateString, parseDate } from '../utils/dateUtils';
-import { readStorageJson, writeStorageJson } from '../utils/storage';
-import { CountdownView } from './CountdownView';
 import { getLunarInfo } from '../utils/lunarCalendar';
 import { runSharedTransition, sharedTransitionStyle } from '../utils/viewTransitions';
-import { useSearchHistory } from '../utils/searchHistory';
-import { SearchHistoryBar } from './SearchHistoryBar';
 import {
   LiveMarketQuote,
   MarketCategory,
@@ -76,7 +72,10 @@ const RatesPanel = lazy(() =>
 const SpeedTestPanel = lazy(() =>
   import('./SpeedTestPanel').then((m) => ({ default: m.SpeedTestPanel }))
 );
-import { saveFileToDevice } from '../utils/fileTransfer';
+const AccountingPanel = lazy(() =>
+  import('./AccountingPanel').then((m) => ({ default: m.AccountingPanel }))
+);
+import { CountdownView } from './CountdownView';
 import {
   Activity,
   Clock,
@@ -85,17 +84,10 @@ import {
   RefreshCw,
   ArrowRightLeft,
   Award,
-  Wallet,
-  FileText,
-  Trash2,
-  Download,
   X,
   Leaf,
   Calendar as CalendarIcon,
   Gift,
-  Pencil,
-  PieChart,
-  Search,
   Copy,
   Check,
   TrendingUp,
@@ -136,16 +128,6 @@ export type ToolSubTab =
   | 'life_guide'; // 🧭 人生指南 (高性价比循证生活手册 · 全离线IndexedDB存档)
 
 type StockSubTab = MarketRegion | 'wind';
-
-interface AccountingRecord {
-  id: string;
-  type: 'expense' | 'income';
-  amount: number;
-  category: string;
-  account: string;
-  date: string;
-  note: string;
-}
 
 export const ToolsView: React.FC<ToolsViewProps> = ({
   settings,
@@ -274,19 +256,9 @@ export const ToolsView: React.FC<ToolsViewProps> = ({
     }
   }, [viewMode, activeTab, marketCategoryTab, marketRegionTab]);
   useEffect(() => {
-    const shouldHideFab =
-      viewMode === 'detail' &&
-      (activeTab === 'macro' ||
-        activeTab === 'rates' ||
-        activeTab === 'forex' ||
-        activeTab === 'speedtest' ||
-        activeTab === 'travel' ||
-        (activeTab === 'stocks' && marketCategoryTab === 'metal') ||
-        (activeTab === 'stocks' &&
-          marketCategoryTab === 'index' &&
-          marketRegionTab === 'wind'));
+    const shouldHideFab = viewMode === 'detail';
     onSuppressFabChange?.(shouldHideFab);
-  }, [viewMode, activeTab, marketCategoryTab, marketRegionTab, onSuppressFabChange]);
+  }, [viewMode, onSuppressFabChange]);
   useEffect(() => {
     return () => {
       onSuppressFabChange?.(false);
@@ -493,8 +465,10 @@ export const ToolsView: React.FC<ToolsViewProps> = ({
   const [forexPairSeries, setForexPairSeries] = useState<ForexPairSeries | null>(null);
   const [isForexHistoryLoading, setIsForexHistoryLoading] = useState(false);
   const [forexPairHoverIdx, setForexPairHoverIdx] = useState<number | null>(null);
+  const [isForexChartInverted, setIsForexChartInverted] = useState(false);
   const [forexCopied, setForexCopied] = useState(false);
   const forexSvgRef = useRef<SVGSVGElement | null>(null);
+  const forexChartSeqRef = useRef(0);
 
   const forexPro = useMemo(() => {
     const map: Record<
@@ -521,6 +495,21 @@ export const ToolsView: React.FC<ToolsViewProps> = ({
         cfetsMidLabel: string;
         spreadPipsLabel: string;
         bocSpotLabel: string;
+        cnhLabel: string;
+        cnyLabel: string;
+        spreadLabel: string;
+        cnhPremiumLabel: string;
+        cnhDiscountLabel: string;
+        cnhParityLabel: string;
+        cnySpotSubLabel: string;
+        cfetsSubPrefix: string;
+        crossRateLabel: string;
+        dailyChangeLabel: string;
+        amplitudeLabel: string;
+        dailyMoveSubLabel: string;
+        amplitudeSubSuffix: string;
+        invertLabel: string;
+        offlineRefLabel: string;
         percentilePrefix: string;
         percentileSuffix: string;
         tfLabels: Record<ForexPairTimeframe, string>;
@@ -549,6 +538,21 @@ export const ToolsView: React.FC<ToolsViewProps> = ({
         cfetsMidLabel: 'CFETS中间价',
         spreadPipsLabel: '两地汇差',
         bocSpotLabel: '中行现汇买/卖',
+        cnhLabel: '离岸 CNH',
+        cnyLabel: '在岸 CNY',
+        spreadLabel: '两地汇差',
+        cnhPremiumLabel: '离岸升水',
+        cnhDiscountLabel: '离岸贴水',
+        cnhParityLabel: '两地平价',
+        cnySpotSubLabel: '在岸即期',
+        cfetsSubPrefix: '中间价 ',
+        crossRateLabel: '当前汇率',
+        dailyChangeLabel: '24H 涨跌',
+        amplitudeLabel: '区间振幅',
+        dailyMoveSubLabel: '最新日波动',
+        amplitudeSubSuffix: '振幅',
+        invertLabel: '反向',
+        offlineRefLabel: '离线参考',
         percentilePrefix: '当前处于区间 ',
         percentileSuffix: '% 分位',
         tfLabels: { '7D': '7天', '1M': '1个月', '3M': '3个月', '1Y': '1年' },
@@ -581,6 +585,21 @@ export const ToolsView: React.FC<ToolsViewProps> = ({
         cfetsMidLabel: 'CFETS中間價',
         spreadPipsLabel: '兩地匯差',
         bocSpotLabel: '中行現匯買/賣',
+        cnhLabel: '離岸 CNH',
+        cnyLabel: '在岸 CNY',
+        spreadLabel: '兩地匯差',
+        cnhPremiumLabel: '離岸升水',
+        cnhDiscountLabel: '離岸貼水',
+        cnhParityLabel: '兩地平價',
+        cnySpotSubLabel: '在岸即期',
+        cfetsSubPrefix: '中間價 ',
+        crossRateLabel: '當前匯率',
+        dailyChangeLabel: '24H 漲跌',
+        amplitudeLabel: '區間振幅',
+        dailyMoveSubLabel: '最新日波動',
+        amplitudeSubSuffix: '振幅',
+        invertLabel: '反向',
+        offlineRefLabel: '離線參考',
         percentilePrefix: '當前處於區間 ',
         percentileSuffix: '% 分位',
         tfLabels: { '7D': '7天', '1M': '1個月', '3M': '3個月', '1Y': '1年' },
@@ -613,6 +632,21 @@ export const ToolsView: React.FC<ToolsViewProps> = ({
         cfetsMidLabel: 'CFETS仲値',
         spreadPipsLabel: 'CNY/CNH差',
         bocSpotLabel: 'BOC 買/売',
+        cnhLabel: 'オフショア CNH',
+        cnyLabel: 'オンショア CNY',
+        spreadLabel: '内外差',
+        cnhPremiumLabel: 'CNHプレミアム',
+        cnhDiscountLabel: 'CNHディスカウント',
+        cnhParityLabel: '同水準',
+        cnySpotSubLabel: '直物仲値',
+        cfetsSubPrefix: '基準値 ',
+        crossRateLabel: '現在レート',
+        dailyChangeLabel: '24H 騰落',
+        amplitudeLabel: 'レンジ幅',
+        dailyMoveSubLabel: '直近変動',
+        amplitudeSubSuffix: '振幅',
+        invertLabel: '反転',
+        offlineRefLabel: 'オフライン参照',
         percentilePrefix: 'レンジ内 ',
         percentileSuffix: '% 水準',
         tfLabels: { '7D': '7日', '1M': '1ヶ月', '3M': '3ヶ月', '1Y': '1年' },
@@ -645,6 +679,21 @@ export const ToolsView: React.FC<ToolsViewProps> = ({
         cfetsMidLabel: 'CFETS 기준율',
         spreadPipsLabel: '역내외 스프레드',
         bocSpotLabel: 'BOC 매수/매도',
+        cnhLabel: '역외 CNH',
+        cnyLabel: '역내 CNY',
+        spreadLabel: '역내외 차',
+        cnhPremiumLabel: '역외 강세',
+        cnhDiscountLabel: '역외 약세',
+        cnhParityLabel: '동일 수준',
+        cnySpotSubLabel: '현물 환율',
+        cfetsSubPrefix: '기준율 ',
+        crossRateLabel: '현재 환율',
+        dailyChangeLabel: '24H 등락',
+        amplitudeLabel: '구간 진폭',
+        dailyMoveSubLabel: '일일 변동',
+        amplitudeSubSuffix: '진폭',
+        invertLabel: '반전',
+        offlineRefLabel: '오프라인 참고',
         percentilePrefix: '구간 내 ',
         percentileSuffix: '% 분위',
         tfLabels: { '7D': '7일', '1M': '1개월', '3M': '3개월', '1Y': '1년' },
@@ -677,6 +726,21 @@ export const ToolsView: React.FC<ToolsViewProps> = ({
         cfetsMidLabel: 'CFETS Mid',
         spreadPipsLabel: 'CNY/CNH Spread',
         bocSpotLabel: 'BOC Bid/Ask',
+        cnhLabel: 'Offshore CNH',
+        cnyLabel: 'Onshore CNY',
+        spreadLabel: 'Spread',
+        cnhPremiumLabel: 'CNH Premium',
+        cnhDiscountLabel: 'CNH Discount',
+        cnhParityLabel: 'Parity',
+        cnySpotSubLabel: 'Onshore Spot',
+        cfetsSubPrefix: 'Mid ',
+        crossRateLabel: 'Spot Rate',
+        dailyChangeLabel: '24H Change',
+        amplitudeLabel: 'Range Amp',
+        dailyMoveSubLabel: 'Latest Move',
+        amplitudeSubSuffix: 'Range',
+        invertLabel: 'Invert',
+        offlineRefLabel: 'Offline Ref',
         percentilePrefix: 'At ',
         percentileSuffix: '% of period range',
         tfLabels: { '7D': '7D', '1M': '1M', '3M': '3M', '1Y': '1Y' },
@@ -701,10 +765,16 @@ export const ToolsView: React.FC<ToolsViewProps> = ({
     return normalized.slice(0, 14);
   };
 
-  const formatForexNumericInput = (val: number, code: string): string => {
-    if (!Number.isFinite(val) || val <= 0) return '0';
-    const dec = val < 1 ? 4 : code === 'JPY' || code === 'KRW' ? 2 : 2;
-    return Number(val.toFixed(dec)).toString();
+  const formatAdaptiveFx = (val: number): string => {
+    if (!Number.isFinite(val) || val <= 0) return '0.0000';
+    const dec = val < 0.1 ? 5 : val < 10 ? 4 : 2;
+    return val.toFixed(dec);
+  };
+
+  const formatForexNumericInput = (val: number): string => {
+    if (!Number.isFinite(val) || val <= 0) return '0.00';
+    if (val < 0.01) return val.toFixed(4);
+    return val.toFixed(2);
   };
 
   const currencyMatrix: Record<
@@ -786,14 +856,14 @@ export const ToolsView: React.FC<ToolsViewProps> = ({
       ? forexInputStr
       : forexTargetStr.trim() === ''
       ? ''
-      : formatForexNumericInput(forexInputAmount, forexBaseCurrency);
+      : formatForexNumericInput(forexInputAmount);
 
   const displayTargetStr =
     forexActiveSide === 'quote'
       ? forexTargetStr
       : forexInputStr.trim() === ''
       ? ''
-      : formatForexNumericInput(getConvertedRate(forexTargetCurrency), forexTargetCurrency);
+      : formatForexNumericInput(getConvertedRate(forexTargetCurrency));
 
   const handleForexInputChange = (raw: string) => {
     setForexActiveSide('base');
@@ -806,13 +876,8 @@ export const ToolsView: React.FC<ToolsViewProps> = ({
   };
 
   const handleApplyQuickForexAmount = (amt: number) => {
-    const str = String(amt);
-    if (forexActiveSide === 'quote') {
-      setForexTargetStr(str);
-    } else {
-      setForexActiveSide('base');
-      setForexInputStr(str);
-    }
+    setForexActiveSide('base');
+    setForexInputStr(String(amt));
   };
 
   const handleSwapForexPair = () => {
@@ -822,19 +887,37 @@ export const ToolsView: React.FC<ToolsViewProps> = ({
     setForexBaseCurrency(nextBase);
     setForexTargetCurrency(nextTarget);
     setForexActiveSide('base');
-    setForexInputStr(anchorStr || '100');
+    setForexInputStr(anchorStr);
     setForexPairHoverIdx(null);
+    setIsForexChartInverted(false);
   };
 
   const handleCopyForexResult = () => {
-    const baseOut = displayBaseStr || '0';
-    const outVal = displayTargetStr || '0';
-    const text = `${baseOut} ${forexBaseCurrency} = ${outVal} ${forexTargetCurrency}`;
+    const outVal = displayTargetStr || '0.00';
+    const copyText = `${outVal} ${forexTargetCurrency}`;
+    const notifyCopied = () => {
+      setForexCopied(true);
+      showToast(`${forexPro.copiedLabel} ${outVal} ${forexTargetCurrency}`);
+      window.setTimeout(() => setForexCopied(false), 1800);
+    };
+    const fallbackExecCopy = () => {
+      try {
+        const ta = document.createElement('textarea');
+        ta.value = copyText;
+        ta.setAttribute('readonly', '');
+        ta.style.position = 'fixed';
+        ta.style.opacity = '0';
+        document.body.appendChild(ta);
+        ta.select();
+        const ok = document.execCommand('copy');
+        document.body.removeChild(ta);
+        if (ok) notifyCopied();
+      } catch {}
+    };
     if (navigator.clipboard?.writeText) {
-      navigator.clipboard.writeText(text).then(() => {
-        setForexCopied(true);
-        window.setTimeout(() => setForexCopied(false), 1800);
-      }).catch(() => {});
+      navigator.clipboard.writeText(copyText).then(notifyCopied).catch(fallbackExecCopy);
+    } else {
+      fallbackExecCopy();
     }
   };
 
@@ -852,485 +935,27 @@ export const ToolsView: React.FC<ToolsViewProps> = ({
   useEffect(() => {
     if (activeTab !== 'forex') return;
     let active = true;
+    const seq = ++forexChartSeqRef.current;
     const spot = getUnitExchangeRate(forexBaseCurrency, forexTargetCurrency);
     setIsForexHistoryLoading(true);
     setForexPairHoverIdx(null);
     fetchForexPairSeries(forexBaseCurrency, forexTargetCurrency, forexPairTimeframe, spot)
       .then((res) => {
-        if (active) setForexPairSeries(res);
+        if (active && seq === forexChartSeqRef.current) {
+          setForexPairSeries(res);
+        }
       })
       .finally(() => {
-        if (active) setIsForexHistoryLoading(false);
+        if (active && seq === forexChartSeqRef.current) {
+          setIsForexHistoryLoading(false);
+        }
       });
     return () => {
       active = false;
     };
   }, [activeTab, forexBaseCurrency, forexTargetCurrency, forexPairTimeframe, getUnitExchangeRate]);
 
-  // -------------------------------------------------------------
-  // Tool 5: 💳 极简记账 (收入、支出、结余在同一个展示框内显示)
-  // -------------------------------------------------------------
-  const accCategoryOptions = useMemo(() => {
-    switch (settings.language) {
-      case 'zh-CN':
-        return ['餐饮美食', '交通出行', '日用生活', '数码设备', '文娱休闲', '薪资报酬', '投资理财'];
-      case 'zh-TW':
-        return ['餐飲美食', '交通出行', '日用生活', '數位裝置', '文娛休閒', '薪資報酬', '投資理財'];
-      case 'ja':
-        return ['食事', '交通', '日用品', 'デジタル', '娯楽', '給与', '投資'];
-      case 'ko':
-        return ['식비', '교통', '생활용품', '디지털', '여가', '급여', '투자'];
-      case 'fr':
-        return ['Repas', 'Transport', 'Quotidien', 'Tech', 'Loisirs', 'Salaire', 'Épargne'];
-      case 'ru':
-        return ['Питание', 'Транспорт', 'Быт', 'Техника', 'Досуг', 'Зарплата', 'Инвестиции'];
-      case 'fa':
-        return ['غذا', 'حمل‌ونقل', 'روزمره', 'دیجیتال', 'تفریح', 'حقوق', 'سرمایه‌گذاری'];
-      case 'mn':
-        return ['Хоол', 'Тээвэр', 'Ахуй', 'Төхөөрөмж', 'Чөлөөт цаг', 'Цалин', 'Хөрөнгө оруулалт'];
-      case 'ug':
-        return ['تاماق', 'قاتناش', 'تۇرمۇش', 'رەقەملىك', 'كۆڭۈل ئېچىش', 'مائاش', 'مەبلەغ'];
-      default:
-        return ['Dining', 'Transit', 'Daily', 'Tech', 'Leisure', 'Salary', 'Investment'];
-    }
-  }, [settings.language]);
-
-  const accAccountOptions = useMemo(() => {
-    switch (settings.language) {
-      case 'zh-CN':
-        return ['微信支付', '支付宝', '招商银行', '工商银行', '现金'];
-      case 'zh-TW':
-        return ['LINE Pay', '街口支付', '銀行卡', '信用卡', '現金'];
-      case 'ja':
-        return ['PayPay', 'クレジットカード', '銀行口座', '交通系IC', '現金'];
-      case 'ko':
-        return ['카카오페이', '신용카드', '은행 계좌', '교통카드', '현금'];
-      case 'fr':
-        return ['Apple Pay', 'Carte bancaire', 'Virement', 'Portefeuille', 'Espèces'];
-      case 'ru':
-        return ['Карта', 'СБП', 'Банк', 'Электронный кошелёк', 'Наличные'];
-      case 'fa':
-        return ['کارت بانکی', 'کیف پول', 'حساب جاری', 'انتقال', 'نقد'];
-      case 'mn':
-        return ['Карт', 'Цахим хэтэвч', 'Данс', 'Шилжүүлэг', 'Бэлэн мөнгө'];
-      case 'ug':
-        return ['ئۈندىدار', 'ئالىپاي', 'بانكا كارتىسى', 'ئىناۋەت كارتا', 'نەق پۇل'];
-      default:
-        return ['Apple Pay', 'Credit Card', 'Bank Account', 'Debit Card', 'Cash'];
-    }
-  }, [settings.language]);
-
-  const [accountingList, setAccountingList] = useState<AccountingRecord[]>(() => {
-    const saved = readStorageJson<AccountingRecord[]>(
-      'tools_accounting_v1',
-      (val): val is AccountingRecord[] => Array.isArray(val)
-    );
-    return saved || [];
-  });
-
-  const [newAccType, setNewAccType] = useState<'expense' | 'income'>('expense');
-  const [newAccAmount, setNewAccAmount] = useState('');
-  const [newAccCategory, setNewAccCategory] = useState(accCategoryOptions[0]);
-  const [newAccAccount, setNewAccAccount] = useState(accAccountOptions[0]);
-  const [newAccNote, setNewAccNote] = useState('');
-  const [newAccDate, setNewAccDate] = useState(todayStr);
-  const [editingAccId, setEditingAccId] = useState<string | null>(null);
-  const [accFilterMonth, setAccFilterMonth] = useState<string>(todayStr.slice(0, 7));
-  const [accFilterType, setAccFilterType] = useState<'all' | 'expense' | 'income'>('all');
-  const [accSearch, setAccSearch] = useState('');
-  const accSearchHistory = useSearchHistory('accounting');
-  const [accSubPanel, setAccSubPanel] = useState<'records' | 'analytics'>('records');
-  const [monthlyBudget, setMonthlyBudget] = useState<number>(() => {
-    const saved = readStorageJson<number>(
-      'tools_monthly_budget_v1',
-      (val): val is number => typeof val === 'number' && Number.isFinite(val) && val >= 0
-    );
-    return saved ?? 8000;
-  });
-
-  const accProLabels = useMemo(() => {
-    const map: Record<string, {
-      allMonths: string;
-      allTypes: string;
-      tabRecords: string;
-      tabAnalytics: string;
-      searchPlaceholder: string;
-      budgetProgress: string;
-      budgetLeftDaily: string;
-      budgetOver: string;
-      categoryBreakdown: string;
-      accountBreakdown: string;
-      exportCsv: string;
-      editSave: string;
-      cancelEdit: string;
-      emptyRecords: string;
-      amountInputLabel: string;
-    }> = {
-      'zh-CN': {
-        allMonths: '全部月份',
-        allTypes: '全部',
-        tabRecords: '明细流水',
-        tabAnalytics: '收支分析',
-        searchPlaceholder: '搜索分类、账户或备注',
-        budgetProgress: '月度预算已用',
-        budgetLeftDaily: '日均可用',
-        budgetOver: '已超支',
-        categoryBreakdown: '分类占比统计',
-        accountBreakdown: '账户净额分布',
-        exportCsv: '导出CSV',
-        editSave: '保存修改',
-        cancelEdit: '取消编辑',
-        emptyRecords: '当前筛选暂无记账记录',
-        amountInputLabel: '金额',
-      },
-      'zh-TW': {
-        allMonths: '全部月份',
-        allTypes: '全部',
-        tabRecords: '明細流水',
-        tabAnalytics: '收支分析',
-        searchPlaceholder: '搜尋分類、帳戶或備註',
-        budgetProgress: '月度預算已用',
-        budgetLeftDaily: '日均可用',
-        budgetOver: '已超支',
-        categoryBreakdown: '分類佔比統計',
-        accountBreakdown: '帳戶淨額分佈',
-        exportCsv: '匯出CSV',
-        editSave: '儲存修改',
-        cancelEdit: '取消編輯',
-        emptyRecords: '目前篩選暫無記帳紀錄',
-        amountInputLabel: '金額',
-      },
-      ja: {
-        allMonths: '全期間',
-        allTypes: 'すべて',
-        tabRecords: '取引明細',
-        tabAnalytics: '収支分析',
-        searchPlaceholder: 'カテゴリ・口座・メモを検索',
-        budgetProgress: '月間予算使用率',
-        budgetLeftDaily: '1日あたり残り',
-        budgetOver: '予算超過',
-        categoryBreakdown: 'カテゴリ別内訳',
-        accountBreakdown: '口座別残高',
-        exportCsv: 'CSV出力',
-        editSave: '変更を保存',
-        cancelEdit: 'キャンセル',
-        emptyRecords: '該当する記録はありません',
-        amountInputLabel: '金額',
-      },
-      ko: {
-        allMonths: '전체 월',
-        allTypes: '전체',
-        tabRecords: '거래 내역',
-        tabAnalytics: '수지 분석',
-        searchPlaceholder: '분류, 계좌, 메모 검색',
-        budgetProgress: '월 예산 사용률',
-        budgetLeftDaily: '일일 잔여 예산',
-        budgetOver: '예산 초과',
-        categoryBreakdown: '분류별 비율',
-        accountBreakdown: '계좌별 내역',
-        exportCsv: 'CSV 내보내기',
-        editSave: '수정 저장',
-        cancelEdit: '취소',
-        emptyRecords: '표시할 가계부 내역이 없습니다',
-        amountInputLabel: '금액',
-      },
-      fr: {
-        allMonths: 'Tous les mois',
-        allTypes: 'Tout',
-        tabRecords: 'Opérations',
-        tabAnalytics: 'Analyse',
-        searchPlaceholder: 'Catégorie, compte ou note',
-        budgetProgress: 'Budget utilisé',
-        budgetLeftDaily: 'Reste / jour',
-        budgetOver: 'Dépassé',
-        categoryBreakdown: 'Répartition par catégorie',
-        accountBreakdown: 'Solde par compte',
-        exportCsv: 'Export CSV',
-        editSave: 'Mettre à jour',
-        cancelEdit: 'Annuler',
-        emptyRecords: 'Aucune transaction trouvée',
-        amountInputLabel: 'Montant',
-      },
-      ru: {
-        allMonths: 'Все месяцы',
-        allTypes: 'Все',
-        tabRecords: 'Операции',
-        tabAnalytics: 'Аналитика',
-        searchPlaceholder: 'Поиск по категории, счёту, заметке',
-        budgetProgress: 'Использовано бюджета',
-        budgetLeftDaily: 'Остаток в день',
-        budgetOver: 'Превышение',
-        categoryBreakdown: 'По категориям',
-        accountBreakdown: 'По счетам',
-        exportCsv: 'Экспорт CSV',
-        editSave: 'Сохранить',
-        cancelEdit: 'Отмена',
-        emptyRecords: 'Нет записей по фильтру',
-        amountInputLabel: 'Сумма',
-      },
-      fa: {
-        allMonths: 'همه ماه‌ها',
-        allTypes: 'همه',
-        tabRecords: 'تراکنش‌ها',
-        tabAnalytics: 'تحلیل مالی',
-        searchPlaceholder: 'جستجو در دسته‌بندی، حساب یا یادداشت',
-        budgetProgress: 'مصرف بودجه ماهانه',
-        budgetLeftDaily: 'سهمیه روزانه',
-        budgetOver: 'مازاد هزینه',
-        categoryBreakdown: 'تفکیک دسته‌بندی',
-        accountBreakdown: 'مانده حساب‌ها',
-        exportCsv: 'خروجی CSV',
-        editSave: 'ذخیره ویرایش',
-        cancelEdit: 'لغو',
-        emptyRecords: 'هیچ تراکنشی یافت نشد',
-        amountInputLabel: 'مبلغ',
-      },
-      mn: {
-        allMonths: 'Бүх сар',
-        allTypes: 'Бүгд',
-        tabRecords: 'Гүйлгээ',
-        tabAnalytics: 'Шинжилгээ',
-        searchPlaceholder: 'Ангилал, данс эсвэл тэмдэглэл',
-        budgetProgress: 'Төсвийн зарцуулалт',
-        budgetLeftDaily: 'Өдрийн үлдэгдэл',
-        budgetOver: 'Хэтэрсэн',
-        categoryBreakdown: 'Ангиллаар',
-        accountBreakdown: 'Дансаар',
-        exportCsv: 'CSV татах',
-        editSave: 'Хадгалах',
-        cancelEdit: 'Цуцлах',
-        emptyRecords: 'Бүртгэл олдсонгүй',
-        amountInputLabel: 'Дүн',
-      },
-      ug: {
-        allMonths: 'بارلىق ئايلار',
-        allTypes: 'ھەممىسى',
-        tabRecords: 'تەپسىلات',
-        tabAnalytics: 'تەھلىل',
-        searchPlaceholder: 'تۈر، ھېسابات ياكى ئىزاھات ئىزدەش',
-        budgetProgress: 'ئايلىق خامچوت',
-        budgetLeftDaily: 'كۈندىلىك قالدۇق',
-        budgetOver: 'ئېشىپ كەتتى',
-        categoryBreakdown: 'تۈر نىسبىتى',
-        accountBreakdown: 'ھېسابات ئەھۋالى',
-        exportCsv: 'CSV چىقىرىش',
-        editSave: 'ساقلاش',
-        cancelEdit: 'بىكار قىلىش',
-        emptyRecords: 'خاتىرە تېپىلمىدى',
-        amountInputLabel: 'سومما',
-      },
-      en: {
-        allMonths: 'All Months',
-        allTypes: 'All',
-        tabRecords: 'Records',
-        tabAnalytics: 'Analytics',
-        searchPlaceholder: 'Search category, account, or note',
-        budgetProgress: 'Monthly Budget Used',
-        budgetLeftDaily: 'Daily Allowance',
-        budgetOver: 'Over Budget',
-        categoryBreakdown: 'Category Breakdown',
-        accountBreakdown: 'Account Breakdown',
-        exportCsv: 'Export CSV',
-        editSave: 'Save Changes',
-        cancelEdit: 'Cancel',
-        emptyRecords: 'No ledger entries match filter',
-        amountInputLabel: 'Amount',
-      },
-    };
-    return map[settings.language] || map.en;
-  }, [settings.language]);
-
-  useEffect(() => {
-    writeStorageJson('tools_accounting_v1', accountingList);
-  }, [accountingList]);
-
-  useEffect(() => {
-    writeStorageJson('tools_monthly_budget_v1', monthlyBudget);
-  }, [monthlyBudget]);
-
-  useEffect(() => {
-    if (!editingAccId) {
-      setNewAccCategory(accCategoryOptions[0]);
-      setNewAccAccount(accAccountOptions[0]);
-    }
-  }, [accCategoryOptions, accAccountOptions, editingAccId]);
-
-  const accAvailableMonths = useMemo(() => {
-    const months = new Set<string>([todayStr.slice(0, 7)]);
-    accountingList.forEach((r) => {
-      if (r.date && r.date.length >= 7) months.add(r.date.slice(0, 7));
-    });
-    return Array.from(months).sort((a, b) => b.localeCompare(a));
-  }, [accountingList, todayStr]);
-
-  const monthAccountingRecords = useMemo(() => {
-    if (accFilterMonth === 'ALL') return accountingList;
-    return accountingList.filter((r) => r.date.startsWith(accFilterMonth));
-  }, [accountingList, accFilterMonth]);
-
-  const filteredAccRecords = useMemo(() => {
-    const q = accSearch.trim().toLowerCase();
-    return monthAccountingRecords
-      .filter((r) => accFilterType === 'all' || r.type === accFilterType)
-      .filter((r) => {
-        if (!q) return true;
-        return (
-          r.category.toLowerCase().includes(q) ||
-          r.account.toLowerCase().includes(q) ||
-          r.note.toLowerCase().includes(q) ||
-          r.date.includes(q)
-        );
-      })
-      .sort((a, b) => b.date.localeCompare(a.date) || b.id.localeCompare(a.id));
-  }, [monthAccountingRecords, accFilterType, accSearch]);
-
-  const totalExpense = monthAccountingRecords.filter((a) => a.type === 'expense').reduce((acc, c) => acc + c.amount, 0);
-  const totalIncome = monthAccountingRecords.filter((a) => a.type === 'income').reduce((acc, c) => acc + c.amount, 0);
-  const netBalance = totalIncome - totalExpense;
-
-  const budgetUsedPct = monthlyBudget > 0 ? Math.min(100, Math.round((totalExpense / monthlyBudget) * 100)) : 0;
-  const budgetRemaining = monthlyBudget - totalExpense;
-  const remainingDaysInSelectedMonth = useMemo(() => {
-    const nowDt = new Date();
-    const daysInMon = new Date(nowDt.getFullYear(), nowDt.getMonth() + 1, 0).getDate();
-    return Math.max(1, daysInMon - nowDt.getDate() + 1);
-  }, []);
-  const dailyAllowance = budgetRemaining / remainingDaysInSelectedMonth;
-
-  const accCategoryStats = useMemo(() => {
-    const totals = new Map<string, number>();
-    const targetType = accFilterType === 'income' ? 'income' : 'expense';
-    monthAccountingRecords
-      .filter((r) => r.type === targetType)
-      .forEach((r) => {
-        totals.set(r.category, (totals.get(r.category) || 0) + r.amount);
-      });
-    const sum = Array.from(totals.values()).reduce((a, b) => a + b, 0);
-    return Array.from(totals.entries())
-      .map(([name, amount]) => ({
-        name,
-        amount,
-        pct: sum > 0 ? Math.round((amount / sum) * 100) : 0,
-      }))
-      .sort((a, b) => b.amount - a.amount);
-  }, [monthAccountingRecords, accFilterType]);
-
-  const accAccountStats = useMemo(() => {
-    const map = new Map<string, { income: number; expense: number }>();
-    monthAccountingRecords.forEach((r) => {
-      const cur = map.get(r.account) || { income: 0, expense: 0 };
-      if (r.type === 'income') cur.income += r.amount;
-      else cur.expense += r.amount;
-      map.set(r.account, cur);
-    });
-    return Array.from(map.entries()).map(([account, v]) => ({
-      account,
-      income: v.income,
-      expense: v.expense,
-      net: v.income - v.expense,
-    }));
-  }, [monthAccountingRecords]);
-
-  const handleAddAccountingRecord = () => {
-    const val = parseFloat(newAccAmount);
-    if (isNaN(val) || val <= 0) {
-      showToast(ui.toolToastAmountInvalid);
-      return;
-    }
-    const cleanDate = /^\d{4}-\d{2}-\d{2}$/.test(newAccDate) ? newAccDate : todayStr;
-    if (editingAccId) {
-      setAccountingList((prev) =>
-        prev.map((item) =>
-          item.id === editingAccId
-            ? {
-                ...item,
-                type: newAccType,
-                amount: val,
-                category: newAccCategory,
-                account: newAccAccount,
-                date: cleanDate,
-                note: newAccNote.trim() || newAccCategory,
-              }
-            : item
-        )
-      );
-      setEditingAccId(null);
-      setNewAccAmount('');
-      setNewAccNote('');
-      showToast(accProLabels.editSave);
-      return;
-    }
-
-    const newRecord: AccountingRecord = {
-      id: `acc-${Date.now()}`,
-      type: newAccType,
-      amount: val,
-      category: newAccCategory,
-      account: newAccAccount,
-      date: cleanDate,
-      note: newAccNote.trim() || newAccCategory,
-    };
-    setAccountingList([newRecord, ...accountingList]);
-    setNewAccAmount('');
-    setNewAccNote('');
-    const typeLabel = newAccType === 'expense' ? ui.toolAccExpenseLabel : ui.toolAccIncomeLabel;
-    showToast(
-      ui.toolToastLedgerAdded
-        .replace('{type}', typeLabel)
-        .replace('{amount}', val.toFixed(2))
-    );
-  };
-
-  const handleEditAccountingRecord = (rec: AccountingRecord) => {
-    setEditingAccId(rec.id);
-    setNewAccType(rec.type);
-    setNewAccAmount(String(rec.amount));
-    setNewAccCategory(rec.category);
-    setNewAccAccount(rec.account);
-    setNewAccDate(rec.date || todayStr);
-    setNewAccNote(rec.note);
-  };
-
-  const handleDeleteAccountingRecord = (rec: AccountingRecord) => {
-    const snapshot = accountingList;
-    setAccountingList((prev) => prev.filter((item) => item.id !== rec.id));
-    if (editingAccId === rec.id) {
-      setEditingAccId(null);
-      setNewAccAmount('');
-      setNewAccNote('');
-    }
-    window.dispatchEvent(
-      new CustomEvent('app-push-undo', {
-        detail: {
-          label: `${ui.undoActionDelete}: ${rec.category} ¥${rec.amount.toFixed(2)}`,
-          restore: () => setAccountingList(snapshot),
-        },
-      })
-    );
-  };
-
-  const handleExportAccountingCsv = () => {
-    const rows = filteredAccRecords.map((r) => [
-      r.date,
-      r.type === 'expense' ? ui.toolAccExpenseLabel : ui.toolAccIncomeLabel,
-      `"${r.category.replace(/"/g, '""')}"`,
-      `"${r.account.replace(/"/g, '""')}"`,
-      r.amount.toFixed(2),
-      `"${(r.note || '').replace(/"/g, '""')}"`,
-    ]);
-    const header = [
-      'Date',
-      'Type',
-      ui.toolAccCategoryLabel,
-      ui.toolAccAccountLabel,
-      accProLabels.amountInputLabel,
-      'Note',
-    ].join(',');
-    const csv = '\uFEFF' + [header, ...rows.map((r) => r.join(','))].join('\n');
-    void saveFileToDevice(`ledger-${accFilterMonth}.csv`, csv, 'text/csv;charset=utf-8;').then((res) => {
-      if (res.ok) showToast(accProLabels.exportCsv);
-    });
-  };
+  // Tool 5: 💳 记账管理 now powered by AccountingPanel (IndexedDB transactions/budgets + Bottom Sheet)
 
   // -------------------------------------------------------------
   // Tool 9: 🔢 日期计算 (顶端三标签分拆：日期间隔 · 日期推算 · 年龄换算)
@@ -1537,6 +1162,7 @@ export const ToolsView: React.FC<ToolsViewProps> = ({
     activeTab === 'travel' ||
     activeTab === 'rates' ||
     activeTab === 'speedtest' ||
+    activeTab === 'accounting' ||
     Boolean(selectedQuote) ||
     (activeTab === 'opinions' && isOpinionsMobileReaderOpen) ||
     (activeTab === 'stocks' &&
@@ -1553,8 +1179,8 @@ export const ToolsView: React.FC<ToolsViewProps> = ({
       type="button"
       data-back={suppressToolCloseDataBack ? undefined : 'true'}
       onClick={closeToolDetail}
-      aria-label={activeTab === 'forex' || activeTab === 'speedtest' ? '关闭' : '返回'}
-      title={activeTab === 'forex' || activeTab === 'speedtest' ? '关闭' : t.backButton}
+      aria-label="关闭"
+      title="关闭"
       className="w-9 h-9 rounded-xl bg-neutral-100/90 dark:bg-white/[0.08] hover:bg-neutral-200/80 dark:hover:bg-white/15 border border-neutral-200/70 dark:border-white/12 text-neutral-600 dark:text-neutral-300 hover:text-neutral-950 dark:hover:text-white flex items-center justify-center transition-all active:scale-95 cursor-pointer shrink-0"
     >
       <X className="w-4 h-4 stroke-[2.2]" />
@@ -1674,9 +1300,12 @@ export const ToolsView: React.FC<ToolsViewProps> = ({
             <div className="grid grid-cols-3 gap-1 p-1 rounded-full bg-neutral-100/95 dark:bg-white/[0.08] border border-neutral-200/75 dark:border-white/10 w-full shrink-0">
               <button
                 type="button"
-                onClick={() => setMarketCategoryTab('index')}
+                onClick={() => {
+                  setMarketCategoryTab('index');
+                  if (marketRegionTab === 'wind') setMarketRegionTab('cn');
+                }}
                 className={`flex items-center justify-center gap-1.5 py-2 px-2 sm:px-3 rounded-full text-xs sm:text-sm transition-all cursor-pointer min-w-0 ${
-                  marketCategoryTab === 'index'
+                  marketCategoryTab === 'index' && marketRegionTab !== 'wind'
                     ? 'bg-white dark:bg-neutral-800 text-neutral-950 dark:text-white font-bold shadow-sm'
                     : 'text-neutral-600 dark:text-neutral-400 hover:text-neutral-900 dark:hover:text-neutral-100 font-semibold'
                 }`}
@@ -1743,7 +1372,7 @@ export const ToolsView: React.FC<ToolsViewProps> = ({
 
             {/* Clean Stacked Quote Cards / Wind Macro Pulse / Energy Pro Panel / Cross-Market Metal Arbitrage Terminal */}
             {marketCategoryTab === 'metal' ? (
-              <div className="flex-1 min-h-0 overflow-y-auto py-0.5 pb-1 pe-0.5">
+              <div className="flex-1 min-h-0 overflow-y-auto py-0.5 pb-24 pe-0.5">
                 <Suspense
                   fallback={
                     <div className="py-12 text-center text-xs text-neutral-400">
@@ -1795,7 +1424,7 @@ export const ToolsView: React.FC<ToolsViewProps> = ({
                 />
               </Suspense>
             ) : (
-            <div className="flex-1 min-h-0 overflow-y-auto space-y-2.5 py-0.5 pb-1 pe-0.5">
+            <div className="flex-1 min-h-0 overflow-y-auto space-y-2.5 py-0.5 pb-24 pe-0.5">
               {liveQuotes
                 .filter(
                   (q) =>
@@ -1964,24 +1593,49 @@ export const ToolsView: React.FC<ToolsViewProps> = ({
           </Suspense>
         )}
 
-        {/* ================= TAB 4: 💱 实时汇率 (四路交易台 + 防吞小数点双向换算 + 区间水位标尺 + 响应式双栏) ================= */}
+        {/* ================= TAB 4: 💱 实时汇率 (Apple HIG 双精度双向换算 + iOS Inset Grouped 三栏汇差条 + Apple Stocks 趋势图) ================= */}
         {activeTab === 'forex' && (() => {
           const providerCode = forexSnapshot.providerCode || (forexSnapshot.isLive ? 'er_api' : 'cache');
           const providerDisplay = forexSnapshot.sourceName || forexPro.providers[providerCode];
           const unitRateDirect = forexDirectUnitRate;
           const unitRateInverse = getUnitExchangeRate(forexTargetCurrency, forexBaseCurrency);
-          const pairPts = forexPairSeries?.points || [];
+
+          const rawPts = (forexPairSeries?.points || []).filter(
+            (p) => p && typeof p.rate === 'number' && Number.isFinite(p.rate) && p.rate > 0
+          );
+          const pairPts = isForexChartInverted
+            ? rawPts.map((p) => ({ ...p, rate: 1 / p.rate }))
+            : rawPts;
+
           const activeFxPt =
             forexPairHoverIdx !== null && pairPts[forexPairHoverIdx]
               ? pairPts[forexPairHoverIdx]
               : pairPts[pairPts.length - 1] || null;
           const fxVals = pairPts.map((p) => p.rate);
-          const fxMin = fxVals.length > 0 ? Math.min(...fxVals) : unitRateDirect;
-          const fxMax = fxVals.length > 0 ? Math.max(...fxVals) : unitRateDirect;
-          const fxSpan = Math.max(fxMax - fxMin, unitRateDirect * 0.002, 0.0001);
-          const fxPlotMin = fxMin - fxSpan * 0.14;
-          const fxPlotMax = fxMax + fxSpan * 0.14;
-          const fxPlotSpan = Math.max(fxPlotMax - fxPlotMin, 0.0001);
+          const chartSpotRef = isForexChartInverted ? unitRateInverse : unitRateDirect;
+          const fxMin = fxVals.length > 0 ? Math.min(...fxVals) : chartSpotRef;
+          const fxMax = fxVals.length > 0 ? Math.max(...fxVals) : chartSpotRef;
+          const fxRawDiff = fxMax - fxMin;
+          const isFxFlat = !Number.isFinite(fxRawDiff) || fxRawDiff <= 1e-8;
+          const fxPlotMin = isFxFlat ? fxMin - 1 : fxMin - fxRawDiff * 0.14;
+          const fxPlotMax = isFxFlat ? fxMax + 1 : fxMax + fxRawDiff * 0.14;
+          const fxPlotSpan = Math.max(fxPlotMax - fxPlotMin, 1e-8);
+
+          const effectiveChangePct =
+            pairPts.length >= 2 && pairPts[0].rate > 0
+              ? Number(
+                  (((pairPts[pairPts.length - 1].rate - pairPts[0].rate) / pairPts[0].rate) * 100).toFixed(2)
+                )
+              : 0;
+          const daily24hPct =
+            pairPts.length >= 2 && pairPts[pairPts.length - 2].rate > 0
+              ? ((pairPts[pairPts.length - 1].rate - pairPts[pairPts.length - 2].rate) /
+                  pairPts[pairPts.length - 2].rate) *
+                100
+              : 0;
+          const amplitudePct =
+            fxMin > 0 && fxMax >= fxMin ? ((fxMax - fxMin) / fxMin) * 100 : 0;
+
           const FX_W = 480;
           const FX_H = 92;
           const FX_PX = 8;
@@ -1989,18 +1643,20 @@ export const ToolsView: React.FC<ToolsViewProps> = ({
           const mapFxX = (idx: number) =>
             pairPts.length <= 1 ? FX_PX : FX_PX + (idx / (pairPts.length - 1)) * (FX_W - FX_PX * 2);
           const mapFxY = (r: number) =>
-            FX_PY + ((fxPlotMax - r) / fxPlotSpan) * (FX_H - FX_PY * 2);
-          const fxPolyline = pairPts.map((p, idx) => `${mapFxX(idx).toFixed(1)},${mapFxY(p.rate).toFixed(1)}`).join(' ');
+            isFxFlat
+              ? FX_H / 2
+              : FX_PY + ((fxPlotMax - r) / fxPlotSpan) * (FX_H - FX_PY * 2);
+          const fxPolyline = pairPts
+            .map((p, idx) => `${mapFxX(idx).toFixed(1)},${mapFxY(p.rate).toFixed(1)}`)
+            .join(' ');
           const fxAreaPath =
             pairPts.length >= 2
               ? `M ${mapFxX(0).toFixed(1)} ${(FX_H - FX_PY).toFixed(1)} ${pairPts
                   .map((p, idx) => `L ${mapFxX(idx).toFixed(1)} ${mapFxY(p.rate).toFixed(1)}`)
                   .join(' ')} L ${mapFxX(pairPts.length - 1).toFixed(1)} ${(FX_H - FX_PY).toFixed(1)} Z`
               : '';
-          const fxUp = (forexPairSeries?.changePct ?? 0) >= 0;
+          const fxUp = effectiveChangePct >= 0;
           const fxTheme = getMarketTrendTheme(settings.language, fxUp);
-          const rateDec = unitRateDirect < 0.1 ? 5 : unitRateDirect >= 50 ? 2 : 4;
-          const invDec = unitRateInverse < 0.1 ? 5 : unitRateInverse >= 50 ? 2 : 4;
 
           const nySession = getNewYorkFxMarketStatus();
           const isOfflineSnapshot = Boolean(forexSnapshot.deskMeta?.isOfflineSnapshot || !forexSnapshot.isLive);
@@ -2010,22 +1666,10 @@ export const ToolsView: React.FC<ToolsViewProps> = ({
             forexSnapshot.rates,
             forexSnapshot.deskMeta
           );
-          const canonicalDec = deskInfo.spotRate < 0.1 ? 5 : deskInfo.spotRate >= 50 ? 2 : 4;
-          const usdCnyDec = 4;
-          const bocDec = deskInfo.bocForeignCode === 'JPY' || deskInfo.bocForeignCode === 'KRW' ? 5 : 4;
-          const effectiveCnhSpot = deskInfo.involvesCny
-            ? deskInfo.cnhRate
-            : deskInfo.usdCnhOffshore > 0
-            ? deskInfo.usdCnhOffshore
-            : null;
-          const effectiveCnhDec = deskInfo.involvesCny ? canonicalDec : usdCnyDec;
-          const effectiveCfetsMid = deskInfo.involvesCny ? deskInfo.cfetsMidRate : deskInfo.usdCnyCfets;
-          const effectiveCfetsDec = deskInfo.involvesCny ? canonicalDec : usdCnyDec;
-          const effectivePipsDiff = deskInfo.involvesCny ? deskInfo.pipsDiff : deskInfo.usdCnyPips;
-          const rangePctRaw =
-            fxMax === fxMin
-              ? 50
-              : Math.max(0, Math.min(100, ((unitRateDirect - fxMin) / (fxMax - fxMin)) * 100));
+
+          const rangePctRaw = isFxFlat
+            ? 50
+            : Math.max(0, Math.min(100, ((chartSpotRef - fxMin) / fxRawDiff) * 100));
           const rangePct = Math.round(rangePctRaw);
 
           const hoverPt =
@@ -2043,24 +1687,43 @@ export const ToolsView: React.FC<ToolsViewProps> = ({
           const updateHoverFromClientX = (clientX: number) => {
             if (!forexSvgRef.current || pairPts.length < 2) return;
             const rect = forexSvgRef.current.getBoundingClientRect();
-            const relX = ((clientX - rect.left) / rect.width) * FX_W;
-            let best = 0;
-            let minD = Infinity;
-            for (let i = 0; i < pairPts.length; i++) {
-              const d = Math.abs(mapFxX(i) - relX);
-              if (d < minD) {
-                minD = d;
-                best = i;
-              }
-            }
-            setForexPairHoverIdx(best);
+            if (!rect.width || rect.width <= 0) return;
+            const ratio = Math.max(0, Math.min(1, (clientX - rect.left) / rect.width));
+            const clampedIdx = Math.max(
+              0,
+              Math.min(pairPts.length - 1, Math.round(ratio * (pairPts.length - 1)))
+            );
+            setForexPairHoverIdx(clampedIdx);
           };
 
-          const hasDeskRef =
-            effectiveCnhSpot !== null ||
-            effectiveCfetsMid !== null ||
-            effectivePipsDiff !== null ||
-            (deskInfo.bocBuy !== null && deskInfo.bocSell !== null);
+          const releaseChartPointer = (el: SVGSVGElement, pointerId: number) => {
+            try {
+              if (el.hasPointerCapture?.(pointerId)) {
+                el.releasePointerCapture?.(pointerId);
+              }
+            } catch {}
+            setForexPairHoverIdx(null);
+          };
+
+          const chartPairLabel = isForexChartInverted
+            ? `${forexTargetCurrency}/${forexBaseCurrency}`
+            : `${forexBaseCurrency}/${forexTargetCurrency}`;
+
+          const cnySpreadBadgeColor =
+            deskInfo.usdCnyDirection === 'premium'
+              ? 'text-emerald-600 dark:text-emerald-400'
+              : deskInfo.usdCnyDirection === 'discount'
+              ? 'text-amber-600 dark:text-amber-400'
+              : 'text-neutral-500 dark:text-neutral-400';
+
+          const cnySpreadDirectionText =
+            deskInfo.usdCnyDirection === 'premium'
+              ? forexPro.cnhPremiumLabel
+              : deskInfo.usdCnyDirection === 'discount'
+              ? forexPro.cnhDiscountLabel
+              : deskInfo.usdCnyDirection === 'parity'
+              ? forexPro.cnhParityLabel
+              : '--';
 
           return (
             <div className="max-w-6xl mx-auto w-full h-full flex flex-col justify-between overflow-hidden gap-1.5">
@@ -2132,14 +1795,14 @@ export const ToolsView: React.FC<ToolsViewProps> = ({
 
               {/* Responsive 2-Column Trading Desk Split (>=768px & Landscape Short Viewports) */}
               <div className="flex-1 min-h-0 flex flex-col md:grid md:grid-cols-12 [@media(max-height:560px)]:grid [@media(max-height:560px)]:grid-cols-12 gap-2.5 py-0.5 overflow-y-auto md:overflow-hidden [@media(max-height:560px)]:overflow-hidden pb-24 md:pb-1 [@media(max-height:560px)]:pb-1">
-                {/* Left Column: Bidirectional Converter + Desk Strip + Historical Trend Chart */}
+                {/* Left Column: Bidirectional Converter + iOS Inset Grouped Strip + Trend Chart */}
                 <div className="md:col-span-6 [@media(max-height:560px)]:col-span-6 flex flex-col gap-2 min-h-0 md:overflow-y-auto [@media(max-height:560px)]:overflow-y-auto md:pb-24 [@media(max-height:560px)]:pb-24">
                   {/* Bidirectional Dual-Currency Converter Card */}
                   <div className="rounded-2xl bg-gradient-to-br from-indigo-500/[0.09] via-blue-500/[0.06] to-sky-500/[0.09] dark:from-indigo-500/15 dark:via-blue-500/10 dark:to-sky-500/15 border border-indigo-500/20 dark:border-indigo-400/25 p-2.5 space-y-2 shadow-2xs shrink-0">
                     <div className="grid grid-cols-[minmax(0,1fr)_auto_minmax(0,1fr)] items-center gap-1 sm:gap-1.5">
-                      {/* From Side */}
+                      {/* From Side (Clean Decimal Input without Inner Crowded Icons) */}
                       <div
-                        className={`rounded-xl bg-white/95 dark:bg-neutral-900/90 border px-2 py-1.5 sm:px-2.5 space-y-1 shadow-2xs transition-all min-w-0 ${
+                        className={`rounded-xl bg-white/95 dark:bg-neutral-900/90 border px-2.5 py-2 space-y-1 shadow-2xs transition-all min-w-0 ${
                           forexActiveSide === 'base'
                             ? 'border-indigo-500/60 ring-1 ring-indigo-500/15'
                             : 'border-neutral-200/80 dark:border-white/10'
@@ -2155,6 +1818,8 @@ export const ToolsView: React.FC<ToolsViewProps> = ({
                               const next = e.target.value;
                               if (next === forexTargetCurrency) setForexTargetCurrency(forexBaseCurrency);
                               setForexBaseCurrency(next);
+                              setForexPairHoverIdx(null);
+                              setIsForexChartInverted(false);
                             }}
                             aria-label={forexPro.fromLabel}
                             className="w-full min-w-0 bg-transparent text-[11px] sm:text-[11.5px] font-bold text-neutral-900 dark:text-neutral-100 focus:outline-none cursor-pointer truncate"
@@ -2167,7 +1832,7 @@ export const ToolsView: React.FC<ToolsViewProps> = ({
                           </select>
                         </div>
 
-                        <div className="flex items-center gap-1 min-w-0">
+                        <div className="flex items-center gap-1.5 min-w-0">
                           <span className="text-xs font-black font-mono text-indigo-600 dark:text-indigo-400 shrink-0">
                             {currencyMatrix[forexBaseCurrency]?.symbol}
                           </span>
@@ -2182,22 +1847,12 @@ export const ToolsView: React.FC<ToolsViewProps> = ({
                               }
                             }}
                             onChange={(e) => handleForexInputChange(e.target.value)}
+                            onKeyDown={(e) => {
+                              if (e.key === 'Enter') e.currentTarget.blur();
+                            }}
                             placeholder="100"
-                            className="flex-1 bg-transparent text-end font-black font-mono tabular-nums text-sm sm:text-lg text-neutral-950 dark:text-white focus:outline-none min-w-0"
+                            className="flex-1 bg-transparent text-end font-black font-mono tabular-nums text-base sm:text-lg text-neutral-950 dark:text-white focus:outline-none min-w-0"
                           />
-                          {displayBaseStr && displayBaseStr !== '0' && (
-                            <button
-                              type="button"
-                              onClick={() => {
-                                setForexActiveSide('base');
-                                setForexInputStr('');
-                              }}
-                              className="w-4 h-4 sm:w-5 sm:h-5 rounded-full flex items-center justify-center text-neutral-400 hover:text-neutral-700 dark:hover:text-white hover:bg-neutral-100 dark:hover:bg-white/10 cursor-pointer shrink-0"
-                              aria-label="Clear"
-                            >
-                              <X className="w-3 h-3" />
-                            </button>
-                          )}
                         </div>
                       </div>
 
@@ -2214,37 +1869,50 @@ export const ToolsView: React.FC<ToolsViewProps> = ({
                         </button>
                       </div>
 
-                      {/* To Side (Anti-Decimal-Swallowing Bidirectional Input) */}
+                      {/* To Side (Copy Micro-Button Cleanly Beside Header Currency Label) */}
                       <div
-                        className={`rounded-xl bg-white/95 dark:bg-neutral-900/90 border px-2 py-1.5 sm:px-2.5 space-y-1 shadow-2xs transition-all min-w-0 ${
+                        className={`rounded-xl bg-white/95 dark:bg-neutral-900/90 border px-2.5 py-2 space-y-1 shadow-2xs transition-all min-w-0 ${
                           forexActiveSide === 'quote'
                             ? 'border-indigo-500/60 ring-1 ring-indigo-500/15'
                             : 'border-indigo-200/80 dark:border-indigo-500/30'
                         } focus-within:border-indigo-500 focus-within:ring-2 focus-within:ring-indigo-500/20`}
                       >
-                        <div className="flex items-center gap-1 min-w-0">
-                          <span className="text-sm leading-none shrink-0" aria-hidden="true">
-                            {currencyMatrix[forexTargetCurrency]?.flag}
-                          </span>
-                          <select
-                            value={forexTargetCurrency}
-                            onChange={(e) => {
-                              const next = e.target.value;
-                              if (next === forexBaseCurrency) setForexBaseCurrency(forexTargetCurrency);
-                              setForexTargetCurrency(next);
-                            }}
-                            aria-label={forexPro.toLabel}
-                            className="w-full min-w-0 bg-transparent text-[11px] sm:text-[11.5px] font-bold text-neutral-900 dark:text-neutral-100 focus:outline-none cursor-pointer truncate"
+                        <div className="flex items-center justify-between gap-1 min-w-0">
+                          <div className="flex items-center gap-1 min-w-0 flex-1">
+                            <span className="text-sm leading-none shrink-0" aria-hidden="true">
+                              {currencyMatrix[forexTargetCurrency]?.flag}
+                            </span>
+                            <select
+                              value={forexTargetCurrency}
+                              onChange={(e) => {
+                                const next = e.target.value;
+                                if (next === forexBaseCurrency) setForexBaseCurrency(forexTargetCurrency);
+                                setForexTargetCurrency(next);
+                                setForexPairHoverIdx(null);
+                                setIsForexChartInverted(false);
+                              }}
+                              aria-label={forexPro.toLabel}
+                              className="w-full min-w-0 bg-transparent text-[11px] sm:text-[11.5px] font-bold text-neutral-900 dark:text-neutral-100 focus:outline-none cursor-pointer truncate"
+                            >
+                              {Object.keys(currencyMatrix).map((code) => (
+                                <option key={code} value={code}>
+                                  {code} · {settings.language === 'zh-TW' ? currencyMatrix[code].nameTw : isChinese ? currencyMatrix[code].name : currencyMatrix[code].nameEn}
+                                </option>
+                              ))}
+                            </select>
+                          </div>
+                          <button
+                            type="button"
+                            onClick={handleCopyForexResult}
+                            title={forexPro.copyLabel}
+                            aria-label={forexPro.copyLabel}
+                            className="w-5 h-5 rounded-md bg-indigo-500/10 hover:bg-indigo-500/20 text-indigo-700 dark:text-indigo-300 flex items-center justify-center cursor-pointer shrink-0 active:scale-95 transition-all"
                           >
-                            {Object.keys(currencyMatrix).map((code) => (
-                              <option key={code} value={code}>
-                                {code} · {settings.language === 'zh-TW' ? currencyMatrix[code].nameTw : isChinese ? currencyMatrix[code].name : currencyMatrix[code].nameEn}
-                              </option>
-                            ))}
-                          </select>
+                            {forexCopied ? <Check className="w-3 h-3 text-emerald-500" /> : <Copy className="w-3 h-3" />}
+                          </button>
                         </div>
 
-                        <div className="flex items-center gap-1 min-w-0">
+                        <div className="flex items-center gap-1.5 min-w-0">
                           <span className="text-xs font-black font-mono text-emerald-600 dark:text-emerald-400 shrink-0">
                             {currencyMatrix[forexTargetCurrency]?.symbol}
                           </span>
@@ -2259,38 +1927,22 @@ export const ToolsView: React.FC<ToolsViewProps> = ({
                               }
                             }}
                             onChange={(e) => handleForexTargetInputChange(e.target.value)}
+                            onKeyDown={(e) => {
+                              if (e.key === 'Enter') e.currentTarget.blur();
+                            }}
                             placeholder="0.00"
-                            className="flex-1 bg-transparent text-end font-black font-mono tabular-nums text-sm sm:text-lg text-neutral-950 dark:text-white focus:outline-none min-w-0"
+                            className="flex-1 bg-transparent text-end font-black font-mono tabular-nums text-base sm:text-lg text-neutral-950 dark:text-white focus:outline-none min-w-0"
                           />
-                          {forexActiveSide === 'quote' && displayTargetStr && displayTargetStr !== '0' && (
-                            <button
-                              type="button"
-                              onClick={() => setForexTargetStr('')}
-                              className="w-4 h-4 sm:w-5 sm:h-5 rounded-full flex items-center justify-center text-neutral-400 hover:text-neutral-700 dark:hover:text-white hover:bg-neutral-100 dark:hover:bg-white/10 cursor-pointer shrink-0"
-                              aria-label="Clear"
-                            >
-                              <X className="w-3 h-3" />
-                            </button>
-                          )}
-                          <button
-                            type="button"
-                            onClick={handleCopyForexResult}
-                            title={forexPro.copyLabel}
-                            aria-label={forexPro.copyLabel}
-                            className="px-1 py-0.5 rounded-lg text-[10px] font-bold bg-indigo-500/10 hover:bg-indigo-500/20 text-indigo-700 dark:text-indigo-300 flex items-center gap-1 cursor-pointer shrink-0 transition-colors"
-                          >
-                            {forexCopied ? <Check className="w-3 h-3 text-emerald-500" /> : <Copy className="w-3 h-3" />}
-                          </button>
                         </div>
                       </div>
                     </div>
 
-                    {/* One-Handed Quick Amount Row + Canonical Pair Quote */}
+                    {/* One-Handed Quick Amount Row + Adaptive Precision Quote */}
                     <div className="flex flex-wrap items-center justify-between gap-1.5">
                       <div className="flex items-center gap-1">
                         {[100, 1000, 5000, 10000].map((amt) => {
                           const activeMatch =
-                            (forexActiveSide === 'base' ? displayBaseStr : displayTargetStr) === String(amt);
+                            forexActiveSide === 'base' && displayBaseStr === String(amt);
                           return (
                             <button
                               key={amt}
@@ -2310,88 +1962,130 @@ export const ToolsView: React.FC<ToolsViewProps> = ({
 
                       <div className="text-[10.5px] font-mono tabular-nums font-semibold text-indigo-700 dark:text-indigo-300 text-end">
                         <span className="font-black text-neutral-900 dark:text-white me-1.5">
-                          {deskInfo.pairLabel} {deskInfo.spotRate.toFixed(canonicalDec)}
+                          {deskInfo.pairLabel} {formatAdaptiveFx(deskInfo.spotRate)}
                         </span>
                         <span className="opacity-85 hidden sm:inline">
-                          · 1 {forexBaseCurrency} = {unitRateDirect.toFixed(rateDec)} {forexTargetCurrency} · 1 {forexTargetCurrency} = {unitRateInverse.toFixed(invDec)} {forexBaseCurrency}
+                          · 1 {forexBaseCurrency} = {formatAdaptiveFx(unitRateDirect)} {forexTargetCurrency} · 1 {forexTargetCurrency} = {formatAdaptiveFx(unitRateInverse)} {forexBaseCurrency}
                         </span>
                       </div>
                     </div>
 
-                    {/* Trading Desk Reference Strip (CNH / CFETS / Pips Spread / BOC Spot) */}
-                    {hasDeskRef && (
-                      <div className="grid grid-cols-2 sm:grid-cols-4 gap-1.5 pt-1.5 border-t border-indigo-500/15 dark:border-indigo-400/15 text-[10px]">
-                        {effectiveCnhSpot !== null && (
-                          <div className="rounded-lg bg-white/75 dark:bg-neutral-900/60 px-2 py-1 border border-neutral-200/60 dark:border-white/10">
-                            <div className="text-[9.5px] text-neutral-500 dark:text-neutral-400 truncate">
-                              {deskInfo.involvesCny ? forexPro.cnhSpotLabel : 'USD/CNH'}
+                    {/* iOS Inset Grouped 3-Equal-Column Spread / Cross Reference Strip */}
+                    <div className="rounded-xl bg-white/88 dark:bg-neutral-900/78 border border-neutral-200/75 dark:border-white/10 grid grid-cols-3 divide-x divide-neutral-200/80 dark:divide-white/10 overflow-hidden">
+                      {deskInfo.involvesCny ? (
+                        <>
+                          <div className="px-2 py-1.5 min-w-0">
+                            <div className="text-[9.5px] font-semibold text-neutral-500 dark:text-neutral-400 truncate">
+                              {forexPro.cnhLabel}
                             </div>
-                            <div className="font-mono tabular-nums font-bold text-neutral-900 dark:text-white">
-                              {effectiveCnhSpot.toFixed(effectiveCnhDec)}
+                            <div className="text-xs sm:text-[13px] font-mono tabular-nums font-bold text-neutral-950 dark:text-white truncate">
+                              {deskInfo.usdCnhOffshore > 0 ? deskInfo.usdCnhOffshore.toFixed(4) : '--'}
                             </div>
-                          </div>
-                        )}
-                        {effectiveCfetsMid !== null && (
-                          <div className="rounded-lg bg-white/75 dark:bg-neutral-900/60 px-2 py-1 border border-neutral-200/60 dark:border-white/10">
-                            <div className="text-[9.5px] text-neutral-500 dark:text-neutral-400 truncate">
-                              {forexPro.cfetsMidLabel}
-                            </div>
-                            <div className="font-mono tabular-nums font-bold text-neutral-900 dark:text-white">
-                              {effectiveCfetsMid.toFixed(effectiveCfetsDec)}
+                            <div className="text-[9px] font-mono tabular-nums text-neutral-400 dark:text-neutral-500 truncate">
+                              USD/CNH
                             </div>
                           </div>
-                        )}
-                        {effectivePipsDiff !== null && (
-                          <div className="rounded-lg bg-white/75 dark:bg-neutral-900/60 px-2 py-1 border border-neutral-200/60 dark:border-white/10">
-                            <div className="text-[9.5px] text-neutral-500 dark:text-neutral-400 truncate">
-                              {forexPro.spreadPipsLabel}
+
+                          <div className="px-2 py-1.5 min-w-0">
+                            <div className="text-[9.5px] font-semibold text-neutral-500 dark:text-neutral-400 truncate">
+                              {forexPro.cnyLabel}
+                            </div>
+                            <div className="text-xs sm:text-[13px] font-mono tabular-nums font-bold text-neutral-950 dark:text-white truncate">
+                              {deskInfo.usdCnyOnshore > 0 ? deskInfo.usdCnyOnshore.toFixed(4) : '--'}
+                            </div>
+                            <div className="text-[9px] font-mono tabular-nums text-neutral-400 dark:text-neutral-500 truncate">
+                              {deskInfo.usdCnyCfets && deskInfo.usdCnyCfets > 0
+                                ? `${forexPro.cfetsSubPrefix}${deskInfo.usdCnyCfets.toFixed(4)}`
+                                : forexPro.cnySpotSubLabel}
+                            </div>
+                          </div>
+
+                          <div className="px-2 py-1.5 min-w-0">
+                            <div className="text-[9.5px] font-semibold text-neutral-500 dark:text-neutral-400 truncate">
+                              {forexPro.spreadLabel}
+                            </div>
+                            <div className="text-xs sm:text-[13px] font-mono tabular-nums font-bold text-neutral-950 dark:text-white truncate">
+                              {deskInfo.usdCnyPips !== null ? `${deskInfo.usdCnyPips} pips` : '--'}
+                            </div>
+                            <div className={`text-[9px] font-semibold truncate ${cnySpreadBadgeColor}`}>
+                              {cnySpreadDirectionText}
+                            </div>
+                          </div>
+                        </>
+                      ) : (
+                        <>
+                          <div className="px-2 py-1.5 min-w-0">
+                            <div className="text-[9.5px] font-semibold text-neutral-500 dark:text-neutral-400 truncate">
+                              {forexPro.crossRateLabel}
+                            </div>
+                            <div className="text-xs sm:text-[13px] font-mono tabular-nums font-bold text-neutral-950 dark:text-white truncate">
+                              {formatAdaptiveFx(chartSpotRef)}
+                            </div>
+                            <div className="text-[9px] font-mono tabular-nums text-neutral-400 dark:text-neutral-500 truncate">
+                              {chartPairLabel}
+                            </div>
+                          </div>
+
+                          <div className="px-2 py-1.5 min-w-0">
+                            <div className="text-[9.5px] font-semibold text-neutral-500 dark:text-neutral-400 truncate">
+                              {forexPro.dailyChangeLabel}
                             </div>
                             <div
-                              className={`font-mono tabular-nums font-bold ${
-                                effectivePipsDiff > 0
-                                  ? 'text-amber-600 dark:text-amber-400'
-                                  : effectivePipsDiff < 0
-                                  ? 'text-emerald-600 dark:text-emerald-400'
-                                  : 'text-neutral-700 dark:text-neutral-300'
+                              className={`text-xs sm:text-[13px] font-mono tabular-nums font-bold truncate ${
+                                pairPts.length >= 2
+                                  ? daily24hPct >= 0
+                                    ? 'text-emerald-600 dark:text-emerald-400'
+                                    : 'text-rose-600 dark:text-rose-400'
+                                  : 'text-neutral-500 dark:text-neutral-400'
                               }`}
                             >
-                              {effectivePipsDiff > 0 ? '+' : ''}
-                              {effectivePipsDiff} pips
+                              {pairPts.length >= 2
+                                ? `${daily24hPct >= 0 ? '+' : ''}${daily24hPct.toFixed(2)}%`
+                                : '--'}
+                            </div>
+                            <div className="text-[9px] text-neutral-400 dark:text-neutral-500 truncate">
+                              {forexPro.dailyMoveSubLabel}
                             </div>
                           </div>
-                        )}
-                        {deskInfo.bocBuy !== null && deskInfo.bocSell !== null && (
-                          <div className="rounded-lg bg-white/75 dark:bg-neutral-900/60 px-2 py-1 border border-neutral-200/60 dark:border-white/10">
-                            <div className="text-[9.5px] text-neutral-500 dark:text-neutral-400 truncate">
-                              {deskInfo.bocForeignCode ? `${deskInfo.bocForeignCode} · ` : ''}
-                              {forexPro.bocSpotLabel}
+
+                          <div className="px-2 py-1.5 min-w-0">
+                            <div className="text-[9.5px] font-semibold text-neutral-500 dark:text-neutral-400 truncate">
+                              {forexPro.amplitudeLabel}
                             </div>
-                            <div className="font-mono tabular-nums font-bold text-neutral-900 dark:text-white truncate">
-                              {deskInfo.bocBuy.toFixed(bocDec)} / {deskInfo.bocSell.toFixed(bocDec)}
+                            <div className="text-xs sm:text-[13px] font-mono tabular-nums font-bold text-neutral-950 dark:text-white truncate">
+                              {amplitudePct.toFixed(2)}%
+                            </div>
+                            <div className="text-[9px] text-neutral-400 dark:text-neutral-500 truncate">
+                              {forexPro.tfLabels[forexPairTimeframe]}{forexPro.amplitudeSubSuffix}
                             </div>
                           </div>
-                        )}
-                      </div>
-                    )}
+                        </>
+                      )}
+                    </div>
                   </div>
 
-                  {/* Interactive Pair Trend + Touch Scrub Tooltip + Range Watermark Bar */}
+                  {/* Interactive Apple Stocks-Grade Pair Trend + Touch Scrub + Range Watermark Bar */}
                   <div className="rounded-2xl bg-neutral-50/90 dark:bg-neutral-800/65 [.amoled-mode_&]:bg-neutral-950 border border-neutral-200/75 dark:border-white/10 p-2.5 flex flex-col justify-between gap-2 shrink-0">
                     <div className="flex flex-wrap items-center justify-between gap-1.5 shrink-0">
                       <div className="flex items-center gap-1.5 min-w-0">
                         <TrendingUp className="w-3.5 h-3.5 text-indigo-500 shrink-0" />
-                        <span className="text-xs font-extrabold text-neutral-900 dark:text-neutral-100">
-                          {forexBaseCurrency}/{forexTargetCurrency} {forexPro.trendTitle}
+                        <span className="text-xs font-extrabold text-neutral-900 dark:text-neutral-100 truncate">
+                          {chartPairLabel} {forexPro.trendTitle}
                         </span>
                         {forexPairSeries && (
                           <span className={`px-1.5 py-0.5 rounded-md text-[10px] font-mono tabular-nums font-bold ${fxTheme.badgeClass}`}>
-                            {forexPairSeries.changePct > 0 ? '+' : ''}
-                            {forexPairSeries.changePct.toFixed(2)}%
+                            {effectiveChangePct > 0 ? '+' : ''}
+                            {effectiveChangePct.toFixed(2)}%
+                          </span>
+                        )}
+                        {forexPairSeries?.isOfflineFallback && (
+                          <span className="px-1.5 py-0.5 rounded-md text-[9.5px] font-semibold bg-amber-500/12 text-amber-700 dark:text-amber-300 border border-amber-500/25 shrink-0">
+                            {forexPro.offlineRefLabel}
                           </span>
                         )}
                         {activeFxPt && (
                           <span className="text-[10px] font-mono tabular-nums text-neutral-500 dark:text-neutral-400 truncate">
-                            {activeFxPt.date} · {activeFxPt.rate.toFixed(rateDec)}
+                            {activeFxPt.date} · {formatAdaptiveFx(activeFxPt.rate)}
                           </span>
                         )}
                       </div>
@@ -2413,10 +2107,25 @@ export const ToolsView: React.FC<ToolsViewProps> = ({
                             </button>
                           ))}
                         </div>
+                        <button
+                          type="button"
+                          onClick={() => {
+                            setIsForexChartInverted((prev) => !prev);
+                            setForexPairHoverIdx(null);
+                          }}
+                          aria-pressed={isForexChartInverted}
+                          className={`px-2 py-0.5 rounded-full text-[10px] font-bold border transition-colors cursor-pointer whitespace-nowrap ${
+                            isForexChartInverted
+                              ? 'bg-indigo-600 text-white border-indigo-600 shadow-2xs'
+                              : 'bg-white/80 dark:bg-neutral-800/80 text-neutral-600 dark:text-neutral-300 border-neutral-200/80 dark:border-white/10 hover:border-indigo-400/60'
+                          }`}
+                        >
+                          ⇄ {forexPro.invertLabel}
+                        </button>
                       </div>
                     </div>
 
-                    <div className="relative w-full flex items-center min-h-[96px]">
+                    <div className="relative w-full flex items-center min-h-[96px] touch-pan-y">
                       {hoverPt && (
                         <div
                           className="pointer-events-none absolute top-0 z-10 px-2 py-1 rounded-lg bg-neutral-900/92 dark:bg-neutral-950/95 text-white border border-white/15 shadow-lg text-[10px] font-mono tabular-nums whitespace-nowrap"
@@ -2426,7 +2135,7 @@ export const ToolsView: React.FC<ToolsViewProps> = ({
                           }}
                         >
                           <span>{hoverPt.date}</span>
-                          <span className="mx-1.5 font-bold">{hoverPt.rate.toFixed(rateDec)}</span>
+                          <span className="mx-1.5 font-bold">{formatAdaptiveFx(hoverPt.rate)}</span>
                           <span className={hoverDeltaPct >= 0 ? 'text-emerald-300' : 'text-rose-300'}>
                             {hoverDeltaPct >= 0 ? '+' : ''}
                             {hoverDeltaPct.toFixed(2)}%
@@ -2439,28 +2148,25 @@ export const ToolsView: React.FC<ToolsViewProps> = ({
                           <RefreshCw className="w-3.5 h-3.5 animate-spin text-indigo-500" />
                           <span>{ui.gfSyncing}</span>
                         </div>
+                      ) : pairPts.length < 2 ? (
+                        <div className="h-24 w-full flex flex-col items-center justify-center text-[11px] font-mono tabular-nums text-neutral-400 gap-1">
+                          <div className="w-full h-px bg-neutral-300/70 dark:bg-white/15" />
+                          <span>{formatAdaptiveFx(chartSpotRef)}</span>
+                        </div>
                       ) : (
                         <svg
                           ref={forexSvgRef}
                           viewBox={`0 0 ${FX_W} ${FX_H}`}
-                          style={{ touchAction: 'none' }}
-                          className="w-full h-24 sm:h-28 overflow-visible touch-none cursor-crosshair select-none"
+                          className="w-full h-24 sm:h-28 overflow-visible touch-pan-y cursor-crosshair select-none"
                           onPointerDown={(e) => {
                             e.currentTarget.setPointerCapture?.(e.pointerId);
                             updateHoverFromClientX(e.clientX);
                           }}
                           onPointerMove={(e) => updateHoverFromClientX(e.clientX)}
-                          onPointerUp={() => setForexPairHoverIdx(null)}
-                          onPointerCancel={() => setForexPairHoverIdx(null)}
-                          onMouseMove={(e) => updateHoverFromClientX(e.clientX)}
+                          onPointerUp={(e) => releaseChartPointer(e.currentTarget, e.pointerId)}
+                          onPointerCancel={(e) => releaseChartPointer(e.currentTarget, e.pointerId)}
+                          onLostPointerCapture={() => setForexPairHoverIdx(null)}
                           onMouseLeave={() => setForexPairHoverIdx(null)}
-                          onTouchStart={(e) => {
-                            if (e.touches[0]) updateHoverFromClientX(e.touches[0].clientX);
-                          }}
-                          onTouchMove={(e) => {
-                            if (e.touches[0]) updateHoverFromClientX(e.touches[0].clientX);
-                          }}
-                          onTouchEnd={() => setForexPairHoverIdx(null)}
                         >
                           <defs>
                             <linearGradient id="forexTrendFill" x1="0" y1="0" x2="0" y2="1">
@@ -2468,19 +2174,15 @@ export const ToolsView: React.FC<ToolsViewProps> = ({
                               <stop offset="100%" stopColor={fxTheme.strokeHex} stopOpacity="0" />
                             </linearGradient>
                           </defs>
-                          {pairPts.length >= 2 && (
-                            <>
-                              <path d={fxAreaPath} fill="url(#forexTrendFill)" />
-                              <polyline
-                                fill="none"
-                                stroke={fxTheme.strokeHex}
-                                strokeWidth="2"
-                                strokeLinecap="round"
-                                strokeLinejoin="round"
-                                points={fxPolyline}
-                              />
-                            </>
-                          )}
+                          <path d={fxAreaPath} fill="url(#forexTrendFill)" />
+                          <polyline
+                            fill="none"
+                            stroke={fxTheme.strokeHex}
+                            strokeWidth="2"
+                            strokeLinecap="round"
+                            strokeLinejoin="round"
+                            points={fxPolyline}
+                          />
                           {forexPairHoverIdx !== null && pairPts[forexPairHoverIdx] && (
                             <g>
                               <line
@@ -2512,7 +2214,7 @@ export const ToolsView: React.FC<ToolsViewProps> = ({
                         <div className="space-y-1">
                           <div className="flex items-center justify-between text-[10px] font-mono tabular-nums text-neutral-500 dark:text-neutral-400">
                             <span>
-                              {forexPro.lowLabel} {fxMin.toFixed(rateDec)}
+                              {forexPro.lowLabel} {formatAdaptiveFx(fxMin)}
                             </span>
                             <span className="font-sans font-semibold text-indigo-600 dark:text-indigo-400">
                               {forexPro.percentilePrefix}
@@ -2520,7 +2222,7 @@ export const ToolsView: React.FC<ToolsViewProps> = ({
                               {forexPro.percentileSuffix}
                             </span>
                             <span>
-                              {forexPro.highLabel} {fxMax.toFixed(rateDec)}
+                              {forexPro.highLabel} {formatAdaptiveFx(fxMax)}
                             </span>
                           </div>
                           <div className="relative h-1.5 rounded-full bg-neutral-200/80 dark:bg-white/10 overflow-visible">
@@ -2551,7 +2253,7 @@ export const ToolsView: React.FC<ToolsViewProps> = ({
                   </div>
                 </div>
 
-                {/* Right Column: Clean 2-Column Multi-Currency Grid + Attribution */}
+                {/* Right Column: Clean 2-Column Multi-Currency Grid (Tap-to-Target + Anti-Self-Exchange Swap) + Attribution */}
                 <div className="md:col-span-6 [@media(max-height:560px)]:col-span-6 flex flex-col gap-2 min-h-0 md:overflow-y-auto [@media(max-height:560px)]:overflow-y-auto md:pb-24 [@media(max-height:560px)]:pb-24">
                   <div className="grid grid-cols-2 gap-1.5">
                     {Object.keys(currencyMatrix).map((code) => {
@@ -2560,18 +2262,19 @@ export const ToolsView: React.FC<ToolsViewProps> = ({
                       const isTarget = code === forexTargetCurrency;
                       const converted = getConvertedRate(code);
                       const unitRate = getUnitExchangeRate(forexBaseCurrency, code);
-                      const displayDecimals = converted > 0 && converted < 1 ? 4 : code === 'JPY' || code === 'KRW' ? 0 : 2;
+                      const displayDecimals = converted > 0 && converted < 0.01 ? 4 : code === 'JPY' || code === 'KRW' ? 0 : 2;
 
                       return (
                         <button
                           type="button"
                           key={code}
                           onClick={() => {
-                            if (isTarget) {
+                            if (isBase) {
                               handleSwapForexPair();
-                            } else if (!isBase) {
+                            } else {
                               setForexTargetCurrency(code);
                               setForexPairHoverIdx(null);
+                              setIsForexChartInverted(false);
                             }
                           }}
                           className={`text-start px-2.5 py-2 rounded-xl border cursor-pointer transition-all flex flex-col justify-between gap-0.5 min-w-0 ${
@@ -2607,7 +2310,7 @@ export const ToolsView: React.FC<ToolsViewProps> = ({
                           </div>
 
                           <div className="text-[9.5px] font-mono tabular-nums text-neutral-400 truncate">
-                            1 {forexBaseCurrency} = {unitRate.toFixed(unitRate < 0.1 ? 4 : 3)} {code}
+                            1 {forexBaseCurrency} = {formatAdaptiveFx(unitRate)} {code}
                           </div>
                         </button>
                       );
@@ -2629,413 +2332,15 @@ export const ToolsView: React.FC<ToolsViewProps> = ({
           );
         })()}
 
-        {/* ================= TAB 5: 💳 记账管理 (收支结余 + 月度预算进度条 + 分类占比 + 账户分析 + 编辑删除 + CSV导出) ================= */}
+        {/* ================= TAB 5: 💳 记账管理 (银行分账精度 + Bottom Sheet 抽屉 + 智能识别 + 3秒撤回) ================= */}
         {activeTab === 'accounting' && (
-          <div className="h-full flex flex-col justify-between overflow-hidden gap-2">
-            <div className="flex items-center justify-between gap-2 border-b border-neutral-200/70 dark:border-white/10 pb-2 shrink-0">
-              <div className="flex items-center gap-2 min-w-0">
-                <h2 className="text-base font-black text-neutral-900 dark:text-neutral-100 flex items-center gap-2 truncate">
-                  <Wallet className="w-4 h-4 text-emerald-500 shrink-0" />
-                  <span className="truncate">{ui.toolTabAccounting}</span>
-                </h2>
-                <button
-                  type="button"
-                  onClick={handleExportAccountingCsv}
-                  disabled={filteredAccRecords.length === 0}
-                  title={accProLabels.exportCsv}
-                  className="px-2.5 py-1 rounded-xl bg-emerald-500/10 hover:bg-emerald-500/20 disabled:opacity-40 text-emerald-600 dark:text-emerald-400 text-[11px] font-bold flex items-center gap-1 cursor-pointer shrink-0 transition-all"
-                >
-                  <Download className="w-3 h-3 shrink-0" />
-                  <span className="hidden sm:inline">{accProLabels.exportCsv}</span>
-                </button>
-              </div>
-              {toolCloseBtn}
-            </div>
-
-            {/* Unified 3-in-1 Box with Month Filter & Budget Consumption Bar */}
-            <div className="p-3 sm:p-3.5 rounded-2xl bg-neutral-100/90 dark:bg-neutral-800/90 border border-neutral-200/80 dark:border-neutral-700/80 shadow-xs shrink-0 space-y-2">
-              <div className="flex flex-nowrap items-center justify-between pb-2 border-b border-neutral-200 dark:border-neutral-700 text-xs font-bold text-neutral-500 gap-1.5">
-                <div className="flex items-center gap-1.5 min-w-0 shrink-0">
-                  <span>{ui.toolAccOverviewTitle}</span>
-                  <select
-                    value={accFilterMonth}
-                    onChange={(e) => setAccFilterMonth(e.target.value)}
-                    className="px-1.5 py-0.5 rounded-lg bg-white/85 dark:bg-neutral-700/85 border border-neutral-200 dark:border-neutral-600 text-[11px] font-mono text-neutral-800 dark:text-neutral-100 cursor-pointer"
-                  >
-                    <option value="ALL">{accProLabels.allMonths}</option>
-                    {accAvailableMonths.map((m) => (
-                      <option key={m} value={m}>{m}</option>
-                    ))}
-                  </select>
-                </div>
-                <label className="flex items-center gap-1 text-[11px] font-mono text-neutral-500 dark:text-neutral-400 shrink-0">
-                  <span className="whitespace-nowrap">{ui.toolAccMonthlyBudget} ¥</span>
-                  <input
-                    type="number"
-                    min={0}
-                    step={100}
-                    value={monthlyBudget}
-                    onChange={(e) => {
-                      const val = Number(e.target.value);
-                      if (Number.isFinite(val) && val >= 0) setMonthlyBudget(val);
-                    }}
-                    className="w-16 sm:w-20 px-1.5 py-0.5 rounded-lg bg-white/80 dark:bg-neutral-700/80 border border-neutral-200 dark:border-neutral-600 text-end font-mono text-[11px] text-neutral-800 dark:text-neutral-100"
-                    aria-label={ui.toolAccMonthlyBudget}
-                  />
-                </label>
-              </div>
-
-              <div className="grid grid-cols-3 gap-2 text-center">
-                <div>
-                  <div className="text-[10px] font-bold text-emerald-600 dark:text-emerald-400">{ui.toolAccIncomeLabel}</div>
-                  <div className="text-base sm:text-xl font-black font-mono tabular-nums text-emerald-600 dark:text-emerald-400 truncate">
-                    +¥{totalIncome.toFixed(2)}
-                  </div>
-                </div>
-                <div>
-                  <div className="text-[10px] font-bold text-rose-600 dark:text-rose-400">{ui.toolAccExpenseLabel}</div>
-                  <div className="text-base sm:text-xl font-black font-mono tabular-nums text-rose-600 dark:text-rose-400 truncate">
-                    -¥{totalExpense.toFixed(2)}
-                  </div>
-                </div>
-                <div>
-                  <div className="text-[10px] font-bold text-blue-600 dark:text-blue-400">{ui.toolAccNetBalanceLabel}</div>
-                  <div className={`text-base sm:text-xl font-black font-mono tabular-nums truncate ${netBalance >= 0 ? 'text-blue-600 dark:text-blue-400' : 'text-rose-500'}`}>
-                    {netBalance >= 0 ? '+' : ''}¥{netBalance.toFixed(2)}
-                  </div>
-                </div>
-              </div>
-
-              {monthlyBudget > 0 && (
-                <div className="space-y-1 pt-1">
-                  <div className="flex items-center justify-between text-[10.5px] font-mono tabular-nums">
-                    <span className="text-neutral-500 dark:text-neutral-400 font-semibold">
-                      {accProLabels.budgetProgress}: {budgetUsedPct}%
-                    </span>
-                    <span className={budgetRemaining >= 0 ? 'text-emerald-600 dark:text-emerald-400 font-bold' : 'text-rose-500 font-bold'}>
-                      {budgetRemaining >= 0
-                        ? `${accProLabels.budgetLeftDaily} ¥${Math.max(0, dailyAllowance).toFixed(0)}`
-                        : `${accProLabels.budgetOver} ¥${Math.abs(budgetRemaining).toFixed(0)}`}
-                    </span>
-                  </div>
-                  <div className="h-1.5 w-full rounded-full bg-neutral-200 dark:bg-neutral-700 overflow-hidden">
-                    <div
-                      className={`h-full rounded-full transition-all duration-300 ${
-                        budgetUsedPct >= 95
-                          ? 'bg-rose-500'
-                          : budgetUsedPct >= 75
-                          ? 'bg-amber-500'
-                          : 'bg-emerald-500'
-                      }`}
-                      style={{ width: `${budgetUsedPct}%` }}
-                    />
-                  </div>
-                </div>
-              )}
-            </div>
-
-            {/* Panel Switcher: Records vs Analytics */}
-            <div className="grid grid-cols-2 gap-1 p-1 rounded-full bg-neutral-100/95 dark:bg-white/[0.08] border border-neutral-200/75 dark:border-white/10 w-full shrink-0">
-              <button
-                type="button"
-                onClick={() => setAccSubPanel('records')}
-                className={`flex items-center justify-center gap-1.5 py-1.5 px-2 rounded-full text-xs transition-all cursor-pointer ${
-                  accSubPanel === 'records'
-                    ? 'bg-white dark:bg-neutral-800 text-neutral-950 dark:text-white font-bold shadow-sm'
-                    : 'text-neutral-600 dark:text-neutral-400 font-semibold'
-                }`}
-              >
-                <FileText className="w-3.5 h-3.5 text-emerald-500 shrink-0" />
-                <span className="truncate">{accProLabels.tabRecords}</span>
-              </button>
-              <button
-                type="button"
-                onClick={() => setAccSubPanel('analytics')}
-                className={`flex items-center justify-center gap-1.5 py-1.5 px-2 rounded-full text-xs transition-all cursor-pointer ${
-                  accSubPanel === 'analytics'
-                    ? 'bg-white dark:bg-neutral-800 text-neutral-950 dark:text-white font-bold shadow-sm'
-                    : 'text-neutral-600 dark:text-neutral-400 font-semibold'
-                }`}
-              >
-                <PieChart className="w-3.5 h-3.5 text-indigo-500 shrink-0" />
-                <span className="truncate">{accProLabels.tabAnalytics}</span>
-              </button>
-            </div>
-
-            {/* Quick entry / edit + Filtered Records or Category Analytics */}
-            <div className="flex-1 min-h-0 overflow-y-auto grid grid-cols-1 lg:grid-cols-3 gap-3 py-0.5 pb-1 pe-0.5 content-start">
-              <div className="p-3 rounded-2xl bg-neutral-50/85 dark:bg-neutral-800/60 border border-neutral-200/60 dark:border-neutral-700/60 space-y-2 h-fit">
-                <div className="grid grid-cols-2 gap-1 p-1 rounded-full bg-neutral-100/95 dark:bg-white/[0.08] border border-neutral-200/75 dark:border-white/10 text-xs w-full">
-                  <button
-                    type="button"
-                    onClick={() => setNewAccType('expense')}
-                    className={`flex items-center justify-center py-1.5 px-2 rounded-full text-xs transition-all cursor-pointer min-w-0 ${newAccType === 'expense' ? 'bg-white dark:bg-neutral-800 text-rose-600 dark:text-rose-400 font-bold shadow-sm' : 'text-neutral-600 dark:text-neutral-400 font-semibold'}`}
-                  >
-                    <span className="truncate">{ui.toolAccExpenseLabel}</span>
-                  </button>
-                  <button
-                    type="button"
-                    onClick={() => setNewAccType('income')}
-                    className={`flex items-center justify-center py-1.5 px-2 rounded-full text-xs transition-all cursor-pointer min-w-0 ${newAccType === 'income' ? 'bg-white dark:bg-neutral-800 text-emerald-600 dark:text-emerald-400 font-bold shadow-sm' : 'text-neutral-600 dark:text-neutral-400 font-semibold'}`}
-                  >
-                    <span className="truncate">{ui.toolAccIncomeLabel}</span>
-                  </button>
-                </div>
-
-                <div className="grid grid-cols-2 gap-1.5">
-                  <input
-                    type="number"
-                    step="0.01"
-                    min="0"
-                    placeholder={ui.toolAccAmountPlaceholder}
-                    value={newAccAmount}
-                    onChange={(e) => setNewAccAmount(e.target.value)}
-                    className="w-full px-3 py-1.5 rounded-xl bg-white dark:bg-neutral-700 border border-neutral-200 dark:border-neutral-600 text-sm font-bold font-mono focus:outline-none focus:border-emerald-500"
-                  />
-                  <input
-                    type="date"
-                    value={newAccDate}
-                    onChange={(e) => setNewAccDate(e.target.value)}
-                    className="w-full px-2 py-1.5 rounded-xl bg-white dark:bg-neutral-700 border border-neutral-200 dark:border-neutral-600 text-xs font-mono focus:outline-none focus:border-emerald-500"
-                  />
-                </div>
-
-                <div className="grid grid-cols-2 gap-1.5">
-                  <select
-                    value={newAccCategory}
-                    onChange={(e) => setNewAccCategory(e.target.value)}
-                    aria-label={ui.toolAccCategoryLabel}
-                    className="px-2 py-1.5 rounded-xl bg-white dark:bg-neutral-700 border border-neutral-200 dark:border-neutral-600 text-xs"
-                  >
-                    {accCategoryOptions.map((c) => (
-                      <option key={c} value={c}>{c}</option>
-                    ))}
-                  </select>
-
-                  <select
-                    value={newAccAccount}
-                    onChange={(e) => setNewAccAccount(e.target.value)}
-                    aria-label={ui.toolAccAccountLabel}
-                    className="px-2 py-1.5 rounded-xl bg-white dark:bg-neutral-700 border border-neutral-200 dark:border-neutral-600 text-xs"
-                  >
-                    {accAccountOptions.map((a) => (
-                      <option key={a} value={a}>{a}</option>
-                    ))}
-                  </select>
-                </div>
-
-                <input
-                  type="text"
-                  placeholder={ui.toolAccNotePlaceholder}
-                  value={newAccNote}
-                  onChange={(e) => setNewAccNote(e.target.value)}
-                  className="w-full px-3 py-1.5 rounded-xl bg-white dark:bg-neutral-700 border border-neutral-200 dark:border-neutral-600 text-xs"
-                />
-
-                <div className="flex items-center gap-1.5">
-                  {editingAccId && (
-                    <button
-                      type="button"
-                      onClick={() => {
-                        setEditingAccId(null);
-                        setNewAccAmount('');
-                        setNewAccNote('');
-                        setNewAccDate(todayStr);
-                      }}
-                      className="px-3 py-2 rounded-xl bg-neutral-200 dark:bg-neutral-700 text-neutral-700 dark:text-neutral-200 text-xs font-bold cursor-pointer shrink-0"
-                    >
-                      {accProLabels.cancelEdit}
-                    </button>
-                  )}
-                  <button
-                    type="button"
-                    onClick={handleAddAccountingRecord}
-                    className="flex-1 py-2 rounded-xl bg-neutral-900 dark:bg-white text-white dark:text-neutral-900 text-xs font-bold cursor-pointer active:scale-95 transition-all"
-                  >
-                    {editingAccId ? accProLabels.editSave : ui.toolAccRecordBtn}
-                  </button>
-                </div>
-              </div>
-
-              <div className="lg:col-span-2 flex flex-col gap-2 min-h-0">
-                {accSubPanel === 'records' ? (
-                  <>
-                    <div className="flex flex-col sm:flex-row items-stretch sm:items-center gap-2 shrink-0">
-                      <form
-                        onSubmit={(e) => {
-                          e.preventDefault();
-                          const clean = accSearch.trim();
-                          if (clean.length >= 2) accSearchHistory.recordQuery(clean);
-                        }}
-                        className="relative flex-1 min-w-0"
-                      >
-                        <Search className="w-3.5 h-3.5 text-neutral-400 absolute start-3 top-1/2 -translate-y-1/2 pointer-events-none" />
-                        <input
-                          type="text"
-                          value={accSearch}
-                          onChange={(e) => setAccSearch(e.target.value)}
-                          onBlur={() => {
-                            const clean = accSearch.trim();
-                            if (clean.length >= 2) accSearchHistory.recordQuery(clean);
-                          }}
-                          placeholder={accProLabels.searchPlaceholder}
-                          className="w-full ps-8 pe-3 py-1.5 rounded-xl bg-neutral-100/90 dark:bg-neutral-800/80 border border-neutral-200/70 dark:border-white/10 text-xs focus:outline-none focus:border-emerald-500"
-                        />
-                      </form>
-                      <div className="grid grid-cols-3 gap-1 p-1 rounded-full bg-neutral-100/95 dark:bg-white/[0.08] border border-neutral-200/75 dark:border-white/10 shrink-0">
-                        {[
-                          { id: 'all' as const, label: accProLabels.allTypes },
-                          { id: 'expense' as const, label: ui.toolAccExpenseLabel },
-                          { id: 'income' as const, label: ui.toolAccIncomeLabel },
-                        ].map((ft) => (
-                          <button
-                            key={ft.id}
-                            type="button"
-                            onClick={() => setAccFilterType(ft.id)}
-                            className={`px-2.5 py-1 rounded-full text-[11px] transition-all cursor-pointer truncate ${
-                              accFilterType === ft.id
-                                ? 'bg-white dark:bg-neutral-800 text-neutral-950 dark:text-white font-bold shadow-2xs'
-                                : 'text-neutral-600 dark:text-neutral-400 font-semibold'
-                            }`}
-                          >
-                            {ft.label}
-                          </button>
-                        ))}
-                      </div>
-                    </div>
-
-                    <SearchHistoryBar
-                      history={accSearchHistory.history}
-                      language={settings.language}
-                      onSelectQuery={(q) => {
-                        setAccSearch(q);
-                        accSearchHistory.recordQuery(q);
-                      }}
-                      onRemoveQuery={accSearchHistory.removeQuery}
-                      onClearHistory={accSearchHistory.clearHistory}
-                      compact
-                    />
-
-                    <div className="space-y-1.5 overflow-y-auto max-h-[240px] lg:max-h-[300px] pe-0.5">
-                      {filteredAccRecords.length === 0 ? (
-                        <div className="p-6 text-center text-xs text-neutral-400 rounded-2xl bg-neutral-50/70 dark:bg-neutral-800/40">
-                          {accProLabels.emptyRecords}
-                        </div>
-                      ) : (
-                        filteredAccRecords.map((rec) => (
-                          <div
-                            key={rec.id}
-                            className={`p-2.5 rounded-xl bg-white/80 dark:bg-neutral-800/70 border transition-colors flex items-center justify-between gap-2 text-xs ${
-                              editingAccId === rec.id
-                                ? 'border-emerald-500 ring-1 ring-emerald-500/30'
-                                : 'border-neutral-200/60 dark:border-neutral-700/60'
-                            }`}
-                          >
-                            <div className="min-w-0 flex-1">
-                              <div className="font-bold text-neutral-900 dark:text-neutral-100 truncate">
-                                {rec.category} · {rec.note}
-                              </div>
-                              <div className="text-[10.5px] text-neutral-400 truncate">
-                                {rec.account} · {rec.date}
-                              </div>
-                            </div>
-                            <div className="flex items-center gap-1.5 shrink-0">
-                              <span
-                                className={`font-mono font-black text-sm tabular-nums ${
-                                  rec.type === 'expense' ? 'text-rose-500' : 'text-emerald-600 dark:text-emerald-400'
-                                }`}
-                              >
-                                {rec.type === 'expense' ? '-' : '+'}¥{rec.amount.toFixed(2)}
-                              </span>
-                              <button
-                                type="button"
-                                onClick={() => handleEditAccountingRecord(rec)}
-                                title={accProLabels.editSave}
-                                className="w-7 h-7 rounded-lg flex items-center justify-center text-neutral-400 hover:text-blue-600 hover:bg-blue-500/10 cursor-pointer"
-                              >
-                                <Pencil className="w-3.5 h-3.5" />
-                              </button>
-                              <button
-                                type="button"
-                                onClick={() => handleDeleteAccountingRecord(rec)}
-                                title={t.deleteEvent}
-                                aria-label={t.deleteEvent}
-                                className="w-7 h-7 rounded-lg flex items-center justify-center text-neutral-400 hover:text-rose-500 hover:bg-rose-500/10 cursor-pointer"
-                              >
-                                <Trash2 className="w-3.5 h-3.5" />
-                              </button>
-                            </div>
-                          </div>
-                        ))
-                      )}
-                    </div>
-                  </>
-                ) : (
-                  <div className="space-y-3 overflow-y-auto max-h-[280px] pe-0.5">
-                    <div className="p-3 rounded-2xl bg-neutral-50/85 dark:bg-neutral-800/60 border border-neutral-200/60 dark:border-neutral-700/60 space-y-2">
-                      <div className="flex items-center justify-between text-xs font-bold text-neutral-700 dark:text-neutral-200">
-                        <span>{accProLabels.categoryBreakdown}</span>
-                        <span className="text-[11px] font-mono text-neutral-400">
-                          {accFilterType === 'income' ? ui.toolAccIncomeLabel : ui.toolAccExpenseLabel}
-                        </span>
-                      </div>
-                      {accCategoryStats.length === 0 ? (
-                        <div className="py-4 text-center text-xs text-neutral-400">{accProLabels.emptyRecords}</div>
-                      ) : (
-                        <div className="space-y-2">
-                          {accCategoryStats.map((cat) => (
-                            <div key={cat.name} className="space-y-1">
-                              <div className="flex items-center justify-between text-[11px]">
-                                <span className="font-bold text-neutral-800 dark:text-neutral-200 truncate">{cat.name}</span>
-                                <span className="font-mono tabular-nums text-neutral-600 dark:text-neutral-300">
-                                  ¥{cat.amount.toFixed(2)} ({cat.pct}%)
-                                </span>
-                              </div>
-                              <div className="h-1.5 rounded-full bg-neutral-200 dark:bg-neutral-700 overflow-hidden">
-                                <div
-                                  className={`h-full rounded-full ${accFilterType === 'income' ? 'bg-emerald-500' : 'bg-rose-500'}`}
-                                  style={{ width: `${Math.max(4, cat.pct)}%` }}
-                                />
-                              </div>
-                            </div>
-                          ))}
-                        </div>
-                      )}
-                    </div>
-
-                    <div className="p-3 rounded-2xl bg-neutral-50/85 dark:bg-neutral-800/60 border border-neutral-200/60 dark:border-neutral-700/60 space-y-2">
-                      <div className="text-xs font-bold text-neutral-700 dark:text-neutral-200">
-                        {accProLabels.accountBreakdown}
-                      </div>
-                      {accAccountStats.length === 0 ? (
-                        <div className="py-3 text-center text-xs text-neutral-400">{accProLabels.emptyRecords}</div>
-                      ) : (
-                        <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
-                          {accAccountStats.map((acc) => (
-                            <div key={acc.account} className="p-2.5 rounded-xl bg-white/85 dark:bg-neutral-800/80 border border-neutral-200/60 dark:border-white/10 flex items-center justify-between text-xs">
-                              <div className="min-w-0">
-                                <div className="font-bold text-neutral-900 dark:text-neutral-100 truncate">{acc.account}</div>
-                                <div className="text-[10px] font-mono text-neutral-400">
-                                  +¥{acc.income.toFixed(0)} / -¥{acc.expense.toFixed(0)}
-                                </div>
-                              </div>
-                              <span className={`font-mono font-black tabular-nums ${acc.net >= 0 ? 'text-emerald-600' : 'text-rose-500'}`}>
-                                {acc.net >= 0 ? '+' : ''}¥{acc.net.toFixed(2)}
-                              </span>
-                            </div>
-                          ))}
-                        </div>
-                      )}
-                    </div>
-                  </div>
-                )}
-              </div>
-            </div>
-
-            <div className="text-[10px] text-neutral-400 text-end shrink-0 pt-0.5">
-              {ui.toolAccTimelineTitle} · {filteredAccRecords.length} {ui.toolAccRecordsUnit}
-            </div>
-          </div>
+          <Suspense fallback={<div className="p-6 text-center text-xs text-neutral-400">...</div>}>
+            <AccountingPanel
+              settings={settings}
+              showToast={showToast}
+              onClose={closeToolDetail}
+            />
+          </Suspense>
         )}
 
         {/* ================= TAB 6: 🚄 交通出行 (3页整合双页签 + 12306/民航双轨引擎 + 内嵌接驳 + 短信识别) ================= */}
@@ -3139,7 +2444,7 @@ export const ToolsView: React.FC<ToolsViewProps> = ({
             </div>
 
             {/* Active Date Calc Sub-Module Content */}
-            <div className="flex-1 min-h-0 overflow-y-auto py-0.5 pb-1">
+            <div className="flex-1 min-h-0 overflow-y-auto py-0.5 pb-24">
               {dateCalcSubTab === 'diff' && (
                 <div className="max-w-xl mx-auto p-4 sm:p-5 rounded-2xl bg-neutral-50/85 dark:bg-neutral-800/60 border border-neutral-200/70 dark:border-neutral-700/60 space-y-4">
                   <div className="flex items-center justify-between pb-2 border-b border-neutral-200/60 dark:border-neutral-700/60">

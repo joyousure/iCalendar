@@ -14,11 +14,15 @@
 import type { Language } from '../types/calendar';
 import { fetchWithTimeout } from './network';
 import {
+  kvCacheGet,
+  kvCacheSet,
   loadAllTranslationCacheIdb,
   loadPolymarketSnapshotIdb,
   savePolymarketSnapshotIdb,
-  upsertTranslationCacheLruIdb,
 } from './offlineDb';
+
+export const POLYMARKET_SNAPSHOT_KV_KEY = 'pm_market_snapshot_v1';
+export const POLYMARKET_ZH_DICT_KV_KEY = 'pm_zh_dict_v1';
 
 export type PolymarketLangMode = 'zh-CN' | 'zh-TW' | 'en';
 export type PolymarketCategory = 'all' | 'macro' | 'geopolitics' | 'tech' | 'commodities';
@@ -129,13 +133,6 @@ function getConfiguredWorkerProxyBase(): string | null {
   } catch {
     return null;
   }
-}
-
-function isSameOriginApiAvailable(): boolean {
-  if (typeof window === 'undefined') return false;
-  if (isNativeCapacitorRuntime()) return false;
-  const proto = window.location?.protocol || '';
-  return proto === 'http:' || proto === 'https:';
 }
 
 export function normalizeEnKey(raw: string): string {
@@ -549,15 +546,64 @@ async function requestJsonViaNativeOrFetch(url: string, timeoutMs: number): Prom
   return await response.json();
 }
 
+interface CachedPolymarketSnapshot {
+  events: PolymarketEventItem[];
+  sourceLayer: PolymarketSourceLayer;
+  updatedAt: number;
+}
+
+export async function loadPolymarketSnapshotSafe(): Promise<CachedPolymarketSnapshot | null> {
+  try {
+    const kvSnap = await kvCacheGet<CachedPolymarketSnapshot>(POLYMARKET_SNAPSHOT_KV_KEY);
+    if (kvSnap && Array.isArray(kvSnap.events) && kvSnap.events.length > 0) {
+      return {
+        events: kvSnap.events,
+        sourceLayer: kvSnap.sourceLayer || 'offline',
+        updatedAt: typeof kvSnap.updatedAt === 'number' ? kvSnap.updatedAt : Date.now(),
+      };
+    }
+  } catch {}
+
+  try {
+    const legacy = await loadPolymarketSnapshotIdb<PolymarketEventItem>();
+    if (legacy && Array.isArray(legacy.events) && legacy.events.length > 0) {
+      return {
+        events: legacy.events,
+        sourceLayer: legacy.sourceLayer || 'offline',
+        updatedAt: typeof legacy.updatedAt === 'number' ? legacy.updatedAt : Date.now(),
+      };
+    }
+  } catch {}
+
+  return null;
+}
+
+async function savePolymarketSnapshotSafe(
+  events: PolymarketEventItem[],
+  sourceLayer: 'direct' | 'proxy'
+): Promise<void> {
+  const payload: CachedPolymarketSnapshot = {
+    events,
+    sourceLayer,
+    updatedAt: Date.now(),
+  };
+  try {
+    await kvCacheSet(POLYMARKET_SNAPSHOT_KV_KEY, payload);
+  } catch {}
+  try {
+    await savePolymarketSnapshotIdb(events, sourceLayer);
+  } catch {}
+}
+
 export async function fetchPolymarketMacroPulse(
-  forceRefresh = false
+  _forceRefresh = false
 ): Promise<PolymarketFeedResult> {
   // Layer 1: Native CapacitorHttp / Direct Gamma API
   try {
     const rawDirect = await requestJsonViaNativeOrFetch(POLYMARKET_GAMMA_EVENTS_URL, 6500);
     const parsedDirect = parsePolymarketEventsPayload(rawDirect);
     if (parsedDirect.length > 0) {
-      await savePolymarketSnapshotIdb(parsedDirect, 'direct');
+      await savePolymarketSnapshotSafe(parsedDirect, 'direct');
       return {
         events: parsedDirect,
         sourceLayer: 'direct',
@@ -567,7 +613,7 @@ export async function fetchPolymarketMacroPulse(
     }
   } catch {}
 
-  // Layer 2: Edge Proxy Fallback (Configured Cloudflare Worker -> Same-origin /api/polymarket/events)
+  // Layer 2: Edge Proxy Fallback (Configured Cloudflare Worker)
   const workerBase = getConfiguredWorkerProxyBase();
   const proxyCandidates: string[] = [];
   if (workerBase) {
@@ -578,16 +624,13 @@ export async function fetchPolymarketMacroPulse(
       `${workerBase}?url=${encodeURIComponent(POLYMARKET_GAMMA_EVENTS_URL)}`
     );
   }
-  if (isSameOriginApiAvailable()) {
-    proxyCandidates.push(`/api/polymarket/events${forceRefresh ? '?force=1' : ''}`);
-  }
 
   for (const proxyUrl of proxyCandidates) {
     try {
       const rawProxy = await requestJsonViaNativeOrFetch(proxyUrl, 7500);
       const parsedProxy = parsePolymarketEventsPayload(rawProxy);
       if (parsedProxy.length > 0) {
-        await savePolymarketSnapshotIdb(parsedProxy, 'proxy');
+        await savePolymarketSnapshotSafe(parsedProxy, 'proxy');
         return {
           events: parsedProxy,
           sourceLayer: 'proxy',
@@ -598,8 +641,8 @@ export async function fetchPolymarketMacroPulse(
     } catch {}
   }
 
-  // Layer 3: IndexedDB Offline Snapshot Fallback
-  const snapshot = await loadPolymarketSnapshotIdb<PolymarketEventItem>();
+  // Layer 3: openAppDB() kv_cache / IDB Offline Snapshot Fallback
+  const snapshot = await loadPolymarketSnapshotSafe();
   if (snapshot && snapshot.events.length > 0) {
     return {
       events: snapshot.events,
@@ -639,165 +682,233 @@ const EXACT_OPTION_DICT: Record<string, string> = {
   'before 2028': '2028年前',
 };
 
-// 160+ High-frequency financial, macro, geopolitical, tech & commodity entities (longest match first)
-const FINANCIAL_ENTITY_DICT: Array<[RegExp, string]> = [
-  [/\bfederal\s+open\s+market\s+committee\b/gi, '联邦公开市场委员会'],
-  [/\bfederal\s+reserve\b/gi, '美联储'],
-  [/\bthe\s+fed\b/gi, '美联储'],
-  [/\bfed\s+decision\b/gi, '美联储利率决议'],
-  [/\bfed\s+rate\b/gi, '美联储利率'],
-  [/\bfomc\b/gi, 'FOMC'],
-  [/\beuropean\s+central\s+bank\b/gi, '欧洲央行'],
-  [/\becb\b/gi, '欧洲央行'],
-  [/\bbank\s+of\s+japan\b/gi, '日本央行'],
-  [/\bboj\b/gi, '日本央行'],
-  [/\bbank\s+of\s+england\b/gi, '英国央行'],
-  [/\bboe\b/gi, '英国央行'],
-  [/\bpeople'?s\s+bank\s+of\s+china\b/gi, '中国人民银行'],
-  [/\bpboc\b/gi, '中国人民银行'],
-  [/\bcentral\s+bank\b/gi, '央行'],
-  [/\binterest\s+rates?\b/gi, '利率'],
-  [/\bbenchmark\s+rate\b/gi, '基准利率'],
-  [/\bfederal\s+funds\s+rate\b/gi, '联邦基金利率'],
-  [/\brate\s+cuts?\b/gi, '降息'],
-  [/\brate\s+hikes?\b/gi, '加息'],
-  [/\bdecrease\s+interest\s+rates?\b/gi, '降息'],
-  [/\bincrease\s+interest\s+rates?\b/gi, '加息'],
-  [/\braise\s+interest\s+rates?\b/gi, '加息'],
-  [/\bcut\s+interest\s+rates?\b/gi, '降息'],
-  [/\bbasis\s+points?\b/gi, '基点'],
-  [/\bbps\b/gi, '基点'],
-  [/\beconomic\s+recession\b/gi, '经济衰退'],
-  [/\brecession\b/gi, '经济衰退'],
-  [/\bstagflation\b/gi, '滞胀'],
-  [/\bsoft\s+landing\b/gi, '软着陆'],
-  [/\bhard\s+landing\b/gi, '硬着陆'],
-  [/\binflation\b/gi, '通胀'],
-  [/\bcore\s+cpi\b/gi, '核心CPI'],
-  [/\bcpi\b/gi, 'CPI'],
-  [/\bcore\s+pce\b/gi, '核心PCE'],
-  [/\bpce\b/gi, 'PCE'],
-  [/\bppi\b/gi, 'PPI'],
-  [/\bgdp\b/gi, 'GDP'],
-  [/\bunemployment\s+rate\b/gi, '失业率'],
-  [/\bnonfarm\s+payrolls?\b/gi, '非农就业'],
-  [/\bquantitative\s+easing\b/gi, '量化宽松'],
-  [/\bquantitative\s+tightening\b/gi, '量化紧缩'],
-  [/\btreasury\s+yield\b/gi, '美债收益率'],
-  [/\byield\s+curve\b/gi, '收益率曲线'],
-  [/\bdebt\s+ceiling\b/gi, '债务上限'],
-  [/\bgovernment\s+shutdown\b/gi, '政府停摆'],
-  [/\btrade\s+war\b/gi, '贸易战'],
-  [/\btariffs?\b/gi, '关税'],
-  [/\bsanctions?\b/gi, '制裁'],
-  [/\bsovereign\s+default\b/gi, '主权违约'],
-  [/\bdefault\b/gi, '违约'],
-  [/\bliquidity\b/gi, '流动性'],
-  [/\bvolatile|volatility\b/gi, '波动率'],
-  [/\bbull\s+market\b/gi, '牛市'],
-  [/\bbear\s+market\b/gi, '熊市'],
-  [/\ball-time\s+high\b/gi, '历史新高'],
-  [/\bpresidential\s+election\b/gi, '总统大选'],
-  [/\bprime\s+minister\b/gi, '总理'],
-  [/\bnext\s+election\b/gi, '下届大选'],
-  [/\belection\s+winner\b/gi, '大选胜者'],
-  [/\bsupreme\s+court\b/gi, '最高法院'],
-  [/\bwhite\s+house\b/gi, '白宫'],
-  [/\bu\.?s\.?\s+congress\b/gi, '美国国会'],
-  [/\bcongress\b/gi, '国会'],
-  [/\bsenate\b/gi, '参议院'],
-  [/\bhouse\s+of\s+representatives\b/gi, '众议院'],
-  [/\bsec\b/gi, '美国证监会'],
-  [/\bimf\b/gi, '国际货币基金组织'],
-  [/\bnato\b/gi, '北约'],
-  [/\beuropean\s+union\b/gi, '欧盟'],
-  [/\beu\s+country\b/gi, '欧盟国家'],
-  [/\bopec\+?\b/gi, '欧佩克'],
-  [/\bceasefire\b/gi, '停火协议'],
-  [/\bpeace\s+deal\b/gi, '和平协议'],
-  [/\bmilitary\s+action\b/gi, '军事行动'],
-  [/\bmiddle\s+east\b/gi, '中东'],
-  [/\bunited\s+states\b/gi, '美国'],
-  [/\bu\.s\.\b/gi, '美国'],
-  [/\bunited\s+kingdom\b/gi, '英国'],
-  [/\bsouth\s+korea\b/gi, '韩国'],
-  [/\bnorth\s+korea\b/gi, '朝鲜'],
-  [/\bchina\b/gi, '中国'],
-  [/\btaiwan\b/gi, '台湾'],
-  [/\brussia\b/gi, '俄罗斯'],
-  [/\bukraine\b/gi, '乌克兰'],
-  [/\bisrael\b/gi, '以色列'],
-  [/\biran\b/gi, '伊朗'],
-  [/\bgaza\b/gi, '加沙'],
-  [/\bfrance\b/gi, '法国'],
-  [/\bfrench\b/gi, '法国'],
-  [/\bgermany\b/gi, '德国'],
-  [/\bjapan\b/gi, '日本'],
-  [/\bcanada\b/gi, '加拿大'],
-  [/\bmexico\b/gi, '墨西哥'],
-  [/\bindia\b/gi, '印度'],
-  [/\bgreenland\b/gi, '格陵兰岛'],
-  [/\bpanama\s+canal\b/gi, '巴拿马运河'],
-  [/\bdonald\s+trump\b/gi, '特朗普'],
-  [/\btrump\b/gi, '特朗普'],
-  [/\bjoe\s+biden\b/gi, '拜登'],
-  [/\bbiden\b/gi, '拜登'],
-  [/\bjd\s+vance\b/gi, '万斯'],
-  [/\bkamala\s+harris\b/gi, '哈里斯'],
-  [/\bjerome\s+powell\b/gi, '鲍威尔'],
-  [/\bpowell\b/gi, '鲍威尔'],
-  [/\bkevin\s+warsh\b/gi, '凯文·沃什'],
-  [/\bscott\s+bessent\b/gi, '贝森特'],
-  [/\belon\s+musk\b/gi, '马斯克'],
-  [/\bjensen\s+huang\b/gi, '黄仁勋'],
-  [/\bsam\s+altman\b/gi, '奥尔特曼'],
-  [/\bmarine\s+le\s+pen\b/gi, '勒庞'],
-  [/\bjordan\s+bardella\b/gi, '巴尔代拉'],
-  [/\bemmanuel\s+macron\b/gi, '马克龙'],
-  [/\bmacron\b/gi, '马克龙'],
-  [/\bbenjamin\s+netanyahu\b/gi, '内塔尼亚胡'],
-  [/\bnetanyahu\b/gi, '内塔尼亚胡'],
-  [/\bvladimir\s+putin\b/gi, '普京'],
-  [/\bputin\b/gi, '普京'],
-  [/\bzelenskyy?\b/gi, '泽连斯基'],
-  [/\bartificial\s+intelligence\b/gi, '人工智能'],
-  [/\bagi\b/gi, '通用人工智能(AGI)'],
-  [/\bnvidia\b/gi, '英伟达'],
-  [/\bapple\b/gi, '苹果'],
-  [/\bmicrosoft\b/gi, '微软'],
-  [/\bgoogle\b/gi, '谷歌'],
-  [/\balphabet\b/gi, 'Alphabet'],
-  [/\bamazon\b/gi, '亚马逊'],
-  [/\btesla\b/gi, '特斯拉'],
-  [/\btsmc\b/gi, '台积电'],
-  [/\bsemiconductors?\b/gi, '半导体'],
-  [/\bchips?\b/gi, '芯片'],
-  [/\bbitcoin\b/gi, '比特币'],
-  [/\bethereum\b/gi, '以太坊'],
-  [/\bsatoshi\b/gi, '中本聪'],
-  [/\bcrude\s+oil\b/gi, '原油'],
-  [/\bwti\s+crude\b/gi, 'WTI原油'],
-  [/\bbrent\s+crude\b/gi, '布伦特原油'],
-  [/\bnatural\s+gas\b/gi, '天然气'],
-  [/\bgold\b/gi, '黄金'],
-  [/\bsilver\b/gi, '白银'],
-  [/\bcopper\b/gi, '铜'],
-  [/\bs&p\s*500\b/gi, '标普500'],
-  [/\bnasdaq\b/gi, '纳斯达克'],
-  [/\bdow\s+jones\b/gi, '道琼斯'],
-  [/\baverage\s+rental\s+price\b/gi, '平均算力租金'],
-  [/\bmarket\s+cap\b/gi, '市值'],
-  [/\bceo\b/gi, '首席执行官'],
-  [/\bresign\b/gi, '辞职/卸任'],
-  [/\baliens?\b/gi, '外星生命'],
-  [/\bmovie\b/gi, '电影'],
-  [/\bgrossing\b/gi, '票房'],
-  [/\bperson\s+of\s+the\s+year\b/gi, '年度人物'],
-  [/\bwinner\b/gi, '胜者'],
-  [/\bchampion\b/gi, '冠军'],
-  [/\btweets?\b/gi, '推文数'],
-  [/\bunits\s+sold\b/gi, '销量'],
+// 190+ High-frequency financial, macro, geopolitical, tech & commodity entities
+// Compiled strictly sorted by key length DESCENDING with all-WebView-safe accent-aware boundaries
+const ENTITY_PHRASE_PAIRS: Array<[string, string]> = [
+  ['Democratic Presidential Nominee 2028', '2028民主党总统候选人提名'],
+  ['Republican Presidential Nominee 2028', '2028共和党总统候选人提名'],
+  ['Democratic Presidential Nominee', '民主党总统候选人提名'],
+  ['Republican Presidential Nominee', '共和党总统候选人提名'],
+  ['Presidential Nominee 2028', '2028总统候选人提名'],
+  ['Presidential Nominee', '总统候选人提名'],
+  ['Federal Open Market Committee', '联邦公开市场委员会'],
+  ['House of Representatives', '众议院'],
+  ['decrease interest rates', '降息'],
+  ['increase interest rates', '加息'],
+  ['decrease interest rate', '降息'],
+  ['increase interest rate', '加息'],
+  ["People's Bank of China", '中国人民银行'],
+  ['Alexandria Ocasio-Cortez', '奥卡西奥-科尔特斯'],
+  ['artificial intelligence', '人工智能'],
+  ['quantitative tightening', '量化紧缩'],
+  ['European Central Bank', '欧洲央行'],
+  ['raise interest rates', '加息'],
+  ['quantitative easing', '量化宽松'],
+  ['average rental price', '平均算力租金'],
+  ['raise interest rate', '加息'],
+  ['Benjamin Netanyahu', '内塔尼亚胡'],
+  ['federal funds rate', '联邦基金利率'],
+  ['government shutdown', '政府停摆'],
+  ['Jean-Luc Mélenchon', '梅朗雄'],
+  ['Jean-Luc Melenchon', '梅朗雄'],
+  ['presidential election', '总统大选'],
+  ['Raphaël Glucksmann', '格鲁克斯曼'],
+  ['Raphael Glucksmann', '格鲁克斯曼'],
+  ['cut interest rates', '降息'],
+  ['economic recession', '经济衰退'],
+  ['Emmanuel Macron', '马克龙'],
+  ['François Hollande', '奥朗德'],
+  ['Francois Hollande', '奥朗德'],
+  ['person of the year', '年度人物'],
+  ['cut interest rate', '降息'],
+  ['Federal Reserve', '美联储'],
+  ['Bank of England', '英国央行'],
+  ['Bruno Retailleau', '勒塔约'],
+  ['Édouard Philippe', '爱德华·菲利普'],
+  ['Edouard Philippe', '爱德华·菲利普'],
+  ['European Union', '欧盟'],
+  ['Gretchen Whitmer', '惠特默'],
+  ['Jordan Bardella', '巴尔代拉'],
+  ['nonfarm payrolls', '非农就业'],
+  ['Vivek Ramaswamy', '拉马斯瓦米'],
+  ['Bank of Japan', '日本央行'],
+  ['benchmark rate', '基准利率'],
+  ['election winner', '大选胜者'],
+  ['military action', '军事行动'],
+  ['nonfarm payroll', '非农就业'],
+  ['Pete Buttigieg', '布蒂吉格'],
+  ['Supreme Court', '最高法院'],
+  ['treasury yield', '美债收益率'],
+  ['United Kingdom', '英国'],
+  ['United States', '美国'],
+  ['all-time high', '历史新高'],
+  ['interest rates', '利率'],
+  ['Jerome Powell', '鲍威尔'],
+  ['Kamala Harris', '哈里斯'],
+  ['Marine Le Pen', '勒庞'],
+  ['Panama Canal', '巴拿马运河'],
+  ['Scott Bessent', '贝森特'],
+  ['semiconductors', '半导体'],
+  ['sovereign default', '主权违约'],
+  ['unemployment rate', '失业率'],
+  ['Vladimir Putin', '普京'],
+  ['Andy Beshear', '贝希尔'],
+  ['basis points', '基点'],
+  ['central bank', '央行'],
+  ['debt ceiling', '债务上限'],
+  ['Donald Trump', '特朗普'],
+  ['Fed decision', '美联储利率决议'],
+  ['Gabriel Attal', '阿塔尔'],
+  ['Gavin Newsom', '纽森'],
+  ['hard landing', '硬着陆'],
+  ['interest rate', '利率'],
+  ['Jensen Huang', '黄仁勋'],
+  ['Josh Shapiro', '夏皮罗'],
+  ['Kevin Warsh', '凯文·沃什'],
+  ['Marco Rubio', '鲁比奥'],
+  ['Middle East', '中东'],
+  ['natural gas', '天然气'],
+  ['next election', '下届大选'],
+  ['North Korea', '朝鲜'],
+  ['prime minister', '总理'],
+  ['Ron DeSantis', '德桑蒂斯'],
+  ['semiconductor', '半导体'],
+  ['soft landing', '软着陆'],
+  ['South Korea', '韩国'],
+  ['U.S. Congress', '美国国会'],
+  ['White House', '白宫'],
+  ['yield curve', '收益率曲线'],
+  ['basis point', '基点'],
+  ['bear market', '熊市'],
+  ['Brent crude', '布伦特原油'],
+  ['bull market', '牛市'],
+  ['EU country', '欧盟国家'],
+  ['Jon Ossoff', '奥索夫'],
+  ['market cap', '市值'],
+  ['Nikki Haley', '黑利'],
+  ['peace deal', '和平协议'],
+  ['rate hikes', '加息'],
+  ['Sam Altman', '奥尔特曼'],
+  ['units sold', '销量'],
+  ['volatility', '波动率'],
+  ['ceasefire', '停火协议'],
+  ['crude oil', '原油'],
+  ['Elon Musk', '马斯克'],
+  ['Greenland', '格陵兰岛'],
+  ['Joe Biden', '拜登'],
+  ['liquidity', '流动性'],
+  ['Mélenchon', '梅朗雄'],
+  ['Melenchon', '梅朗雄'],
+  ['Netanyahu', '内塔尼亚胡'],
+  ['rate cuts', '降息'],
+  ['rate hike', '加息'],
+  ['recession', '经济衰退'],
+  ['sanctions', '制裁'],
+  ['stagflation', '滞胀'],
+  ['trade war', '贸易战'],
+  ['Wes Moore', '韦斯·摩尔'],
+  ['WTI crude', 'WTI原油'],
+  ['Zelenskyy', '泽连斯基'],
+  ['Alphabet', 'Alphabet'],
+  ['core CPI', '核心CPI'],
+  ['core PCE', '核心PCE'],
+  ['Ethereum', '以太坊'],
+  ['Fed rate', '美联储利率'],
+  ['Hollande', '奥朗德'],
+  ['inflation', '通胀'],
+  ['JD Vance', '万斯'],
+  ['Microsoft', '微软'],
+  ['rate cut', '降息'],
+  ['sanction', '制裁'],
+  ['volatile', '波动率'],
+  ['Zelensky', '泽连斯基'],
+  ['Bitcoin', '比特币'],
+  ['champion', '冠军'],
+  ['Congress', '国会'],
+  ['Dow Jones', '道琼斯'],
+  ['Germany', '德国'],
+  ['grossing', '票房'],
+  ['S&P 500', '标普500'],
+  ['S&P500', '标普500'],
+  ['Satoshi', '中本聪'],
+  ['tariffs', '关税'],
+  ['the Fed', '美联储'],
+  ['Ukraine', '乌克兰'],
+  ['Amazon', '亚马逊'],
+  ['aliens', '外星生命'],
+  ['Canada', '加拿大'],
+  ['default', '违约'],
+  ['France', '法国'],
+  ['French', '法国'],
+  ['Google', '谷歌'],
+  ['Israel', '以色列'],
+  ['Macron', '马克龙'],
+  ['Mexico', '墨西哥'],
+  ['Nasdaq', '纳斯达克'],
+  ['Nvidia', '英伟达'],
+  ['Powell', '鲍威尔'],
+  ['resign', '辞职/卸任'],
+  ['Russia', '俄罗斯'],
+  ['Senate', '参议院'],
+  ['silver', '白银'],
+  ['Taiwan', '台湾'],
+  ['tariff', '关税'],
+  ['Tesla', '特斯拉'],
+  ['tweets', '推文数'],
+  ['winner', '胜者'],
+  ['alien', '外星生命'],
+  ['Apple', '苹果'],
+  ['Biden', '拜登'],
+  ['China', '中国'],
+  ['chips', '芯片'],
+  ['copper', '铜'],
+  ['India', '印度'],
+  ['Japan', '日本'],
+  ['movie', '电影'],
+  ['OPEC+', '欧佩克+'],
+  ['Putin', '普京'],
+  ['Trump', '特朗普'],
+  ['tweet', '推文数'],
+  ['chip', '芯片'],
+  ['FOMC', 'FOMC'],
+  ['Gaza', '加沙'],
+  ['gold', '黄金'],
+  ['Iran', '伊朗'],
+  ['NATO', '北约'],
+  ['OPEC', '欧佩克'],
+  ['PBOC', '中国人民银行'],
+  ['TSMC', '台积电'],
+  ['U.S.', '美国'],
+  ['AGI', '通用人工智能(AGI)'],
+  ['BOE', '英国央行'],
+  ['BOJ', '日本央行'],
+  ['bps', '基点'],
+  ['CEO', '首席执行官'],
+  ['CPI', 'CPI'],
+  ['ECB', '欧洲央行'],
+  ['GDP', 'GDP'],
+  ['IMF', '国际货币基金组织'],
+  ['PCE', 'PCE'],
+  ['PPI', 'PPI'],
+  ['SEC', '美国证监会'],
 ];
+
+function escapeEntityRegexKey(raw: string): string {
+  return raw.replace(/[.*+?^${}()|[\]\\]/g, '\\$&').replace(/\s+/g, '\\s+');
+}
+
+const ACCENT_BOUNDARY_LEFT = '(^|[^A-Za-z0-9\\u00C0-\\u024F])';
+const ACCENT_BOUNDARY_RIGHT = '(?=$|[^A-Za-z0-9\\u00C0-\\u024F])';
+
+const FINANCIAL_ENTITY_RULES: Array<{ re: RegExp; zh: string }> = ENTITY_PHRASE_PAIRS.slice()
+  .sort((a, b) => b[0].length - a[0].length)
+  .map(([key, zh]) => ({
+    re: new RegExp(
+      `${ACCENT_BOUNDARY_LEFT}(${escapeEntityRegexKey(key)})${ACCENT_BOUNDARY_RIGHT}`,
+      'gi'
+    ),
+    zh,
+  }));
 
 const CN_MONTH_NAMES: Record<string, string> = {
   january: '1月',
@@ -960,8 +1071,8 @@ function applyMonthReplacements(text: string): string {
 
 function applyEntityReplacements(text: string): string {
   let out = text;
-  for (const [re, zh] of FINANCIAL_ENTITY_DICT) {
-    out = out.replace(re, zh);
+  for (const { re, zh } of FINANCIAL_ENTITY_RULES) {
+    out = out.replace(re, (_, prefix: string) => `${prefix}${zh}`);
   }
   return out;
 }
@@ -987,15 +1098,90 @@ export function calibrateSimplifiedFinanceTerms(zh: string): string {
 }
 
 // -----------------------------------------------------------------------------
-// Tier 2: Deduplicated Indexed-Anchor Batch Translation (Max 2 Requests)
+// Tier 2: Circuit-Breaking 3-Concurrency Worker Pool + O(1) 1500-Item LRU Map
 // -----------------------------------------------------------------------------
 
-async function callBatchTranslateApi(batchText: string): Promise<string | null> {
+const PM_LRU_MAX_ENTRIES = 1500;
+const PM_MEMORY_LRU = new Map<string, string>();
+let pmMemoryHydrated = false;
+let pmTranslateBreakerTripped = false;
+
+export function resetPolymarketTranslateBreaker(): void {
+  pmTranslateBreakerTripped = false;
+}
+
+function lruGetZh(key: string): string | undefined {
+  const hit = PM_MEMORY_LRU.get(key);
+  if (hit !== undefined) {
+    PM_MEMORY_LRU.delete(key);
+    PM_MEMORY_LRU.set(key, hit);
+  }
+  return hit;
+}
+
+function lruSetZh(key: string, zhCn: string): void {
+  if (!key || !zhCn) return;
+  if (PM_MEMORY_LRU.has(key)) {
+    PM_MEMORY_LRU.delete(key);
+  } else if (PM_MEMORY_LRU.size >= PM_LRU_MAX_ENTRIES) {
+    const oldestKey = PM_MEMORY_LRU.keys().next().value;
+    if (oldestKey !== undefined) {
+      PM_MEMORY_LRU.delete(oldestKey);
+    }
+  }
+  PM_MEMORY_LRU.set(key, zhCn);
+}
+
+async function hydrateMemoryDictFromKvOnce(): Promise<void> {
+  if (pmMemoryHydrated) return;
+  pmMemoryHydrated = true;
+  try {
+    const kvRaw = await kvCacheGet<unknown>(POLYMARKET_ZH_DICT_KV_KEY);
+    if (Array.isArray(kvRaw)) {
+      for (const pair of kvRaw) {
+        if (Array.isArray(pair) && typeof pair[0] === 'string' && typeof pair[1] === 'string') {
+          lruSetZh(pair[0], calibrateSimplifiedFinanceTerms(pair[1]));
+        }
+      }
+    } else if (kvRaw && typeof kvRaw === 'object') {
+      for (const [k, v] of Object.entries(kvRaw as Record<string, unknown>)) {
+        if (typeof v === 'string' && v.trim()) {
+          lruSetZh(k, calibrateSimplifiedFinanceTerms(v));
+        }
+      }
+    }
+  } catch {}
+
+  try {
+    const legacy = await loadAllTranslationCacheIdb();
+    for (const [k, rec] of legacy.entries()) {
+      if (!PM_MEMORY_LRU.has(k) && rec?.zhCn) {
+        lruSetZh(k, calibrateSimplifiedFinanceTerms(rec.zhCn));
+      }
+    }
+  } catch {}
+}
+
+export async function flushPolymarketDictToKv(): Promise<void> {
+  try {
+    const entries = Array.from(PM_MEMORY_LRU.entries()).slice(-PM_LRU_MAX_ENTRIES);
+    await kvCacheSet(POLYMARKET_ZH_DICT_KV_KEY, entries);
+  } catch {}
+}
+
+function needsRemoteTranslation(enText: string, localDictZh: string): boolean {
+  const withoutSafeAcronyms = localDictZh.replace(/\b(FOMC|CPI|PCE|PPI|GDP|WTI|ETF|AGI|CEO|AI)\b/g, '');
+  return /[A-Za-z\u00C0-\u024F]{3,}/.test(withoutSafeAcronyms) && localDictZh.length >= enText.length * 0.25;
+}
+
+async function callSingleTranslateApi(
+  textEn: string,
+  timeoutMs = 3500
+): Promise<string | null> {
   const workerBase = getConfiguredWorkerProxyBase();
-  const payload = batchText.trim();
+  const payload = textEn.trim();
   if (!payload) return null;
 
-  // Prefer Edge Proxy (Cloudflare Worker -> same-origin /api/polymarket/translate)
   if (workerBase) {
     try {
       const workerUrl = `${workerBase}/translate`;
@@ -1003,18 +1189,25 @@ async function callBatchTranslateApi(batchText: string): Promise<string | null> 
         const capReq = (window as unknown as CapacitorHttpWindowLike).Capacitor?.Plugins
           ?.CapacitorHttp?.request;
         if (capReq) {
-          const res = await capReq({
-            method: 'POST',
-            url: workerUrl,
-            headers: { 'Content-Type': 'application/json' },
-            data: { text: payload, sl: 'en', tl: 'zh-CN' },
-            responseType: 'text',
-            connectTimeout: 7500,
-            readTimeout: 7500,
-          });
+          const res = await Promise.race([
+            capReq({
+              method: 'POST',
+              url: workerUrl,
+              headers: { 'Content-Type': 'application/json' },
+              data: { text: payload, sl: 'en', tl: 'zh-CN' },
+              responseType: 'text',
+              connectTimeout: timeoutMs,
+              readTimeout: timeoutMs,
+            }),
+            new Promise<never>((_, reject) =>
+              globalThis.setTimeout(() => reject(new Error('Worker translate timeout')), timeoutMs + 150)
+            ),
+          ]);
           if (res.status && res.status >= 200 && res.status < 300 && typeof res.data === 'string') {
             const parsed = JSON.parse(res.data) as { translatedText?: string };
-            if (parsed.translatedText) return parsed.translatedText;
+            if (parsed.translatedText) {
+              return calibrateSimplifiedFinanceTerms(parsed.translatedText);
+            }
           }
         }
       } else {
@@ -1025,37 +1218,18 @@ async function callBatchTranslateApi(batchText: string): Promise<string | null> 
             headers: { 'Content-Type': 'application/json' },
             body: JSON.stringify({ text: payload, sl: 'en', tl: 'zh-CN' }),
           },
-          7500
+          timeoutMs
         );
         if (res.ok) {
           const parsed = (await res.json()) as { translatedText?: string };
-          if (parsed.translatedText) return parsed.translatedText;
+          if (parsed.translatedText) {
+            return calibrateSimplifiedFinanceTerms(parsed.translatedText);
+          }
         }
       }
     } catch {}
   }
 
-  if (isSameOriginApiAvailable()) {
-    try {
-      const res = await fetchWithTimeout(
-        '/api/polymarket/translate',
-        {
-          method: 'POST',
-          headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify({ text: payload }),
-        },
-        8000
-      );
-      if (res.ok) {
-        const json = (await res.json()) as { ok?: boolean; translatedText?: string };
-        if (json?.ok && typeof json.translatedText === 'string' && json.translatedText.trim()) {
-          return json.translatedText;
-        }
-      }
-    } catch {}
-  }
-
-  // Native/Direct fallback to Google Translate GTX endpoint (1 call per batch, never per-item)
   try {
     const formBody = new URLSearchParams({
       client: 'gtx',
@@ -1069,22 +1243,27 @@ async function callBatchTranslateApi(batchText: string): Promise<string | null> 
       const capReq = (window as unknown as CapacitorHttpWindowLike).Capacitor?.Plugins
         ?.CapacitorHttp?.request;
       if (capReq) {
-        const res = await capReq({
-          method: 'POST',
-          url: 'https://translate.googleapis.com/translate_a/single',
-          headers: { 'Content-Type': 'application/x-www-form-urlencoded;charset=UTF-8' },
-          data: formBody,
-          responseType: 'text',
-          connectTimeout: 7500,
-          readTimeout: 7500,
-        });
+        const res = await Promise.race([
+          capReq({
+            method: 'POST',
+            url: 'https://translate.googleapis.com/translate_a/single',
+            headers: { 'Content-Type': 'application/x-www-form-urlencoded;charset=UTF-8' },
+            data: formBody,
+            responseType: 'text',
+            connectTimeout: timeoutMs,
+            readTimeout: timeoutMs,
+          }),
+          new Promise<never>((_, reject) =>
+            globalThis.setTimeout(() => reject(new Error('GTX translate timeout')), timeoutMs + 150)
+          ),
+        ]);
         if (res.status && res.status >= 200 && res.status < 300 && typeof res.data === 'string') {
           const parsed = JSON.parse(res.data) as unknown;
           if (Array.isArray(parsed) && Array.isArray(parsed[0])) {
             const joined = (parsed[0] as unknown[])
               .map((seg) => (Array.isArray(seg) && typeof seg[0] === 'string' ? seg[0] : ''))
               .join('');
-            if (joined.trim()) return joined;
+            if (joined.trim()) return calibrateSimplifiedFinanceTerms(joined);
           }
         }
       }
@@ -1092,14 +1271,14 @@ async function callBatchTranslateApi(batchText: string): Promise<string | null> 
       const url = `https://translate.googleapis.com/translate_a/single?client=gtx&sl=en&tl=zh-CN&dt=t&q=${encodeURIComponent(
         payload
       )}`;
-      const res = await fetchWithTimeout(url, { cache: 'no-store' }, 7500);
+      const res = await fetchWithTimeout(url, { cache: 'no-store' }, timeoutMs);
       if (res.ok) {
         const parsed = (await res.json()) as unknown;
         if (Array.isArray(parsed) && Array.isArray(parsed[0])) {
           const joined = (parsed[0] as unknown[])
             .map((seg) => (Array.isArray(seg) && typeof seg[0] === 'string' ? seg[0] : ''))
             .join('');
-          if (joined.trim()) return joined;
+          if (joined.trim()) return calibrateSimplifiedFinanceTerms(joined);
         }
       }
     }
@@ -1108,33 +1287,22 @@ async function callBatchTranslateApi(batchText: string): Promise<string | null> 
   return null;
 }
 
-function parseIndexedAnchorLines(translatedBlock: string): Map<number, string> {
-  const result = new Map<number, string>();
-  const lines = translatedBlock.split(/\r?\n/);
-  for (const line of lines) {
-    // Support BOTH half-width `[0]` and full-width `【0】` brackets
-    const m = line.match(/^\s*(?:\[(\d+)\]|【(\d+)】)\s*(.+)$/);
-    if (!m) continue;
-    const idx = Number(m[1] ?? m[2]);
-    const text = (m[3] || '').trim();
-    if (Number.isInteger(idx) && idx >= 0 && text) {
-      result.set(idx, calibrateSimplifiedFinanceTerms(text));
-    }
-  }
-  return result;
-}
-
 /**
  * Resolves `zh-CN` map for all titles & option labels in `events`:
- * - Hydrates immediately from LRU IndexedDB `translation_cache` + Tier 1 rules
- * - Deduplicates remaining uncached strings & batches into max 2 indexed-anchor requests
- * - Persists new translations to `translation_cache` (LRU cap 500)
+ * - Hydrates immediately from O(1) 1500-entry LRU map (`kv_cache`: `pm_zh_dict_v1`) + Tier 1 accent-safe dictionary
+ * - Queues remaining untranslated items through a max-3-concurrency worker pool:
+ *   - 3500ms timeout per item
+ *   - 3-consecutive-failure circuit breaker
+ *   - 250ms throttled UI batch updates + final end flush
+ *   - Single atomic write to `pm_zh_dict_v1` upon convergence or abort
+ *   - 6000ms hard deadline convergence
  */
 export async function resolveSimplifiedTranslations(
   events: PolymarketEventItem[],
   options: {
     sessionValid?: () => boolean;
     onPartialUpdate?: (zhCnMap: Map<string, string>) => void;
+    maxTotalMs?: number;
   } = {}
 ): Promise<Map<string, string>> {
   const resultMap = new Map<string, string>();
@@ -1147,74 +1315,100 @@ export async function resolveSimplifiedTranslations(
     }
   }
 
-  const allKeys = Array.from(uniqueKeys);
-  const idbCache = await loadAllTranslationCacheIdb();
+  await hydrateMemoryDictFromKvOnce();
   if (options.sessionValid && !options.sessionValid()) return resultMap;
 
-  const touchedKeys: string[] = [];
-  const uncachedForBatch: string[] = [];
+  const uncachedQueue: string[] = [];
 
-  for (const key of allKeys) {
-    // Tier 1 exact rule check (zero network)
+  for (const key of uniqueKeys) {
     const ruleHit = tryZeroRequestRuleTranslate(key);
     if (ruleHit !== null) {
       resultMap.set(key, ruleHit);
       continue;
     }
-    // Tier 3 IDB cache check
-    const cached = idbCache.get(key);
-    if (cached) {
-      resultMap.set(key, calibrateSimplifiedFinanceTerms(cached.zhCn));
-      touchedKeys.push(key);
+
+    const lruHit = lruGetZh(key);
+    if (lruHit) {
+      resultMap.set(key, lruHit);
       continue;
     }
-    // Temporary offline local-dict baseline while batch runs
-    resultMap.set(key, translateWithLocalFinanceDict(key));
-    uncachedForBatch.push(key);
+
+    const localBaseline = translateWithLocalFinanceDict(key);
+    resultMap.set(key, localBaseline);
+    if (needsRemoteTranslation(key, localBaseline)) {
+      uncachedQueue.push(key);
+    } else if (/[\u4e00-\u9fa5]/.test(localBaseline)) {
+      lruSetZh(key, localBaseline);
+    }
   }
 
   if (options.onPartialUpdate) {
     options.onPartialUpdate(new Map(resultMap));
   }
 
-  if (uncachedForBatch.length === 0) {
-    if (touchedKeys.length > 0) {
-      void upsertTranslationCacheLruIdb([], touchedKeys);
-    }
+  if (uncachedQueue.length === 0 || pmTranslateBreakerTripped) {
     return resultMap;
   }
 
-  // Tier 2: Partition into at most 2 deduplicated batches (cap chars ~3600 per batch)
-  const cappedItems = uncachedForBatch.slice(0, 120);
-  const midpoint = Math.ceil(cappedItems.length / 2);
-  const batches: string[][] =
-    cappedItems.length <= 45
-      ? [cappedItems]
-      : [cappedItems.slice(0, midpoint), cappedItems.slice(midpoint)];
+  const maxTotalMs = options.maxTotalMs ?? 6000;
+  const deadlineMs = Date.now() + maxTotalMs;
+  const cappedItems = uncachedQueue.slice(0, 60);
+  let nextIdx = 0;
+  let consecutiveFailures = 0;
+  let dirtyCount = 0;
+  let lastUiFlushAt = Date.now();
 
-  const newCacheEntries: Array<{ enKey: string; zhCn: string }> = [];
+  const maybeFlushUi = (force = false) => {
+    if (!options.onPartialUpdate) return;
+    if (options.sessionValid && !options.sessionValid()) return;
+    const now = Date.now();
+    if (force || now - lastUiFlushAt >= 250) {
+      lastUiFlushAt = now;
+      options.onPartialUpdate(new Map(resultMap));
+    }
+  };
 
-  for (const batch of batches) {
-    if (options.sessionValid && !options.sessionValid()) return resultMap;
-    if (batch.length === 0) continue;
+  const worker = async () => {
+    while (true) {
+      if (options.sessionValid && !options.sessionValid()) return;
+      if (pmTranslateBreakerTripped || Date.now() >= deadlineMs) return;
+      const idx = nextIdx++;
+      if (idx >= cappedItems.length) return;
 
-    const annotatedInput = batch.map((txt, idx) => `[${idx}] ${txt}`).join('\n');
-    const translatedBlock = await callBatchTranslateApi(annotatedInput);
-    if (options.sessionValid && !options.sessionValid()) return resultMap;
-    if (!translatedBlock) continue;
+      const enKey = cappedItems[idx];
+      const translated = await callSingleTranslateApi(enKey, 3500);
+      if (options.sessionValid && !options.sessionValid()) return;
 
-    const parsedByIdx = parseIndexedAnchorLines(translatedBlock);
-    batch.forEach((enKey, idx) => {
-      const parsedZh = parsedByIdx.get(idx);
-      if (parsedZh && /[\u4e00-\u9fa5]/.test(parsedZh)) {
-        resultMap.set(enKey, parsedZh);
-        newCacheEntries.push({ enKey, zhCn: parsedZh });
+      if (translated && /[\u4e00-\u9fa5]/.test(translated)) {
+        consecutiveFailures = 0;
+        const cleanZh = calibrateSimplifiedFinanceTerms(translated);
+        resultMap.set(enKey, cleanZh);
+        lruSetZh(enKey, cleanZh);
+        dirtyCount += 1;
+        maybeFlushUi(false);
+      } else {
+        consecutiveFailures += 1;
+        if (consecutiveFailures >= 3) {
+          pmTranslateBreakerTripped = true;
+          return;
+        }
       }
-    });
-  }
+    }
+  };
 
-  if (newCacheEntries.length > 0 || touchedKeys.length > 0) {
-    void upsertTranslationCacheLruIdb(newCacheEntries, touchedKeys);
+  const concurrency = Math.min(3, cappedItems.length);
+  try {
+    await Promise.race([
+      Promise.all(Array.from({ length: concurrency }, () => worker())),
+      new Promise<void>((resolve) => {
+        globalThis.setTimeout(resolve, maxTotalMs);
+      }),
+    ]);
+  } finally {
+    maybeFlushUi(true);
+    if (dirtyCount > 0) {
+      await flushPolymarketDictToKv();
+    }
   }
 
   return resultMap;

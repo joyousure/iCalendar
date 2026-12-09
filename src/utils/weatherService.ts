@@ -2,6 +2,7 @@ import { WeatherLocation, DetailedWeatherData, DayWeatherSummary } from '../type
 import { Language } from '../types/calendar';
 import { normalizeSearchText, ALL_CORE_CITIES } from '../data/worldCities';
 import { fetchWithTimeout } from './network';
+import { kvCacheGet, kvCacheSet } from './offlineDb';
 
 export const DEFAULT_LOCATION: WeatherLocation = {
   name: '北京',
@@ -69,8 +70,12 @@ export const POPULAR_CITIES: WeatherLocation[] = [
 ];
 
 const WEATHER_STORAGE_KEY = 'weather_data_cache_v2';
+const WEATHER_CITY_SNAPSHOTS_KEY = 'weather_city_snapshots_v1';
+const WEATHER_KV_SNAPSHOT_KEY = 'weather_snapshot_latest_v1';
 const WEATHER_HISTORY_STORAGE_KEY = 'weather_daily_history_v1';
 const LOCATION_STORAGE_KEY = 'weather_saved_location_v2';
+const WEATHER_FAVORITES_STORAGE_KEY = 'weather_favorite_cities_v1';
+const WEATHER_UNIT_STORAGE_KEY = 'weather_unit_pref_v1';
 
 function getLocationBucketKey(location?: WeatherLocation | null): string {
   const lat = typeof location?.latitude === 'number' ? location.latitude : DEFAULT_LOCATION.latitude;
@@ -133,7 +138,81 @@ export function getSavedLocation(): WeatherLocation | null {
 }
 
 export function saveSavedLocation(loc: WeatherLocation): void {
-  localStorage.setItem(LOCATION_STORAGE_KEY, JSON.stringify(loc));
+  try {
+    localStorage.setItem(LOCATION_STORAGE_KEY, JSON.stringify(loc));
+  } catch {}
+}
+
+export function getSavedWeatherUnit(): 'C' | 'F' {
+  try {
+    const raw = localStorage.getItem(WEATHER_UNIT_STORAGE_KEY);
+    return raw === 'F' ? 'F' : 'C';
+  } catch {
+    return 'C';
+  }
+}
+
+export function saveWeatherUnit(unit: 'C' | 'F'): void {
+  try {
+    localStorage.setItem(WEATHER_UNIT_STORAGE_KEY, unit);
+  } catch {}
+}
+
+export function isSameWeatherLocation(a?: WeatherLocation | null, b?: WeatherLocation | null): boolean {
+  if (!a || !b) return false;
+  if (Math.abs(a.latitude - b.latitude) < 0.25 && Math.abs(a.longitude - b.longitude) < 0.25) {
+    return true;
+  }
+  return (
+    normalizeSearchText(a.name) === normalizeSearchText(b.name) &&
+    normalizeSearchText(a.country || '') === normalizeSearchText(b.country || '')
+  );
+}
+
+export function getFavoriteWeatherCities(lang?: Language): WeatherLocation[] {
+  try {
+    const raw = localStorage.getItem(WEATHER_FAVORITES_STORAGE_KEY);
+    if (raw) {
+      const parsed = JSON.parse(raw);
+      if (Array.isArray(parsed) && parsed.length > 0) {
+        return parsed.slice(0, 5);
+      }
+    }
+  } catch {}
+  const defaultLoc = lang ? getLocalizedDefaultLocation(lang) : DEFAULT_LOCATION;
+  const seeded: WeatherLocation[] = [defaultLoc];
+  for (const city of POPULAR_CITIES) {
+    if (seeded.length >= 4) break;
+    if (!seeded.some((s) => isSameWeatherLocation(s, city))) {
+      seeded.push(city);
+    }
+  }
+  return seeded;
+}
+
+export function saveFavoriteWeatherCities(cities: WeatherLocation[]): void {
+  try {
+    localStorage.setItem(WEATHER_FAVORITES_STORAGE_KEY, JSON.stringify(cities.slice(0, 5)));
+  } catch {}
+}
+
+export function toggleFavoriteWeatherCity(
+  city: WeatherLocation,
+  lang?: Language
+): { favorites: WeatherLocation[]; added: boolean; limitReached: boolean } {
+  const current = getFavoriteWeatherCities(lang);
+  const existingIdx = current.findIndex((c) => isSameWeatherLocation(c, city));
+  if (existingIdx >= 0) {
+    const next = current.filter((_, idx) => idx !== existingIdx);
+    saveFavoriteWeatherCities(next);
+    return { favorites: next, added: false, limitReached: false };
+  }
+  if (current.length >= 5) {
+    return { favorites: current, added: false, limitReached: true };
+  }
+  const next = [city, ...current].slice(0, 5);
+  saveFavoriteWeatherCities(next);
+  return { favorites: next, added: true, limitReached: false };
 }
 
 async function detectIpLocationFallback(lang?: Language): Promise<WeatherLocation> {
@@ -442,7 +521,7 @@ export async function fetchWeatherData(
     const visMeters = data.hourly?.visibility?.[currentHourIdx] ?? 16000;
     const visibilityKm = Math.round((visMeters / 1000) * 10) / 10;
 
-    const result: DetailedWeatherData = {
+    const rawResult: DetailedWeatherData = {
       location,
       timezone: data.timezone,
       utcOffsetSeconds: data.utc_offset_seconds,
@@ -473,18 +552,342 @@ export async function fetchWeatherData(
       utcIso: new Date(nowUtc).toISOString(),
     };
 
-    localStorage.setItem(WEATHER_STORAGE_KEY, JSON.stringify(result));
-    saveRecordedWeatherHistory(location, dailySummaries, locationTodayStr);
+    const result = normalizeDetailedWeatherData(rawResult, _lang, locationTodayStr);
+
+    persistWeatherSnapshot(location, result);
+    saveRecordedWeatherHistory(location, result.daily, locationTodayStr);
     window.dispatchEvent(new CustomEvent('weather-updated', { detail: result }));
     return result;
   } catch {
+    return getBestCachedWeatherForLocation(location);
+  }
+}
+
+export function normalizeDetailedWeatherData(
+  raw: DetailedWeatherData,
+  lang: Language = 'zh-CN',
+  todayDateOverride?: string
+): DetailedWeatherData {
+  const curTemp = Math.round(Number.isFinite(raw.current.temp) ? raw.current.temp : 0);
+  const curCode = Number.isFinite(raw.current.weatherCode) ? raw.current.weatherCode : 1;
+  const curInfo = mapWeatherCodeToInfo(curCode, lang);
+  const curIsDay = raw.current.isDay ?? true;
+  const curHumidity = Math.round(Number.isFinite(raw.current.humidity) ? raw.current.humidity : 50);
+  const curFeelsLike = Math.round(Number.isFinite(raw.current.feelsLike) ? raw.current.feelsLike : curTemp);
+  const curWind = Math.round(Number.isFinite(raw.current.windSpeed) ? raw.current.windSpeed : 0);
+  const curUv = Math.round(Number.isFinite(raw.current.uvIndex) ? raw.current.uvIndex : 3);
+
+  const normCurrent = {
+    ...raw.current,
+    temp: curTemp,
+    feelsLike: curFeelsLike,
+    humidity: curHumidity,
+    windSpeed: curWind,
+    uvIndex: curUv,
+    weatherCode: curCode,
+    weatherText: curInfo.text,
+    weatherIcon: curInfo.icon,
+    isDay: curIsDay,
+  };
+
+  let todayStr = todayDateOverride;
+  if (!todayStr) {
+    try {
+      todayStr = new Date().toLocaleDateString('en-CA', {
+        ...(raw.timezone ? { timeZone: raw.timezone } : {}),
+        year: 'numeric',
+        month: '2-digit',
+        day: '2-digit',
+      });
+    } catch {
+      todayStr = getLocalTodayStr();
+    }
+  }
+
+  const normalizedDaily = (raw.daily || []).map((d) => {
+    const localizedText = getLocalizedWeatherText(d.weatherCode, lang);
+    if (d.date === todayStr) {
+      return {
+        ...d,
+        weatherCode: curCode,
+        weatherText: curInfo.text,
+        weatherIcon: curInfo.icon,
+        maxTemp: Math.max(Math.round(d.maxTemp), curTemp),
+        minTemp: Math.min(Math.round(d.minTemp), curTemp),
+      };
+    }
+    return {
+      ...d,
+      weatherText: localizedText,
+    };
+  });
+
+  const normalizedHourly = (raw.hourly || []).map((h, idx) => {
+    if (idx === 0) {
+      return {
+        ...h,
+        temp: curTemp,
+        feelsLike: curFeelsLike,
+        weatherCode: curCode,
+        weatherIcon: curInfo.icon,
+        humidity: curHumidity,
+        windSpeed: curWind,
+        uvIndex: curUv,
+        isDay: curIsDay,
+      };
+    }
+    return h;
+  });
+
+  return {
+    ...raw,
+    current: normCurrent,
+    daily: normalizedDaily,
+    hourly: normalizedHourly,
+  };
+}
+
+function persistWeatherSnapshot(location: WeatherLocation, result: DetailedWeatherData): void {
+  try {
+    localStorage.setItem(WEATHER_STORAGE_KEY, JSON.stringify(result));
+  } catch {}
+  try {
+    const rawMap = localStorage.getItem(WEATHER_CITY_SNAPSHOTS_KEY);
+    const map: Record<string, DetailedWeatherData> = rawMap ? JSON.parse(rawMap) : {};
+    const bucket = getLocationBucketKey(location);
+    map[bucket] = result;
+    const keys = Object.keys(map);
+    if (keys.length > 8) {
+      keys.sort((a, b) => (map[a]?.updatedAt || 0) - (map[b]?.updatedAt || 0));
+      keys.slice(0, keys.length - 8).forEach((k) => delete map[k]);
+    }
+    localStorage.setItem(WEATHER_CITY_SNAPSHOTS_KEY, JSON.stringify(map));
+  } catch {}
+  try {
+    void kvCacheSet(WEATHER_KV_SNAPSHOT_KEY, result);
+  } catch {}
+}
+
+export function getBestCachedWeatherForLocation(location?: WeatherLocation | null): DetailedWeatherData | null {
+  try {
+    if (location) {
+      const rawMap = localStorage.getItem(WEATHER_CITY_SNAPSHOTS_KEY);
+      if (rawMap) {
+        const map = JSON.parse(rawMap) as Record<string, DetailedWeatherData>;
+        const hit = map[getLocationBucketKey(location)];
+        if (hit && hit.current) return hit;
+      }
+    }
+  } catch {}
+
+  try {
     const cached = localStorage.getItem(WEATHER_STORAGE_KEY);
     if (cached) {
+      const parsed = JSON.parse(cached) as DetailedWeatherData;
+      if (parsed && parsed.current) {
+        if (!location || getLocationBucketKey(parsed.location) === getLocationBucketKey(location)) {
+          return parsed;
+        }
+        return parsed;
+      }
+    }
+  } catch {}
+
+  return null;
+}
+
+export async function loadWeatherSnapshotFromIdb(
+  location?: WeatherLocation | null
+): Promise<DetailedWeatherData | null> {
+  const localBest = getBestCachedWeatherForLocation(location);
+  if (localBest) return localBest;
+  try {
+    const idbSnap = await kvCacheGet<DetailedWeatherData>(WEATHER_KV_SNAPSHOT_KEY);
+    if (idbSnap && idbSnap.current) return idbSnap;
+  } catch {}
+  return null;
+}
+
+export async function fetchWeatherWithFallback(
+  location: WeatherLocation,
+  lang: Language,
+  forceRefresh = false,
+  offlineMode = false
+): Promise<{ data: DetailedWeatherData | null; isOfflineSnapshot: boolean }> {
+  const cachedForLoc = getBestCachedWeatherForLocation(location);
+  const isNetworkOffline =
+    offlineMode || (typeof navigator !== 'undefined' && navigator.onLine === false);
+
+  if (isNetworkOffline) {
+    const idbFallback = cachedForLoc || (await loadWeatherSnapshotFromIdb(location));
+    return {
+      data: idbFallback ? normalizeDetailedWeatherData(idbFallback, lang) : null,
+      isOfflineSnapshot: Boolean(idbFallback),
+    };
+  }
+
+  try {
+    const lat = location.latitude;
+    const lng = location.longitude;
+    const nowUtc = Date.now();
+    const cb = forceRefresh ? `&_utc=${nowUtc}` : '';
+    const forecastUrl = `https://api.open-meteo.com/v1/forecast?latitude=${lat}&longitude=${lng}&current=temperature_2m,relative_humidity_2m,apparent_temperature,is_day,weather_code,surface_pressure,wind_speed_10m,wind_direction_10m&hourly=temperature_2m,apparent_temperature,weather_code,precipitation_probability,precipitation,relative_humidity_2m,wind_speed_10m,uv_index,visibility,is_day&daily=weather_code,temperature_2m_max,temperature_2m_min,sunrise,sunset,uv_index_max,precipitation_probability_max,precipitation_sum,wind_speed_10m_max&timezone=auto&past_days=31&forecast_days=16${cb}`;
+    const aqiUrl = `https://air-quality-api.open-meteo.com/v1/air-quality?latitude=${lat}&longitude=${lng}&current=us_aqi,pm2_5,pm10&timezone=auto${cb}`;
+
+    const fetchOpts: RequestInit = forceRefresh ? { cache: 'no-store' } : {};
+    const [forecastRes, aqiRes] = await Promise.allSettled([
+      fetchWithTimeout(forecastUrl, fetchOpts, 9000),
+      fetchWithTimeout(aqiUrl, fetchOpts, 7000),
+    ]);
+    if (forecastRes.status !== 'fulfilled' || !forecastRes.value.ok) {
+      throw new Error('Weather fetch failed');
+    }
+    const data = await forecastRes.value.json();
+
+    let aqiVal: number | undefined;
+    let pm25Val: number | undefined;
+    let pm10Val: number | undefined;
+    if (aqiRes.status === 'fulfilled' && aqiRes.value.ok) {
       try {
-        return JSON.parse(cached);
+        const aqiJson = await aqiRes.value.json();
+        if (typeof aqiJson?.current?.us_aqi === 'number') aqiVal = Math.round(aqiJson.current.us_aqi);
+        if (typeof aqiJson?.current?.pm2_5 === 'number') pm25Val = Math.round(aqiJson.current.pm2_5 * 10) / 10;
+        if (typeof aqiJson?.current?.pm10 === 'number') pm10Val = Math.round(aqiJson.current.pm10 * 10) / 10;
       } catch {}
     }
-    return null;
+
+    const currentCode = data.current.weather_code || 0;
+    const currentInfo = mapWeatherCodeToInfo(currentCode, lang);
+    const isDay = data.current?.is_day !== 0;
+
+    const dailySummaries: DayWeatherSummary[] = [];
+    if (data.daily && Array.isArray(data.daily.time)) {
+      for (let i = 0; i < data.daily.time.length; i++) {
+        const dCode = data.daily.weather_code[i] || 0;
+        const dInfo = mapWeatherCodeToInfo(dCode, lang);
+        dailySummaries.push({
+          date: data.daily.time[i],
+          weatherCode: dCode,
+          weatherText: dInfo.text,
+          weatherIcon: dInfo.icon,
+          maxTemp: Math.round(data.daily.temperature_2m_max[i]),
+          minTemp: Math.round(data.daily.temperature_2m_min[i]),
+          precipitationProbability: data.daily.precipitation_probability_max[i] || 0,
+          uvIndex: data.daily.uv_index_max ? Math.round(data.daily.uv_index_max[i]) : undefined,
+          sunrise: data.daily?.sunrise?.[i]?.split('T')[1]?.slice(0, 5),
+          sunset: data.daily?.sunset?.[i]?.split('T')[1]?.slice(0, 5),
+          precipitationSum:
+            typeof data.daily?.precipitation_sum?.[i] === 'number'
+              ? Math.round(data.daily.precipitation_sum[i] * 10) / 10
+              : undefined,
+          windSpeedMax:
+            typeof data.daily?.wind_speed_10m_max?.[i] === 'number'
+              ? Math.round(data.daily.wind_speed_10m_max[i])
+              : undefined,
+        });
+      }
+    }
+
+    const currentIsoPrefix = typeof data.current?.time === 'string' ? data.current.time.slice(0, 13) : '';
+    const hourlyTimes: string[] = Array.isArray(data.hourly?.time) ? data.hourly.time : [];
+    let currentHourIdx = currentIsoPrefix
+      ? hourlyTimes.findIndex((t) => t.startsWith(currentIsoPrefix))
+      : -1;
+    if (currentHourIdx < 0) currentHourIdx = 0;
+
+    const hourlyForecast = [];
+    const endHourIdx = Math.min(hourlyTimes.length, currentHourIdx + 24);
+    for (let i = currentHourIdx; i < endHourIdx; i++) {
+      const hCode = data.hourly?.weather_code?.[i] ?? currentCode;
+      const hInfo = mapWeatherCodeToInfo(hCode, lang);
+      hourlyForecast.push({
+        time: hourlyTimes[i]?.slice(11, 16) || '00:00',
+        isoTime: hourlyTimes[i],
+        temp: Math.round(data.hourly?.temperature_2m?.[i] ?? data.current.temperature_2m),
+        feelsLike:
+          typeof data.hourly?.apparent_temperature?.[i] === 'number'
+            ? Math.round(data.hourly.apparent_temperature[i])
+            : undefined,
+        weatherCode: hCode,
+        weatherIcon: hInfo.icon,
+        precipitationProbability: Math.round(data.hourly?.precipitation_probability?.[i] ?? 0),
+        precipitationMm:
+          typeof data.hourly?.precipitation?.[i] === 'number'
+            ? Math.round(data.hourly.precipitation[i] * 10) / 10
+            : 0,
+        humidity:
+          typeof data.hourly?.relative_humidity_2m?.[i] === 'number'
+            ? Math.round(data.hourly.relative_humidity_2m[i])
+            : undefined,
+        windSpeed:
+          typeof data.hourly?.wind_speed_10m?.[i] === 'number'
+            ? Math.round(data.hourly.wind_speed_10m[i])
+            : undefined,
+        uvIndex:
+          typeof data.hourly?.uv_index?.[i] === 'number'
+            ? Math.round(data.hourly.uv_index[i])
+            : undefined,
+        isDay: data.hourly?.is_day?.[i] !== 0,
+      });
+    }
+
+    const now = new Date();
+    const fallbackToday = `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, '0')}-${String(now.getDate()).padStart(2, '0')}`;
+    const locationTodayStr = typeof data.current?.time === 'string' ? data.current.time.slice(0, 10) : fallbackToday;
+    const todayIdx = Math.max(
+      0,
+      dailySummaries.findIndex((d) => d.date === locationTodayStr)
+    );
+
+    const tempVal = Number(data.current.temperature_2m ?? 0);
+    const humidityVal = Math.max(1, Number(data.current.relative_humidity_2m ?? 50));
+    const alpha = (17.27 * tempVal) / (237.7 + tempVal) + Math.log(humidityVal / 100);
+    const dewPoint = Math.round((237.7 * alpha) / (17.27 - alpha));
+    const visMeters = data.hourly?.visibility?.[currentHourIdx] ?? 16000;
+    const visibilityKm = Math.round((visMeters / 1000) * 10) / 10;
+
+    const rawResult: DetailedWeatherData = {
+      location,
+      timezone: data.timezone,
+      utcOffsetSeconds: data.utc_offset_seconds,
+      current: {
+        temp: Math.round(tempVal),
+        feelsLike: Math.round(data.current.apparent_temperature),
+        humidity: Math.round(humidityVal),
+        windSpeed: Math.round(data.current.wind_speed_10m),
+        windDirection: data.current.wind_direction_10m,
+        pressure: Math.round(data.current.surface_pressure),
+        visibility: visibilityKm,
+        uvIndex: dailySummaries[todayIdx]?.uvIndex ?? hourlyForecast[0]?.uvIndex ?? 3,
+        weatherCode: currentCode,
+        weatherText: currentInfo.text,
+        weatherIcon: currentInfo.icon,
+        sunrise: data.daily?.sunrise?.[todayIdx]?.split('T')[1]?.slice(0, 5) || '06:00',
+        sunset: data.daily?.sunset?.[todayIdx]?.split('T')[1]?.slice(0, 5) || '18:30',
+        isDay,
+        dewPoint,
+        aqi: aqiVal,
+        pm25: pm25Val,
+        pm10: pm10Val,
+      },
+      daily: dailySummaries,
+      hourly: hourlyForecast,
+      updatedAt: nowUtc,
+      fetchedAtUtc: nowUtc,
+      utcIso: new Date(nowUtc).toISOString(),
+    };
+
+    const result = normalizeDetailedWeatherData(rawResult, lang, locationTodayStr);
+    persistWeatherSnapshot(location, result);
+    saveRecordedWeatherHistory(location, result.daily, locationTodayStr);
+    window.dispatchEvent(new CustomEvent('weather-updated', { detail: result }));
+    return { data: result, isOfflineSnapshot: false };
+  } catch {
+    const fallback = cachedForLoc || (await loadWeatherSnapshotFromIdb(location));
+    return {
+      data: fallback ? normalizeDetailedWeatherData(fallback, lang) : null,
+      isOfflineSnapshot: Boolean(fallback),
+    };
   }
 }
 
@@ -1067,70 +1470,90 @@ export function getWeatherBackgroundClasses(
   bgGradient: string;
   cardBg: string;
 } {
-  if (!isDay || isAppDark) {
+  if (!isDay) {
     if (code >= 95) {
       return {
-        bgGradient: 'from-[#100D1E] via-[#1B1636] to-[#0A0D18]',
-        cardBg: 'bg-neutral-950/45 border-white/12',
+        bgGradient: 'from-[#0B0D20] via-[#151836] to-[#080B16]',
+        cardBg: 'bg-white/[0.06] border-white/10 border-t-white/25',
       };
     }
     if (code >= 51 && code <= 82) {
       return {
-        bgGradient: 'from-[#0E1829] via-[#162742] to-[#0B111E]',
-        cardBg: 'bg-neutral-950/45 border-white/12',
+        bgGradient: 'from-[#0C1728] via-[#15253E] to-[#09111E]',
+        cardBg: 'bg-white/[0.06] border-white/10 border-t-white/25',
       };
     }
     if (code === 3 || (code >= 45 && code <= 48)) {
       return {
-        bgGradient: 'from-[#18202C] via-[#232F3F] to-[#11161F]',
-        cardBg: 'bg-neutral-950/45 border-white/12',
+        bgGradient: 'from-[#161F2D] via-[#222E40] to-[#0F151F]',
+        cardBg: 'bg-white/[0.06] border-white/10 border-t-white/25',
+      };
+    }
+    // Clear / partly cloudy night: Deep starry indigo sky
+    return {
+      bgGradient: 'from-[#070E27] via-[#12204D] to-[#1A2D66]',
+      cardBg: 'bg-white/[0.06] border-white/10 border-t-white/25',
+    };
+  }
+
+  if (isAppDark) {
+    if (code >= 95) {
+      return {
+        bgGradient: 'from-[#11152C] via-[#1E2346] to-[#0B0F1F]',
+        cardBg: 'bg-white/[0.07] border-white/10 border-t-white/25',
+      };
+    }
+    if (code === 3 || (code >= 45 && code <= 82)) {
+      return {
+        bgGradient: 'from-[#1B2A3E] via-[#273B54] to-[#142030]',
+        cardBg: 'bg-white/[0.07] border-white/10 border-t-white/25',
       };
     }
     return {
-      bgGradient: isDay && isAppDark
-        ? 'from-[#102547] via-[#183868] to-[#0B162C]'
-        : 'from-[#0D172B] via-[#17284B] to-[#0E1422]',
-      cardBg: 'bg-neutral-950/45 border-white/12',
+      bgGradient: 'from-[#0F2A56] via-[#1B427D] to-[#0B1C3A]',
+      cardBg: 'bg-white/[0.07] border-white/10 border-t-white/25',
     };
   }
+
+  // Daytime translucent atmospheric sky gradients
   if (code === 0) {
     return {
-      bgGradient: 'from-[#2F75D6] via-[#418AE8] to-[#245EB3]',
-      cardBg: 'bg-white/16 border-white/24',
+      bgGradient: 'from-[#1A6BE0] via-[#3487F2] to-[#59A6FF]',
+      cardBg: 'bg-white/[0.11] border-white/15 border-t-white/25',
     };
   }
   if (code === 1 || code === 2) {
     return {
-      bgGradient: 'from-[#356FB8] via-[#4C84C9] to-[#2B538C]',
-      cardBg: 'bg-white/16 border-white/24',
+      bgGradient: 'from-[#2365CC] via-[#3D82DE] to-[#5698EB]',
+      cardBg: 'bg-white/[0.11] border-white/15 border-t-white/25',
     };
   }
   if (code === 3 || (code >= 45 && code <= 48)) {
     return {
-      bgGradient: 'from-[#4B5D73] via-[#5A6E85] to-[#3B4B5E]',
-      cardBg: 'bg-white/15 border-white/22',
+      bgGradient: 'from-[#3E5066] via-[#516780] to-[#344457]',
+      cardBg: 'bg-white/[0.10] border-white/12 border-t-white/25',
     };
   }
   if (code >= 71 && code <= 77) {
     return {
-      bgGradient: 'from-[#4F6E8E] via-[#6689AB] to-[#3C5570]',
-      cardBg: 'bg-white/16 border-white/24',
+      bgGradient: 'from-[#446385] via-[#5C7FA6] to-[#37516E]',
+      cardBg: 'bg-white/[0.11] border-white/15 border-t-white/25',
     };
   }
   if (code >= 95) {
     return {
-      bgGradient: 'from-[#282B4A] via-[#3B3966] to-[#1F243D]',
-      cardBg: 'bg-white/12 border-white/20',
+      bgGradient: 'from-[#22294A] via-[#333A63] to-[#1A203A]',
+      cardBg: 'bg-white/[0.09] border-white/12 border-t-white/25',
     };
   }
   if (code >= 51 && code <= 82) {
     return {
-      bgGradient: 'from-[#2C476B] via-[#3A5A85] to-[#233854]',
-      cardBg: 'bg-white/14 border-white/22',
+      bgGradient: 'from-[#2B4362] via-[#3B597F] to-[#22344D]',
+      cardBg: 'bg-white/[0.10] border-white/12 border-t-white/25',
     };
   }
   return {
-    bgGradient: 'from-[#356FB8] via-[#4C84C9] to-[#2B538C]',
-    cardBg: 'bg-white/16 border-white/24',
+    bgGradient: 'from-[#2365CC] via-[#3D82DE] to-[#5698EB]',
+    cardBg: 'bg-white/[0.11] border-white/15 border-t-white/25',
   };
 }

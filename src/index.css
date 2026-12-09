@@ -1,6 +1,8 @@
 @import "tailwindcss" source("../src");
 @source "../index.html";
 @custom-variant dark (&:where(.dark, .dark *));
+@custom-variant phone-land (@media (orientation: landscape) and (max-height: 500px));
+@custom-variant tablet-up (@media (min-width: 768px) and (min-height: 501px));
 
 :root {
   --safe-top: env(safe-area-inset-top, 0px);

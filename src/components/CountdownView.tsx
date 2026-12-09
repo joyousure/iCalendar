@@ -471,7 +471,7 @@ export const CountdownView: React.FC<CountdownViewProps> = ({
     <div
       dir={isRtl ? 'rtl' : 'ltr'}
       className={`flex-1 w-full h-full overflow-y-auto max-w-5xl mx-auto select-none flex flex-col ${
-        onClose ? 'gap-2.5 px-0 py-0 pb-16 md:pb-1' : 'gap-4 px-4 sm:px-6 py-5 pb-36'
+        onClose ? 'gap-2.5 px-0 py-0 pb-24' : 'gap-4 px-4 sm:px-6 py-5 pb-36'
       }`}
     >
       {localNotice && (
@@ -507,9 +507,10 @@ export const CountdownView: React.FC<CountdownViewProps> = ({
             </button>
             <button
               type="button"
+              data-back="true"
               onClick={onClose}
-              aria-label={t.backButton}
-              title={t.backButton}
+              aria-label="关闭"
+              title="关闭"
               className="w-8 h-8 rounded-xl bg-neutral-100/90 dark:bg-white/[0.08] hover:bg-neutral-200/80 dark:hover:bg-white/15 border border-neutral-200/70 dark:border-white/12 text-neutral-600 dark:text-neutral-300 hover:text-neutral-950 dark:hover:text-white flex items-center justify-center transition-all active:scale-95 cursor-pointer shrink-0"
             >
               <X className="w-4 h-4 stroke-[2.2]" />

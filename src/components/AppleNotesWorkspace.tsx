@@ -1840,23 +1840,9 @@ export const AppleNotesWorkspace: React.FC<AppleNotesWorkspaceProps> = ({
       {activePane === 'folders' && (
         <div className="flex-1 min-h-0 flex flex-col overflow-hidden">
           <header className="px-4 py-3 flex items-center justify-between gap-2 shrink-0 bg-[#F2F2F7]/90 dark:bg-black/90 backdrop-blur-md border-b border-neutral-200/70 dark:border-white/10">
-            <div className="flex items-center gap-2 min-w-0">
-              {onClose && (
-                <button
-                  type="button"
-                  data-back="true"
-                  aria-label="返回"
-                  onClick={() => void handleCloseWorkspace()}
-                  className="min-h-[40px] px-2 -ml-2 rounded-xl text-amber-600 dark:text-amber-400 hover:bg-amber-500/10 flex items-center gap-0.5 text-sm font-semibold cursor-pointer shrink-0"
-                >
-                  <ChevronLeft className="w-5 h-5" />
-                  <span>返回</span>
-                </button>
-              )}
-              <h2 className="text-lg font-extrabold tracking-tight text-neutral-950 dark:text-white truncate">
-                {headerTitle}
-              </h2>
-            </div>
+            <h2 className="text-lg font-extrabold tracking-tight text-neutral-950 dark:text-white truncate min-w-0">
+              {headerTitle}
+            </h2>
 
             <div className="flex items-center gap-1.5 shrink-0">
               <button
@@ -1867,11 +1853,23 @@ export const AppleNotesWorkspace: React.FC<AppleNotesWorkspaceProps> = ({
                 <ArchiveRestore className="w-3.5 h-3.5" />
                 <span>备份/恢复</span>
               </button>
+              {onClose && (
+                <button
+                  type="button"
+                  data-back="true"
+                  aria-label="关闭"
+                  title="关闭"
+                  onClick={() => void handleCloseWorkspace()}
+                  className="w-9 h-9 rounded-xl bg-neutral-100/90 dark:bg-white/[0.08] hover:bg-neutral-200/80 dark:hover:bg-white/15 border border-neutral-200/70 dark:border-white/12 text-neutral-600 dark:text-neutral-300 hover:text-neutral-950 dark:hover:text-white flex items-center justify-center transition-all active:scale-95 cursor-pointer shrink-0"
+                >
+                  <X className="w-4 h-4 stroke-[2.2]" />
+                </button>
+              )}
             </div>
           </header>
 
           <div className="flex-1 min-h-0 overflow-y-auto px-4 py-4">
-            <div className="max-w-3xl mx-auto space-y-5 pb-16">
+            <div className="max-w-3xl mx-auto space-y-5 pb-24">
               {/* 系统固定文件夹分组 */}
               <section className="space-y-2">
                 <h3 className="px-2 text-xs font-bold text-neutral-500 dark:text-neutral-400">

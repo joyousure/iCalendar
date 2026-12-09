@@ -630,22 +630,6 @@ export async function fetchLive12306ForRoute(params: {
     } catch {}
   }
 
-  // Path 2: Server-side proxy for Web preview / fallback
-  try {
-    const res = await fetchWithTimeout(
-      `/api/travel/12306?from=${encodeURIComponent(fromCode)}&to=${encodeURIComponent(toCode)}&date=${encodeURIComponent(travelDate)}`,
-      { cache: 'no-store' },
-      5500
-    );
-    if (res.ok) {
-      const json = await res.json();
-      if (json?.ok) {
-        const parsed = parseRawResultPayload(json);
-        if (parsed.ok) return parsed;
-      }
-    }
-  } catch {}
-
   return { ok: false, trains: [], source: 'offline', error: '12306 live unavailable' };
 }
 
@@ -667,20 +651,6 @@ export async function fetchLiveFlightsForRoute(params: {
   if (!/^[A-Z]{3}$/.test(fromIata) || !/^[A-Z]{3}$/.test(toIata) || !/^\d{4}-\d{2}-\d{2}$/.test(travelDate)) {
     return { ok: false, flights: [], source: 'offline' };
   }
-
-  try {
-    const res = await fetchWithTimeout(
-      `/api/travel/flights?from=${encodeURIComponent(fromIata)}&to=${encodeURIComponent(toIata)}&date=${encodeURIComponent(travelDate)}`,
-      { cache: 'no-store' },
-      3500
-    );
-    if (res.ok) {
-      const json = await res.json();
-      if (json?.ok && Array.isArray(json.flights) && json.flights.length > 0) {
-        return { ok: true, flights: json.flights as RichFlightItem[], source: 'flight_live' };
-      }
-    }
-  } catch {}
 
   return { ok: false, flights: [], source: 'offline' };
 }

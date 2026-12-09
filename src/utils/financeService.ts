@@ -15,6 +15,8 @@ import {
   loadAllMacroIndicatorsIdb,
   seedMacroBaselineIdb,
   upsertMacroIndicatorsIdb,
+  kvCacheGet,
+  kvCacheSet,
   MacroIndicatorRecord,
   MacroIndicatorOrigin,
 } from './offlineDb';
@@ -2144,6 +2146,7 @@ export interface ForexPairSeries {
   changePct: number;
   sourceName: string;
   isLiveHistory: boolean;
+  isOfflineFallback?: boolean;
 }
 
 const ECB_SUPPORTED_CODES = new Set([
@@ -2162,6 +2165,7 @@ export async function fetchForexPairSeries(
 ): Promise<ForexPairSeries> {
   const safeSpot = Number.isFinite(spotRate) && spotRate > 0 ? spotRate : 1;
   const cacheKey = `${fromCode}_${toCode}_${timeframe}`;
+  const idbCacheKey = `fx_chart_${fromCode}_${toCode}_${timeframe}`;
   const memHit = FOREX_PAIR_MEM_CACHE.get(cacheKey);
   if (memHit && Date.now() - memHit.ts < 10 * 60 * 1000) {
     return memHit.series;
@@ -2213,8 +2217,10 @@ export async function fetchForexPairSeries(
               changePct: first > 0 ? Number((((last - first) / first) * 100).toFixed(2)) : 0,
               sourceName: '欧洲央行 ECB',
               isLiveHistory: true,
+              isOfflineFallback: false,
             };
             FOREX_PAIR_MEM_CACHE.set(cacheKey, { ts: Date.now(), series });
+            void kvCacheSet(idbCacheKey, series);
             return series;
           }
         }
@@ -2226,13 +2232,9 @@ export async function fetchForexPairSeries(
   // Concurrent <=16 equidistant node sampling via Promise.allSettled
   if (fromCode !== toCode) {
     try {
-      const fawazPts = await fetchFawazSampledHistoryPoints(
-        fromCode,
-        toCode,
-        startDt,
-        endDt,
-        timeframe
-      );
+      const fawazPts = (
+        await fetchFawazSampledHistoryPoints(fromCode, toCode, startDt, endDt, timeframe)
+      ).filter((p) => Number.isFinite(p.rate) && p.rate > 0);
       if (fawazPts.length >= 2) {
         const vals = fawazPts.map((p) => p.rate);
         const first = vals[0];
@@ -2247,14 +2249,46 @@ export async function fetchForexPairSeries(
           changePct: first > 0 ? Number((((last - first) / first) * 100).toFixed(2)) : 0,
           sourceName: 'CurrencyAPI 历史镜像',
           isLiveHistory: true,
+          isOfflineFallback: false,
         };
         FOREX_PAIR_MEM_CACHE.set(cacheKey, { ts: Date.now(), series });
+        void kvCacheSet(idbCacheKey, series);
         return series;
       }
     } catch {}
   }
 
-  // Offline reference points anchored to spotRate
+  // Offline/Weak-network recovery: read last valid series from openAppDB() kv_cache
+  if (fromCode !== toCode) {
+    try {
+      const cachedSeries = await kvCacheGet<ForexPairSeries>(idbCacheKey);
+      const validCachedPts = Array.isArray(cachedSeries?.points)
+        ? cachedSeries!.points.filter(
+            (p) => p && typeof p.rate === 'number' && Number.isFinite(p.rate) && p.rate > 0
+          )
+        : [];
+      if (validCachedPts.length >= 2) {
+        const vals = validCachedPts.map((p) => p.rate);
+        const first = vals[0];
+        const last = vals[vals.length - 1];
+        return {
+          ...cachedSeries!,
+          from: fromCode,
+          to: toCode,
+          timeframe,
+          points: validCachedPts,
+          periodHigh: Math.max(...vals),
+          periodLow: Math.min(...vals),
+          changePct: first > 0 ? Number((((last - first) / first) * 100).toFixed(2)) : 0,
+          sourceName: cachedSeries?.sourceName || '离线参考',
+          isLiveHistory: false,
+          isOfflineFallback: true,
+        };
+      }
+    } catch {}
+  }
+
+  // Offline baseline reference points anchored to spotRate
   const ptCount = 10;
   const points: ForexPairPoint[] = [];
   for (let i = ptCount - 1; i >= 0; i--) {
@@ -2276,6 +2310,7 @@ export async function fetchForexPairSeries(
     changePct: 0,
     sourceName: '离线中间价基准',
     isLiveHistory: false,
+    isOfflineFallback: true,
   };
 }
 
@@ -2438,26 +2473,6 @@ export const DEFAULT_BIG4_DEPOSIT_SNAPSHOT: Big4DepositRatesSnapshot = {
   isLive: false,
 };
 
-function normalizeBig4RatesMap(rawRates: Record<string, unknown> | undefined): LiveDepositBenchmarkRates {
-  const r = rawRates || {};
-  const pick = (k1: string, k2: string, fallback: number): number => {
-    const v1 = typeof r[k1] === 'number' ? (r[k1] as number) : NaN;
-    const v2 = typeof r[k2] === 'number' ? (r[k2] as number) : NaN;
-    const val = Number.isFinite(v1) ? v1 : Number.isFinite(v2) ? v2 : fallback;
-    return Number(val.toFixed(2));
-  };
-  return {
-    demand: pick('demand', 'demand', DEFAULT_DEPOSIT_RATES.demand),
-    '3m': pick('3m', 'm3', DEFAULT_DEPOSIT_RATES['3m']),
-    '6m': pick('6m', 'm6', DEFAULT_DEPOSIT_RATES['6m']),
-    '1y': pick('1y', 'y1', DEFAULT_DEPOSIT_RATES['1y']),
-    '2y': pick('2y', 'y2', DEFAULT_DEPOSIT_RATES['2y']),
-    '3y': pick('3y', 'y3', DEFAULT_DEPOSIT_RATES['3y']),
-    '5y': pick('5y', 'y5', DEFAULT_DEPOSIT_RATES['5y']),
-    cd3y: pick('cd3y', 'cd3y', DEFAULT_DEPOSIT_RATES.cd3y),
-  };
-}
-
 export function loadCachedBig4DepositRates(): Big4DepositRatesSnapshot {
   try {
     const raw = localStorage.getItem(BIG4_RATES_CACHE_KEY);
@@ -2476,110 +2491,9 @@ export function loadCachedBig4DepositRates(): Big4DepositRatesSnapshot {
 }
 
 export async function fetchLiveBig4DepositRates(
-  forceRefresh: boolean = false
+  _forceRefresh: boolean = false
 ): Promise<Big4DepositRatesSnapshot> {
-  const cached = loadCachedBig4DepositRates();
-  try {
-    const res = await fetchWithTimeout(
-      `/api/rates/deposit-big4${forceRefresh ? '?force=1' : ''}`,
-      { cache: 'no-store' },
-      7500
-    );
-    if (!res.ok) return cached;
-    const json = (await res.json()) as Record<string, unknown>;
-    const rawBanks = Array.isArray(json?.banks) ? (json.banks as Array<Record<string, unknown>>) : [];
-    if (rawBanks.length === 4) {
-      const banks: Big4BankRateEntry[] = rawBanks.map((b, idx) => {
-        const def = DEFAULT_BIG4_DEPOSIT_SNAPSHOT.banks[idx] || DEFAULT_BIG4_DEPOSIT_SNAPSHOT.banks[0];
-        const codeUpper = String(b.bankCode || def.bankCode).toUpperCase();
-        const bankCode: Big4BankRateEntry['bankCode'] =
-          codeUpper === 'ICBC' || codeUpper === 'ABC' || codeUpper === 'CCB' || codeUpper === 'BOC'
-            ? codeUpper
-            : def.bankCode;
-        const rates = normalizeBig4RatesMap(b.rates as Record<string, unknown> | undefined);
-        const cd1y = typeof b.cd1y === 'number' ? b.cd1y : Number((rates['1y'] + 0.25).toFixed(2));
-        const cd2y = typeof b.cd2y === 'number' ? b.cd2y : Number((rates['2y'] + 0.25).toFixed(2));
-        const cd3y = typeof b.cd3y === 'number' ? b.cd3y : rates.cd3y;
-        const isLiveBank =
-          typeof b.isLive === 'boolean' ? b.isLive : b.sourceType === 'live_html';
-        return {
-          bankCode,
-          bankName: typeof b.bankName === 'string' ? b.bankName : def.bankName,
-          shortName:
-            typeof b.shortName === 'string' && b.shortName.length >= 2
-              ? (b.shortName === '工行' ? '工商银行' : b.shortName === '农行' ? '农业银行' : b.shortName === '建行' ? '建设银行' : b.shortName === '中行' ? '中国银行' : b.shortName)
-              : def.shortName,
-          rates,
-          cd1y,
-          cd2y,
-          cd3y,
-          isLive: isLiveBank,
-          sourceUrl: typeof b.sourceUrl === 'string' ? b.sourceUrl : def.sourceUrl,
-          effectiveDate: typeof b.effectiveDate === 'string' ? b.effectiveDate : def.effectiveDate,
-        };
-      });
-
-      const avgKey = (k: keyof LiveDepositBenchmarkRates) =>
-        Number((banks.reduce((sum, item) => sum + item.rates[k], 0) / banks.length).toFixed(2));
-
-      const consensusRates: LiveDepositBenchmarkRates =
-        json.consensusRates && typeof json.consensusRates === 'object'
-          ? normalizeBig4RatesMap(json.consensusRates as Record<string, unknown>)
-          : {
-              demand: avgKey('demand'),
-              '3m': avgKey('3m'),
-              '6m': avgKey('6m'),
-              '1y': avgKey('1y'),
-              '2y': avgKey('2y'),
-              '3y': avgKey('3y'),
-              '5y': avgKey('5y'),
-              cd3y: avgKey('cd3y'),
-            };
-
-      const lprObj = json.lpr && typeof json.lpr === 'object' ? (json.lpr as Record<string, unknown>) : null;
-      const lpr1Y =
-        typeof json.lpr1Y === 'number'
-          ? json.lpr1Y
-          : typeof lprObj?.lpr1Y === 'number'
-          ? (lprObj.lpr1Y as number)
-          : DEFAULT_BIG4_DEPOSIT_SNAPSHOT.lpr1Y;
-      const lpr5Y =
-        typeof json.lpr5Y === 'number'
-          ? json.lpr5Y
-          : typeof lprObj?.lpr5Y === 'number'
-          ? (lprObj.lpr5Y as number)
-          : DEFAULT_BIG4_DEPOSIT_SNAPSHOT.lpr5Y;
-
-      const syncedTs = typeof json.syncedAt === 'number' ? json.syncedAt : Date.now();
-      const syncedAt =
-        typeof json.syncedAt === 'string'
-          ? json.syncedAt
-          : new Date(syncedTs).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit', hour12: false });
-
-      const normalized: Big4DepositRatesSnapshot = {
-        banks,
-        consensusRates,
-        lpr1Y,
-        lpr5Y,
-        regulation: PBOC_2026_REGULATION_META,
-        syncedAt,
-        utcIso: typeof json.utcIso === 'string' ? json.utcIso : new Date(syncedTs).toISOString(),
-        isLive: Boolean(json.bocLiveSynced) || banks.some((b) => b.isLive),
-      };
-      try {
-        localStorage.setItem(BIG4_RATES_CACHE_KEY, JSON.stringify(normalized));
-      } catch {}
-      const existingRates = loadCachedBenchmarkRates();
-      saveCachedBenchmarkRates({
-        ...existingRates,
-        depositRates: normalized.consensusRates,
-        lpr1Y: normalized.lpr1Y || existingRates.lpr1Y,
-        lpr5Y: normalized.lpr5Y || existingRates.lpr5Y,
-      });
-      return normalized;
-    }
-  } catch {}
-  return cached;
+  return loadCachedBig4DepositRates();
 }
 
 export const DEFAULT_BENCHMARK_RATES: LiveBenchmarkRates = {
@@ -2856,7 +2770,6 @@ export interface MacroChartSeries {
 }
 
 const MACRO_CACHE_KEY = 'live_macro_indicators_v7';
-const TRI_SOURCE_STORAGE_KEY = 'macro_tri_source_status_v1';
 const MACRO_CHART_MEM_CACHE = new Map<string, { ts: number; data: MacroChartSeries }>();
 
 function parsePublishedMacroNumber(raw: unknown): number | null {
@@ -3949,31 +3862,7 @@ interface TriSourceEnvelope {
   };
 }
 
-let triSourceMemCache: { ts: number; data: TriSourceEnvelope } | null = null;
-
-export async function fetchTriSourceMacroEnvelope(forceRefresh: boolean = false): Promise<TriSourceEnvelope | null> {
-  if (!forceRefresh && triSourceMemCache && Date.now() - triSourceMemCache.ts < 180_000) {
-    return triSourceMemCache.data;
-  }
-  try {
-    const res = await fetchWithTimeout(
-      `/api/macro/tri-source${forceRefresh ? '?force=1' : ''}`,
-      { cache: 'no-store' },
-      11000
-    );
-    if (!res.ok) return null;
-    const json = (await res.json()) as TriSourceEnvelope;
-    if (json && Array.isArray(json.channels)) {
-      triSourceMemCache = { ts: Date.now(), data: json };
-      try {
-        localStorage.setItem(TRI_SOURCE_STORAGE_KEY, JSON.stringify({
-          timestampUtc: json.timestampUtc,
-          channels: json.channels,
-        }));
-      } catch {}
-      return json;
-    }
-  } catch {}
+export async function fetchTriSourceMacroEnvelope(_forceRefresh: boolean = false): Promise<TriSourceEnvelope | null> {
   return null;
 }
 
@@ -7398,14 +7287,14 @@ async function fetchCrossBorderMacroJson(forceRefresh: boolean): Promise<CrossBo
 
   const cloudQ = forceRefresh ? `?_t=${Date.now()}` : `?_t=${Math.floor(Date.now() / 60000)}`;
   const primary = await fetchCloudJsonDirect(
-    `https://cdn.jsdelivr.net/gh/joyousure/SimpleCalendar@data/macro.json${cloudQ}`,
+    `https://cdn.jsdelivr.net/gh/joyousure/iCalendar@data/macro.json${cloudQ}`,
     8000
   );
   if (primary && (primary.ok || primary.series || primary.headlines)) {
     return primary;
   }
   const fallback = await fetchCloudJsonDirect(
-    `https://raw.githubusercontent.com/joyousure/SimpleCalendar/data/macro.json${cloudQ}`,
+    `https://raw.githubusercontent.com/joyousure/iCalendar/data/macro.json${cloudQ}`,
     8000
   );
   if (fallback && (fallback.ok || fallback.series || fallback.headlines)) {

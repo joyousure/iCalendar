@@ -80,7 +80,7 @@ export default defineConfig(({ command }) => ({
     },
   },
   build: {
-    target: 'es2022',
+    target: 'chrome79',
     rollupOptions: {
       output: {
         manualChunks(id: string) {
@@ -95,9 +95,6 @@ export default defineConfig(({ command }) => ({
           }
           if (id.includes('src/data/ieltsData') || id.includes('src/data/englishVaultData') || id.includes('src/data/openIeltsData')) {
             return 'explore-english-data';
-          }
-          if (id.includes('src/data/lifeGuide')) {
-            return 'life-guide-data';
           }
           if (id.includes('src/utils/lunarCalendar') || id.includes('src/utils/weatherService')) {
             return 'lunar-weather';

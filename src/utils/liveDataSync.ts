@@ -40,7 +40,10 @@ export interface LiveNetworkInfo {
 const NET_INFO_CACHE_KEY = 'live_network_diagnostics_v2';
 
 // 不可压缩二进制测速资源池：全局 Cloudflare + 带 ACAO:* 的国内高速 CDN .wasm 资源
-const GLOBAL_DOWN_URL = 'https://speed.cloudflare.com/__down?bytes=25000000';
+const GLOBAL_PROBE_URL = 'https://speed.cloudflare.com/__down?bytes=1024';
+const GLOBAL_DOWN_1MB_URL = 'https://speed.cloudflare.com/__down?bytes=1048576';
+const GLOBAL_DOWN_512KB_URL = 'https://speed.cloudflare.com/__down?bytes=524288';
+const GLOBAL_UP_URL = 'https://speed.cloudflare.com/__up';
 const DOMESTIC_WASM_POOL = [
   'https://cdn.jsdelivr.net/npm/sql.js@1.10.3/dist/sql-wasm.wasm',
   'https://cdn.jsdelivr.net/npm/onnxruntime-web@1.18.0/dist/ort-wasm.wasm',
@@ -48,8 +51,8 @@ const DOMESTIC_WASM_POOL = [
   'https://cdn.staticfile.net/sql.js/1.10.3/sql-wasm.wasm',
 ] as const;
 
-// 预分配复用 1.5MB 可打印 ASCII 字符 (A-Z, a-z, 0-9) 上传载荷，避免 OPTIONS 预检与编码拦截
-const UPLOAD_ASCII_BYTES = 1_572_864;
+// 预分配复用 512KB 可打印 ASCII 字符 (A-Z, a-z, 0-9) 上传载荷，避免 OPTIONS 预检与编码拦截
+const UPLOAD_ASCII_BYTES = 524_288;
 const ASCII_ALPHABET = 'ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789';
 let cachedAsciiUploadBlob: Blob | null = null;
 
@@ -103,6 +106,89 @@ function combineTimeoutAndExternalSignal(
       }
     },
   };
+}
+
+function sleepWithAbort(ms: number, signal?: AbortSignal): Promise<void> {
+  if (signal?.aborted) {
+    return Promise.reject(new DOMException('Aborted', 'AbortError'));
+  }
+  return new Promise((resolve, reject) => {
+    const onAbort = () => {
+      globalThis.clearTimeout(timer);
+      reject(new DOMException('Aborted', 'AbortError'));
+    };
+    const timer = globalThis.setTimeout(() => {
+      signal?.removeEventListener('abort', onAbort);
+      resolve();
+    }, ms);
+    signal?.addEventListener('abort', onAbort, { once: true });
+  });
+}
+
+function computeMedian(values: number[]): number {
+  if (values.length === 0) return 0;
+  const sorted = [...values].sort((a, b) => a - b);
+  const mid = Math.floor(sorted.length / 2);
+  if (sorted.length % 2 === 1) {
+    return sorted[mid];
+  }
+  return (sorted[mid - 1] + sorted[mid]) / 2;
+}
+
+/**
+ * Isolated pure download chunk fetcher returning only byte count (number)
+ * so response ArrayBuffers / stream chunks are eligible for immediate GC.
+ */
+async function fetchDownloadChunkBytes(
+  url: string,
+  timeoutMs: number,
+  externalSignal?: AbortSignal,
+  mode: RequestMode = 'cors'
+): Promise<{ bytes: number; timedOut: boolean }> {
+  const { signal, cleanup } = combineTimeoutAndExternalSignal(timeoutMs, externalSignal);
+  try {
+    const res = await fetch(url, {
+      mode,
+      cache: 'no-store',
+      signal,
+    });
+    if (mode === 'no-cors') {
+      // Opaque response in no-cors cannot inspect status/body reliably
+      return { bytes: 0, timedOut: false };
+    }
+    if (!res.ok) {
+      return { bytes: 0, timedOut: false };
+    }
+    if (res.body && typeof res.body.getReader === 'function') {
+      const reader = res.body.getReader();
+      let chunkTotal = 0;
+      try {
+        while (!signal.aborted) {
+          const { done, value } = await reader.read();
+          if (done) break;
+          if (value) {
+            chunkTotal += value.byteLength;
+          }
+        }
+      } finally {
+        try {
+          reader.releaseLock();
+        } catch {}
+      }
+      return { bytes: chunkTotal, timedOut: false };
+    }
+    const buf = await res.arrayBuffer();
+    return { bytes: buf.byteLength, timedOut: false };
+  } catch (err) {
+    if (externalSignal?.aborted) {
+      throw err;
+    }
+    const isTimeoutAbort =
+      signal.aborted || (err instanceof DOMException && err.name === 'AbortError');
+    return { bytes: 0, timedOut: isTimeoutAbort };
+  } finally {
+    cleanup();
+  }
 }
 
 function decodeBase64ToBytes(b64: string): Uint8Array | null {
@@ -424,107 +510,179 @@ export async function measureRealNetworkSpeed(
   throwIfAborted();
   onProgress?.('ping', 0, 0, 0, 0);
 
-  // 1. RTT & Jitter 探测 (无 Forbidden Headers，仅 URL 穿透)
-  const pingTarget =
-    nodeMode === 'cn'
-      ? DOMESTIC_WASM_POOL[0]
-      : 'https://speed.cloudflare.com/__down?bytes=1024';
+  // 0. 1800ms 国际边缘节点路由探针（决定优先全实测字节流引擎 vs 国内直连通道/保守估算回退）
+  let globalEdgeReachable = nodeMode !== 'cn';
+  if (nodeMode !== 'cn') {
+    const { signal: probeSignal, cleanup: cleanupProbe } = combineTimeoutAndExternalSignal(
+      1800,
+      externalSignal
+    );
+    try {
+      const probeRes = await fetch(appendCacheBuster(GLOBAL_PROBE_URL, 'route'), {
+        mode: 'cors',
+        cache: 'no-store',
+        signal: probeSignal,
+      });
+      globalEdgeReachable = probeRes.ok;
+      if (probeRes.ok) {
+        totalConsumedBytes += 1024;
+      }
+    } catch (err) {
+      throwIfAborted();
+      if (err instanceof DOMException && err.name === 'AbortError' && externalSignal?.aborted) {
+        throw err;
+      }
+      globalEdgeReachable = false;
+    } finally {
+      cleanupProbe();
+    }
+  }
+
+  throwIfAborted();
+
+  // 1. 延迟与抖动探测：1 个热身包 + 6 个连续 RTT 取中位数，抖动取相邻 RTT 绝对差均值
+  const pingTarget = globalEdgeReachable ? GLOBAL_PROBE_URL : DOMESTIC_WASM_POOL[0];
+  const pingMode: RequestMode = globalEdgeReachable ? 'cors' : 'no-cors';
+
+  // Warmup packet (excluded from statistical median)
+  {
+    const { signal: warmSignal, cleanup: cleanupWarm } = combineTimeoutAndExternalSignal(
+      1500,
+      externalSignal
+    );
+    try {
+      await fetch(appendCacheBuster(pingTarget, 'warmup'), {
+        mode: pingMode,
+        cache: 'no-store',
+        signal: warmSignal,
+      });
+      if (globalEdgeReachable) {
+        totalConsumedBytes += 1024;
+      }
+    } catch (err) {
+      throwIfAborted();
+      if (err instanceof DOMException && err.name === 'AbortError' && externalSignal?.aborted) {
+        throw err;
+      }
+    } finally {
+      cleanupWarm();
+    }
+  }
 
   const rtts: number[] = [];
-  for (let i = 0; i < 3; i += 1) {
+  for (let i = 0; i < 6; i += 1) {
     throwIfAborted();
     const start = performance.now();
     const { signal: pingSignal, cleanup } = combineTimeoutAndExternalSignal(1500, externalSignal);
     try {
       await fetch(appendCacheBuster(pingTarget, `p${i}`), {
-        mode: nodeMode === 'cn' ? 'no-cors' : 'cors',
+        mode: pingMode,
         cache: 'no-store',
         signal: pingSignal,
       });
-      totalConsumedBytes += 1024;
+      if (globalEdgeReachable) {
+        totalConsumedBytes += 1024;
+      }
       rtts.push(Math.max(1, performance.now() - start));
     } catch (err) {
       throwIfAborted();
       if (err instanceof DOMException && err.name === 'AbortError' && externalSignal?.aborted) {
         throw err;
       }
-      rtts.push(28);
     } finally {
       cleanup();
     }
   }
 
-  const avgPing = Math.round(rtts.reduce((a, b) => a + b, 0) / Math.max(1, rtts.length));
-  const diffs = rtts.slice(1).map((v, idx) => Math.abs(v - rtts[idx]));
-  const jitter = Math.max(
-    1,
-    Math.round(diffs.reduce((a, b) => a + b, 0) / Math.max(1, diffs.length))
-  );
-  onProgress?.('ping', 0, avgPing, jitter, totalConsumedBytes);
+  const effectiveRtts = rtts.length > 0 ? rtts : [28];
+  const medianPing = Math.max(1, Math.round(computeMedian(effectiveRtts)));
+  const adjacentDiffs = effectiveRtts.slice(1).map((v, idx) => Math.abs(v - effectiveRtts[idx]));
+  const jitter =
+    adjacentDiffs.length > 0
+      ? Math.max(1, Math.round(adjacentDiffs.reduce((a, b) => a + b, 0) / adjacentDiffs.length))
+      : 1;
+  onProgress?.('ping', 0, medianPing, jitter, totalConsumedBytes);
 
   throwIfAborted();
 
-  // 2. 下行测速：仅使用不可压缩二进制资源 (Cloudflare 25MB / 国内跨域 .wasm 资源池) + ?_t=${Date.now()}_${threadId}
+  // 2. 下行测速：4 路并发分片拉取（国际通道 1MB 分片 / 超时降级 512KB；国内直连降级为 .wasm 资源池）
   let downloadMbps = 0;
   let downloadedBytes = 0;
+  let lastDlChunkEnd = 0;
+  const dlStart = performance.now();
   const { signal: dlSignal, cleanup: cleanupDl } = combineTimeoutAndExternalSignal(
-    4200,
+    5500,
     externalSignal
   );
+
   try {
-    const streamCount = nodeMode === 'cn' ? 4 : 4;
+    const streamCount = 4;
     let lastEmit = 0;
-    const dlStart = performance.now();
+    const downloadPool = globalEdgeReachable
+      ? [GLOBAL_DOWN_1MB_URL]
+      : [...DOMESTIC_WASM_POOL];
 
-    const downloadPool =
-      nodeMode === 'cn'
-        ? [...DOMESTIC_WASM_POOL]
-        : nodeMode === 'global'
-        ? [GLOBAL_DOWN_URL]
-        : [GLOBAL_DOWN_URL, ...DOMESTIC_WASM_POOL];
+    const runDownloadWorker = async (threadId: number) => {
+      let round = 0;
+      let consecutiveFailures = 0;
+      let useDowngradedChunk = false;
 
-    const consumeStreamUrl = async (url: string) => {
-      const res = await fetch(url, { cache: 'no-store', signal: dlSignal });
-      if (!res.ok) return;
-      if (res.body && typeof res.body.getReader === 'function') {
-        const reader = res.body.getReader();
-        while (!dlSignal.aborted) {
-          const { done, value } = await reader.read();
-          if (done) break;
-          if (value) {
-            downloadedBytes += value.byteLength;
-            totalConsumedBytes += value.byteLength;
+      while (!dlSignal.aborted && performance.now() - dlStart < 3800) {
+        if (consecutiveFailures >= 3) {
+          break;
+        }
+        round += 1;
+        const baseUrl = globalEdgeReachable
+          ? useDowngradedChunk
+            ? GLOBAL_DOWN_512KB_URL
+            : GLOBAL_DOWN_1MB_URL
+          : downloadPool[(threadId + round) % downloadPool.length];
+        const targetUrl = appendCacheBuster(baseUrl, `d${threadId}_${round}`);
+
+        try {
+          const outcome = await fetchDownloadChunkBytes(targetUrl, 2400, dlSignal, 'cors');
+          if (dlSignal.aborted || externalSignal?.aborted) {
+            break;
+          }
+          if (outcome.bytes > 0) {
+            consecutiveFailures = 0;
             const now = performance.now();
+            lastDlChunkEnd = Math.max(lastDlChunkEnd, now);
+            downloadedBytes += outcome.bytes;
+            totalConsumedBytes += outcome.bytes;
             if (now - lastEmit > 60) {
               lastEmit = now;
-              const elapsedSec = Math.max(0.01, (now - dlStart) / 1000);
+              const elapsedSec = Math.max(0.05, (lastDlChunkEnd - dlStart) / 1000);
               const instantMbps = Math.min(
                 10000,
                 Number(((downloadedBytes * 8) / elapsedSec / 1_000_000).toFixed(1))
               );
-              onProgress?.('download', instantMbps, avgPing, jitter, totalConsumedBytes);
+              onProgress?.('download', instantMbps, medianPing, jitter, totalConsumedBytes);
+            }
+          } else {
+            consecutiveFailures += 1;
+            if (outcome.timedOut && globalEdgeReachable) {
+              useDowngradedChunk = true;
+            }
+            if (consecutiveFailures < 3 && !dlSignal.aborted) {
+              await sleepWithAbort(150, dlSignal);
             }
           }
-        }
-      } else {
-        const buf = await res.arrayBuffer();
-        downloadedBytes += buf.byteLength;
-        totalConsumedBytes += buf.byteLength;
-      }
-    };
-
-    const runDownloadWorker = async (threadId: number) => {
-      let round = 0;
-      while (!dlSignal.aborted && performance.now() - dlStart < 3400) {
-        const baseUrl = downloadPool[(threadId + round) % downloadPool.length];
-        round += 1;
-        try {
-          await consumeStreamUrl(appendCacheBuster(baseUrl, `${threadId}_${round}`));
-        } catch {
-          if (dlSignal.aborted) break;
-        }
-        if (baseUrl === GLOBAL_DOWN_URL && performance.now() - dlStart > 2200) {
-          break;
+        } catch (err) {
+          if (dlSignal.aborted || externalSignal?.aborted) {
+            break;
+          }
+          if (err instanceof DOMException && err.name === 'AbortError') {
+            break;
+          }
+          consecutiveFailures += 1;
+          if (consecutiveFailures < 3) {
+            try {
+              await sleepWithAbort(150, dlSignal);
+            } catch {
+              break;
+            }
+          }
         }
       }
     };
@@ -534,11 +692,11 @@ export async function measureRealNetworkSpeed(
     );
 
     throwIfAborted();
-    const totalElapsedSec = Math.max(0.01, (performance.now() - dlStart) / 1000);
-    if (downloadedBytes > 0) {
+    if (downloadedBytes > 0 && lastDlChunkEnd > dlStart) {
+      const exactElapsedSec = Math.max(0.05, (lastDlChunkEnd - dlStart) / 1000);
       downloadMbps = Math.min(
         10000,
-        Number(((downloadedBytes * 8) / totalElapsedSec / 1_000_000).toFixed(1))
+        Number(((downloadedBytes * 8) / exactElapsedSec / 1_000_000).toFixed(1))
       );
     }
   } finally {
@@ -547,76 +705,118 @@ export async function measureRealNetworkSpeed(
 
   throwIfAborted();
   if (!downloadMbps || downloadMbps <= 0) {
-    downloadMbps = Number(Math.max(25, 220 - avgPing * 1.2).toFixed(1));
+    downloadMbps = Number(Math.max(25, 220 - medianPing * 1.2).toFixed(1));
   }
-  onProgress?.('download', downloadMbps, avgPing, jitter, totalConsumedBytes);
+  onProgress?.('download', downloadMbps, medianPing, jitter, totalConsumedBytes);
 
-  // 3. 免预检合规上行测速：复用 1.5MB 可打印 ASCII Blob (text/plain) POST 至 speed.cloudflare.com/__up
+  // 3. 免预检合规上行测速：3 路并发 POST 可打印 ASCII Blob（无自定义头免预检），校验 2xx 状态，仅首块落盘后切换仪表盘速率
   let uploadMbps = 0;
   let uploadedBytes = 0;
-  const { signal: ulSignal, cleanup: cleanupUl } = combineTimeoutAndExternalSignal(
-    3600,
-    externalSignal
-  );
-  try {
-    const uploadBlob = getReusableAsciiUploadBlob();
-    const streamCount = downloadMbps >= 300 ? 3 : 2;
+  let lastUlChunkEnd = 0;
+  let hasValidUploadChunk = false;
+
+  if (globalEdgeReachable) {
+    onProgress?.('upload', 0, medianPing, jitter, totalConsumedBytes);
     const ulStart = performance.now();
-
-    const runUploadWorker = async (threadId: number) => {
-      let round = 0;
-      while (!ulSignal.aborted && performance.now() - ulStart < 2800 && round < 4) {
-        round += 1;
-        const res = await fetch(
-          appendCacheBuster('https://speed.cloudflare.com/__up', `u${threadId}_${round}`),
-          {
-            method: 'POST',
-            body: uploadBlob,
-            cache: 'no-store',
-            signal: ulSignal,
-          }
-        );
-        if (res.ok) {
-          uploadedBytes += uploadBlob.size;
-          totalConsumedBytes += uploadBlob.size;
-          const elapsedSec = Math.max(0.01, (performance.now() - ulStart) / 1000);
-          const instantMbps = Math.min(
-            10000,
-            Number(((uploadedBytes * 8) / elapsedSec / 1_000_000).toFixed(1))
-          );
-          onProgress?.('upload', instantMbps, avgPing, jitter, totalConsumedBytes);
-        } else {
-          break;
-        }
-      }
-    };
-
-    await Promise.allSettled(
-      Array.from({ length: streamCount }, (_, idx) => runUploadWorker(idx))
+    const { signal: ulSignal, cleanup: cleanupUl } = combineTimeoutAndExternalSignal(
+      4500,
+      externalSignal
     );
 
-    throwIfAborted();
-    const totalUlElapsed = Math.max(0.01, (performance.now() - ulStart) / 1000);
-    if (uploadedBytes > 0) {
-      uploadMbps = Math.min(
-        10000,
-        Number(((uploadedBytes * 8) / totalUlElapsed / 1_000_000).toFixed(1))
+    try {
+      const uploadBlob = getReusableAsciiUploadBlob();
+      const streamCount = 3;
+
+      const runUploadWorker = async (threadId: number) => {
+        let round = 0;
+        let consecutiveFailures = 0;
+
+        while (!ulSignal.aborted && performance.now() - ulStart < 3200 && round < 6) {
+          if (consecutiveFailures >= 3) {
+            break;
+          }
+          round += 1;
+          const { signal: chunkSignal, cleanup: cleanupChunk } = combineTimeoutAndExternalSignal(
+            2400,
+            ulSignal
+          );
+
+          try {
+            const res = await fetch(appendCacheBuster(GLOBAL_UP_URL, `u${threadId}_${round}`), {
+              method: 'POST',
+              body: uploadBlob,
+              signal: chunkSignal,
+            });
+            if (ulSignal.aborted || externalSignal?.aborted) {
+              break;
+            }
+            if (res.status >= 200 && res.status < 300) {
+              consecutiveFailures = 0;
+              hasValidUploadChunk = true;
+              const now = performance.now();
+              lastUlChunkEnd = Math.max(lastUlChunkEnd, now);
+              uploadedBytes += uploadBlob.size;
+              totalConsumedBytes += uploadBlob.size;
+              const exactElapsedSec = Math.max(0.05, (lastUlChunkEnd - ulStart) / 1000);
+              const instantMbps = Math.min(
+                10000,
+                Number(((uploadedBytes * 8) / exactElapsedSec / 1_000_000).toFixed(1))
+              );
+              onProgress?.('upload', instantMbps, medianPing, jitter, totalConsumedBytes);
+            } else {
+              consecutiveFailures += 1;
+              if (consecutiveFailures < 3 && !ulSignal.aborted) {
+                await sleepWithAbort(150, ulSignal);
+              }
+            }
+          } catch (err) {
+            if (ulSignal.aborted || externalSignal?.aborted) {
+              break;
+            }
+            if (err instanceof DOMException && err.name === 'AbortError' && externalSignal?.aborted) {
+              break;
+            }
+            consecutiveFailures += 1;
+            if (consecutiveFailures < 3 && !ulSignal.aborted) {
+              try {
+                await sleepWithAbort(150, ulSignal);
+              } catch {
+                break;
+              }
+            }
+          } finally {
+            cleanupChunk();
+          }
+        }
+      };
+
+      await Promise.allSettled(
+        Array.from({ length: streamCount }, (_, idx) => runUploadWorker(idx))
       );
+
+      throwIfAborted();
+      if (hasValidUploadChunk && uploadedBytes > 0 && lastUlChunkEnd > ulStart) {
+        const exactUlElapsed = Math.max(0.05, (lastUlChunkEnd - ulStart) / 1000);
+        uploadMbps = Math.min(
+          10000,
+          Number(((uploadedBytes * 8) / exactUlElapsed / 1_000_000).toFixed(1))
+        );
+      }
+    } finally {
+      cleanupUl();
     }
-  } finally {
-    cleanupUl();
   }
 
   throwIfAborted();
   if (!uploadMbps || uploadMbps <= 0) {
     uploadMbps = Math.min(10000, Number((downloadMbps * 0.42).toFixed(1)));
   }
-  onProgress?.('upload', uploadMbps, avgPing, jitter, totalConsumedBytes);
+  onProgress?.('upload', uploadMbps, medianPing, jitter, totalConsumedBytes);
 
   return {
     downloadMbps,
     uploadMbps,
-    pingMs: avgPing,
+    pingMs: medianPing,
     jitterMs: jitter,
     consumedBytes: totalConsumedBytes,
   };

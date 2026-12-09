@@ -122,3 +122,26 @@ export async function inspectOfflineCacheDiagnostics(): Promise<OfflineCacheDiag
     localVoiceCount,
   };
 }
+
+export function isNativeCapacitorRuntime(): boolean {
+  if (typeof window === 'undefined') return false;
+  const cap = (window as unknown as { Capacitor?: { isNativePlatform?: () => boolean } }).Capacitor;
+  return Boolean(cap?.isNativePlatform?.());
+}
+
+export async function cleanupNativeServiceWorkersIfNeeded(): Promise<void> {
+  if (typeof window === 'undefined' || !isNativeCapacitorRuntime()) return;
+  try {
+    if ('serviceWorker' in navigator) {
+      const regs = await navigator.serviceWorker.getRegistrations();
+      await Promise.all(regs.map((r) => r.unregister().catch(() => false)));
+    }
+  } catch {}
+  try {
+    if (typeof caches !== 'undefined') {
+      const keys = await caches.keys();
+      await Promise.all(keys.map((k) => caches.delete(k).catch(() => false)));
+    }
+  } catch {}
+}
+

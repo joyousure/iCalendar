@@ -413,7 +413,7 @@ export const Header: React.FC<HeaderProps> = ({
 
   return (
     <header className="sticky top-0 z-30 pt-[var(--safe-top,env(safe-area-inset-top))] bg-[#FAFBF8]/95 dark:bg-neutral-900/95 backdrop-blur-2xl border-b border-neutral-200/60 dark:border-neutral-800/80 transition-colors select-none">
-      <div className="flex items-center justify-between gap-1.5 sm:gap-3 px-2.5 sm:px-5 h-12 sm:h-14 max-w-7xl mx-auto w-full flex-nowrap">
+      <div className="flex items-center justify-between gap-1.5 sm:gap-3 px-2.5 sm:px-5 h-12 sm:h-14 [@media(orientation:landscape)_and_(max-height:500px)]:h-10 max-w-7xl mx-auto w-full flex-nowrap">
         {/* 1. Left: Contextual System Back + Interactive Month/View Selector */}
         <div className="relative flex items-center gap-0.5 shrink-0 min-w-0" ref={viewMenuRef}>
           {canGoBack && onSystemBack && (

@@ -15,7 +15,12 @@
  */
 
 import { fetchWithTimeout } from './network';
-import { loadForexDeskSnapshotIdb, saveForexDeskSnapshotIdb } from './offlineDb';
+import {
+  kvCacheGet,
+  kvCacheSet,
+  loadForexDeskSnapshotIdb,
+  saveForexDeskSnapshotIdb,
+} from './offlineDb';
 
 export interface BocQuoteEntry {
   spotBuy: number;  // 1 foreign unit = X CNY
@@ -25,6 +30,8 @@ export interface BocQuoteEntry {
 export interface ForexDeskMeta {
   usdcnh: number;
   usdcny: number;
+  bilateralValid?: boolean;
+  bilateralIsCached?: boolean;
   sinaCnySpot: Record<string, number>;
   cfetsMidCny: Record<string, number>;
   cfetsDate: string;
@@ -47,6 +54,8 @@ export interface ForexMarketSessionStatus {
   nyHour: number;
 }
 
+export type BilateralSpreadDirection = 'premium' | 'discount' | 'parity';
+
 export interface CanonicalPairDeskInfo {
   pairLabel: string;        // e.g. 'USD/CNY'
   pairBase: string;
@@ -64,7 +73,35 @@ export interface CanonicalPairDeskInfo {
   usdCnyOnshore: number;
   usdCnhOffshore: number;
   usdCnyPips: number | null;
+  usdCnyDirection: BilateralSpreadDirection | null;
   usdCnyCfets: number | null;
+}
+
+const FX_BILATERAL_CACHE_KEY = 'fx_bilateral_cny_cache_v1';
+
+export interface BilateralCnySnapshot {
+  usdcny: number;
+  usdcnh: number;
+  cfetsUsdMid: number | null;
+  quoteDate: string;
+  updatedAt: number;
+}
+
+export function isValidBilateralUsdCnyPair(
+  cny: number | null | undefined,
+  cnh: number | null | undefined
+): boolean {
+  return (
+    typeof cny === 'number' &&
+    typeof cnh === 'number' &&
+    Number.isFinite(cny) &&
+    Number.isFinite(cnh) &&
+    cny > 4 &&
+    cny < 12 &&
+    cnh > 4 &&
+    cnh < 12 &&
+    Math.abs(cnh - cny) < 0.5
+  );
 }
 
 export const SINA_FX_URL =
@@ -462,31 +499,12 @@ export async function fetchFourSourceForexDesk(
     if (bocRes.status === 'fulfilled') bocHtml = bocRes.value;
     if (erRes.status === 'fulfilled') erApiJson = erRes.value;
   } else {
-    // Browser/Preview: fetch via same-origin server desk-snapshot route + direct ER-API fallback
+    // Browser/Preview: fetch direct CORS-enabled ER-API JSON (native CapacitorHttp handles Sina/CFETS/BOC directly)
     try {
-      const apiUrl = `/api/forex/desk-snapshot${forceRefresh ? '?force=1' : ''}`;
-      const res = await fetchWithTimeout(apiUrl, { cache: 'no-store' }, 7500);
-      if (res.ok) {
-        const json = (await res.json()) as {
-          sinaText?: string;
-          cfetsJson?: unknown;
-          bocHtml?: string;
-          erApiJson?: unknown;
-        };
-        sinaText = typeof json.sinaText === 'string' ? json.sinaText : '';
-        cfetsJson = json.cfetsJson ?? null;
-        bocHtml = typeof json.bocHtml === 'string' ? json.bocHtml : '';
-        erApiJson = json.erApiJson ?? null;
-      }
+      const cb = forceRefresh ? `?_t=${Date.now()}` : '';
+      const res = await fetchWithTimeout(`${ER_API_CNY_URL}${cb}`, { cache: 'no-store' }, 5500);
+      if (res.ok) erApiJson = await res.json();
     } catch {}
-
-    if (!erApiJson) {
-      try {
-        const cb = forceRefresh ? `?_t=${Date.now()}` : '';
-        const res = await fetchWithTimeout(`${ER_API_CNY_URL}${cb}`, { cache: 'no-store' }, 5500);
-        if (res.ok) erApiJson = await res.json();
-      } catch {}
-    }
   }
 
   const parsedSina = parseSinaFxStream(sinaText);
@@ -526,25 +544,12 @@ export async function fetchFourSourceForexDesk(
   }
   cnyRates.CNY = 1;
 
-  const usdcny = parsedSina.spotCny.USD || parsedCfets.midCny.USD || parsedErApi.cnySpot.USD || fallbackUsdCny;
-  const usdcnh = parsedSina.usdcnh || usdcny;
+  const converterUsdCny =
+    parsedSina.spotCny.USD || parsedCfets.midCny.USD || parsedErApi.cnySpot.USD || fallbackUsdCny;
 
-  if (!Number.isFinite(usdcny) || usdcny <= 0 || !areAllPositiveFinite(cnyRates)) {
+  if (!Number.isFinite(converterUsdCny) || converterUsdCny <= 0 || !areAllPositiveFinite(cnyRates)) {
     return null;
   }
-
-  // Convert 1 CUR = X CNY back into USD-anchored rates map (`USD: 1.0`, `CNY: usdcny`, etc.)
-  const usdRates: Record<string, number> = { USD: 1, CNY: usdcny };
-  for (const [cur, cnyPerUnit] of Object.entries(cnyRates)) {
-    if (cur === 'USD' || cur === 'CNY') continue;
-    if (Number.isFinite(cnyPerUnit) && cnyPerUnit > 0) {
-      usdRates[cur] = usdcny / cnyPerUnit;
-    }
-  }
-
-  // Graceful CFETS fallback: use Sina onshore spot if CFETS request timed out
-  const cfetsIsFallback = !hasCfets;
-  const cfetsMidCny = hasCfets ? parsedCfets.midCny : { ...parsedSina.spotCny };
 
   const now = Date.now();
   const updatedAt = new Date(now).toLocaleTimeString([], {
@@ -559,9 +564,54 @@ export async function fetchFourSourceForexDesk(
     parsedCfets.date ||
     new Date(now).toISOString().slice(0, 10);
 
+  // Strict bilateral Onshore CNY (fx_susdcny) vs Offshore CNH (fx_susdcnh) circuit-breaker
+  const liveSinaUsdcny = parsedSina.spotCny.USD ?? null;
+  const liveSinaUsdcnh = parsedSina.usdcnh ?? null;
+  let bilateralUsdcny = converterUsdCny;
+  let bilateralUsdcnh = 0;
+  let bilateralValid = false;
+  let bilateralIsCached = false;
+
+  if (isValidBilateralUsdCnyPair(liveSinaUsdcny, liveSinaUsdcnh)) {
+    bilateralUsdcny = liveSinaUsdcny!;
+    bilateralUsdcnh = liveSinaUsdcnh!;
+    bilateralValid = true;
+    bilateralIsCached = false;
+    void kvCacheSet<BilateralCnySnapshot>(FX_BILATERAL_CACHE_KEY, {
+      usdcny: bilateralUsdcny,
+      usdcnh: bilateralUsdcnh,
+      cfetsUsdMid: parsedCfets.midCny.USD ?? null,
+      quoteDate,
+      updatedAt: now,
+    });
+  } else {
+    const cachedBi = await kvCacheGet<BilateralCnySnapshot>(FX_BILATERAL_CACHE_KEY);
+    if (cachedBi && isValidBilateralUsdCnyPair(cachedBi.usdcny, cachedBi.usdcnh)) {
+      bilateralUsdcny = cachedBi.usdcny;
+      bilateralUsdcnh = cachedBi.usdcnh;
+      bilateralValid = true;
+      bilateralIsCached = true;
+    }
+  }
+
+  // Convert 1 CUR = X CNY back into USD-anchored rates map (`USD: 1.0`, `CNY: converterUsdCny`, etc.)
+  const usdRates: Record<string, number> = { USD: 1, CNY: converterUsdCny };
+  for (const [cur, cnyPerUnit] of Object.entries(cnyRates)) {
+    if (cur === 'USD' || cur === 'CNY') continue;
+    if (Number.isFinite(cnyPerUnit) && cnyPerUnit > 0) {
+      usdRates[cur] = converterUsdCny / cnyPerUnit;
+    }
+  }
+
+  // Graceful CFETS fallback: use Sina onshore spot if CFETS request timed out
+  const cfetsIsFallback = !hasCfets;
+  const cfetsMidCny = hasCfets ? parsedCfets.midCny : { ...parsedSina.spotCny };
+
   const deskMeta: ForexDeskMeta = {
-    usdcnh,
-    usdcny,
+    usdcnh: bilateralUsdcnh,
+    usdcny: bilateralUsdcny,
+    bilateralValid,
+    bilateralIsCached,
     sinaCnySpot: parsedSina.spotCny,
     cfetsMidCny,
     cfetsDate: parsedCfets.date || quoteDate,
@@ -729,26 +779,41 @@ export function computeCanonicalPairDeskInfo(
   const pipUnit = pairQuote === 'JPY' || pairQuote === 'KRW' ? 0.01 : 0.0001;
   const involvesCny = pairBase === 'CNY' || pairQuote === 'CNY';
 
-  const usdCnyOnshore = deskMeta?.usdcny || getCnyPerUnit('USD');
-  const usdCnhOffshore = deskMeta?.usdcnh || usdCnyOnshore;
-  const usdCnyPips =
-    deskMeta && deskMeta.usdcnh > 0 && deskMeta.usdcny > 0
-      ? Number(((usdCnhOffshore - usdCnyOnshore) / 0.0001).toFixed(1))
+  const hasBilateral = Boolean(
+    deskMeta &&
+      deskMeta.bilateralValid !== false &&
+      (deskMeta.bilateralValid === true ||
+        deskMeta.activeChannels?.sina ||
+        deskMeta.usdcnh !== deskMeta.usdcny) &&
+      isValidBilateralUsdCnyPair(deskMeta.usdcny, deskMeta.usdcnh)
+  );
+  const usdCnyOnshore = hasBilateral ? deskMeta!.usdcny : deskMeta?.usdcny || getCnyPerUnit('USD');
+  const usdCnhOffshore = hasBilateral ? deskMeta!.usdcnh : 0;
+  const usdCnyPips = hasBilateral
+    ? Math.round(Math.abs(usdCnhOffshore - usdCnyOnshore) * 10000)
+    : null;
+  const usdCnyDirection: BilateralSpreadDirection | null =
+    hasBilateral && usdCnyPips !== null
+      ? usdCnyPips === 0
+        ? 'parity'
+        : usdCnhOffshore < usdCnyOnshore
+        ? 'premium'
+        : 'discount'
       : null;
   const usdCnyCfets = deskMeta?.cfetsMidCny?.USD ?? null;
 
   const cnhRatio =
-    usdCnhOffshore > 0 && usdCnyOnshore > 0 ? usdCnhOffshore / usdCnyOnshore : 1;
+    hasBilateral && usdCnhOffshore > 0 && usdCnyOnshore > 0 ? usdCnhOffshore / usdCnyOnshore : 1;
 
   let cnhRate: number | null = null;
   let pipsDiff: number | null = null;
-  if (involvesCny && deskMeta && deskMeta.usdcnh > 0 && spotRate > 0) {
+  if (involvesCny && hasBilateral && spotRate > 0) {
     if (pairQuote === 'CNY') {
       cnhRate = pairBase === 'USD' ? usdCnhOffshore : spotRate * cnhRatio;
     } else {
       cnhRate = spotRate / cnhRatio;
     }
-    pipsDiff = Number(((cnhRate - spotRate) / pipUnit).toFixed(1));
+    pipsDiff = Math.round(Math.abs(cnhRate - spotRate) / pipUnit);
   }
 
   let cfetsMidRate: number | null = null;
@@ -786,6 +851,7 @@ export function computeCanonicalPairDeskInfo(
     usdCnyOnshore,
     usdCnhOffshore,
     usdCnyPips,
+    usdCnyDirection,
     usdCnyCfets,
   };
 }

@@ -274,14 +274,29 @@ export const SELFCHECK_GROUPS: SelfCheckGroup[] = [
   },
 ];
 
+let cachedCorpus: LifeGuideCorpusPack | null = null;
+let cachedDocs: LifeGuideDocsPack | null = null;
+
 export async function loadBuiltInLifeGuideCorpus(): Promise<LifeGuideCorpusPack> {
-  const mod = await import('./lifeGuideBook.json');
-  return (mod.default ?? mod) as unknown as LifeGuideCorpusPack;
+  if (cachedCorpus) return cachedCorpus;
+  const res = await fetch('./data/lifeGuideBook.json');
+  if (!res.ok) {
+    throw new Error(`Failed to load lifeGuideBook.json (${res.status})`);
+  }
+  const data = (await res.json()) as LifeGuideCorpusPack;
+  cachedCorpus = data;
+  return data;
 }
 
 export async function loadBuiltInLifeGuideDocs(): Promise<LifeGuideDocsPack> {
-  const mod = await import('./lifeGuideDocs.json');
-  return (mod.default ?? mod) as unknown as LifeGuideDocsPack;
+  if (cachedDocs) return cachedDocs;
+  const res = await fetch('./data/lifeGuideDocs.json');
+  if (!res.ok) {
+    throw new Error(`Failed to load lifeGuideDocs.json (${res.status})`);
+  }
+  const data = (await res.json()) as LifeGuideDocsPack;
+  cachedDocs = data;
+  return data;
 }
 
 export function cleanLifeGuideMarkdown(raw: string): string {

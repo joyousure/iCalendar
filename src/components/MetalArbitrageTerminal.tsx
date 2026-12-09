@@ -1,5 +1,4 @@
 import React, { useState, useEffect, useMemo, useCallback, useRef } from 'react';
-import { fetchWithTimeout } from '../utils/network';
 import { BACK_PRIORITY, useSystemBackLayer } from '../utils/systemBack';
 
 const OZ_TO_G = 31.1034768;
@@ -616,7 +615,13 @@ function parseSinaQuotesText(rawText: string): ParsedSinaMetalQuotes | null {
   const getNfPrice = (key: string, min = 1, max = 2e6): number | undefined => {
     const p = map[key];
     if (!p) return undefined;
-    return parseNum(p[8], min, max) ?? parseNum(p[10], min, max) ?? parseNum(p[5], min, max) ?? parseNum(p[2], min, max);
+    return (
+      parseNum(p[8], min, max) ??
+      parseNum(p[9], min, max) ??
+      parseNum(p[10], min, max) ??
+      parseNum(p[5], min, max) ??
+      parseNum(p[2], min, max)
+    );
   };
 
   const getHfPrice = (key: string, min = 0.1, max = 1e6): number | undefined => {
@@ -672,6 +677,7 @@ function parseSinaQuotesText(rawText: string): ParsedSinaMetalQuotes | null {
 }
 
 async function fetchLiveMetalQuotes(): Promise<ParsedSinaMetalQuotes | null> {
+  let timerId: ReturnType<typeof globalThis.setTimeout> | null = null;
   try {
     const capWin =
       typeof window !== 'undefined'
@@ -698,35 +704,39 @@ async function fetchLiveMetalQuotes(): Promise<ParsedSinaMetalQuotes | null> {
       capWin?.Capacitor?.isNativePlatform?.() &&
       capWin.Capacitor.Plugins?.CapacitorHttp?.request
     ) {
-      const resp = await capWin.Capacitor.Plugins.CapacitorHttp.request({
-        method: 'GET',
-        url: SINA_METAL_LIVE_URL,
-        headers: {
-          Referer: 'https://finance.sina.com.cn',
-          'User-Agent': 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36',
-        },
-        responseType: 'text',
-        connectTimeout: 8000,
-        readTimeout: 8000,
-      });
-      if (typeof resp?.data === 'string' && resp.data.length > 0) {
+      const resp = await Promise.race([
+        capWin.Capacitor.Plugins.CapacitorHttp.request({
+          method: 'GET',
+          url: SINA_METAL_LIVE_URL,
+          headers: {
+            Referer: 'https://finance.sina.com.cn',
+            'User-Agent': 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36',
+          },
+          responseType: 'text',
+          connectTimeout: 8000,
+          readTimeout: 8000,
+        }),
+        new Promise<null>((resolve) => {
+          timerId = globalThis.setTimeout(() => resolve(null), 8500);
+        }),
+      ]);
+      if (
+        resp &&
+        (resp.status === undefined || (resp.status >= 200 && resp.status < 400)) &&
+        typeof resp.data === 'string' &&
+        resp.data.length > 0
+      ) {
         return parseSinaQuotesText(resp.data);
       }
     }
   } catch {
-    // Fallback to backend proxy / graceful benchmark
+    // Offline fallback handled cleanly by caller
+  } finally {
+    if (timerId !== null) {
+      globalThis.clearTimeout(timerId);
+    }
   }
 
-  try {
-    const res = await fetchWithTimeout('/api/metal/live?force=1', {}, 8000);
-    if (!res.ok) return null;
-    const json = (await res.json()) as { ok?: boolean; sinaText?: string };
-    if (json?.ok && typeof json.sinaText === 'string') {
-      return parseSinaQuotesText(json.sinaText);
-    }
-  } catch {
-    // Offline fallback handled cleanly by caller
-  }
   return null;
 }
 
@@ -995,17 +1005,25 @@ const DecimalNumberInput: React.FC<DecimalInputProps> = ({
         }
         setDraft(formatted);
       }}
+      onKeyDown={(e) => {
+        if (e.key === 'Enter') {
+          e.currentTarget.blur();
+        }
+      }}
       onChange={(e) => {
         const raw = e.target.value;
         const regex = allowNegative ? /^-?\d*\.?\d*$/ : /^\d*\.?\d*$/;
         if (regex.test(raw) || raw === '' || (allowNegative && raw === '-')) {
           setDraft(raw);
-          if (raw === '' || raw === '-' || raw === '.') {
+          if (raw === '' || raw === '-' || raw === '.' || raw === '-.') {
+            onChange(0);
             return;
           }
           const parsed = parseFloat(raw);
           if (Number.isFinite(parsed) && (allowNegative || parsed >= 0)) {
-            onChange(commitValue(parsed));
+            let liveVal = parsed;
+            if (maxVal !== undefined && liveVal > maxVal) liveVal = maxVal;
+            onChange(liveVal);
           }
         }
       }}
@@ -1614,12 +1632,16 @@ export const MetalArbitrageTerminal: React.FC<MetalArbitrageTerminalProps> = ({
           onClick={() => setDrawerOpen((o) => !o)}
           className="w-full px-3 py-2 flex items-center justify-between gap-2 text-left cursor-pointer hover:opacity-90"
         >
-          <div className="flex flex-wrap items-center gap-x-1.5 gap-y-0.5 text-[11.5px] font-bold min-w-0">
+          <div className="flex items-center gap-1.5 text-[11.5px] font-bold min-w-0 flex-1">
             <span className="text-amber-500 shrink-0">{SVG_ICONS.sliders}</span>
-            <span className="shrink-0">宏观与资金参数</span>
-            <span className={`text-[10px] font-medium tabular-nums ${theme.textMuted}`}>
-              DTE {state.dteDays}D · USD {(state.usdRate * 100).toFixed(1)}% / CNY {(state.cnyRate * 100).toFixed(1)}% · {state.taxRegime}
-            </span>
+            {drawerOpen ? (
+              <span className="truncate">宏观与资金参数</span>
+            ) : (
+              <span className="truncate tabular-nums">
+                宏观参数 · DTE {state.dteDays}D · 美{(state.usdRate * 100).toFixed(1)}%/中
+                {(state.cnyRate * 100).toFixed(1)}% · 资金{state.carryDays}D
+              </span>
+            )}
           </div>
           <span className={`${theme.textMuted} shrink-0`}>
             {drawerOpen ? SVG_ICONS.chevronUp : SVG_ICONS.chevronDown}
@@ -1819,9 +1841,15 @@ export const MetalArbitrageTerminal: React.FC<MetalArbitrageTerminalProps> = ({
         <div className="relative h-4 text-[9px] tabular-nums font-bold mb-1 flex items-center">
           <div className="w-9 shrink-0 mr-2" />
           <div className="relative flex-1 h-4">
-            <span className="absolute left-0 text-slate-400">{bulletScale.minBound}%</span>
             <span
-              className="absolute top-0 -translate-x-full pr-1.5 text-amber-500 whitespace-nowrap"
+              className={`absolute left-0 text-slate-400 ${
+                bulletScale.toPctPos(0) < 34 ? 'hidden sm:inline' : ''
+              }`}
+            >
+              {bulletScale.minBound}%
+            </span>
+            <span
+              className="absolute top-0 translate-x-[-100%] pr-1.5 text-amber-500 whitespace-nowrap"
               style={{
                 left: `${bulletScale.toPctPos(0)}%`,
               }}
@@ -1939,10 +1967,12 @@ export const MetalArbitrageTerminal: React.FC<MetalArbitrageTerminalProps> = ({
       <div className="p-3 pb-24 space-y-2.5">
         <div className="space-y-0.5">
           <div className="flex items-center justify-between gap-2">
-            <span className="text-[12.5px] font-extrabold tracking-tight">
+            <span className="text-[12.5px] font-extrabold tracking-tight truncate min-w-0">
               8大金属四维精算矩阵
             </span>
-            <span className={`text-[10px] font-semibold shrink-0 px-2 py-0.5 rounded-md border ${theme.surfaceSubtle} ${theme.textMuted}`}>
+            <span
+              className={`text-[10px] font-semibold shrink-0 whitespace-nowrap px-2 py-0.5 rounded-md border ${theme.surfaceSubtle} ${theme.textMuted}`}
+            >
               {state.nightGapBuffer ? '含 0.3% 跳空缓冲' : '实时含息含税口径'}
             </span>
           </div>
@@ -2419,7 +2449,7 @@ export const MetalArbitrageTerminal: React.FC<MetalArbitrageTerminalProps> = ({
                       ariaLabel="国内目标手数"
                       value={hedgeDomLots}
                       decimals={1}
-                      minVal={0.1}
+                      minVal={0}
                       maxVal={10000}
                       onChange={(v) => setHedgeDomLots(v)}
                       className={`w-full px-2.5 py-1.5 rounded-xl border text-xs font-extrabold tabular-nums focus:outline-none ${theme.input}`}

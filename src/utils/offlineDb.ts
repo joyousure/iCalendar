@@ -46,7 +46,7 @@ import type { CalendarEvent } from '../types/calendar';
 import { fetchWithTimeout } from './network';
 
 export const DB_NAME = 'smartcal_offline_v1';
-export const DB_VERSION = 10;
+export const DB_VERSION = 11;
 
 const STORE_RESOURCE_PACKS = 'resource_packs';
 const STORE_LAW_FULLTEXTS = 'law_fulltexts';
@@ -64,6 +64,8 @@ export const STORE_TRANSLATION_CACHE = 'translation_cache';
 export const STORE_TODOS = 'todos';
 export const STORE_EVENTS = 'events';
 export const STORE_KV_CACHE = 'kv_cache';
+export const STORE_TRANSACTIONS = 'transactions';
+export const STORE_BUDGETS = 'budgets';
 
 export interface ResourcePackRecord<T = unknown> {
   id: string;
@@ -240,6 +242,31 @@ export function openAppDB(forceReopen = false): Promise<IDBDatabase | null> {
             }
             if (!eventsStore.indexNames.contains('updatedAt')) {
               eventsStore.createIndex('updatedAt', 'updatedAt', { unique: false });
+            }
+          }
+          const txStore = !db.objectStoreNames.contains(STORE_TRANSACTIONS)
+            ? db.createObjectStore(STORE_TRANSACTIONS, { keyPath: 'id' })
+            : tx?.objectStore(STORE_TRANSACTIONS) || null;
+          if (txStore) {
+            if (!txStore.indexNames.contains('date')) {
+              txStore.createIndex('date', 'date', { unique: false });
+            }
+            if (!txStore.indexNames.contains('monthKey')) {
+              txStore.createIndex('monthKey', 'monthKey', { unique: false });
+            }
+            if (!txStore.indexNames.contains('type')) {
+              txStore.createIndex('type', 'type', { unique: false });
+            }
+            if (!txStore.indexNames.contains('updatedAt')) {
+              txStore.createIndex('updatedAt', 'updatedAt', { unique: false });
+            }
+          }
+          const budgetsStore = !db.objectStoreNames.contains(STORE_BUDGETS)
+            ? db.createObjectStore(STORE_BUDGETS, { keyPath: 'id' })
+            : tx?.objectStore(STORE_BUDGETS) || null;
+          if (budgetsStore) {
+            if (!budgetsStore.indexNames.contains('monthKey')) {
+              budgetsStore.createIndex('monthKey', 'monthKey', { unique: false });
             }
           }
         };
@@ -1122,38 +1149,91 @@ export async function saveTickTickWorkspaceIdb<T>(payload: T): Promise<boolean> 
 // -------------------------------------------------------------
 
 export async function harvestAndCacheEnglishIdb(
-  force = true
+  _force = true
 ): Promise<{ ok: boolean; pack: HarvestedEnglishPack | null }> {
   try {
     await requestPersistentStorage();
-    const res = await fetch(`/api/offline-pack/english-harvest${force ? '?force=1' : ''}`);
-    if (!res.ok) return { ok: false, pack: null };
-    const json = (await res.json()) as {
-      ok?: boolean;
-      fetchedAt?: number;
-      files?: Array<{
-        repo: 'lilinji/English' | 'mcxiaoxiao/openIELTS' | 'hefengxian/my-ielts';
-        filePath: string;
-        url: string;
-        ok: boolean;
-        bytes: number;
-        markdown: string;
-      }>;
-      repoSummary?: Array<{
-        repo: 'lilinji/English' | 'mcxiaoxiao/openIELTS' | 'hefengxian/my-ielts';
-        url: string;
-        ok: boolean;
-        bytes: number;
-        fileCount: number;
-      }>;
-    };
+    const targetRepos: Array<'lilinji/English' | 'mcxiaoxiao/openIELTS' | 'hefengxian/my-ielts'> = [
+      'lilinji/English',
+      'mcxiaoxiao/openIELTS',
+      'hefengxian/my-ielts',
+    ];
+    const files: Array<{
+      repo: 'lilinji/English' | 'mcxiaoxiao/openIELTS' | 'hefengxian/my-ielts';
+      filePath: string;
+      url: string;
+      ok: boolean;
+      bytes: number;
+      markdown: string;
+    }> = [];
+    const repoSummary: Array<{
+      repo: 'lilinji/English' | 'mcxiaoxiao/openIELTS' | 'hefengxian/my-ielts';
+      url: string;
+      ok: boolean;
+      bytes: number;
+      fileCount: number;
+    }> = [];
+
+    for (const repo of targetRepos) {
+      let repoBytes = 0;
+      let repoFiles = 0;
+      let repoOk = false;
+      const repoUrl = `https://github.com/${repo}`;
+      try {
+        const treeRes = await fetch(`https://api.github.com/repos/${repo}/git/trees/HEAD?recursive=1`, {
+          headers: { Accept: 'application/vnd.github+json' },
+        });
+        if (treeRes.ok) {
+          const treeJson = (await treeRes.json()) as {
+            tree?: Array<{ path?: string; type?: string }>;
+          };
+          const mdPaths = (treeJson.tree || [])
+            .filter((n) => n.type === 'blob' && typeof n.path === 'string' && /\.md$/i.test(n.path))
+            .map((n) => n.path as string)
+            .slice(0, 6);
+          const fetched = await Promise.all(
+            mdPaths.map(async (filePath) => {
+              const rawUrl = `https://raw.githubusercontent.com/${repo}/HEAD/${filePath
+                .split('/')
+                .map(encodeURIComponent)
+                .join('/')}`;
+              try {
+                const rawRes = await fetch(rawUrl);
+                if (!rawRes.ok) return null;
+                const markdown = await rawRes.text();
+                if (!markdown || markdown.length < 40) return null;
+                return { filePath, rawUrl, markdown };
+              } catch {
+                return null;
+              }
+            })
+          );
+          for (const item of fetched) {
+            if (!item) continue;
+            repoOk = true;
+            repoFiles += 1;
+            const bytes = estimateJsonBytes(item.markdown);
+            repoBytes += bytes;
+            files.push({
+              repo,
+              filePath: item.filePath,
+              url: item.rawUrl,
+              ok: true,
+              bytes,
+              markdown: item.markdown,
+            });
+          }
+        }
+      } catch {}
+      repoSummary.push({ repo, url: repoUrl, ok: repoOk, bytes: repoBytes, fileCount: repoFiles });
+    }
 
     const { parseEnglishMarkdownDocument } = await import('../data/englishExpandedPack');
     const notes: HarvestedEnglishNote[] = [];
     const extraVocabMap = new Map<string, VaultVocabItem>();
     const perRepoExtracted = new Map<string, number>();
 
-    for (const file of json.files || []) {
+    for (const file of files) {
       const parsed = parseEnglishMarkdownDocument({
         repo: file.repo,
         filePath: file.filePath,
@@ -1173,7 +1253,7 @@ export async function harvestAndCacheEnglishIdb(
     }
 
     const extraVocab = Array.from(extraVocabMap.values());
-    const sources = (json.repoSummary || []).map((s) => ({
+    const sources = repoSummary.map((s) => ({
       repo: s.repo,
       url: s.url,
       ok: s.ok,
@@ -1183,7 +1263,7 @@ export async function harvestAndCacheEnglishIdb(
 
     const pack: HarvestedEnglishPack = {
       version: ENGLISH_PACK_VERSION,
-      syncedAt: json.fetchedAt || Date.now(),
+      syncedAt: Date.now(),
       sources,
       extraVocab,
       notes,
@@ -1201,16 +1281,6 @@ export async function harvestAndCacheEnglishIdb(
 
 export async function fetchSingleLawTextWithFallback(lawRefPath: string): Promise<string | null> {
   try {
-    const apiRes = await fetch(`/api/offline-pack/law-text?path=${encodeURIComponent(lawRefPath)}`);
-    if (apiRes.ok) {
-      const data = (await apiRes.json()) as { ok?: boolean; markdown?: string };
-      if (data.ok && data.markdown && data.markdown.length > 40) {
-        return data.markdown;
-      }
-    }
-  } catch {}
-
-  try {
     const { getLawRefRawUrl } = await import('../data/lawsData');
     const directRes = await fetch(getLawRefRawUrl(lawRefPath));
     if (directRes.ok) {
@@ -1224,7 +1294,7 @@ export async function fetchSingleLawTextWithFallback(lawRefPath: string): Promis
 
 export async function harvestAndCacheLawsIdb(
   baseDocs: LawDocument[],
-  force = true,
+  _force = true,
   onProgress?: (done: number, total: number, currentTitle: string) => void
 ): Promise<{
   ok: boolean;
@@ -1242,59 +1312,60 @@ export async function harvestAndCacheLawsIdb(
   );
 
   let catalog: RemoteLawCatalogEntry[] = [];
-  let extraDocuments: LawDocument[] = [];
+  const extraDocuments: LawDocument[] = [];
   let catalogCount = 0;
 
   try {
-    const harvestRes = await fetch(`/api/offline-pack/laws-harvest${force ? '?force=1' : ''}`);
-    if (harvestRes.ok) {
-      const data = (await harvestRes.json()) as {
-        ok?: boolean;
-        catalogCount?: number;
-        catalog?: Array<{ path: string; title: string; folder: string }>;
-        fullTexts?: Record<string, string>;
+    const treeRes = await fetch('https://api.github.com/repos/LawRefBook/Laws/git/trees/master?recursive=1', {
+      headers: { Accept: 'application/vnd.github+json' },
+    });
+    if (treeRes.ok) {
+      const treeJson = (await treeRes.json()) as {
+        tree?: Array<{ path?: string; type?: string }>;
       };
-      catalogCount = data.catalogCount || (data.catalog?.length ?? 0);
-      catalog = (data.catalog || []).map((c) => ({
-        path: c.path,
-        title: c.title,
-        folder: c.folder,
-        category: inferLawCategoryFromPath(c.path),
-      }));
+      const mdNodes = (treeJson.tree || []).filter(
+        (n) => n.type === 'blob' && typeof n.path === 'string' && /\.md$/i.test(n.path) && !n.path.endsWith('README.md')
+      );
+      catalogCount = mdNodes.length;
+      catalog = mdNodes.map((n) => {
+        const mdPath = n.path as string;
+        const parts = mdPath.split('/');
+        const folder = parts.length > 1 ? parts[0] : '综合法规';
+        const title = (parts[parts.length - 1] || mdPath).replace(/\.md$/i, '');
+        return {
+          path: mdPath,
+          title,
+          folder,
+          category: inferLawCategoryFromPath(mdPath),
+        };
+      });
 
+      const knownPaths = new Set(baseDocs.map((d) => d.lawRefPath));
       const knownTitles = new Set(baseDocs.map((d) => d.shortTitle));
-      const serverTexts = data.fullTexts || {};
-      for (const [mdPath, mdContent] of Object.entries(serverTexts)) {
+      const extraCandidates = catalog.filter((c) => !knownPaths.has(c.path) && !knownTitles.has(c.title)).slice(0, 10);
+      for (const catEntry of extraCandidates) {
+        if (extraDocuments.length >= 10) break;
+        const mdContent = await fetchSingleLawTextWithFallback(catEntry.path);
         if (!mdContent || mdContent.length < 60) continue;
-        const matchedBase = baseDocs.find((d) => d.lawRefPath === mdPath);
-        if (matchedBase) {
-          await saveLawFullTextIdb(matchedBase.id, mdContent);
-          newFullTexts[matchedBase.id] = { text: mdContent, cachedAt: Date.now() };
-          continue;
-        }
-        const catEntry = catalog.find((c) => c.path === mdPath);
-        const cleanTitle = (catEntry?.title || mdPath.split('/').pop() || mdPath).replace(/\.md$/i, '');
-        if (!knownTitles.has(cleanTitle) && extraDocuments.length < 18) {
-          knownTitles.add(cleanTitle);
-          const safeId = `gh-law-${mdPath.replace(/[^a-zA-Z0-9\u4e00-\u9fa5]+/g, '-').slice(0, 48)}`;
-          const parsedArts = parseMarkdownToLawArticles(mdContent, safeId, 45);
-          if (parsedArts.length > 0) {
-            await saveLawFullTextIdb(safeId, mdContent);
-            newFullTexts[safeId] = { text: mdContent, cachedAt: Date.now() };
-            extraDocuments.push({
-              id: safeId,
-              title: cleanTitle.startsWith('中华人民共和国') ? cleanTitle : `中华人民共和国${cleanTitle}`,
-              shortTitle: cleanTitle,
-              category: inferLawCategoryFromPath(mdPath),
-              scenarios: ['company'],
-              authority: '全国人大及其常委会 / 国务院（LawRefBook 收录）',
-              effectiveDate: '现行有效版（已本地离线缓存）',
-              lawRefPath: mdPath,
-              articlesCountHint: `共解析 ${parsedArts.length} 条全文索引`,
-              tags: [catEntry?.folder || 'LawRefBook扩展库', '离线全文'],
-              articles: parsedArts,
-            });
-          }
+        knownTitles.add(catEntry.title);
+        const safeId = `gh-law-${catEntry.path.replace(/[^a-zA-Z0-9\u4e00-\u9fa5]+/g, '-').slice(0, 48)}`;
+        const parsedArts = parseMarkdownToLawArticles(mdContent, safeId, 45);
+        if (parsedArts.length > 0) {
+          await saveLawFullTextIdb(safeId, mdContent);
+          newFullTexts[safeId] = { text: mdContent, cachedAt: Date.now() };
+          extraDocuments.push({
+            id: safeId,
+            title: catEntry.title.startsWith('中华人民共和国') ? catEntry.title : `中华人民共和国${catEntry.title}`,
+            shortTitle: catEntry.title,
+            category: catEntry.category,
+            scenarios: ['company'],
+            authority: '全国人大及其常委会 / 国务院（LawRefBook 收录）',
+            effectiveDate: '现行有效版（已本地离线缓存）',
+            lawRefPath: catEntry.path,
+            articlesCountHint: `共解析 ${parsedArts.length} 条全文索引`,
+            tags: [catEntry.folder || 'LawRefBook扩展库', '离线全文'],
+            articles: parsedArts,
+          });
         }
       }
     }
@@ -1430,9 +1501,9 @@ export async function syncAndLoadOpinionsArchiveIdb(): Promise<OpinionsOfflineAr
 const OPINIONS_LS_FALLBACK_KEY = 'smartcal_opinions_json_fallback_v1';
 
 export const OPINIONS_JSON_PRIMARY_URL =
-  'https://cdn.jsdelivr.net/gh/joyousure/SimpleCalendar@data/opinions.json';
+  'https://cdn.jsdelivr.net/gh/joyousure/iCalendar@data/opinions.json';
 export const OPINIONS_JSON_BACKUP_URL =
-  'https://raw.githubusercontent.com/joyousure/SimpleCalendar/data/opinions.json';
+  'https://raw.githubusercontent.com/joyousure/iCalendar/data/opinions.json';
 
 function saveOpinionsLocalStorageFallback(pack: OpinionsLiveCachePack): void {
   if (typeof localStorage === 'undefined') return;
@@ -2858,6 +2929,8 @@ const VAULT_LOCAL_STORAGE_ALLOWLIST = new Set<string>([
   'weather_saved_location_v2',
   'tools_selected_big4_bank_v1',
   'cm_terminal_4d_v1',
+  'tools_accounting_v1',
+  'tools_monthly_budget_v1',
 ]);
 
 // Cache-only packs/stores strictly excluded from user personal vault backups
@@ -2892,6 +2965,8 @@ export async function exportFullVaultBackupBlob(options?: {
     notesWorkspace,
     learningRecords,
     mistakeBook,
+    accountingTransactions,
+    accountingBudgets,
   ] = await Promise.all([
     idbGetAll<ResourcePackRecord>(STORE_RESOURCE_PACKS),
     idbGetAll<LawFullTextRecord>(STORE_LAW_FULLTEXTS),
@@ -2903,6 +2978,8 @@ export async function exportFullVaultBackupBlob(options?: {
     idbGetAll<Record<string, unknown>>(STORE_NOTES_WORKSPACE),
     idbGetAll<Record<string, unknown>>(STORE_LEARNING_RECORDS),
     idbGetAll<Record<string, unknown>>(STORE_MISTAKE_BOOK),
+    idbGetAll<Record<string, unknown>>(STORE_TRANSACTIONS),
+    idbGetAll<Record<string, unknown>>(STORE_BUDGETS),
   ]);
   const resourcePacks = allResourcePacks.filter(
     (p) => p && typeof p.id === 'string' && !BACKUP_EXCLUDED_RESOURCE_PACK_IDS.has(p.id)
@@ -2956,6 +3033,10 @@ export async function exportFullVaultBackupBlob(options?: {
   await appendJsonArray(mistakeBook, 40);
   parts.push('],"events":[');
   await appendJsonArray(calendarEvents, 40);
+  parts.push('],"transactions":[');
+  await appendJsonArray(accountingTransactions, 40);
+  parts.push('],"budgets":[');
+  await appendJsonArray(accountingBudgets, 40);
   parts.push(']}}');
 
   options?.onProgress?.(90, options?.compress ? '正在压缩离线档案 (.json.gz)...' : '正在生成备份文件...');
@@ -2974,6 +3055,8 @@ export async function exportFullVaultBackupBlob(options?: {
       notesWorkspace.length +
       learningRecords.length +
       mistakeBook.length +
+      accountingTransactions.length +
+      accountingBudgets.length +
       Object.keys(localData).length,
   };
 }
@@ -3179,6 +3262,8 @@ export async function importFullVaultBackup(
   const cleanLearning = idbObj ? sanitizeKeyedRows(idbObj.learningRecords, 'id') : [];
   const cleanMistakes = idbObj ? sanitizeKeyedRows(idbObj.mistakeBook, 'questionId') : [];
   const cleanEvents = idbObj ? sanitizeKeyedRows(idbObj.events, 'id') : [];
+  const cleanTransactions = idbObj ? sanitizeKeyedRows(idbObj.transactions, 'id') : [];
+  const cleanBudgets = idbObj ? sanitizeKeyedRows(idbObj.budgets, 'id') : [];
 
   const totalPreparedIdb =
     cleanPacks.length +
@@ -3190,7 +3275,9 @@ export async function importFullVaultBackup(
     cleanNoteFolders.length +
     cleanNotesWorkspace.length +
     cleanLearning.length +
-    cleanMistakes.length;
+    cleanMistakes.length +
+    cleanTransactions.length +
+    cleanBudgets.length;
   const totalPreparedLocal = (pendingCalendarJson ? 1 : 0) + pendingLocalItems.size;
 
   if (totalPreparedIdb + totalPreparedLocal === 0) {
@@ -3212,6 +3299,8 @@ export async function importFullVaultBackup(
   if (cleanNotesWorkspace.length > 0) candidateStorePlan.push({ store: STORE_NOTES_WORKSPACE, rows: cleanNotesWorkspace });
   if (cleanLearning.length > 0) candidateStorePlan.push({ store: STORE_LEARNING_RECORDS, rows: cleanLearning });
   if (cleanMistakes.length > 0) candidateStorePlan.push({ store: STORE_MISTAKE_BOOK, rows: cleanMistakes });
+  if (cleanTransactions.length > 0) candidateStorePlan.push({ store: STORE_TRANSACTIONS, rows: cleanTransactions });
+  if (cleanBudgets.length > 0) candidateStorePlan.push({ store: STORE_BUDGETS, rows: cleanBudgets });
 
   if (candidateStorePlan.length > 0) {
     onProgress?.(75, '正在单事务原子写入 IndexedDB（失败自动回滚）...');
@@ -3272,7 +3361,14 @@ export async function importFullVaultBackup(
     restoredLawFullTexts +
     restoredProgress +
     restoredTodos +
-    (idbCommitted ? cleanNotes.length + cleanNoteFolders.length + cleanLearning.length + cleanMistakes.length : 0) +
+    (idbCommitted
+      ? cleanNotes.length +
+        cleanNoteFolders.length +
+        cleanLearning.length +
+        cleanMistakes.length +
+        cleanTransactions.length +
+        cleanBudgets.length
+      : 0) +
     restoredLocalKeys;
 
   if (totalRestored > 0 && typeof window !== 'undefined') {
@@ -4533,5 +4629,115 @@ export async function upsertCalendarEventIdb(evt: CalendarEvent): Promise<boolea
     false
   );
 }
+
+// -------------------------------------------------------------
+// 记账管理统一 IndexedDB 存储引擎 (`transactions` & `budgets` Stores)
+// -------------------------------------------------------------
+
+export interface AccountingTransactionIdbRecord {
+  id: string;
+  type: 'expense' | 'income';
+  amountCents: number;
+  amount: number;
+  category: string;
+  account: string;
+  date: string;
+  monthKey: string;
+  note: string;
+  createdAt: number;
+  updatedAt: number;
+}
+
+export interface AccountingBudgetIdbRecord {
+  id: string; // 'default' or `month:${YYYY-MM}`
+  monthKey?: string;
+  amountCents: number;
+  updatedAt: number;
+}
+
+export async function loadAccountingTransactionsIdb(): Promise<AccountingTransactionIdbRecord[]> {
+  return idbGetAll<AccountingTransactionIdbRecord>(STORE_TRANSACTIONS);
+}
+
+export async function putAccountingTransactionIdb(
+  record: AccountingTransactionIdbRecord
+): Promise<boolean> {
+  return idbPut<AccountingTransactionIdbRecord>(STORE_TRANSACTIONS, record);
+}
+
+export async function deleteAccountingTransactionIdb(id: string): Promise<boolean> {
+  return withDbRetry<boolean>(
+    (db) =>
+      new Promise((resolve) => {
+        try {
+          if (!db.objectStoreNames.contains(STORE_TRANSACTIONS)) {
+            resolve(false);
+            return;
+          }
+          const tx = db.transaction(STORE_TRANSACTIONS, 'readwrite');
+          void awaitTxComplete(tx).then(resolve);
+          tx.objectStore(STORE_TRANSACTIONS).delete(id);
+        } catch {
+          resolve(false);
+        }
+      }),
+    false
+  );
+}
+
+export async function replaceAllAccountingTransactionsIdb(
+  records: AccountingTransactionIdbRecord[]
+): Promise<boolean> {
+  return withDbRetry<boolean>(
+    (db) =>
+      new Promise((resolve) => {
+        try {
+          if (!db.objectStoreNames.contains(STORE_TRANSACTIONS)) {
+            resolve(false);
+            return;
+          }
+          const tx = db.transaction(STORE_TRANSACTIONS, 'readwrite');
+          void awaitTxComplete(tx).then(resolve);
+          const store = tx.objectStore(STORE_TRANSACTIONS);
+          store.clear();
+          for (const rec of records) {
+            store.put(rec);
+          }
+        } catch {
+          resolve(false);
+        }
+      }),
+    false
+  );
+}
+
+export async function loadAccountingBudgetsIdb(): Promise<AccountingBudgetIdbRecord[]> {
+  return idbGetAll<AccountingBudgetIdbRecord>(STORE_BUDGETS);
+}
+
+export async function putAccountingBudgetIdb(record: AccountingBudgetIdbRecord): Promise<boolean> {
+  return idbPut<AccountingBudgetIdbRecord>(STORE_BUDGETS, record);
+}
+
+export async function deleteAccountingBudgetIdb(id: string): Promise<boolean> {
+  return withDbRetry<boolean>(
+    (db) =>
+      new Promise((resolve) => {
+        try {
+          if (!db.objectStoreNames.contains(STORE_BUDGETS)) {
+            resolve(false);
+            return;
+          }
+          const tx = db.transaction(STORE_BUDGETS, 'readwrite');
+          void awaitTxComplete(tx).then(resolve);
+          tx.objectStore(STORE_BUDGETS).delete(id);
+        } catch {
+          resolve(false);
+        }
+      }),
+    false
+  );
+}
+
 
 

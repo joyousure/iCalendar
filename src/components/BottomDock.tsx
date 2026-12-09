@@ -385,8 +385,8 @@ export const BottomDock: React.FC<BottomDockProps> = ({
             <div
               role="menu"
               aria-label={t.createEvent}
-              className={`fixed bottom-[86px] sm:bottom-[96px] z-50 pointer-events-none ${
-                isRtl ? 'left-4 sm:left-6' : 'right-4 sm:right-6'
+              className={`fixed bottom-[86px] sm:bottom-[96px] [@media(orientation:landscape)_and_(max-height:500px)]:bottom-4 z-50 pointer-events-none ${
+                isRtl ? 'left-4 sm:left-6 [@media(orientation:landscape)_and_(max-height:500px)]:left-20' : 'right-4 sm:right-6'
               }`}
             >
               <div className="relative w-12 h-12 sm:w-[50px] sm:h-[50px]">
@@ -437,8 +437,8 @@ export const BottomDock: React.FC<BottomDockProps> = ({
             onPointerCancel={handleFabPointerUpOrCancel}
             onContextMenu={(e) => e.preventDefault()}
             onClick={handleFabClick}
-            className={`fixed bottom-[86px] sm:bottom-[96px] z-50 w-12 h-12 sm:w-[50px] sm:h-[50px] rounded-full flex items-center justify-center active:scale-92 transition-all cursor-pointer touch-none select-none backdrop-blur-2xl backdrop-saturate-180 ${
-              isRtl ? 'left-4 sm:left-6' : 'right-4 sm:right-6'
+            className={`fixed bottom-[86px] sm:bottom-[96px] [@media(orientation:landscape)_and_(max-height:500px)]:bottom-4 z-50 w-12 h-12 sm:w-[50px] sm:h-[50px] rounded-full flex items-center justify-center active:scale-92 transition-all cursor-pointer touch-none select-none backdrop-blur-2xl backdrop-saturate-180 ${
+              isRtl ? 'left-4 sm:left-6 [@media(orientation:landscape)_and_(max-height:500px)]:left-20' : 'right-4 sm:right-6'
             } ${
               isRadialOpen
                 ? 'bg-neutral-900 text-white dark:bg-white dark:text-neutral-900 shadow-[0_12px_32px_rgba(0,0,0,0.28)] rotate-45 border border-white/20'
@@ -457,13 +457,13 @@ export const BottomDock: React.FC<BottomDockProps> = ({
         </>
       )}
 
-      {/* Native iOS Floating Capsule Liquid-Glass Tab Dock */}
+      {/* Native iOS Floating Capsule Liquid-Glass Tab Dock (Bottom Dock in portrait/tablet, Left Rail on phone landscape) */}
       {!hideDock && (
       <nav
         aria-label="Bottom Navigation"
-        className="fixed bottom-0 inset-x-0 z-40 pointer-events-none px-3.5 sm:px-6 pb-[max(0.7rem,env(safe-area-inset-bottom))] sm:pb-5 select-none"
+        className="fixed bottom-0 inset-x-0 z-40 pointer-events-none px-3.5 sm:px-6 pb-[max(0.7rem,env(safe-area-inset-bottom))] sm:pb-5 [@media(orientation:landscape)_and_(max-height:500px)]:inset-y-0 [@media(orientation:landscape)_and_(max-height:500px)]:inset-x-auto [@media(orientation:landscape)_and_(max-height:500px)]:start-0 [@media(orientation:landscape)_and_(max-height:500px)]:w-16 [@media(orientation:landscape)_and_(max-height:500px)]:px-1.5 [@media(orientation:landscape)_and_(max-height:500px)]:py-2 [@media(orientation:landscape)_and_(max-height:500px)]:flex [@media(orientation:landscape)_and_(max-height:500px)]:items-center select-none"
       >
-        <div className="pointer-events-auto mx-auto w-full max-w-[440px] sm:max-w-[480px] md:max-w-[540px] lg:max-w-[580px] rounded-full p-1.5 bg-white/82 dark:bg-neutral-900/82 [.amoled-mode_&]:bg-neutral-950/92 backdrop-blur-2xl backdrop-saturate-180 border border-black/[0.06] dark:border-white/[0.12] [.amoled-mode_&]:border-white/[0.14] shadow-[0_12px_36px_rgba(0,0,0,0.09),0_2px_8px_rgba(0,0,0,0.04),inset_0_1px_1px_rgba(255,255,255,0.96)] dark:shadow-[0_14px_40px_rgba(0,0,0,0.52),inset_0_1px_1px_rgba(255,255,255,0.14)] transition-colors">
+        <div className="pointer-events-auto mx-auto w-full max-w-[440px] sm:max-w-[480px] md:max-w-[540px] lg:max-w-[580px] [@media(orientation:landscape)_and_(max-height:500px)]:max-w-none [@media(orientation:landscape)_and_(max-height:500px)]:h-full [@media(orientation:landscape)_and_(max-height:500px)]:max-h-[320px] [@media(orientation:landscape)_and_(max-height:500px)]:rounded-2xl rounded-full p-1.5 bg-white/82 dark:bg-neutral-900/82 [.amoled-mode_&]:bg-neutral-950/92 backdrop-blur-2xl backdrop-saturate-180 border border-black/[0.06] dark:border-white/[0.12] [.amoled-mode_&]:border-white/[0.14] shadow-[0_12px_36px_rgba(0,0,0,0.09),0_2px_8px_rgba(0,0,0,0.04),inset_0_1px_1px_rgba(255,255,255,0.96)] dark:shadow-[0_14px_40px_rgba(0,0,0,0.52),inset_0_1px_1px_rgba(255,255,255,0.14)] transition-colors">
           <div
             ref={trackRef}
             role="tablist"
@@ -471,16 +471,16 @@ export const BottomDock: React.FC<BottomDockProps> = ({
             onPointerMove={handleTrackPointerMove}
             onPointerUp={(e) => finishScrub(e, true)}
             onPointerCancel={(e) => finishScrub(e, false)}
-            className="relative grid grid-cols-4 items-center touch-pan-y"
+            className="relative grid grid-cols-4 [@media(orientation:landscape)_and_(max-height:500px)]:grid-cols-1 [@media(orientation:landscape)_and_(max-height:500px)]:grid-rows-4 [@media(orientation:landscape)_and_(max-height:500px)]:h-full [@media(orientation:landscape)_and_(max-height:500px)]:gap-1 items-center touch-pan-y"
           >
-            {/* Interactive Liquid-Glass Selection Pill */}
+            {/* Interactive Liquid-Glass Selection Pill (Horizontal Dock) */}
             {displayIndex >= 0 && (
               <div
                 aria-hidden="true"
                 style={{
                   transform: `translate3d(${(isRtl ? -1 : 1) * displayIndex * 100}%, 0, 0)`,
                 }}
-                className={`pointer-events-none absolute inset-y-0 ${
+                className={`pointer-events-none absolute inset-y-0 [@media(orientation:landscape)_and_(max-height:500px)]:hidden ${
                   isRtl ? 'right-0' : 'left-0'
                 } w-1/4 ${
                   isScrubbing
@@ -509,7 +509,11 @@ export const BottomDock: React.FC<BottomDockProps> = ({
                   role="tab"
                   aria-selected={currentTab === tab.id}
                   onClick={() => handleTabActivate(tab.id)}
-                  className="relative z-10 group flex flex-col items-center justify-center min-h-[50px] py-1.5 px-2 rounded-full cursor-pointer active:scale-[0.94] transition-transform duration-150"
+                  className={`relative z-10 group flex flex-col items-center justify-center min-h-[50px] [@media(orientation:landscape)_and_(max-height:500px)]:min-h-0 [@media(orientation:landscape)_and_(max-height:500px)]:h-full [@media(orientation:landscape)_and_(max-height:500px)]:rounded-xl py-1.5 px-2 [@media(orientation:landscape)_and_(max-height:500px)]:px-1 rounded-full cursor-pointer active:scale-[0.94] transition-all duration-150 ${
+                    isSelected
+                      ? '[@media(orientation:landscape)_and_(max-height:500px)]:bg-black/[0.08] dark:[@media(orientation:landscape)_and_(max-height:500px)]:bg-white/[0.15]'
+                      : ''
+                  }`}
                 >
                   <span
                     className={`flex items-center justify-center transition-transform duration-200 ease-[cubic-bezier(0.22,1,0.36,1)] ${
@@ -518,10 +522,10 @@ export const BottomDock: React.FC<BottomDockProps> = ({
                         : 'text-neutral-700 dark:text-neutral-400 group-hover:text-neutral-950 dark:group-hover:text-neutral-200'
                     }`}
                   >
-                    <Icon active={isSelected} className="w-[21px] h-[21px]" />
+                    <Icon active={isSelected} className="w-[21px] h-[21px] [@media(orientation:landscape)_and_(max-height:500px)]:w-[19px] [@media(orientation:landscape)_and_(max-height:500px)]:h-[19px]" />
                   </span>
                   <span
-                    className={`text-[11px] tracking-tight mt-0.5 leading-tight whitespace-nowrap truncate max-w-full transition-colors duration-150 ${
+                    className={`text-[11px] [@media(orientation:landscape)_and_(max-height:500px)]:text-[10px] tracking-tight mt-0.5 leading-tight whitespace-nowrap truncate max-w-full transition-colors duration-150 ${
                       isSelected
                         ? 'font-semibold text-neutral-950 dark:text-white'
                         : 'font-medium text-neutral-700 dark:text-neutral-400 group-hover:text-neutral-950 dark:group-hover:text-neutral-200'

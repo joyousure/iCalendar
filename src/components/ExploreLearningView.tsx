@@ -3003,11 +3003,12 @@ export const ExploreLearningView: React.FC<ExploreLearningViewProps> = ({ settin
               <button
                 type="button"
                 data-back="true"
+                aria-label="关闭"
+                title="关闭"
                 onClick={() => setTopologyDrawerTopicId(null)}
-                className="px-3 py-1.5 rounded-lg bg-slate-100 dark:bg-slate-800 text-xs font-bold text-slate-700 dark:text-slate-200 inline-flex items-center gap-1 cursor-pointer shrink-0"
+                className="w-9 h-9 rounded-xl bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 dark:hover:bg-slate-700 text-slate-600 dark:text-slate-300 flex items-center justify-center cursor-pointer shrink-0 transition-colors"
               >
-                <X className="w-3.5 h-3.5" />
-                <span>返回</span>
+                <X className="w-4 h-4 stroke-[2.2]" />
               </button>
             </div>
 
@@ -3180,6 +3181,8 @@ export const ExploreLearningView: React.FC<ExploreLearningViewProps> = ({ settin
               <button
                 type="button"
                 data-back="true"
+                aria-label="关闭"
+                title="关闭"
                 onClick={() => setIsBackupModalOpen(false)}
                 className="p-1.5 rounded-lg text-slate-400 hover:bg-slate-100 dark:hover:bg-slate-800 cursor-pointer"
               >

@@ -16,11 +16,11 @@ function toIcsDateString(dateStr: string, timeStr?: string, isAllDay: boolean = 
 /**
  * Generates RFC 5545 iCalendar (.ics) string for export
  */
-export function generateIcsCalendar(events: CalendarEvent[], calendarName = 'Simple Calendar'): string {
+export function generateIcsCalendar(events: CalendarEvent[], calendarName = 'iCalendar'): string {
   const lines: string[] = [
     'BEGIN:VCALENDAR',
     'VERSION:2.0',
-    'PRODID:-//SimpleCalendar//EN',
+    'PRODID:-//iCalendar//EN',
     `X-WR-CALNAME:${calendarName}`,
     'CALSCALE:GREGORIAN',
     'METHOD:PUBLISH',
@@ -28,7 +28,7 @@ export function generateIcsCalendar(events: CalendarEvent[], calendarName = 'Sim
 
   events.forEach((event) => {
     lines.push('BEGIN:VEVENT');
-    lines.push(`UID:${event.id}@simplecalendar.local`);
+    lines.push(`UID:${event.id}@icalendar.local`);
     lines.push(`DTSTAMP:${new Date().toISOString().replace(/[-:]/g, '').split('.')[0]}Z`);
 
     if (event.isAllDay) {

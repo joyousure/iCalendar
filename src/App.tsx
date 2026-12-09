@@ -56,18 +56,9 @@ import { SystemBackEdgeIndicator } from './components/SystemBackEdgeIndicator';
 import { Header } from './components/Header';
 import { BottomDock, MainNavTab } from './components/BottomDock';
 import { MonthView } from './components/MonthView';
-import { WeekView } from './components/WeekView';
-import { DayView } from './components/DayView';
 import type { ToolSubTab } from './components/ToolsView';
 
-// Eager Light Modals & Overlays
-import { DateScheduleModal } from './components/DateScheduleModal';
-import { EventModal } from './components/EventModal';
-import { EventDetailModal } from './components/EventDetailModal';
-import { SearchModal } from './components/SearchModal';
-import { SettingsModal } from './components/SettingsModal';
-import { PrivacyBadgeModal } from './components/PrivacyBadgeModal';
-import { VoiceModal } from './components/VoiceModal';
+// Eager Light Chrome & Notification Helpers
 import { CrossTimezoneSidebar } from './components/CrossTimezoneSidebar';
 import { NotificationToast, playReminderSound } from './components/NotificationToast';
 import {
@@ -85,7 +76,16 @@ import {
 } from './utils/notesDb';
 import { scheduleIdleOfflineDbPrewarm, syncTasksToTodosIdb } from './utils/offlineDb';
 
-// Lazy-Loaded Heavy Views & Modals
+// Lazy-Loaded Non-First-Screen Views & Modals
+const WeekView = lazy(() => import('./components/WeekView').then((m) => ({ default: m.WeekView })));
+const DayView = lazy(() => import('./components/DayView').then((m) => ({ default: m.DayView })));
+const DateScheduleModal = lazy(() => import('./components/DateScheduleModal').then((m) => ({ default: m.DateScheduleModal })));
+const EventModal = lazy(() => import('./components/EventModal').then((m) => ({ default: m.EventModal })));
+const EventDetailModal = lazy(() => import('./components/EventDetailModal').then((m) => ({ default: m.EventDetailModal })));
+const SearchModal = lazy(() => import('./components/SearchModal').then((m) => ({ default: m.SearchModal })));
+const SettingsModal = lazy(() => import('./components/SettingsModal').then((m) => ({ default: m.SettingsModal })));
+const PrivacyBadgeModal = lazy(() => import('./components/PrivacyBadgeModal').then((m) => ({ default: m.PrivacyBadgeModal })));
+const VoiceModal = lazy(() => import('./components/VoiceModal').then((m) => ({ default: m.VoiceModal })));
 const AgendaView = lazy(() => import('./components/AgendaView').then((m) => ({ default: m.AgendaView })));
 const ExploreLearningView = lazy(() => import('./components/ExploreLearningView').then((m) => ({ default: m.ExploreLearningView })));
 const YearView = lazy(() => import('./components/YearView').then((m) => ({ default: m.YearView })));
@@ -1530,7 +1530,11 @@ export function App() {
   return (
     <div
       dir={isRtlLanguage(settings.language) ? 'rtl' : 'ltr'}
-      className="min-h-screen bg-neutral-100/60 dark:bg-neutral-950 text-neutral-900 dark:text-neutral-100 flex flex-col font-sans transition-colors duration-200 antialiased selection:bg-orange-500/20 selection:text-orange-600"
+      className={`min-h-screen h-[100dvh] overflow-hidden bg-neutral-100/60 dark:bg-neutral-950 text-neutral-900 dark:text-neutral-100 flex flex-col font-sans transition-colors duration-200 antialiased selection:bg-orange-500/20 selection:text-orange-600 ${
+        mainTab === 'agenda' && isAgendaKeyboardOpen
+          ? ''
+          : '[@media(orientation:landscape)_and_(max-height:500px)]:ps-16'
+      }`}
     >
       {/* Top Header (Shown on Calendar tab; hidden on Agenda, Focus, Tools & Settings) */}
       {mainTab === 'calendar' && (
@@ -1870,46 +1874,48 @@ export function App() {
         language={settings.language}
       />
 
-      {/* Modals */}
-      {/* 1. Date Schedule Modal */}
-      <DateScheduleModal
-        isOpen={isDateScheduleModalOpen}
-        onClose={() => setIsDateScheduleModalOpen(false)}
-        dateStr={selectedDateForSchedule}
-        events={events}
-        categories={categories}
-        settings={settings}
-        location={weatherLocation}
-        onSelectEvent={(e) => {
-          setIsDateScheduleModalOpen(false);
-          handleSelectEvent(e);
-        }}
-        onCreateEventOnDate={(d) => {
-          setIsDateScheduleModalOpen(false);
-          handleNewEvent(d);
-        }}
-        onNavigateToDayView={(d) => {
-          triggerHaptic('selection', hapticsEnabled);
-          setIsDateScheduleModalOpen(false);
-          setCurrentDate(d);
-          handleCalendarViewChange('day');
-          handleTabChange('calendar');
-        }}
-        onOpenWeather={(d) => {
-          setIsDateScheduleModalOpen(false);
-          handleOpenWeather(d);
-        }}
-        onToggleChecklist={handleToggleChecklistFromSchedule}
-        onStartFocus={(taskId) => {
-          setIsDateScheduleModalOpen(false);
-          openMiniFocusForTask(taskId);
-        }}
-        onCreateNoteOnDate={handleOpenNoteCreateForDate}
-        onSelectNote={handleOpenNoteById}
-      />
-
-      {/* 2 & 3. Lazy World Clock & Weather Modals */}
+      {/* Modals (Lazy-Loaded On Demand) */}
       <Suspense fallback={null}>
+        {/* 1. Date Schedule Modal */}
+        {isDateScheduleModalOpen && (
+          <DateScheduleModal
+            isOpen={isDateScheduleModalOpen}
+            onClose={() => setIsDateScheduleModalOpen(false)}
+            dateStr={selectedDateForSchedule}
+            events={events}
+            categories={categories}
+            settings={settings}
+            location={weatherLocation}
+            onSelectEvent={(e) => {
+              setIsDateScheduleModalOpen(false);
+              handleSelectEvent(e);
+            }}
+            onCreateEventOnDate={(d) => {
+              setIsDateScheduleModalOpen(false);
+              handleNewEvent(d);
+            }}
+            onNavigateToDayView={(d) => {
+              triggerHaptic('selection', hapticsEnabled);
+              setIsDateScheduleModalOpen(false);
+              setCurrentDate(d);
+              handleCalendarViewChange('day');
+              handleTabChange('calendar');
+            }}
+            onOpenWeather={(d) => {
+              setIsDateScheduleModalOpen(false);
+              handleOpenWeather(d);
+            }}
+            onToggleChecklist={handleToggleChecklistFromSchedule}
+            onStartFocus={(taskId) => {
+              setIsDateScheduleModalOpen(false);
+              openMiniFocusForTask(taskId);
+            }}
+            onCreateNoteOnDate={handleOpenNoteCreateForDate}
+            onSelectNote={handleOpenNoteById}
+          />
+        )}
+
+        {/* 2 & 3. World Clock & Weather Modals */}
         {isWorldClockOpen && (
           <WorldClockModal
             isOpen={isWorldClockOpen}
@@ -1947,87 +1953,97 @@ export function App() {
             }}
           />
         )}
-      </Suspense>
 
-      {/* 4. Event Create / Edit Modal */}
-      <EventModal
-        isOpen={isEventModalOpen}
-        onClose={() => setIsEventModalOpen(false)}
-        onSave={handleSaveEvent}
-        onDelete={handleDeleteEvent}
-        initialEvent={selectedEventForModal}
-        categories={categories}
-        settings={settings}
-      />
+        {/* 4. Event Create / Edit Modal */}
+        {isEventModalOpen && (
+          <EventModal
+            isOpen={isEventModalOpen}
+            onClose={() => setIsEventModalOpen(false)}
+            onSave={handleSaveEvent}
+            onDelete={handleDeleteEvent}
+            initialEvent={selectedEventForModal}
+            categories={categories}
+            settings={settings}
+          />
+        )}
 
-      {/* 5. Event Detail Modal */}
-      <EventDetailModal
-        event={isDetailModalOpen ? selectedEventForDetail : null}
-        categories={categories}
-        settings={settings}
-        onClose={closeDetailModal}
-        onEdit={(e) => {
-          closeDetailModal();
-          setSelectedEventForModal(e);
-          setIsEventModalOpen(true);
-        }}
-        onDelete={handleDeleteEvent}
-        onDuplicate={handleDuplicateEvent}
-        onUpdateEvent={handleUpdateEvent}
-        onStartFocus={(taskId) => {
-          closeDetailModal();
-          openMiniFocusForTask(taskId);
-        }}
-      />
+        {/* 5. Event Detail Modal */}
+        {isDetailModalOpen && selectedEventForDetail && (
+          <EventDetailModal
+            event={selectedEventForDetail}
+            categories={categories}
+            settings={settings}
+            onClose={closeDetailModal}
+            onEdit={(e) => {
+              closeDetailModal();
+              setSelectedEventForModal(e);
+              setIsEventModalOpen(true);
+            }}
+            onDelete={handleDeleteEvent}
+            onDuplicate={handleDuplicateEvent}
+            onUpdateEvent={handleUpdateEvent}
+            onStartFocus={(taskId) => {
+              closeDetailModal();
+              openMiniFocusForTask(taskId);
+            }}
+          />
+        )}
 
-      {/* 6. Search Modal */}
-      <SearchModal
-        isOpen={isSearchModalOpen}
-        onClose={() => setIsSearchModalOpen(false)}
-        events={events}
-        categories={categories}
-        settings={settings}
-        onSelectEvent={(e) => {
-          setIsSearchModalOpen(false);
-          handleSelectEvent(e);
-        }}
-        onSelectLawResult={(target) => {
-          setIsSearchModalOpen(false);
-          setLawsInitialTarget({ ...target, seq: Date.now() });
-          setIsLawsModalOpen(true);
-        }}
-      />
+        {/* 6. Search Modal */}
+        {isSearchModalOpen && (
+          <SearchModal
+            isOpen={isSearchModalOpen}
+            onClose={() => setIsSearchModalOpen(false)}
+            events={events}
+            categories={categories}
+            settings={settings}
+            onSelectEvent={(e) => {
+              setIsSearchModalOpen(false);
+              handleSelectEvent(e);
+            }}
+            onSelectLawResult={(target) => {
+              setIsSearchModalOpen(false);
+              setLawsInitialTarget({ ...target, seq: Date.now() });
+              setIsLawsModalOpen(true);
+            }}
+          />
+        )}
 
-      {/* 7. Settings Modal (Optional quick access) */}
-      <SettingsModal
-        isOpen={isSettingsModalOpen}
-        onClose={() => setIsSettingsModalOpen(false)}
-        settings={settings}
-        onUpdateSettings={setSettings}
-        categories={categories}
-        onUpdateCategories={handleUpdateCategoriesWithUndo}
-        onResetSampleEvents={handleResetSampleEvents}
-        currentYear={currentDate.getFullYear()}
-      />
+        {/* 7. Settings Modal (Optional quick access) */}
+        {isSettingsModalOpen && (
+          <SettingsModal
+            isOpen={isSettingsModalOpen}
+            onClose={() => setIsSettingsModalOpen(false)}
+            settings={settings}
+            onUpdateSettings={setSettings}
+            categories={categories}
+            onUpdateCategories={handleUpdateCategoriesWithUndo}
+            onResetSampleEvents={handleResetSampleEvents}
+            currentYear={currentDate.getFullYear()}
+          />
+        )}
 
-      {/* 8. Privacy Badge Modal */}
-      <PrivacyBadgeModal
-        isOpen={isPrivacyModalOpen}
-        onClose={() => setIsPrivacyModalOpen(false)}
-        settings={settings}
-        eventCount={events.length}
-      />
+        {/* 8. Privacy Badge Modal */}
+        {isPrivacyModalOpen && (
+          <PrivacyBadgeModal
+            isOpen={isPrivacyModalOpen}
+            onClose={() => setIsPrivacyModalOpen(false)}
+            settings={settings}
+            eventCount={events.length}
+          />
+        )}
 
-      {/* 9. Voice & Smart Accessibility Modal */}
-      <VoiceModal
-        isOpen={isVoiceModalOpen}
-        onClose={() => setIsVoiceModalOpen(false)}
-        settings={settings}
-        onCommand={handleVoiceCommand}
-      />
+        {/* 9. Voice & Smart Accessibility Modal */}
+        {isVoiceModalOpen && (
+          <VoiceModal
+            isOpen={isVoiceModalOpen}
+            onClose={() => setIsVoiceModalOpen(false)}
+            settings={settings}
+            onCommand={handleVoiceCommand}
+          />
+        )}
 
-      {/* 10-13. Lazy Tool & Utility Modals (Notes, Health, Laws, English) */}
-      <Suspense fallback={null}>
+        {/* 10-13. Tool & Utility Modals (Notes, Health, Laws, English) */}
         {isKeepNotesModalOpen && (
           <KeepNotesModal
             isOpen={isKeepNotesModalOpen}
