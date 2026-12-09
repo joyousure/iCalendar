@@ -48,28 +48,31 @@ jobs:
             node -e "try{require.resolve('$pkg');process.exit(0)}catch(e){process.exit(1)}" || npm install "${pkg}@^${CAP_MAJOR}.0.0" --legacy-peer-deps
           done
 
-      - name: Configure instant launch and safe status bar in Capacitor config
+      - name: Enforce iCalendar identity and Capacitor config
         run: |
           node -e "
           const fs = require('fs');
-          if (fs.existsSync('capacitor.config.json')) {
-            const cfg = JSON.parse(fs.readFileSync('capacitor.config.json', 'utf8'));
-            cfg.appId = cfg.appId || 'com.calendarcontstd.app';
-            cfg.appName = cfg.appName || 'Calendar';
-            cfg.plugins = cfg.plugins || {};
-            cfg.plugins.SplashScreen = Object.assign({}, cfg.plugins.SplashScreen, {
-              launchShowDuration: 0,
-              launchAutoHide: true,
-              backgroundColor: '#09090b',
-              showSpinner: false
-            });
-            cfg.plugins.StatusBar = Object.assign({}, cfg.plugins.StatusBar, {
-              overlaysWebView: false,
-              style: 'DARK',
-              backgroundColor: '#09090b'
-            });
-            fs.writeFileSync('capacitor.config.json', JSON.stringify(cfg, null, 2), 'utf8');
-          }
+          const cfg = fs.existsSync('capacitor.config.json')
+            ? JSON.parse(fs.readFileSync('capacitor.config.json', 'utf8'))
+            : {};
+          cfg.appId = 'com.joyousure.icalendar';
+          cfg.appName = 'iCalendar';
+          cfg.webDir = 'dist';
+          cfg.server = Object.assign({}, cfg.server, { androidScheme: 'https' });
+          cfg.plugins = cfg.plugins || {};
+          cfg.plugins.CapacitorHttp = { enabled: true };
+          cfg.plugins.SplashScreen = Object.assign({}, cfg.plugins.SplashScreen, {
+            launchShowDuration: 0,
+            launchAutoHide: true,
+            backgroundColor: '#09090b',
+            showSpinner: false
+          });
+          cfg.plugins.StatusBar = Object.assign({}, cfg.plugins.StatusBar, {
+            overlaysWebView: false,
+            style: 'DARK',
+            backgroundColor: '#09090b'
+          });
+          fs.writeFileSync('capacitor.config.json', JSON.stringify(cfg, null, 2), 'utf8');
           "
 
       - name: Ensure offline data snapshots exist
@@ -88,6 +91,42 @@ jobs:
           fi
           npx cap sync android
 
+      - name: Configure Android 9+ permissions, icons, and Tablet/Landscape settings
+        run: |
+          MANIFEST="android/app/src/main/AndroidManifest.xml"
+          VARS="android/variables.gradle"
+          if [ -f "$VARS" ]; then
+            sed -i 's/minSdkVersion = [0-9]*/minSdkVersion = 28/g' "$VARS"
+          fi
+          if [ -f "$MANIFEST" ]; then
+            node -e "
+            const fs = require('fs');
+            let xml = fs.readFileSync('$MANIFEST', 'utf8');
+            xml = xml.replace(/android:screenOrientation=\"[^\"]*\"/g, '');
+            if (!xml.includes('usesCleartextTraffic')) {
+              xml = xml.replace('<application', '<application android:usesCleartextTraffic=\"true\" android:resizeableActivity=\"true\"');
+            }
+            const perms = [
+              'android.permission.INTERNET',
+              'android.permission.ACCESS_NETWORK_STATE',
+              'android.permission.POST_NOTIFICATIONS',
+              'android.permission.RECORD_AUDIO'
+            ];
+            for (const p of perms) {
+              if (!xml.includes(p)) {
+                xml = xml.replace('<manifest', '<manifest\n    xmlns:tools=\"http://android.com\"');
+                xml = xml.replace('<application', '<uses-permission android:name=\"' + p + '\" />\n    <application');
+              }
+            }
+            fs.writeFileSync('$MANIFEST', xml, 'utf8');
+            "
+          fi
+          if [ -f "public/pwa-512x512.png" ]; then
+            for dir in android/app/src/main/res/mipmap-*; do
+              [ -d "$dir" ] && cp public/pwa-512x512.png "$dir/ic_launcher.png" && cp public/pwa-512x512.png "$dir/ic_launcher_round.png" || true
+            done
+          fi
+
       - name: Build Debug APK
         run: |
           cd android
@@ -102,8 +141,8 @@ jobs:
           {
             echo "### Android APK Build Summary"
             echo "- **Status**: Success"
-            echo "- **App ID**: \`com.calendarcontstd.app\`"
-            echo "- **App Name**: \`Calendar\`"
+            echo "- **App ID**: \`com.joyousure.icalendar\`"
+            echo "- **App Name**: \`iCalendar\`"
             echo "- **Version**: \`${APP_VER}\`"
             echo "- **APK Path**: \`${APK_PATH:-not found}\` (${APK_SIZE:-unknown})"
           } >> "$GITHUB_STEP_SUMMARY"
@@ -111,6 +150,6 @@ jobs:
       - name: Upload Debug APK
         uses: actions/upload-artifact@v5
         with:
-          name: Calendar-debug
+          name: iCalendar-debug
           path: android/app/build/outputs/apk/debug/*.apk
           if-no-files-found: error
