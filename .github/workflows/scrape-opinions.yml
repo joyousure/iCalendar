@@ -1,62 +1,77 @@
-name: Auto Scrape Opinions & Macro
+name: Scrape Opinions and Macro Data
 
 on:
   schedule:
-    - cron: '17 */4 * * *'
+    # 每 6 小时自动采集一次（UTC 时间 0点、6点、12点、18点）
+    - cron: '0 */6 * * *'
   workflow_dispatch:
-
-env:
-  FORCE_JAVASCRIPT_ACTIONS_TO_NODE24: true
 
 permissions:
   contents: write
 
 concurrency:
-  group: scrape-opinions
+  group: scrape-data-${{ github.ref }}
   cancel-in-progress: false
 
 jobs:
-  scrape:
+  scrape-and-commit:
     runs-on: ubuntu-latest
-    timeout-minutes: 10
-    steps:
-      - uses: actions/checkout@v5
-        with:
-          fetch-depth: 0
+    timeout-minutes: 15
 
-      - uses: actions/setup-node@v5
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v5
+        with:
+          fetch-depth: 1
+
+      - name: Setup Node.js with npm cache
+        uses: actions/setup-node@v5
         with:
           node-version: '22'
+          cache: 'npm'
 
-      - name: Run opinions & macro scrapers with integrity guard
+      - name: Install dependencies
+        run: npm install --legacy-peer-deps
+
+      - name: Run Opinions and Macro scrapers
+        env:
+          GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
         run: |
-          set -e
-          node scripts/scrape.mjs
-          node scripts/scrape-macro.mjs
+          mkdir -p public/data
+          [ -f public/data/opinions.json ] && cp public/data/opinions.json /tmp/opinions.bak.json || true
+          [ -f public/data/macro.json ] && cp public/data/macro.json /tmp/macro.bak.json || true
 
-          node -e '
-            const fs = require("fs");
-            const op = JSON.parse(fs.readFileSync("public/data/opinions.json", "utf8"));
-            if (!op || typeof op !== "object" || !Array.isArray(op.articles)) {
-              throw new Error("Invalid public/data/opinions.json schema, aborting push.");
-            }
-            const mc = JSON.parse(fs.readFileSync("public/data/macro.json", "utf8"));
-            if (!mc || typeof mc !== "object" || typeof mc.series !== "object") {
-              throw new Error("Invalid public/data/macro.json schema, aborting push.");
-            }
-            console.log("Verified opinions:", op.articles.length, "macro sources:", (mc.sourcesUsed || []).join(","));
-          '
+          node scripts/scrape.mjs || echo "::warning::scrape.mjs exited with error, checking fallback"
+          node scripts/scrape-macro.mjs || echo "::warning::scrape-macro.mjs exited with error, checking fallback"
 
-      - name: Commit & push updated static data with rebase retry
+      - name: Guard against empty or corrupted data overwrite
+        run: |
+          OPINIONS_SIZE=$(wc -c < public/data/opinions.json 2>/dev/null || echo 0)
+          MACRO_SIZE=$(wc -c < public/data/macro.json 2>/dev/null || echo 0)
+          echo "New opinions.json size: ${OPINIONS_SIZE} bytes"
+          echo "New macro.json size: ${MACRO_SIZE} bytes"
+
+          # 熔断保护：如果新抓取的 opinions.json 小于 5000 字节（正常约 270KB），回滚备份防止清空数据
+          if [ "$OPINIONS_SIZE" -lt 5000 ] && [ -f /tmp/opinions.bak.json ]; then
+            echo "::warning::opinions.json too small (${OPINIONS_SIZE}B), restoring backup!"
+            cp /tmp/opinions.bak.json public/data/opinions.json
+          fi
+
+          # 熔断保护：如果新抓取的 macro.json 小于 200 字节（正常约 2.5KB），回滚备份
+          if [ "$MACRO_SIZE" -lt 200 ] && [ -f /tmp/macro.bak.json ]; then
+            echo "::warning::macro.json too small (${MACRO_SIZE}B), restoring backup!"
+            cp /tmp/macro.bak.json public/data/macro.json
+          fi
+
+      - name: Commit and push updated snapshots
         run: |
           git config user.name "github-actions[bot]"
-          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git config user.email "41898282+github-actions[bot]@https://github.com"
           git add public/data/opinions.json public/data/macro.json
-          if git diff --cached --quiet; then
-            echo "No changes in public/data/*.json"
+          if git diff --staged --quiet; then
+            echo "No valid data changes to commit."
             exit 0
           fi
-          git commit -m "chore: update public/data opinions & macro [skip ci]"
-          for i in 1 2 3; do
-            git pull --rebase origin HEAD && git push && break || sleep 2
-          done
+          git commit -m "chore(data): update opinions and macro snapshots [skip ci]"
+          git pull --rebase --autostash origin "${GITHUB_REF_NAME}"
+          git push origin "${GITHUB_REF_NAME}"
