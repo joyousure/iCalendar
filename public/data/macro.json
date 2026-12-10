@@ -1,6 +1,6 @@
 {
   "ok": true,
-  "syncedAt": 1796909042581,
+  "syncedAt": 1796929347410,
   "sourcesUsed": [
     "Federal Reserve",
     "CNBC Economy",
@@ -8,6 +8,11 @@
   ],
   "series": {},
   "headlines": [
+    {
+      "media": "Federal Reserve",
+      "title": "Agencies issue final rules to modernize the regulatory capital framework and maintain the strength of the banking system",
+      "pubDate": "2026-12-10"
+    },
     {
       "media": "Federal Reserve",
       "title": "Federal Reserve issues FOMC statement",
@@ -24,8 +29,8 @@
       "pubDate": "2026-12-10"
     },
     {
-      "media": "Federal Reserve",
-      "title": "Federal Reserve Board finalizes rule that will allow U.S. banks and credit unions to use intermediaries to transfer funds through the FedNow® Service, the Federal Reserve’s instant payments infrastructure",
+      "media": "CNBC Economy",
+      "title": "U.S. consumer prices dip in November, but annual rate still 3.7%",
       "pubDate": "2026-12-10"
     },
     {
@@ -44,28 +49,23 @@
       "pubDate": "2026-12-09"
     },
     {
-      "media": "CNBC Economy",
-      "title": "The closely watched CPI inflation report will be released Thursday. Here&apos;s what to expect",
-      "pubDate": "2026-12-09"
-    },
-    {
       "media": "Google Business",
-      "title": "Stocks Fall as Nscale Highlights AI Funding Strain: Markets Wrap - Bloomberg.com",
+      "title": "Dow tumbles 1,400 points as AI sell-off picks up again with Nvidia nearing new 2026 low: Live updates - CNBC",
       "pubDate": "2026-12-10"
     },
     {
       "media": "Google Business",
-      "title": "The Fed hiked — now all eyes are on CPI - CNBC",
+      "title": "U.S. inflation eased in November as energy costs drop, new CPI data shows - CBS News",
       "pubDate": "2026-12-10"
     },
     {
       "media": "Google Business",
-      "title": "Huang to lead Nvidia for nominal $1 salary, loses $189 million in unvested equity - Reuters",
+      "title": "Nvidia’s Huang to Be Pressed by Congress on Chinese Spying Risks - Bloomberg",
       "pubDate": "2026-12-10"
     },
     {
       "media": "Google Business",
-      "title": "Honda Replaces C.E.O. After a Costly Bet on Electric Vehicles Falters - The New York Times",
+      "title": "Divided Fed Finalizes Looser Capital Rules for Banks - The New York Times",
       "pubDate": "2026-12-10"
     }
   ]
