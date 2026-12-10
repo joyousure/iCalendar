@@ -1,6 +1,6 @@
 {
   "ok": true,
-  "syncedAt": 1796842180398,
+  "syncedAt": 1796864840726,
   "sourcesUsed": [
     "Federal Reserve",
     "CNBC Economy",
@@ -10,22 +10,37 @@
   "headlines": [
     {
       "media": "Federal Reserve",
+      "title": "Federal Reserve issues FOMC statement",
+      "pubDate": "2026-12-10"
+    },
+    {
+      "media": "Federal Reserve",
+      "title": "Federal Reserve Board and Federal Open Market Committee release economic projections from the December 8-9 FOMC meeting",
+      "pubDate": "2026-12-10"
+    },
+    {
+      "media": "Federal Reserve",
       "title": "Federal Reserve Board announces approval of application by First Bancorp",
-      "pubDate": "2026-12-09"
+      "pubDate": "2026-12-10"
     },
     {
       "media": "Federal Reserve",
       "title": "Federal Reserve Board finalizes rule that will allow U.S. banks and credit unions to use intermediaries to transfer funds through the FedNow® Service, the Federal Reserve’s instant payments infrastructure",
+      "pubDate": "2026-12-10"
+    },
+    {
+      "media": "CNBC Economy",
+      "title": "Peterson: Kevin Warsh isn&apos;t riding to Wall Street&apos;s rescue — or doing Trump any favors",
       "pubDate": "2026-12-09"
     },
     {
-      "media": "Federal Reserve",
-      "title": "Agencies announce dollar thresholds for applicability of truth in lending and consumer leasing rules for consumer credit and lease transactions",
+      "media": "CNBC Economy",
+      "title": "The closely watched CPI inflation report will be released Thursday. Here&apos;s what to expect",
       "pubDate": "2026-12-09"
     },
     {
-      "media": "Federal Reserve",
-      "title": "Agencies announce dollar thresholds for smaller loan exemption from appraisal requirements for higher-priced mortgage loans",
+      "media": "CNBC Economy",
+      "title": "Here is what changed in the new Fed statement",
       "pubDate": "2026-12-09"
     },
     {
@@ -34,38 +49,23 @@
       "pubDate": "2026-12-09"
     },
     {
-      "media": "CNBC Economy",
-      "title": "Trump demands lowest rates ‘of any Country’ ahead of Fed policy verdict",
-      "pubDate": "2026-12-09"
-    },
-    {
-      "media": "CNBC Economy",
-      "title": "Jensen Huang spotlight hides bigger shift in U.S.-China tech race",
-      "pubDate": "2026-12-09"
-    },
-    {
-      "media": "CNBC Economy",
-      "title": "Fed survey: After a December hike, inflation worries point to another one by spring",
-      "pubDate": "2026-12-08"
-    },
-    {
       "media": "Google Business",
-      "title": "Fed rate decision live updates: Interest rates and 2027 outlook in focus - CNBC",
+      "title": "Fed raises rates again, defying Trump’s demand for a cut - The Washington Post",
       "pubDate": "2026-12-09"
     },
     {
       "media": "Google Business",
-      "title": "US home sales slump deepened in November as sales ground to slowest pace in more than 16 years - AP News",
+      "title": "Nvidia shares rise after it files its delayed quarterly report, slashes CEO Huang's pay - Reuters",
       "pubDate": "2026-12-09"
     },
     {
       "media": "Google Business",
-      "title": "Megaspeed denies working with Chinese national charged with chip smuggling - NBC News",
-      "pubDate": "2026-12-09"
+      "title": "House Votes to Ban Sales of Chinese Cars in the U.S. - The New York Times",
+      "pubDate": "2026-12-10"
     },
     {
       "media": "Google Business",
-      "title": "Major U.S. Stock Indexes Down Ahead of Fed Decision - WSJ",
+      "title": "Stock futures tick higher after Fed rate forecast sends equities on roller-coaster ride: Live updates - CNBC",
       "pubDate": "2026-12-09"
     }
   ]
