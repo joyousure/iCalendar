@@ -1,6 +1,6 @@
 {
   "ok": true,
-  "syncedAt": 1796864840726,
+  "syncedAt": 1796887947422,
   "sourcesUsed": [
     "Federal Reserve",
     "CNBC Economy",
@@ -50,22 +50,22 @@
     },
     {
       "media": "Google Business",
-      "title": "Fed raises rates again, defying Trump’s demand for a cut - The Washington Post",
-      "pubDate": "2026-12-09"
-    },
-    {
-      "media": "Google Business",
-      "title": "Nvidia shares rise after it files its delayed quarterly report, slashes CEO Huang's pay - Reuters",
-      "pubDate": "2026-12-09"
-    },
-    {
-      "media": "Google Business",
-      "title": "House Votes to Ban Sales of Chinese Cars in the U.S. - The New York Times",
+      "title": "Fed Raises Rates as Officials Signal More Increases Ahead - The New York Times",
       "pubDate": "2026-12-10"
     },
     {
       "media": "Google Business",
-      "title": "Stock futures tick higher after Fed rate forecast sends equities on roller-coaster ride: Live updates - CNBC",
+      "title": "Nvidia cuts Jensen Huang’s pay to $1, warns of ‘material’ penalties risk - Al Jazeera",
+      "pubDate": "2026-12-10"
+    },
+    {
+      "media": "Google Business",
+      "title": "US House approves Chinese car ban bill but fate is uncertain in Senate - Reuters",
+      "pubDate": "2026-12-09"
+    },
+    {
+      "media": "Google Business",
+      "title": "Nvidia files delayed 10-Q revealing 'multiple securities lawsuits' related to Megaspeed, Jensen Huang's salary falls to $1 - Yahoo Finance",
       "pubDate": "2026-12-09"
     }
   ]
