@@ -43,10 +43,12 @@ import type {
 import type { MacroOfflineArchiveJson } from '../data/macroOfflineArchive';
 import type { MacroIndicator } from './financeService';
 import type { CalendarEvent } from '../types/calendar';
+import type { CountdownItem } from '../types/countdown';
+import { normalizeCountdownItem, normalizeCountdownList } from './countdownEngine';
 import { fetchWithTimeout } from './network';
 
 export const DB_NAME = 'smartcal_offline_v1';
-export const DB_VERSION = 11;
+export const DB_VERSION = 12;
 
 const STORE_RESOURCE_PACKS = 'resource_packs';
 const STORE_LAW_FULLTEXTS = 'law_fulltexts';
@@ -66,6 +68,7 @@ export const STORE_EVENTS = 'events';
 export const STORE_KV_CACHE = 'kv_cache';
 export const STORE_TRANSACTIONS = 'transactions';
 export const STORE_BUDGETS = 'budgets';
+export const STORE_COUNTDOWNS = 'countdowns';
 
 export interface ResourcePackRecord<T = unknown> {
   id: string;
@@ -267,6 +270,20 @@ export function openAppDB(forceReopen = false): Promise<IDBDatabase | null> {
           if (budgetsStore) {
             if (!budgetsStore.indexNames.contains('monthKey')) {
               budgetsStore.createIndex('monthKey', 'monthKey', { unique: false });
+            }
+          }
+          const countdownsStore = !db.objectStoreNames.contains(STORE_COUNTDOWNS)
+            ? db.createObjectStore(STORE_COUNTDOWNS, { keyPath: 'id' })
+            : tx?.objectStore(STORE_COUNTDOWNS) || null;
+          if (countdownsStore) {
+            if (!countdownsStore.indexNames.contains('targetDate')) {
+              countdownsStore.createIndex('targetDate', 'targetDate', { unique: false });
+            }
+            if (!countdownsStore.indexNames.contains('category')) {
+              countdownsStore.createIndex('category', 'category', { unique: false });
+            }
+            if (!countdownsStore.indexNames.contains('updatedAt')) {
+              countdownsStore.createIndex('updatedAt', 'updatedAt', { unique: false });
             }
           }
         };
@@ -2931,6 +2948,8 @@ const VAULT_LOCAL_STORAGE_ALLOWLIST = new Set<string>([
   'cm_terminal_4d_v1',
   'tools_accounting_v1',
   'tools_monthly_budget_v1',
+  'tools_travel_favs_v1',
+  'tools_date_calc_birth_v1',
 ]);
 
 // Cache-only packs/stores strictly excluded from user personal vault backups
@@ -2967,6 +2986,7 @@ export async function exportFullVaultBackupBlob(options?: {
     mistakeBook,
     accountingTransactions,
     accountingBudgets,
+    countdownRecords,
   ] = await Promise.all([
     idbGetAll<ResourcePackRecord>(STORE_RESOURCE_PACKS),
     idbGetAll<LawFullTextRecord>(STORE_LAW_FULLTEXTS),
@@ -2980,6 +3000,7 @@ export async function exportFullVaultBackupBlob(options?: {
     idbGetAll<Record<string, unknown>>(STORE_MISTAKE_BOOK),
     idbGetAll<Record<string, unknown>>(STORE_TRANSACTIONS),
     idbGetAll<Record<string, unknown>>(STORE_BUDGETS),
+    idbGetAll<Record<string, unknown>>(STORE_COUNTDOWNS),
   ]);
   const resourcePacks = allResourcePacks.filter(
     (p) => p && typeof p.id === 'string' && !BACKUP_EXCLUDED_RESOURCE_PACK_IDS.has(p.id)
@@ -3037,6 +3058,8 @@ export async function exportFullVaultBackupBlob(options?: {
   await appendJsonArray(accountingTransactions, 40);
   parts.push('],"budgets":[');
   await appendJsonArray(accountingBudgets, 40);
+  parts.push('],"countdowns":[');
+  await appendJsonArray(countdownRecords, 40);
   parts.push(']}}');
 
   options?.onProgress?.(90, options?.compress ? '正在压缩离线档案 (.json.gz)...' : '正在生成备份文件...');
@@ -3057,6 +3080,7 @@ export async function exportFullVaultBackupBlob(options?: {
       mistakeBook.length +
       accountingTransactions.length +
       accountingBudgets.length +
+      countdownRecords.length +
       Object.keys(localData).length,
   };
 }
@@ -3264,6 +3288,7 @@ export async function importFullVaultBackup(
   const cleanEvents = idbObj ? sanitizeKeyedRows(idbObj.events, 'id') : [];
   const cleanTransactions = idbObj ? sanitizeKeyedRows(idbObj.transactions, 'id') : [];
   const cleanBudgets = idbObj ? sanitizeKeyedRows(idbObj.budgets, 'id') : [];
+  const cleanCountdowns = idbObj ? normalizeCountdownList(idbObj.countdowns) : [];
 
   const totalPreparedIdb =
     cleanPacks.length +
@@ -3277,7 +3302,8 @@ export async function importFullVaultBackup(
     cleanLearning.length +
     cleanMistakes.length +
     cleanTransactions.length +
-    cleanBudgets.length;
+    cleanBudgets.length +
+    cleanCountdowns.length;
   const totalPreparedLocal = (pendingCalendarJson ? 1 : 0) + pendingLocalItems.size;
 
   if (totalPreparedIdb + totalPreparedLocal === 0) {
@@ -3301,6 +3327,7 @@ export async function importFullVaultBackup(
   if (cleanMistakes.length > 0) candidateStorePlan.push({ store: STORE_MISTAKE_BOOK, rows: cleanMistakes });
   if (cleanTransactions.length > 0) candidateStorePlan.push({ store: STORE_TRANSACTIONS, rows: cleanTransactions });
   if (cleanBudgets.length > 0) candidateStorePlan.push({ store: STORE_BUDGETS, rows: cleanBudgets });
+  if (cleanCountdowns.length > 0) candidateStorePlan.push({ store: STORE_COUNTDOWNS, rows: cleanCountdowns });
 
   if (candidateStorePlan.length > 0) {
     onProgress?.(75, '正在单事务原子写入 IndexedDB（失败自动回滚）...');
@@ -3367,7 +3394,8 @@ export async function importFullVaultBackup(
         cleanLearning.length +
         cleanMistakes.length +
         cleanTransactions.length +
-        cleanBudgets.length
+        cleanBudgets.length +
+        cleanCountdowns.length
       : 0) +
     restoredLocalKeys;
 
@@ -3603,6 +3631,81 @@ export async function loadTravelRouteCacheIdb<T>(
     updatedAt: rec.updatedAt || Date.now(),
     payload: rec.payload,
   };
+}
+
+export interface TravelSavedRouteRecord {
+  recordType: 'travel_saved_route';
+  id: string;
+  origin: string;
+  dest: string;
+  createdAt: number;
+  updatedAt: number;
+}
+
+export interface TravelCustomTripRecord {
+  recordType: 'travel_custom_trip';
+  id: string;
+  mode: 'train' | 'flight';
+  code: string;
+  from: string;
+  to: string;
+  date: string;
+  depart: string;
+  arrive: string;
+  arrivalDayOffset: number;
+  isIntl: boolean;
+  note: string;
+  createdAt: number;
+  updatedAt: number;
+}
+
+export interface TravelRecentRouteRecord {
+  recordType: 'travel_recent_route';
+  id: string;
+  origin: string;
+  dest: string;
+  usedAt: number;
+}
+
+export interface TravelUserVaultPayload {
+  savedRoutes: TravelSavedRouteRecord[];
+  customTrips: TravelCustomTripRecord[];
+  recentRoutes: TravelRecentRouteRecord[];
+  favCodes: string[];
+}
+
+const TRAVEL_USER_VAULT_IDB_KEY = 'travel_user_vault_v1';
+
+export async function loadTravelUserVaultIdb(): Promise<TravelUserVaultPayload | null> {
+  const rec = await idbGet<UserProgressRecord<Partial<TravelUserVaultPayload>>>(
+    STORE_USER_PROGRESS,
+    TRAVEL_USER_VAULT_IDB_KEY
+  );
+  if (!rec?.payload || typeof rec.payload !== 'object') return null;
+  return {
+    savedRoutes: Array.isArray(rec.payload.savedRoutes) ? rec.payload.savedRoutes : [],
+    customTrips: Array.isArray(rec.payload.customTrips) ? rec.payload.customTrips : [],
+    recentRoutes: Array.isArray(rec.payload.recentRoutes) ? rec.payload.recentRoutes : [],
+    favCodes: Array.isArray(rec.payload.favCodes)
+      ? rec.payload.favCodes.filter((item): item is string => typeof item === 'string')
+      : [],
+  };
+}
+
+export async function saveTravelUserVaultIdb(
+  payload: TravelUserVaultPayload
+): Promise<boolean> {
+  return idbPut<UserProgressRecord<TravelUserVaultPayload & { module: 'travel' }>>(
+    STORE_USER_PROGRESS,
+    {
+      id: TRAVEL_USER_VAULT_IDB_KEY,
+      updatedAt: Date.now(),
+      payload: {
+        ...payload,
+        module: 'travel',
+      },
+    }
+  );
 }
 
 let prewarmStarted = false;
@@ -4738,6 +4841,67 @@ export async function deleteAccountingBudgetIdb(id: string): Promise<boolean> {
     false
   );
 }
+
+// -------------------------------------------------------------
+// Countdowns & Anniversaries (IndexedDB Offline Vault)
+// -------------------------------------------------------------
+
+export async function loadCountdownsIdb(): Promise<CountdownItem[]> {
+  const rows = await idbGetAll<CountdownItem>(STORE_COUNTDOWNS);
+  return normalizeCountdownList(rows);
+}
+
+export async function putCountdownIdb(item: CountdownItem): Promise<boolean> {
+  const clean = normalizeCountdownItem(item);
+  if (!clean) return false;
+  return idbPut<CountdownItem>(STORE_COUNTDOWNS, clean);
+}
+
+export async function deleteCountdownIdb(id: string): Promise<boolean> {
+  return withDbRetry<boolean>(
+    (db) =>
+      new Promise((resolve) => {
+        try {
+          if (!db.objectStoreNames.contains(STORE_COUNTDOWNS)) {
+            resolve(false);
+            return;
+          }
+          const tx = db.transaction(STORE_COUNTDOWNS, 'readwrite');
+          void awaitTxComplete(tx).then(resolve);
+          tx.objectStore(STORE_COUNTDOWNS).delete(id);
+        } catch {
+          resolve(false);
+        }
+      }),
+    false
+  );
+}
+
+export async function replaceAllCountdownsIdb(items: CountdownItem[]): Promise<boolean> {
+  const normalized = normalizeCountdownList(items);
+  return withDbRetry<boolean>(
+    (db) =>
+      new Promise((resolve) => {
+        try {
+          if (!db.objectStoreNames.contains(STORE_COUNTDOWNS)) {
+            resolve(false);
+            return;
+          }
+          const tx = db.transaction(STORE_COUNTDOWNS, 'readwrite');
+          void awaitTxComplete(tx).then(resolve);
+          const store = tx.objectStore(STORE_COUNTDOWNS);
+          store.clear();
+          for (const rec of normalized) {
+            store.put(rec);
+          }
+        } catch {
+          resolve(false);
+        }
+      }),
+    false
+  );
+}
+
 
 
 

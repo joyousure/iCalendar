@@ -1,10 +1,15 @@
 import React, { useEffect, useState } from 'react';
 import { CalendarEvent, EventCategory, AppSettings } from '../types/calendar';
+import { CountdownItem } from '../types/countdown';
 import { toDateString, parseDate, getEventsForDate } from '../utils/dateUtils';
 import { getTranslation, getExtraLabels, isChineseLocale, isRtlLanguage } from '../utils/i18n';
 import { getLunarInfo } from '../utils/lunarCalendar';
 import { getCategoryDisplayName } from '../utils/storage';
 import { WeatherLocation } from '../types/weather';
+import {
+  getCountdownsForCalendarDate,
+  getMorandiTheme,
+} from '../utils/countdownEngine';
 import {
   UnifiedNote,
   loadNotesByLinkedDateIdb,
@@ -18,6 +23,7 @@ import {
   CloudSun,
   Flame,
   StickyNote,
+  Gift,
 } from 'lucide-react';
 
 interface DateScheduleModalProps {
@@ -26,6 +32,7 @@ interface DateScheduleModalProps {
   dateStr: string;
   events: CalendarEvent[];
   categories: EventCategory[];
+  countdowns?: CountdownItem[];
   settings: AppSettings;
   location?: WeatherLocation;
   onSelectEvent: (event: CalendarEvent) => void;
@@ -44,6 +51,7 @@ export const DateScheduleModal: React.FC<DateScheduleModalProps> = ({
   dateStr,
   events,
   categories,
+  countdowns = [],
   settings,
   onSelectEvent,
   onCreateEventOnDate,
@@ -86,6 +94,7 @@ export const DateScheduleModal: React.FC<DateScheduleModalProps> = ({
 
   const dayEvents = getEventsForDate(events, dateStr);
   const lunar = isChinese ? getLunarInfo(targetDate) : null;
+  const syncedCountdowns = getCountdownsForCalendarDate(countdowns, targetDate, dateStr, lunar);
 
   const categoryMap = new Map<string, EventCategory>();
   categories.forEach((c) => categoryMap.set(c.id, c));
@@ -182,6 +191,51 @@ export const DateScheduleModal: React.FC<DateScheduleModalProps> = ({
             </div>
             <div className="text-[11px] text-neutral-500">
               {isTw ? '宜：' : '宜：'}{lunar.yi.slice(0, 5).join(' · ')}
+            </div>
+          </div>
+        )}
+
+        {/* Synced Countdown Anniversaries */}
+        {syncedCountdowns.length > 0 && (
+          <div className="space-y-2">
+            <div className="flex items-center justify-between text-xs font-bold text-neutral-500 px-1">
+              <span className="flex items-center gap-1.5">
+                <Gift className="w-3.5 h-3.5 text-rose-500" />
+                <span>当日纪念日 / 倒数日</span>
+              </span>
+              <span className="font-mono tabular-nums">{syncedCountdowns.length} 项</span>
+            </div>
+            <div className="space-y-1.5">
+              {syncedCountdowns.map((cd) => {
+                const cdTheme = getMorandiTheme(cd.themeColor);
+                return (
+                  <div
+                    key={cd.id}
+                    className="p-2.5 rounded-2xl bg-neutral-50 dark:bg-neutral-800/60 border border-neutral-200/80 dark:border-neutral-800 flex items-center justify-between gap-2.5"
+                  >
+                    <div className="flex items-center gap-2.5 min-w-0">
+                      <span
+                        className={`w-7 h-7 rounded-xl flex items-center justify-center shrink-0 ${cdTheme.iconBgClass} ${cdTheme.iconTextClass}`}
+                      >
+                        <Gift className="w-3.5 h-3.5" />
+                      </span>
+                      <div className="min-w-0">
+                        <div className="text-xs font-bold text-neutral-900 dark:text-neutral-100 truncate">
+                          {cd.title}
+                        </div>
+                        <div className="text-[11px] text-neutral-500 dark:text-neutral-400 truncate">
+                          {cd.calendarType === 'lunar' ? '农历' : '公历'} ·{' '}
+                          {cd.repeatMode === 'yearly'
+                            ? '每年纪念'
+                            : cd.repeatMode === 'monthly'
+                            ? '每月重复'
+                            : '单次纪念日'}
+                        </div>
+                      </div>
+                    </div>
+                  </div>
+                );
+              })}
             </div>
           </div>
         )}

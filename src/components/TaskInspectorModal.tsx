@@ -1,4 +1,5 @@
-import React, { useState, useEffect, useMemo } from 'react';
+import React, { useState, useEffect, useMemo, useRef, useCallback } from 'react';
+import { createPortal } from 'react-dom';
 import {
   CalendarEvent,
   ChecklistItem,
@@ -13,6 +14,13 @@ import {
 import { getCategoryDisplayName } from '../utils/storage';
 import { addDaysToDateStr, getTickTickLabels } from '../utils/ticktickEngine';
 import { toDateString } from '../utils/dateUtils';
+import {
+  blurActiveElement,
+  consumeBackThrottle,
+  useBodyScrollLock,
+  usePortalThemeSync,
+  useSheetSwipeDownClose,
+} from '../utils/portalLayer';
 import {
   X,
   CheckCircle2,
@@ -155,14 +163,15 @@ export const TaskInspectorModal: React.FC<TaskInspectorModalProps> = ({
     setTemplateSavedFlash(false);
   }, [event, isOpen]);
 
+  const isLayerOpen = Boolean(isOpen && event);
+  const portalTheme = usePortalThemeSync(isLayerOpen);
+  useBodyScrollLock(isLayerOpen);
+
   useEffect(() => {
-    if (!isOpen) return;
-    const onKeyDown = (e: KeyboardEvent) => {
-      if (e.key === 'Escape') onClose();
-    };
-    window.addEventListener('keydown', onKeyDown);
-    return () => window.removeEventListener('keydown', onKeyDown);
-  }, [isOpen, onClose]);
+    if (isLayerOpen) {
+      blurActiveElement();
+    }
+  }, [isLayerOpen]);
 
   const checklistStats = useMemo(() => {
     const total = checklist.length;
@@ -171,9 +180,8 @@ export const TaskInspectorModal: React.FC<TaskInspectorModalProps> = ({
     return { total, done, pct };
   }, [checklist]);
 
-  if (!isOpen || !event) return null;
-
-  const handleBuildUpdated = (): CalendarEvent => {
+  const handleBuildUpdated = useCallback((): CalendarEvent | null => {
+    if (!event) return null;
     const trimmedTitle = title.trim() || event.title;
     const normalizedReminders = reminders.filter((r) => r !== 'none');
     const primaryReminder: ReminderOffset = normalizedReminders[0] || 'none';
@@ -214,11 +222,62 @@ export const TaskInspectorModal: React.FC<TaskInspectorModalProps> = ({
       isPinned,
       updatedAt: Date.now(),
     };
+  }, [
+    event,
+    title,
+    description,
+    kind,
+    categoryId,
+    sectionId,
+    priority,
+    startDate,
+    endDate,
+    isAllDay,
+    startTime,
+    endTime,
+    estimatedMinutes,
+    estimatedPomodoros,
+    recurrence,
+    customRule,
+    recurrenceEnd,
+    reminders,
+    tags,
+    checklist,
+    isPinned,
+  ]);
+
+  const saveAndCloseRef = useRef<() => void>(() => {});
+  saveAndCloseRef.current = () => {
+    const built = handleBuildUpdated();
+    if (built) onSave(built);
+    onClose();
   };
 
+  const handleDirectSaveAndClose = useCallback(() => {
+    if (!consumeBackThrottle(150)) return;
+    saveAndCloseRef.current();
+  }, []);
+
+  const swipe = useSheetSwipeDownClose(isLayerOpen, () => {
+    saveAndCloseRef.current();
+  });
+
+  useEffect(() => {
+    if (!isOpen) return;
+    const onKeyDown = (e: KeyboardEvent) => {
+      if (e.key === 'Escape') {
+        if (!consumeBackThrottle(150)) return;
+        onClose();
+      }
+    };
+    window.addEventListener('keydown', onKeyDown);
+    return () => window.removeEventListener('keydown', onKeyDown);
+  }, [isOpen, onClose]);
+
+  if (!isOpen || !event) return null;
+
   const handleSaveAndClose = () => {
-    onSave(handleBuildUpdated());
-    onClose();
+    handleDirectSaveAndClose();
   };
 
   const handleAddSubtask = () => {
@@ -259,29 +318,39 @@ export const TaskInspectorModal: React.FC<TaskInspectorModalProps> = ({
     return addDaysToDateStr(todayStr, diff);
   })();
 
-  return (
+  const modalMarkup = (
     <div
-      className="fixed inset-0 z-50 flex items-center justify-end sm:justify-center bg-black/45 backdrop-blur-sm p-0 sm:p-4 animate-fade-in"
+      className={`${portalTheme.isDark ? 'dark' : ''} ${portalTheme.isAmoled ? 'amoled-mode' : ''} fixed inset-0 z-[60] flex items-end sm:items-center justify-center bg-black/40 dark:bg-black/60 backdrop-blur-[2px] p-0 sm:p-4 animate-fade-in ${
+        swipe.isClosing ? 'pointer-events-none' : ''
+      }`}
       onClick={(e) => {
-        if (e.target === e.currentTarget) handleSaveAndClose();
+        if (e.target === e.currentTarget && !swipe.isClosing) handleSaveAndClose();
       }}
     >
       <div
         role="dialog"
         aria-modal="true"
-        className="w-full sm:max-w-2xl h-[92dvh] sm:h-auto sm:max-h-[90dvh] mt-auto sm:mt-0 rounded-t-3xl sm:rounded-3xl bg-white/95 dark:bg-neutral-900/95 [.amoled-mode_&]:bg-neutral-950 backdrop-blur-2xl border border-neutral-200/80 dark:border-white/10 shadow-2xl flex flex-col overflow-hidden"
+        style={swipe.panelStyle}
+        className={`will-change-transform w-full sm:max-w-2xl h-[92dvh] sm:h-auto sm:max-h-[90dvh] mt-auto sm:mt-0 rounded-t-3xl sm:rounded-3xl bg-white/95 dark:bg-neutral-900/95 [.amoled-mode_&]:bg-neutral-950 backdrop-blur-2xl border border-neutral-200/80 dark:border-white/10 shadow-2xl flex flex-col overflow-hidden ${
+          swipe.isClosing ? 'pointer-events-none' : ''
+        }`}
       >
-        {/* Top Grab Handle */}
-        <div className="pt-2.5 pb-1 flex justify-center sm:hidden shrink-0">
-          <div className="w-10 h-1 rounded-full bg-neutral-300 dark:bg-neutral-700" />
-        </div>
-        {/* Top Inspector Bar */}
-        <div className="px-4 sm:px-5 py-3 border-b border-neutral-200/80 dark:border-white/10 flex items-center justify-between gap-2 shrink-0">
+        {/* Top Grab Handle & Inspector Header (Exclusive Swipe-Down Region) */}
+        <div
+          {...swipe.handleTouchHandlers}
+          className="shrink-0 select-none cursor-grab active:cursor-grabbing"
+        >
+          {/* Top Grab Handle */}
+          <div className="pt-2.5 pb-1 flex justify-center sm:hidden">
+            <div className="w-10 h-1 rounded-full bg-neutral-300 dark:bg-neutral-700" />
+          </div>
+          {/* Top Inspector Bar */}
+          <div className="px-4 sm:px-5 py-3 border-b border-neutral-200/80 dark:border-white/10 flex items-center justify-between gap-2">
           <div className="flex items-center gap-2 min-w-0">
             <button
               type="button"
               onClick={() => {
-                const updated = handleBuildUpdated();
+                const updated = handleBuildUpdated() || event;
                 const nextCompleted = !event.isCompleted;
                 onSave({
                   ...updated,
@@ -345,7 +414,7 @@ export const TaskInspectorModal: React.FC<TaskInspectorModalProps> = ({
             <button
               type="button"
               onClick={() => {
-                onSaveAsTemplate(handleBuildUpdated());
+                onSaveAsTemplate(handleBuildUpdated() || event);
                 setTemplateSavedFlash(true);
                 window.setTimeout(() => setTemplateSavedFlash(false), 1800);
               }}
@@ -361,7 +430,7 @@ export const TaskInspectorModal: React.FC<TaskInspectorModalProps> = ({
             <button
               type="button"
               onClick={() => {
-                onDuplicate(handleBuildUpdated());
+                onDuplicate(handleBuildUpdated() || event);
                 onClose();
               }}
               title={tt.duplicateTask}
@@ -372,7 +441,7 @@ export const TaskInspectorModal: React.FC<TaskInspectorModalProps> = ({
             <button
               type="button"
               onClick={() => {
-                onToggleWontDo(handleBuildUpdated());
+                onToggleWontDo(handleBuildUpdated() || event);
                 onClose();
               }}
               title={event.isWontDo ? tt.reopenTask : tt.markWontDo}
@@ -437,9 +506,10 @@ export const TaskInspectorModal: React.FC<TaskInspectorModalProps> = ({
             </button>
           </div>
         </div>
+        </div>
 
-        {/* Scrollable Body */}
-        <div className="flex-1 overflow-y-auto px-4 sm:px-6 py-4 space-y-5">
+        {/* Scrollable Body (Isolated from swipe-down close, overscroll-contain + safe bottom space) */}
+        <div className="flex-1 min-h-0 overflow-y-auto overscroll-contain px-4 sm:px-6 py-4 pb-[calc(1.25rem+env(safe-area-inset-bottom))] space-y-5">
           {/* Title & Description */}
           <div className="space-y-2.5">
             <input
@@ -534,7 +604,7 @@ export const TaskInspectorModal: React.FC<TaskInspectorModalProps> = ({
                 value={newSubtask}
                 onChange={(e) => setNewSubtask(e.target.value)}
                 onKeyDown={(e) => {
-                  if (e.key === 'Enter') {
+                  if (e.key === 'Enter' && !e.nativeEvent.isComposing && e.keyCode !== 229) {
                     e.preventDefault();
                     handleAddSubtask();
                   }
@@ -936,7 +1006,7 @@ export const TaskInspectorModal: React.FC<TaskInspectorModalProps> = ({
                 value={newTagInput}
                 onChange={(e) => setNewTagInput(e.target.value)}
                 onKeyDown={(e) => {
-                  if (e.key === 'Enter') {
+                  if (e.key === 'Enter' && !e.nativeEvent.isComposing && e.keyCode !== 229) {
                     e.preventDefault();
                     handleAddTag();
                   }
@@ -967,13 +1037,13 @@ export const TaskInspectorModal: React.FC<TaskInspectorModalProps> = ({
         </div>
 
         {/* Bottom Actions */}
-        <div className="px-4 sm:px-5 py-3 border-t border-neutral-200/80 dark:border-white/10 flex items-center justify-between gap-2 shrink-0 bg-neutral-50/70 dark:bg-white/[0.02]">
+        <div className="px-4 sm:px-5 pt-3 pb-[max(0.75rem,env(safe-area-inset-bottom))] border-t border-neutral-200/80 dark:border-white/10 flex items-center justify-between gap-2 shrink-0 bg-neutral-50/70 dark:bg-white/[0.02]">
           <div className="flex items-center gap-2">
             {onStartFocus && !event.isCompleted && !event.isWontDo && !event.isInTrash && (
               <button
                 type="button"
                 onClick={() => {
-                  onSave(handleBuildUpdated());
+                  onSave(handleBuildUpdated() || event);
                   onStartFocus(event.id);
                   onClose();
                 }}
@@ -987,7 +1057,7 @@ export const TaskInspectorModal: React.FC<TaskInspectorModalProps> = ({
               <button
                 type="button"
                 onClick={() => {
-                  onSave(handleBuildUpdated());
+                  onSave(handleBuildUpdated() || event);
                   onNavigateToDate(startDate);
                   onClose();
                 }}
@@ -1010,4 +1080,6 @@ export const TaskInspectorModal: React.FC<TaskInspectorModalProps> = ({
       </div>
     </div>
   );
+
+  return typeof document !== 'undefined' ? createPortal(modalMarkup, document.body) : modalMarkup;
 };

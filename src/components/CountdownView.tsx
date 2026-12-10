@@ -1,27 +1,62 @@
-import React, { useState, useMemo } from 'react';
-import { CountdownItem, CountdownCategory } from '../types/countdown';
+import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import { createPortal } from 'react-dom';
+import {
+  Calendar,
+  CalendarCheck2,
+  Cake,
+  Check,
+  ChevronRight,
+  Clock,
+  GraduationCap,
+  Heart,
+  Pencil,
+  Pin,
+  PinOff,
+  Plane,
+  Plus,
+  Repeat,
+  Search,
+  Sparkles,
+  Trash2,
+  X,
+} from 'lucide-react';
+import {
+  CountdownCalendarType,
+  CountdownCategory,
+  CountdownItem,
+  CountdownRepeatMode,
+  MorandiColorId,
+} from '../types/countdown';
 import { AppSettings, CalendarEvent } from '../types/calendar';
-import { getTranslation, getExtraLabels, isRtlLanguage } from '../utils/i18n';
-import { toDateString } from '../utils/dateUtils';
+import { getExtraLabels, isRtlLanguage } from '../utils/i18n';
 import { useSearchHistory } from '../utils/searchHistory';
 import { SearchHistoryBar } from './SearchHistoryBar';
 import {
-  Clock,
-  Plus,
-  Trash2,
-  Pin,
-  Heart,
-  GraduationCap,
-  Cake,
-  Plane,
-  Sparkles,
-  X,
-  Pencil,
-  Search,
-  CalendarPlus,
-  Repeat,
-  ArrowUpDown,
-} from 'lucide-react';
+  MORANDI_THEMES,
+  CountdownComputation,
+  computeCountdownStatus,
+  defaultMorandiForCategory,
+  formatLunarDateText,
+  getLunarCoordsFromSolarYmd,
+  getMorandiTheme,
+  getSolarYmdFromLunar,
+} from '../utils/countdownEngine';
+import {
+  MAX_CALC_YEAR,
+  MIN_CALC_YEAR,
+  daysInGregorianMonth,
+  formatYmdParts,
+  getLocalTodayYmd,
+  parseYmdParts,
+} from '../utils/dateCalcEngine';
+import { getLunarLeapMonth, getLunarMonthLength } from '../utils/lunarCalendar';
+import {
+  blurActiveElement,
+  useBodyScrollLock,
+  usePortalThemeSync,
+  useSheetSwipeDownClose,
+} from '../utils/portalLayer';
+import { BACK_PRIORITY, useSystemBackLayer } from '../utils/systemBack';
 
 interface CountdownViewProps {
   countdowns: CountdownItem[];
@@ -31,951 +66,1848 @@ interface CountdownViewProps {
   onClose?: () => void;
 }
 
-function getEffectiveTargetDate(targetDate: string, repeatMode: CountdownItem['repeatMode'], todayStr: string): string {
-  if (!/^\d{4}-\d{2}-\d{2}$/.test(targetDate)) return todayStr;
-  if (repeatMode === 'none') return targetDate;
+type CategoryFilter = CountdownCategory | 'all';
+type SortMode = 'soonest' | 'newest';
 
-  const [ty, tm] = todayStr.split('-').map(Number);
-  const [oy, om, od] = targetDate.split('-').map(Number);
-  if (!oy || !om || !od) return targetDate;
-
-  if (repeatMode === 'yearly') {
-    let year = Math.max(ty, oy);
-    const makeSafeDate = (y: number, m: number, d: number) => {
-      const lastDay = new Date(y, m, 0).getDate();
-      return `${y}-${String(m).padStart(2, '0')}-${String(Math.min(d, lastDay)).padStart(2, '0')}`;
-    };
-    let candidate = makeSafeDate(year, om, od);
-    if (candidate < todayStr) {
-      year += 1;
-      candidate = makeSafeDate(year, om, od);
-    }
-    return candidate;
-  }
-
-  // monthly repeat
-  let year = ty;
-  let month = tm;
-  const makeMonthly = (y: number, m: number, d: number) => {
-    const lastDay = new Date(y, m, 0).getDate();
-    return `${y}-${String(m).padStart(2, '0')}-${String(Math.min(d, lastDay)).padStart(2, '0')}`;
-  };
-  let candidate = makeMonthly(year, month, od);
-  if (candidate < todayStr || candidate < targetDate) {
-    month += 1;
-    if (month > 12) {
-      month = 1;
-      year += 1;
-    }
-    candidate = makeMonthly(year, month, od);
-  }
-  return candidate;
+interface ColdStartTemplate {
+  key: string;
+  label: string;
+  title: string;
+  calendarType: CountdownCalendarType;
+  repeatMode: CountdownRepeatMode;
+  category: CountdownCategory;
+  themeColor: MorandiColorId;
+  syncToCalendar: boolean;
+  lunarYear?: number;
+  lunarMonth?: number;
+  lunarDay?: number;
+  solarDate?: string;
 }
 
-function diffDaysBetween(fromStr: string, toStr: string): number {
-  const [y1, m1, d1] = fromStr.split('-').map(Number);
-  const [y2, m2, d2] = toStr.split('-').map(Number);
-  const dt1 = Date.UTC(y1, m1 - 1, d1);
-  const dt2 = Date.UTC(y2, m2 - 1, d2);
-  return Math.round((dt2 - dt1) / 86400000);
+const LUNAR_MONTH_NAMES = [
+  '正月',
+  '二月',
+  '三月',
+  '四月',
+  '五月',
+  '六月',
+  '七月',
+  '八月',
+  '九月',
+  '十月',
+  '冬月',
+  '腊月',
+] as const;
+
+const LUNAR_DAY_NAMES = [
+  '初一',
+  '初二',
+  '初三',
+  '初四',
+  '初五',
+  '初六',
+  '初七',
+  '初八',
+  '初九',
+  '初十',
+  '十一',
+  '十二',
+  '十三',
+  '十四',
+  '十五',
+  '十六',
+  '十七',
+  '十八',
+  '十九',
+  '二十',
+  '廿一',
+  '廿二',
+  '廿三',
+  '廿四',
+  '廿五',
+  '廿六',
+  '廿七',
+  '廿八',
+  '廿九',
+  '三十',
+] as const;
+
+const YEAR_OPTIONS = Array.from(
+  { length: MAX_CALC_YEAR - MIN_CALC_YEAR + 1 },
+  (_, i) => MIN_CALC_YEAR + i
+);
+
+function pad2(n: number): string {
+  return String(n).padStart(2, '0');
+}
+
+function getCategoryIcon(category: CountdownCategory, className = 'w-4 h-4') {
+  switch (category) {
+    case 'anniversary':
+      return <Heart className={className} />;
+    case 'birthday':
+      return <Cake className={className} />;
+    case 'exam':
+      return <GraduationCap className={className} />;
+    case 'holiday':
+      return <Plane className={className} />;
+    case 'life':
+    default:
+      return <Sparkles className={className} />;
+  }
+}
+
+function getCategoryLabel(category: CountdownCategory): string {
+  switch (category) {
+    case 'anniversary':
+      return '纪念日';
+    case 'birthday':
+      return '生日';
+    case 'exam':
+      return '考试';
+    case 'holiday':
+      return '节日';
+    case 'life':
+    default:
+      return '生活';
+  }
+}
+
+function getRepeatLabel(mode: CountdownRepeatMode): string {
+  if (mode === 'yearly') return '每年循环';
+  if (mode === 'monthly') return '每月循环';
+  return '单次';
+}
+
+function buildColdStartTemplates(todayYmd: string): ColdStartTemplate[] {
+  const todayParts = parseYmdParts(todayYmd) || { y: 2026, m: 6, d: 1 };
+  const gaokaoYear =
+    todayParts.m > 6 || (todayParts.m === 6 && todayParts.d > 7) ? todayParts.y + 1 : todayParts.y;
+  const springSolar = getSolarYmdFromLunar(2027, 1, 1, false);
+  const nextPaydayDay = Math.min(15, daysInGregorianMonth(todayParts.y, todayParts.m));
+  const paydaySolar = `${todayParts.y}-${pad2(todayParts.m)}-${pad2(nextPaydayDay)}`;
+
+  return [
+    {
+      key: 'spring-2027',
+      label: '2027 春节',
+      title: '2027 农历春节',
+      calendarType: 'lunar',
+      repeatMode: 'yearly',
+      category: 'holiday',
+      themeColor: 'ochre',
+      syncToCalendar: true,
+      lunarYear: 2027,
+      lunarMonth: 1,
+      lunarDay: 1,
+      solarDate: springSolar,
+    },
+    {
+      key: 'gaokao',
+      label: '高考倒计时',
+      title: `${gaokaoYear} 高考`,
+      calendarType: 'solar',
+      repeatMode: 'none',
+      category: 'exam',
+      themeColor: 'ocean',
+      syncToCalendar: true,
+      solarDate: `${gaokaoYear}-06-07`,
+    },
+    {
+      key: 'love-anniv',
+      label: '恋爱/结婚纪念日',
+      title: '我们的纪念日',
+      calendarType: 'solar',
+      repeatMode: 'yearly',
+      category: 'anniversary',
+      themeColor: 'terracotta',
+      syncToCalendar: true,
+      solarDate: todayYmd,
+    },
+    {
+      key: 'birthday',
+      label: '生日提醒',
+      title: '重要生日',
+      calendarType: 'lunar',
+      repeatMode: 'yearly',
+      category: 'birthday',
+      themeColor: 'mauve',
+      syncToCalendar: true,
+      lunarYear: todayParts.y,
+      lunarMonth: 8,
+      lunarDay: 15,
+    },
+    {
+      key: 'payday',
+      label: '发薪日',
+      title: '每月发薪日',
+      calendarType: 'solar',
+      repeatMode: 'monthly',
+      category: 'life',
+      themeColor: 'sage',
+      syncToCalendar: false,
+      solarDate: paydaySolar,
+    },
+  ];
 }
 
 export const CountdownView: React.FC<CountdownViewProps> = ({
   countdowns,
   onUpdateCountdowns,
-  onAddToCalendar,
   settings,
   onClose,
 }) => {
-  const t = getTranslation(settings.language);
   const ui = getExtraLabels(settings.language);
   const isRtl = isRtlLanguage(settings.language);
-  const todayStr = toDateString(new Date());
+  const todayYmd = getLocalTodayYmd();
 
-  const labels = useMemo(() => {
-    const map: Record<string, {
-      editTitle: string;
-      searchPlaceholder: string;
-      sortSoonest: string;
-      sortNewest: string;
-      repeatLabel: string;
-      repeatNone: string;
-      repeatYearly: string;
-      repeatMonthly: string;
-      addToCal: string;
-      addedToast: string;
-      pinnedHero: string;
-      nextMilestone: string;
-      originDate: string;
-    }> = {
-      'zh-CN': {
-        editTitle: '编辑倒数日',
-        searchPlaceholder: '搜索纪念日、目标或备注',
-        sortSoonest: '按日期',
-        sortNewest: '按创建',
-        repeatLabel: '重复周期',
-        repeatNone: '不重复',
-        repeatYearly: '每年循环',
-        repeatMonthly: '每月循环',
-        addToCal: '加入日程',
-        addedToast: '已同步至日历日程',
-        pinnedHero: '置顶焦点',
-        nextMilestone: '下个百日纪念',
-        originDate: '起始',
-      },
-      'zh-TW': {
-        editTitle: '編輯倒數日',
-        searchPlaceholder: '搜尋紀念日、目標或備註',
-        sortSoonest: '依日期',
-        sortNewest: '依建立',
-        repeatLabel: '重複週期',
-        repeatYearly: '每年循環',
-        repeatMonthly: '每月循環',
-        repeatNone: '不重複',
-        addToCal: '加入行程',
-        addedToast: '已同步至行事曆',
-        pinnedHero: '置頂焦點',
-        nextMilestone: '下個百日紀念',
-        originDate: '起始',
-      },
-      ja: {
-        editTitle: 'カウントダウン編集',
-        searchPlaceholder: '記念日・目標・メモを検索',
-        sortSoonest: '日付順',
-        sortNewest: '作成順',
-        repeatLabel: '繰り返し',
-        repeatNone: 'なし',
-        repeatYearly: '毎年',
-        repeatMonthly: '毎月',
-        addToCal: '予定に追加',
-        addedToast: 'カレンダーに追加しました',
-        pinnedHero: 'ピン留め',
-        nextMilestone: '次の100日節目',
-        originDate: '開始',
-      },
-      ko: {
-        editTitle: '디데이 수정',
-        searchPlaceholder: '기념일, 목표, 메모 검색',
-        sortSoonest: '날짜순',
-        sortNewest: '최신순',
-        repeatLabel: '반복 주기',
-        repeatNone: '반복 안 함',
-        repeatYearly: '매년 반복',
-        repeatMonthly: '매월 반복',
-        addToCal: '일정 추가',
-        addedToast: '캘린더에 추가되었습니다',
-        pinnedHero: '고정 디데이',
-        nextMilestone: '다음 100일 단위',
-        originDate: '기준',
-      },
-      fr: {
-        editTitle: 'Modifier',
-        searchPlaceholder: 'Rechercher un compte à rebours',
-        sortSoonest: 'Par date',
-        sortNewest: 'Récents',
-        repeatLabel: 'Répétition',
-        repeatNone: 'Aucune',
-        repeatYearly: 'Chaque année',
-        repeatMonthly: 'Chaque mois',
-        addToCal: 'Ajouter au calendrier',
-        addedToast: 'Ajouté au calendrier',
-        pinnedHero: 'Épinglé',
-        nextMilestone: 'Prochain palier 100j',
-        originDate: 'Origine',
-      },
-      ru: {
-        editTitle: 'Изменить дату',
-        searchPlaceholder: 'Поиск по датам и заметкам',
-        sortSoonest: 'По дате',
-        sortNewest: 'Новые',
-        repeatLabel: 'Повтор',
-        repeatNone: 'Не повторять',
-        repeatYearly: 'Каждый год',
-        repeatMonthly: 'Каждый месяц',
-        addToCal: 'В календарь',
-        addedToast: 'Добавлено в календарь',
-        pinnedHero: 'Закреплено',
-        nextMilestone: 'Следующие 100 дн.',
-        originDate: 'Начало',
-      },
-      fa: {
-        editTitle: 'ویرایش روزشمار',
-        searchPlaceholder: 'جستجو در مناسبت‌ها و یادداشت‌ها',
-        sortSoonest: 'بر اساس تاریخ',
-        sortNewest: 'جدیدترین',
-        repeatLabel: 'تکرار',
-        repeatNone: 'بدون تکرار',
-        repeatYearly: 'سالانه',
-        repeatMonthly: 'ماهانه',
-        addToCal: 'افزودن به تقویم',
-        addedToast: 'به تقویم اضافه شد',
-        pinnedHero: 'پین‌شده',
-        nextMilestone: 'صدروز بعدی',
-        originDate: 'شروع',
-      },
-      mn: {
-        editTitle: 'Засах',
-        searchPlaceholder: 'Огноо, тэмдэглэл хайх',
-        sortSoonest: 'Огноогоор',
-        sortNewest: 'Шинэ нь эхэндээ',
-        repeatLabel: 'Давтамж',
-        repeatNone: 'Давтахгүй',
-        repeatYearly: 'Жил бүр',
-        repeatMonthly: 'Сар бүр',
-        addToCal: 'Хуанлид нэмэх',
-        addedToast: 'Хуанлид нэмэгдлээ',
-        pinnedHero: 'Онцолсон',
-        nextMilestone: 'Дараагийн 100 хоног',
-        originDate: 'Эхэлсэн',
-      },
-      ug: {
-        editTitle: 'ساناقنى تەھرىرلەش',
-        searchPlaceholder: 'خاتىرە كۈن ياكى ئىزاھات ئىزدەش',
-        sortSoonest: 'چېسلا تەرتىپى',
-        sortNewest: 'يېڭىلىق تەرتىپى',
-        repeatLabel: 'تەكرارلاش',
-        repeatNone: 'تەكرارلىماسلىق',
-        repeatYearly: 'ھەر يىلى',
-        repeatMonthly: 'ھەر ئايدا',
-        addToCal: 'كالېندارغا قوشۇش',
-        addedToast: 'كالېندارغا قوشۇلدى',
-        pinnedHero: 'مۇقىملانغان',
-        nextMilestone: 'كېيىنكى 100 كۈن',
-        originDate: 'باشلىنىش',
-      },
-      en: {
-        editTitle: 'Edit Countdown',
-        searchPlaceholder: 'Search countdowns or notes',
-        sortSoonest: 'By Date',
-        sortNewest: 'Newest',
-        repeatLabel: 'Repeat',
-        repeatNone: 'None',
-        repeatYearly: 'Yearly',
-        repeatMonthly: 'Monthly',
-        addToCal: 'Add Reminder',
-        addedToast: 'Added to Calendar',
-        pinnedHero: 'Pinned Spotlight',
-        nextMilestone: 'Next 100-day milestone',
-        originDate: 'Since',
-      },
-    };
-    return map[settings.language] || map.en;
-  }, [settings.language]);
+  const scrollContainerRef = useRef<HTMLDivElement | null>(null);
+  const [isHeaderCollapsed, setIsHeaderCollapsed] = useState(false);
 
-  const [activeCategory, setActiveCategory] = useState<string>('all');
+  const [filterCat, setFilterCat] = useState<CategoryFilter>('all');
+  const [sortMode, setSortMode] = useState<SortMode>('soonest');
   const [searchQuery, setSearchQuery] = useState('');
-  const countdownSearchHistory = useSearchHistory('countdown');
-  const commitCountdownSearch = (raw: string) => {
-    const clean = raw.trim();
-    if (clean.length >= 2) countdownSearchHistory.recordQuery(clean);
-  };
-  const [sortBy, setSortBy] = useState<'soonest' | 'newest'>('soonest');
-  const [isModalOpen, setIsModalOpen] = useState(false);
-  const [editingId, setEditingId] = useState<string | null>(null);
-  const [localNotice, setLocalNotice] = useState<string | null>(null);
+  const { history: countdownSearchHistory, recordQuery: addSearchHistory, removeQuery: removeSearchHistory, clearHistory: clearSearchHistory } =
+    useSearchHistory('countdown');
 
-  // Form fields
-  const [title, setTitle] = useState('');
-  const [targetDate, setTargetDate] = useState(todayStr);
-  const [category, setCategory] = useState<CountdownCategory>('anniversary');
-  const [repeatMode, setRepeatMode] = useState<CountdownItem['repeatMode']>('none');
-  const [isPinned, setIsPinned] = useState(false);
-  const [notes, setNotes] = useState('');
+  // Active Sheets
+  const [selectedDetailId, setSelectedDetailId] = useState<string | null>(null);
+  const [confirmDeleteId, setConfirmDeleteId] = useState<string | null>(null);
 
-  const showNotice = (msg: string) => {
-    setLocalNotice(msg);
-    window.setTimeout(() => setLocalNotice(null), 2600);
-  };
+  const [isFormOpen, setIsFormOpen] = useState(false);
+  const [editingItemId, setEditingItemId] = useState<string | null>(null);
 
-  const openCreateModal = () => {
-    setEditingId(null);
-    setTitle('');
-    setTargetDate(todayStr);
-    setCategory(activeCategory !== 'all' ? (activeCategory as CountdownCategory) : 'anniversary');
-    setRepeatMode('none');
-    setIsPinned(false);
-    setNotes('');
-    setIsModalOpen(true);
-  };
+  // Form States
+  const [formTitle, setFormTitle] = useState('');
+  const [formCalendarType, setFormCalendarType] = useState<CountdownCalendarType>('solar');
+  const [formSolarYmd, setFormSolarYmd] = useState<string>(todayYmd);
+  const [formLunarYear, setFormLunarYear] = useState<number>(() => getLunarCoordsFromSolarYmd(todayYmd).lunarYear);
+  const [formLunarMonth, setFormLunarMonth] = useState<number>(() => getLunarCoordsFromSolarYmd(todayYmd).lunarMonth);
+  const [formLunarDay, setFormLunarDay] = useState<number>(() => getLunarCoordsFromSolarYmd(todayYmd).lunarDay);
+  const [formLunarIsLeap, setFormLunarIsLeap] = useState<boolean>(false);
+  const [formCategory, setFormCategory] = useState<CountdownCategory>('anniversary');
+  const [formRepeatMode, setFormRepeatMode] = useState<CountdownRepeatMode>('yearly');
+  const [formThemeColor, setFormThemeColor] = useState<MorandiColorId>('terracotta');
+  const [formPinned, setFormPinned] = useState<boolean>(false);
+  const [formSyncToCalendar, setFormSyncToCalendar] = useState<boolean>(true);
+  const [formNotes, setFormNotes] = useState<string>('');
 
-  const openEditModal = (item: CountdownItem, e: React.MouseEvent) => {
-    e.stopPropagation();
-    setEditingId(item.id);
-    setTitle(item.title);
-    setTargetDate(item.targetDate);
-    setCategory(item.category);
-    setRepeatMode(item.repeatMode || 'none');
-    setIsPinned(item.isPinned);
-    setNotes(item.notes || '');
-    setIsModalOpen(true);
-  };
+  const [toastMsg, setToastMsg] = useState<string | null>(null);
+  const toastTimerRef = useRef<number | null>(null);
 
-  const handleSave = (e: React.FormEvent) => {
-    e.preventDefault();
-    if (!title.trim()) return;
+  const showToast = useCallback((msg: string) => {
+    setToastMsg(msg);
+    if (toastTimerRef.current) window.clearTimeout(toastTimerRef.current);
+    toastTimerRef.current = window.setTimeout(() => {
+      setToastMsg(null);
+      toastTimerRef.current = null;
+    }, 2200);
+  }, []);
 
-    if (editingId) {
-      onUpdateCountdowns(
-        countdowns.map((c) =>
-          c.id === editingId
-            ? {
-                ...c,
-                title: title.trim(),
-                targetDate,
-                category,
-                repeatMode,
-                isPinned,
-                notes: notes.trim() || undefined,
-              }
-            : c
-        )
-      );
-    } else {
-      const newItem: CountdownItem = {
-        id: 'cd-' + Date.now(),
-        title: title.trim(),
-        targetDate,
-        category,
-        isPinned,
-        notes: notes.trim() || undefined,
-        repeatMode,
-        createdAt: Date.now(),
-      };
-      onUpdateCountdowns([newItem, ...countdowns]);
-    }
+  useEffect(() => {
+    return () => {
+      if (toastTimerRef.current) window.clearTimeout(toastTimerRef.current);
+    };
+  }, []);
 
-    setIsModalOpen(false);
-    setEditingId(null);
-  };
+  const handleScroll = useCallback((e: React.UIEvent<HTMLDivElement>) => {
+    const top = e.currentTarget.scrollTop;
+    setIsHeaderCollapsed(top > 40);
+  }, []);
 
-  const handleDelete = (id: string, e: React.MouseEvent) => {
-    e.stopPropagation();
-    onUpdateCountdowns(countdowns.filter((c) => c.id !== id));
-  };
+  const closeDetailSheet = useCallback(() => {
+    blurActiveElement();
+    setConfirmDeleteId(null);
+    setSelectedDetailId(null);
+  }, []);
 
-  const handleTogglePin = (id: string, e: React.MouseEvent) => {
-    e.stopPropagation();
-    onUpdateCountdowns(
-      countdowns.map((c) => (c.id === id ? { ...c, isPinned: !c.isPinned } : c))
-    );
-  };
+  const closeFormSheet = useCallback(() => {
+    blurActiveElement();
+    setIsFormOpen(false);
+    setEditingItemId(null);
+  }, []);
 
-  const handleSyncToCalendar = (item: CountdownItem, effectiveDate: string, e: React.MouseEvent) => {
-    e.stopPropagation();
-    if (!onAddToCalendar) return;
-    const calRecurrence =
-      item.repeatMode === 'yearly'
-        ? 'yearly'
-        : item.repeatMode === 'monthly'
-        ? 'monthly'
-        : 'none';
-    onAddToCalendar({
-      id: `evt-cd-${Date.now()}`,
-      title: `⏳ ${item.title}`,
-      startDate: effectiveDate,
-      endDate: effectiveDate,
-      isAllDay: true,
-      categoryId: 'anniversary',
-      recurrence: calRecurrence,
-      reminder: '1d',
-      description: item.notes || item.targetDate,
-      createdAt: Date.now(),
-      updatedAt: Date.now(),
-    });
-    showNotice(labels.addedToast);
-  };
+  // Compute all countdown statuses with dual-calendar UTC engine
+  const computedAll = useMemo<CountdownComputation[]>(() => {
+    return countdowns.map((item) => computeCountdownStatus(item, todayYmd));
+  }, [countdowns, todayYmd]);
 
-  const enrichedItems = useMemo(() => {
-    return countdowns.map((item) => {
-      const effectiveDate = getEffectiveTargetDate(item.targetDate, item.repeatMode || 'none', todayStr);
-      const diff = diffDaysBetween(todayStr, effectiveDate);
-      const createdDateStr = toDateString(new Date(item.createdAt || Date.now()));
-      const totalSpan = Math.max(1, diffDaysBetween(createdDateStr, effectiveDate));
-      const elapsedSpan = Math.max(0, diffDaysBetween(createdDateStr, todayStr));
-      const progressPct = diff <= 0 ? 100 : Math.min(98, Math.max(4, Math.round((elapsedSpan / totalSpan) * 100)));
+  const computedMap = useMemo(() => {
+    const map = new Map<string, CountdownComputation>();
+    computedAll.forEach((c) => map.set(c.item.id, c));
+    return map;
+  }, [computedAll]);
 
-      // For past non-recurring memories, show next 100-day anniversary milestone
-      const rawOriginDiff = diffDaysBetween(item.targetDate, todayStr);
-      const nextHundredDays =
-        item.repeatMode === 'none' && diff < 0
-          ? Math.ceil((rawOriginDiff + 1) / 100) * 100 - rawOriginDiff
-          : null;
+  const detailComputed = selectedDetailId ? computedMap.get(selectedDetailId) || null : null;
+  const isDetailOpen = Boolean(detailComputed);
+  const hasAnySheetOpen = isDetailOpen || isFormOpen;
 
-      return {
-        item,
-        effectiveDate,
-        diff,
-        progressPct,
-        nextHundredDays,
-      };
-    });
-  }, [countdowns, todayStr]);
+  // Main page closes via parent ToolsView if no sheet is open
+  useSystemBackLayer(
+    Boolean(onClose) && !hasAnySheetOpen,
+    () => {
+      onClose?.();
+    },
+    BACK_PRIORITY.MODAL + 10
+  );
 
-  const filtered = useMemo(() => {
+  // Detail & Form Sheet Portal Infra
+  const detailTheme = usePortalThemeSync(isDetailOpen);
+  const formTheme = usePortalThemeSync(isFormOpen);
+  useBodyScrollLock(isDetailOpen || isFormOpen);
+
+  useSystemBackLayer(isDetailOpen && !isFormOpen, closeDetailSheet, BACK_PRIORITY.MODAL + 25);
+  useSystemBackLayer(isFormOpen, closeFormSheet, BACK_PRIORITY.MODAL + 35);
+
+  const detailSwipe = useSheetSwipeDownClose(isDetailOpen && !isFormOpen, closeDetailSheet);
+  const formSwipe = useSheetSwipeDownClose(isFormOpen, closeFormSheet);
+
+  // Filtered & sorted collections
+  const filteredList = useMemo(() => {
     const q = searchQuery.trim().toLowerCase();
-    return enrichedItems
-      .filter(({ item }) => activeCategory === 'all' || item.category === activeCategory)
-      .filter(({ item }) => {
-        if (!q) return true;
-        return (
-          item.title.toLowerCase().includes(q) ||
-          (item.notes || '').toLowerCase().includes(q) ||
-          item.targetDate.includes(q)
-        );
-      })
-      .sort((a, b) => {
-        if (a.item.isPinned && !b.item.isPinned) return -1;
-        if (!a.item.isPinned && b.item.isPinned) return 1;
-        if (sortBy === 'newest') {
-          return (b.item.createdAt || 0) - (a.item.createdAt || 0);
-        }
-        // Future events soonest first, then past events most recent
-        const aFuture = a.diff >= 0;
-        const bFuture = b.diff >= 0;
-        if (aFuture && !bFuture) return -1;
-        if (!aFuture && bFuture) return 1;
-        if (aFuture && bFuture) return a.diff - b.diff;
-        return b.diff - a.diff;
-      });
-  }, [enrichedItems, activeCategory, searchQuery, sortBy]);
+    return computedAll.filter((entry) => {
+      if (filterCat !== 'all' && entry.item.category !== filterCat) return false;
+      if (!q) return true;
+      return (
+        entry.item.title.toLowerCase().includes(q) ||
+        (entry.item.notes || '').toLowerCase().includes(q) ||
+        entry.effectiveSolarYmd.includes(q) ||
+        entry.effectiveLunarLabel.toLowerCase().includes(q)
+      );
+    });
+  }, [computedAll, filterCat, searchQuery]);
 
-  const spotlightPinned = useMemo(() => {
-    return filtered.find((entry) => entry.item.isPinned) || null;
-  }, [filtered]);
+  // Hero Spotlight: Pinned item first, else closest upcoming, else latest past
+  const heroItem = useMemo<CountdownComputation | null>(() => {
+    if (computedAll.length === 0) return null;
+    const pinned = computedAll.find((c) => c.item.isPinned);
+    if (pinned) return pinned;
+    const upcoming = computedAll
+      .filter((c) => c.diffDays >= 0)
+      .sort((a, b) => a.diffDays - b.diffDays);
+    if (upcoming.length > 0) return upcoming[0];
+    return [...computedAll].sort((a, b) => b.diffDays - a.diffDays)[0];
+  }, [computedAll]);
 
-  const gridEntries = useMemo(() => {
-    if (!spotlightPinned) return filtered;
-    return filtered.filter((entry) => entry.item.id !== spotlightPinned.item.id);
-  }, [filtered, spotlightPinned]);
+  const upcomingRows = useMemo(() => {
+    const rows = filteredList.filter((c) => c.diffDays >= 0);
+    return rows.sort((a, b) => {
+      if (sortMode === 'newest') return (b.item.createdAt || 0) - (a.item.createdAt || 0);
+      if (a.item.isPinned !== b.item.isPinned) return a.item.isPinned ? -1 : 1;
+      return a.diffDays - b.diffDays;
+    });
+  }, [filteredList, sortMode]);
 
-  const categoriesList: { id: string; label: string; icon: React.ComponentType<{ className?: string }> }[] = [
-    { id: 'all', label: t.countdownCategoryAll, icon: Clock },
-    { id: 'anniversary', label: t.countdownCategoryAnniversary, icon: Heart },
-    { id: 'exam', label: t.countdownCategoryExam, icon: GraduationCap },
-    { id: 'birthday', label: t.countdownCategoryBirthday, icon: Cake },
-    { id: 'holiday', label: t.countdownCategoryHoliday, icon: Plane },
-    { id: 'life', label: t.countdownCategoryLife, icon: Sparkles },
-  ];
+  const pastRows = useMemo(() => {
+    const rows = filteredList.filter((c) => c.diffDays < 0);
+    return rows.sort((a, b) => {
+      if (sortMode === 'newest') return (b.item.createdAt || 0) - (a.item.createdAt || 0);
+      return b.diffDays - a.diffDays; // most recent past first (-10 before -500)
+    });
+  }, [filteredList, sortMode]);
 
-  const getCategoryIcon = (cat: CountdownCategory) => {
-    switch (cat) {
-      case 'anniversary': return Heart;
-      case 'exam': return GraduationCap;
-      case 'birthday': return Cake;
-      case 'holiday': return Plane;
-      default: return Sparkles;
+  const coldStartTemplates = useMemo(() => buildColdStartTemplates(todayYmd), [todayYmd]);
+
+  const syncedCount = useMemo(
+    () => countdowns.filter((c) => c.syncToCalendar).length,
+    [countdowns]
+  );
+
+  // Open Create Form (optionally from cold-start template)
+  const openCreateForm = useCallback(
+    (tpl?: ColdStartTemplate) => {
+      blurActiveElement();
+      setEditingItemId(null);
+      if (tpl) {
+        setFormTitle(tpl.title);
+        setFormCalendarType(tpl.calendarType);
+        const solar =
+          tpl.calendarType === 'lunar' && tpl.lunarYear && tpl.lunarMonth && tpl.lunarDay
+            ? getSolarYmdFromLunar(tpl.lunarYear, tpl.lunarMonth, tpl.lunarDay, false)
+            : tpl.solarDate || todayYmd;
+        setFormSolarYmd(solar);
+        const lc = getLunarCoordsFromSolarYmd(solar);
+        setFormLunarYear(tpl.lunarYear || lc.lunarYear);
+        setFormLunarMonth(tpl.lunarMonth || lc.lunarMonth);
+        setFormLunarDay(tpl.lunarDay || lc.lunarDay);
+        setFormLunarIsLeap(false);
+        setFormCategory(tpl.category);
+        setFormRepeatMode(tpl.repeatMode);
+        setFormThemeColor(tpl.themeColor);
+        setFormPinned(countdowns.length === 0);
+        setFormSyncToCalendar(tpl.syncToCalendar);
+        setFormNotes('');
+      } else {
+        setFormTitle('');
+        setFormCalendarType('solar');
+        setFormSolarYmd(todayYmd);
+        const lc = getLunarCoordsFromSolarYmd(todayYmd);
+        setFormLunarYear(lc.lunarYear);
+        setFormLunarMonth(lc.lunarMonth);
+        setFormLunarDay(lc.lunarDay);
+        setFormLunarIsLeap(lc.lunarIsLeap);
+        setFormCategory('anniversary');
+        setFormRepeatMode('none');
+        setFormThemeColor(defaultMorandiForCategory('anniversary'));
+        setFormPinned(countdowns.length === 0);
+        setFormSyncToCalendar(true);
+        setFormNotes('');
+      }
+      setIsFormOpen(true);
+    },
+    [countdowns.length, todayYmd]
+  );
+
+  const openEditForm = useCallback((item: CountdownItem) => {
+    blurActiveElement();
+    setEditingItemId(item.id);
+    setFormTitle(item.title);
+    setFormCalendarType(item.calendarType);
+    setFormSolarYmd(item.targetDate);
+    if (item.lunarYear && item.lunarMonth && item.lunarDay) {
+      setFormLunarYear(item.lunarYear);
+      setFormLunarMonth(item.lunarMonth);
+      setFormLunarDay(item.lunarDay);
+      setFormLunarIsLeap(Boolean(item.lunarIsLeap));
+    } else {
+      const lc = getLunarCoordsFromSolarYmd(item.targetDate);
+      setFormLunarYear(lc.lunarYear);
+      setFormLunarMonth(lc.lunarMonth);
+      setFormLunarDay(lc.lunarDay);
+      setFormLunarIsLeap(lc.lunarIsLeap);
     }
+    setFormCategory(item.category);
+    setFormRepeatMode(item.repeatMode);
+    setFormThemeColor(item.themeColor || defaultMorandiForCategory(item.category));
+    setFormPinned(Boolean(item.isPinned));
+    setFormSyncToCalendar(Boolean(item.syncToCalendar));
+    setFormNotes(item.notes || '');
+    setIsFormOpen(true);
+  }, []);
+
+  // Dual Calendar Form Date Handlers
+  const handleSwitchFormCalendarType = useCallback(
+    (nextType: CountdownCalendarType) => {
+      if (nextType === formCalendarType) return;
+      if (nextType === 'lunar') {
+        const lc = getLunarCoordsFromSolarYmd(formSolarYmd);
+        setFormLunarYear(lc.lunarYear);
+        setFormLunarMonth(lc.lunarMonth);
+        setFormLunarDay(lc.lunarDay);
+        setFormLunarIsLeap(lc.lunarIsLeap);
+      } else {
+        const solar = getSolarYmdFromLunar(
+          formLunarYear,
+          formLunarMonth,
+          formLunarDay,
+          formLunarIsLeap
+        );
+        setFormSolarYmd(solar);
+      }
+      setFormCalendarType(nextType);
+    },
+    [formCalendarType, formSolarYmd, formLunarYear, formLunarMonth, formLunarDay, formLunarIsLeap]
+  );
+
+  const solarParts = useMemo(
+    () => parseYmdParts(formSolarYmd) || parseYmdParts(todayYmd) || { y: 2026, m: 1, d: 1 },
+    [formSolarYmd, todayYmd]
+  );
+
+  const updateSolarPart = useCallback(
+    (patch: Partial<{ y: number; m: number; d: number }>) => {
+      const nextY = Math.max(MIN_CALC_YEAR, Math.min(MAX_CALC_YEAR, patch.y ?? solarParts.y));
+      const nextM = Math.max(1, Math.min(12, patch.m ?? solarParts.m));
+      const maxD = daysInGregorianMonth(nextY, nextM);
+      const nextD = Math.max(1, Math.min(maxD, patch.d ?? solarParts.d));
+      setFormSolarYmd(formatYmdParts({ y: nextY, m: nextM, d: nextD }));
+    },
+    [solarParts]
+  );
+
+  const leapMonthForFormLunarYear = useMemo(
+    () => getLunarLeapMonth(formLunarYear),
+    [formLunarYear]
+  );
+
+  const lunarMonthSelectOptions = useMemo(() => {
+    const opts: Array<{ value: string; month: number; isLeap: boolean; label: string }> = [];
+    for (let m = 1; m <= 12; m += 1) {
+      opts.push({
+        value: `m-${m}-0`,
+        month: m,
+        isLeap: false,
+        label: LUNAR_MONTH_NAMES[m - 1],
+      });
+      if (leapMonthForFormLunarYear === m) {
+        opts.push({
+          value: `m-${m}-1`,
+          month: m,
+          isLeap: true,
+          label: `闰${LUNAR_MONTH_NAMES[m - 1]}`,
+        });
+      }
+    }
+    return opts;
+  }, [leapMonthForFormLunarYear]);
+
+  const maxLunarDayForForm = useMemo(() => {
+    const validLeap = Boolean(formLunarIsLeap && leapMonthForFormLunarYear === formLunarMonth);
+    return getLunarMonthLength(formLunarYear, formLunarMonth, validLeap) || 29;
+  }, [formLunarYear, formLunarMonth, formLunarIsLeap, leapMonthForFormLunarYear]);
+
+  const updateLunarCoords = useCallback(
+    (patch: Partial<{ y: number; m: number; d: number; isLeap: boolean }>) => {
+      const nextY = Math.max(MIN_CALC_YEAR, Math.min(MAX_CALC_YEAR, patch.y ?? formLunarYear));
+      const nextM = Math.max(1, Math.min(12, patch.m ?? formLunarMonth));
+      const nextLeapM = getLunarLeapMonth(nextY);
+      const nextIsLeap = Boolean((patch.isLeap ?? formLunarIsLeap) && nextLeapM === nextM);
+      const maxD = getLunarMonthLength(nextY, nextM, nextIsLeap) || 29;
+      const nextD = Math.max(1, Math.min(maxD, patch.d ?? formLunarDay));
+      setFormLunarYear(nextY);
+      setFormLunarMonth(nextM);
+      setFormLunarIsLeap(nextIsLeap);
+      setFormLunarDay(nextD);
+    },
+    [formLunarYear, formLunarMonth, formLunarIsLeap, formLunarDay]
+  );
+
+  const formLiveSolarPreview = useMemo(() => {
+    if (formCalendarType === 'solar') return formSolarYmd;
+    return getSolarYmdFromLunar(formLunarYear, formLunarMonth, formLunarDay, formLunarIsLeap);
+  }, [formCalendarType, formSolarYmd, formLunarYear, formLunarMonth, formLunarDay, formLunarIsLeap]);
+
+  const formLiveLunarPreview = useMemo(() => {
+    if (formCalendarType === 'lunar') {
+      return formatLunarDateText(
+        formLunarYear,
+        formLunarMonth,
+        formLunarDay,
+        formLunarIsLeap && leapMonthForFormLunarYear === formLunarMonth,
+        true
+      );
+    }
+    const lc = getLunarCoordsFromSolarYmd(formSolarYmd);
+    return `${lc.lunarYear}年${lc.lunarLabel}`;
+  }, [
+    formCalendarType,
+    formLunarYear,
+    formLunarMonth,
+    formLunarDay,
+    formLunarIsLeap,
+    leapMonthForFormLunarYear,
+    formSolarYmd,
+  ]);
+
+  // Save Form
+  const handleSaveForm = useCallback(
+    (e: React.FormEvent) => {
+      e.preventDefault();
+      const trimmedTitle = formTitle.trim();
+      if (!trimmedTitle) {
+        showToast('请输入纪念日标题');
+        return;
+      }
+
+      const nowTs = Date.now();
+      const finalTargetDate =
+        formCalendarType === 'lunar'
+          ? getSolarYmdFromLunar(formLunarYear, formLunarMonth, formLunarDay, formLunarIsLeap)
+          : formSolarYmd;
+
+      const existing = editingItemId
+        ? countdowns.find((c) => c.id === editingItemId)
+        : undefined;
+
+      const itemToSave: CountdownItem = {
+        id: existing ? existing.id : `cd-${nowTs}-${Math.random().toString(36).slice(2, 6)}`,
+        title: trimmedTitle,
+        targetDate: finalTargetDate,
+        calendarType: formCalendarType,
+        lunarYear: formCalendarType === 'lunar' ? formLunarYear : undefined,
+        lunarMonth: formCalendarType === 'lunar' ? formLunarMonth : undefined,
+        lunarDay: formCalendarType === 'lunar' ? formLunarDay : undefined,
+        lunarIsLeap:
+          formCalendarType === 'lunar'
+            ? Boolean(formLunarIsLeap && getLunarLeapMonth(formLunarYear) === formLunarMonth)
+            : undefined,
+        category: formCategory,
+        isPinned: formPinned,
+        themeColor: formThemeColor,
+        syncToCalendar: formSyncToCalendar,
+        notes: formNotes.trim() || undefined,
+        repeatMode: formRepeatMode,
+        createdAt: existing ? existing.createdAt : nowTs,
+        updatedAt: nowTs,
+      };
+
+      // Single hero spotlight pin invariant: pinning one unpins any others
+      let nextList: CountdownItem[];
+      if (existing) {
+        nextList = countdowns.map((c) => {
+          if (c.id === existing.id) return itemToSave;
+          if (formPinned && c.isPinned) return { ...c, isPinned: false, updatedAt: nowTs };
+          return c;
+        });
+      } else {
+        const cleaned = formPinned
+          ? countdowns.map((c) => (c.isPinned ? { ...c, isPinned: false, updatedAt: nowTs } : c))
+          : countdowns;
+        nextList = [itemToSave, ...cleaned];
+      }
+
+      onUpdateCountdowns(nextList);
+      closeFormSheet();
+      showToast(existing ? '已更新纪念日' : '已添加纪念日');
+    },
+    [
+      formTitle,
+      formCalendarType,
+      formLunarYear,
+      formLunarMonth,
+      formLunarDay,
+      formLunarIsLeap,
+      formSolarYmd,
+      editingItemId,
+      countdowns,
+      formCategory,
+      formPinned,
+      formThemeColor,
+      formSyncToCalendar,
+      formNotes,
+      formRepeatMode,
+      onUpdateCountdowns,
+      closeFormSheet,
+      showToast,
+    ]
+  );
+
+  // Actions inside Detail Sheet
+  const handleTogglePin = useCallback(
+    (id: string) => {
+      const nowTs = Date.now();
+      const target = countdowns.find((c) => c.id === id);
+      if (!target) return;
+      const nextPin = !target.isPinned;
+      const nextList = countdowns.map((c) => {
+        if (c.id === id) return { ...c, isPinned: nextPin, updatedAt: nowTs };
+        if (nextPin && c.isPinned) return { ...c, isPinned: false, updatedAt: nowTs };
+        return c;
+      });
+      onUpdateCountdowns(nextList);
+      showToast(nextPin ? '已设为首页置顶焦点' : '已取消置顶');
+    },
+    [countdowns, onUpdateCountdowns, showToast]
+  );
+
+  const handleToggleSyncToCalendar = useCallback(
+    (id: string) => {
+      const nowTs = Date.now();
+      const target = countdowns.find((c) => c.id === id);
+      if (!target) return;
+      const nextSync = !target.syncToCalendar;
+      const nextList = countdowns.map((c) =>
+        c.id === id ? { ...c, syncToCalendar: nextSync, updatedAt: nowTs } : c
+      );
+      onUpdateCountdowns(nextList);
+      showToast(nextSync ? '已开启主日历纪念日徽章同步' : '已关闭主日历同步');
+    },
+    [countdowns, onUpdateCountdowns, showToast]
+  );
+
+  const handleDelete = useCallback(
+    (id: string) => {
+      onUpdateCountdowns(countdowns.filter((c) => c.id !== id));
+      closeDetailSheet();
+      showToast('已删除，可在底部横幅撤销');
+    },
+    [countdowns, onUpdateCountdowns, closeDetailSheet, showToast]
+  );
+
+  const renderInsetGroup = (groupTitle: string, rows: CountdownComputation[], isPastGroup: boolean) => {
+    if (rows.length === 0) return null;
+    return (
+      <section className="space-y-1.5">
+        <div className="flex items-center justify-between px-4">
+          <h3 className="text-[13px] font-semibold text-neutral-500 dark:text-neutral-400 tracking-tight">
+            {groupTitle}
+          </h3>
+          <span className="text-[12px] font-medium tabular-nums text-neutral-400 dark:text-neutral-500">
+            {rows.length}
+          </span>
+        </div>
+
+        <div className="rounded-2xl bg-white dark:bg-[#1C1C1E] [.amoled-mode_&]:bg-[#0E0E10] border border-black/[0.04] dark:border-white/[0.08] shadow-[0_1px_3px_rgba(0,0,0,0.03)] overflow-hidden">
+          {rows.map((comp, idx) => {
+            const { item } = comp;
+            const theme = getMorandiTheme(item.themeColor);
+            const absDays = Math.abs(comp.diffDays);
+
+            return (
+              <div key={item.id}>
+                {idx > 0 && (
+                  <div className="ms-[62px] border-t border-black/[0.08] dark:border-white/[0.1]" />
+                )}
+                <button
+                  type="button"
+                  onClick={() => {
+                    setConfirmDeleteId(null);
+                    setSelectedDetailId(item.id);
+                  }}
+                  className="w-full flex items-center gap-3 px-4 py-3 text-start transition-colors hover:bg-black/[0.025] dark:hover:bg-white/[0.04] active:bg-black/[0.05] dark:active:bg-white/[0.08] cursor-pointer"
+                >
+                  <span
+                    className={`w-[38px] h-[38px] rounded-[11px] flex items-center justify-center shrink-0 ${theme.iconBgClass} ${theme.iconTextClass}`}
+                  >
+                    {getCategoryIcon(item.category, 'w-[18px] h-[18px]')}
+                  </span>
+
+                  <div className="flex-1 min-w-0">
+                    <div className="flex items-center gap-1.5 min-w-0">
+                      <span className="text-[15px] font-semibold text-neutral-950 dark:text-white truncate">
+                        {item.title}
+                      </span>
+                      {item.isPinned && (
+                        <Pin className={`w-3 h-3 shrink-0 ${theme.accentTextClass}`} />
+                      )}
+                      {item.syncToCalendar && (
+                        <CalendarCheck2 className="w-3 h-3 shrink-0 text-neutral-400 dark:text-neutral-500" />
+                      )}
+                    </div>
+
+                    <div className="text-[12px] text-neutral-500 dark:text-neutral-400 truncate mt-0.5 tabular-nums">
+                      <span>{comp.effectiveSolarYmd}</span>
+                      <span> · {item.calendarType === 'lunar' ? `农历${comp.effectiveLunarLabel}` : comp.effectiveLunarLabel}</span>
+                      {item.repeatMode !== 'none' && <span> · {getRepeatLabel(item.repeatMode)}</span>}
+                      {isPastGroup && comp.naturalSpanFromOrigin && (
+                        <span>
+                          {' '}
+                          · {comp.naturalSpanFromOrigin.years > 0 ? `${comp.naturalSpanFromOrigin.years}年 ` : ''}
+                          {comp.naturalSpanFromOrigin.months > 0 ? `${comp.naturalSpanFromOrigin.months}个月 ` : ''}
+                          {comp.naturalSpanFromOrigin.days}天
+                        </span>
+                      )}
+                    </div>
+                  </div>
+
+                  <div className="flex items-center gap-1.5 shrink-0">
+                    <div className="text-end tabular-nums">
+                      {comp.isToday ? (
+                        <span className={`text-[15px] font-bold ${theme.accentTextClass}`}>
+                          就在今天
+                        </span>
+                      ) : (
+                        <div className="flex items-baseline justify-end gap-1">
+                          <span className="text-[11px] font-medium text-neutral-400 dark:text-neutral-500">
+                            {comp.isFuture ? '还有' : '已过'}
+                          </span>
+                          <span
+                            className={`text-[18px] font-bold tracking-tight ${
+                              comp.isFuture ? theme.accentTextClass : 'text-neutral-700 dark:text-neutral-200'
+                            }`}
+                          >
+                            {absDays.toLocaleString()}
+                          </span>
+                          <span className="text-[11px] font-medium text-neutral-400 dark:text-neutral-500">
+                            天
+                          </span>
+                        </div>
+                      )}
+                    </div>
+                    <ChevronRight className="w-4 h-4 text-neutral-300 dark:text-neutral-600 shrink-0 rtl:rotate-180" />
+                  </div>
+                </button>
+              </div>
+            );
+          })}
+        </div>
+      </section>
+    );
   };
 
   return (
     <div
       dir={isRtl ? 'rtl' : 'ltr'}
-      className={`flex-1 w-full h-full overflow-y-auto max-w-5xl mx-auto select-none flex flex-col ${
-        onClose ? 'gap-2.5 px-0 py-0 pb-24' : 'gap-4 px-4 sm:px-6 py-5 pb-36'
-      }`}
+      className="relative flex-1 flex flex-col h-full min-h-0 bg-[#F2F2F7] dark:bg-black [.amoled-mode_&]:bg-black text-neutral-950 dark:text-white select-none overflow-hidden"
     >
-      {localNotice && (
-        <div className="px-3 py-1.5 rounded-xl bg-emerald-500/15 text-emerald-700 dark:text-emerald-300 text-xs font-bold text-center shrink-0">
-          {localNotice}
+      {/* Inline Toast Feedback */}
+      {toastMsg && (
+        <div className="fixed top-[max(1rem,var(--safe-top,env(safe-area-inset-top)))] left-1/2 -translate-x-1/2 z-[75] px-4 py-2 rounded-full bg-neutral-900/90 dark:bg-white/95 text-white dark:text-neutral-950 shadow-xl backdrop-blur-md text-xs font-semibold animate-fade-in pointer-events-none">
+          {toastMsg}
         </div>
       )}
 
-      {/* Top Header */}
-      {onClose ? (
-        <div className="flex items-center justify-between gap-2 border-b border-neutral-100 dark:border-neutral-800 pb-2.5 shrink-0">
-          <div className="flex items-center gap-2 min-w-0">
-            <div
-              className="w-7 h-7 rounded-xl flex items-center justify-center text-white shadow-xs shrink-0"
-              style={{ backgroundColor: settings.accentColor }}
-            >
-              <Clock className="w-3.5 h-3.5" />
-            </div>
-            <h2 className="text-base font-black text-neutral-900 dark:text-neutral-100 tracking-tight truncate">
-              {t.countdownsTitle}
-            </h2>
-          </div>
+      {/* iOS Collapsing Sticky Top Nav Bar */}
+      <header
+        className={`sticky top-0 z-20 shrink-0 transition-all duration-200 ${
+          isHeaderCollapsed
+            ? 'bg-[#F2F2F7]/85 dark:bg-black/80 [.amoled-mode_&]:bg-black/85 backdrop-blur-xl border-b border-black/[0.06] dark:border-white/[0.08]'
+            : 'bg-transparent border-b border-transparent'
+        }`}
+      >
+        <div className="max-w-5xl mx-auto px-4 sm:px-6 h-12 flex items-center justify-between gap-2 relative">
+          <div className="w-20 shrink-0" />
 
-          <div className="flex items-center gap-2 shrink-0">
+          {/* Collapsed Center Title */}
+          <span
+            className={`absolute left-1/2 -translate-x-1/2 text-[16px] font-semibold tracking-tight text-neutral-950 dark:text-white transition-all duration-200 pointer-events-none whitespace-nowrap ${
+              isHeaderCollapsed ? 'opacity-100 translate-y-0' : 'opacity-0 translate-y-1'
+            }`}
+          >
+            {ui.toolTabCountdown || '倒数纪念日'}
+          </span>
+
+          {/* Top-Right Frosted Circular + and X */}
+          <div className="flex items-center gap-2 shrink-0 z-10">
             <button
               type="button"
-              onClick={openCreateModal}
-              aria-label={t.addCountdown}
-              title={t.addCountdown}
-              className="w-8 h-8 rounded-xl bg-neutral-100/90 dark:bg-white/[0.08] hover:bg-neutral-200/80 dark:hover:bg-white/15 border border-neutral-200/70 dark:border-white/12 text-neutral-700 dark:text-neutral-200 flex items-center justify-center transition-all active:scale-95 cursor-pointer shrink-0"
+              onClick={() => openCreateForm()}
+              aria-label="新建倒数纪念日"
+              title="新建倒数纪念日"
+              className="w-9 h-9 rounded-full bg-white/85 dark:bg-white/[0.12] hover:bg-white dark:hover:bg-white/[0.2] border border-black/[0.06] dark:border-white/[0.12] text-neutral-900 dark:text-white flex items-center justify-center shadow-2xs backdrop-blur-md transition-all active:scale-95 cursor-pointer"
             >
-              <Plus className="w-4 h-4 stroke-[2.2]" />
+              <Plus className="w-[18px] h-[18px] stroke-[2.2]" />
             </button>
-            <button
-              type="button"
-              data-back="true"
-              onClick={onClose}
-              aria-label="关闭"
-              title="关闭"
-              className="w-8 h-8 rounded-xl bg-neutral-100/90 dark:bg-white/[0.08] hover:bg-neutral-200/80 dark:hover:bg-white/15 border border-neutral-200/70 dark:border-white/12 text-neutral-600 dark:text-neutral-300 hover:text-neutral-950 dark:hover:text-white flex items-center justify-center transition-all active:scale-95 cursor-pointer shrink-0"
-            >
-              <X className="w-4 h-4 stroke-[2.2]" />
-            </button>
-          </div>
-        </div>
-      ) : (
-        <div className="rounded-2xl sm:rounded-3xl p-4 sm:p-5 bg-white/80 dark:bg-neutral-900/80 backdrop-blur-2xl border border-neutral-200/80 dark:border-neutral-800 shadow-sm flex flex-col sm:flex-row sm:items-center justify-between gap-3 shrink-0">
-          <div className="space-y-1 min-w-0">
-            <div className="flex items-center gap-2">
-              <div
-                className="w-8 h-8 sm:w-9 sm:h-9 rounded-2xl flex items-center justify-center text-white shadow-md shrink-0"
-                style={{ backgroundColor: settings.accentColor }}
+            {onClose && (
+              <button
+                type="button"
+                data-back={hasAnySheetOpen ? undefined : 'true'}
+                onClick={onClose}
+                aria-label="关闭"
+                title="关闭"
+                className="w-9 h-9 rounded-full bg-white/85 dark:bg-white/[0.12] hover:bg-white dark:hover:bg-white/[0.2] border border-black/[0.06] dark:border-white/[0.12] text-neutral-700 dark:text-neutral-200 flex items-center justify-center shadow-2xs backdrop-blur-md transition-all active:scale-95 cursor-pointer"
               >
-                <Clock className="w-4 h-4 sm:w-5 sm:h-5" />
-              </div>
-              <h2 className="text-lg sm:text-xl font-extrabold text-neutral-900 dark:text-neutral-100 tracking-tight truncate">
-                {t.countdownsTitle}
-              </h2>
+                <X className="w-4 h-4 stroke-[2.2]" />
+              </button>
+            )}
+          </div>
+        </div>
+      </header>
+
+      {/* Main Scroll View */}
+      <div
+        ref={scrollContainerRef}
+        onScroll={handleScroll}
+        className="flex-1 min-h-0 overflow-y-auto overscroll-contain"
+      >
+        <div className="max-w-5xl mx-auto px-4 sm:px-6 pb-[max(6rem,calc(env(safe-area-inset-bottom)+5rem))] space-y-4">
+          {/* iOS Large Title + Summary */}
+          <div
+            className={`transition-all duration-200 origin-left ${
+              isHeaderCollapsed ? 'opacity-25 scale-[0.97]' : 'opacity-100 scale-100'
+            }`}
+          >
+            <div className="flex items-baseline justify-between gap-3">
+              <h1 className="text-[30px] sm:text-[34px] font-bold tracking-tight leading-tight text-neutral-950 dark:text-white">
+                {ui.toolTabCountdown || '倒数纪念日'}
+              </h1>
+              {countdowns.length > 0 && (
+                <span className="text-[12px] font-medium text-neutral-500 dark:text-neutral-400 tabular-nums shrink-0">
+                  共 {countdowns.length} 项 · 日历同步 {syncedCount} 项
+                </span>
+              )}
             </div>
-            <p className="text-xs text-neutral-500 dark:text-neutral-400">
-              {t.countdownsDesc}
-            </p>
           </div>
 
-          <button
-            type="button"
-            onClick={openCreateModal}
-            aria-label={t.addCountdown}
-            title={t.addCountdown}
-            className="w-9 h-9 rounded-xl bg-neutral-100/90 dark:bg-white/[0.08] hover:bg-neutral-200/80 dark:hover:bg-white/15 border border-neutral-200/70 dark:border-white/12 text-neutral-700 dark:text-neutral-200 flex items-center justify-center transition-all active:scale-95 cursor-pointer self-start sm:self-center shrink-0"
-          >
-            <Plus className="w-4 h-4 stroke-[2.2]" />
-          </button>
-        </div>
-      )}
+          {/* Search Capsule + History */}
+          {countdowns.length > 0 && (
+            <div className="space-y-2">
+              <div className="flex items-center gap-2">
+                <div className="relative flex-1 min-w-0">
+                  <Search className="w-4 h-4 text-neutral-400 absolute start-3.5 top-1/2 -translate-y-1/2 pointer-events-none" />
+                  <input
+                    type="text"
+                    value={searchQuery}
+                    onChange={(e) => setSearchQuery(e.target.value)}
+                    onBlur={() => {
+                      if (searchQuery.trim()) addSearchHistory(searchQuery.trim());
+                    }}
+                    onKeyDown={(e) => {
+                      if (e.key === 'Enter' && searchQuery.trim()) {
+                        addSearchHistory(searchQuery.trim());
+                      }
+                    }}
+                    placeholder="搜索纪念日、农历日期或备注"
+                    className="w-full ps-9 pe-8 py-2 rounded-2xl bg-black/[0.05] dark:bg-white/[0.1] border border-transparent focus:border-black/15 dark:focus:border-white/20 text-[14px] text-neutral-950 dark:text-white placeholder:text-neutral-400 outline-none transition-colors"
+                  />
+                  {searchQuery && (
+                    <button
+                      type="button"
+                      onClick={() => setSearchQuery('')}
+                      aria-label="清空搜索"
+                      className="absolute end-2.5 top-1/2 -translate-y-1/2 text-neutral-400 hover:text-neutral-700 dark:hover:text-neutral-200 cursor-pointer"
+                    >
+                      <X className="w-3.5 h-3.5" />
+                    </button>
+                  )}
+                </div>
 
-      {/* Search & Sort Strip */}
-      <div className="space-y-1.5 shrink-0">
-        <div className="flex items-center gap-2">
-          <form
-            onSubmit={(e) => {
-              e.preventDefault();
-              commitCountdownSearch(searchQuery);
-            }}
-            className="relative flex-1 min-w-0"
-          >
-            <Search className="w-3.5 h-3.5 text-neutral-400 absolute start-3 top-1/2 -translate-y-1/2 pointer-events-none" />
-            <input
-              type="text"
-              value={searchQuery}
-              onChange={(e) => setSearchQuery(e.target.value)}
-              onBlur={() => commitCountdownSearch(searchQuery)}
-              placeholder={labels.searchPlaceholder}
-              className="w-full ps-8 pe-3 py-1.5 rounded-full bg-neutral-100/95 dark:bg-white/[0.08] border border-neutral-200/75 dark:border-white/10 text-xs focus:outline-none focus:ring-2 focus:ring-blue-500/30"
-            />
-          </form>
-          <button
-            type="button"
-            onClick={() => setSortBy((s) => (s === 'soonest' ? 'newest' : 'soonest'))}
-            className="px-3 py-1.5 rounded-full bg-neutral-100/95 dark:bg-white/[0.08] border border-neutral-200/75 dark:border-white/10 text-xs font-bold text-neutral-700 dark:text-neutral-200 flex items-center gap-1.5 cursor-pointer shrink-0 hover:border-blue-400"
-          >
-            <ArrowUpDown className="w-3.5 h-3.5 text-blue-500" />
-            <span>{sortBy === 'soonest' ? labels.sortSoonest : labels.sortNewest}</span>
-          </button>
-        </div>
+                <button
+                  type="button"
+                  onClick={() => setSortMode((prev) => (prev === 'soonest' ? 'newest' : 'soonest'))}
+                  className="px-3 py-2 rounded-2xl bg-white dark:bg-[#1C1C1E] border border-black/[0.05] dark:border-white/[0.08] text-[12px] font-semibold text-neutral-700 dark:text-neutral-200 whitespace-nowrap shrink-0 cursor-pointer active:scale-95 transition-transform"
+                >
+                  {sortMode === 'soonest' ? '按近期' : '按创建'}
+                </button>
+              </div>
 
-        <SearchHistoryBar
-          history={countdownSearchHistory.history}
-          language={settings.language}
-          onSelectQuery={(q) => {
-            setSearchQuery(q);
-            countdownSearchHistory.recordQuery(q);
-          }}
-          onRemoveQuery={countdownSearchHistory.removeQuery}
-          onClearHistory={countdownSearchHistory.clearHistory}
-          compact
-        />
+              {countdownSearchHistory.length > 0 && (
+                <SearchHistoryBar
+                  history={countdownSearchHistory}
+                  language={settings.language}
+                  onSelectQuery={(q) => setSearchQuery(q)}
+                  onRemoveQuery={removeSearchHistory}
+                  onClearHistory={clearSearchHistory}
+                  compact
+                />
+              )}
+
+              {/* Single-Row Horizontally Scrollable Filter Strip with Right Fade */}
+              <div className="relative">
+                <div className="flex items-center gap-1.5 overflow-x-auto no-scrollbar pe-8 py-0.5">
+                  {(
+                    [
+                      { id: 'all', label: '全部' },
+                      { id: 'anniversary', label: '纪念日' },
+                      { id: 'birthday', label: '生日' },
+                      { id: 'exam', label: '考试' },
+                      { id: 'holiday', label: '节日' },
+                      { id: 'life', label: '生活' },
+                    ] as Array<{ id: CategoryFilter; label: string }>
+                  ).map((tab) => {
+                    const active = filterCat === tab.id;
+                    return (
+                      <button
+                        key={tab.id}
+                        type="button"
+                        onClick={() => setFilterCat(tab.id)}
+                        className={`px-3.5 py-1.5 rounded-full text-[13px] font-semibold whitespace-nowrap shrink-0 transition-all cursor-pointer ${
+                          active
+                            ? 'bg-neutral-950 text-white dark:bg-white dark:text-neutral-950 shadow-2xs'
+                            : 'bg-white/80 dark:bg-[#1C1C1E] text-neutral-600 dark:text-neutral-300 border border-black/[0.04] dark:border-white/[0.08]'
+                        }`}
+                      >
+                        {tab.label}
+                      </button>
+                    );
+                  })}
+                </div>
+                <div
+                  aria-hidden="true"
+                  className="pointer-events-none absolute inset-y-0 end-0 w-8 bg-gradient-to-l from-[#F2F2F7] dark:from-black [.amoled-mode_&]:from-black to-transparent"
+                />
+              </div>
+            </div>
+          )}
+
+          {/* Cold-Start Empty State */}
+          {countdowns.length === 0 ? (
+            <div className="pt-4 space-y-5">
+              <div className="rounded-[22px] bg-white dark:bg-[#1C1C1E] [.amoled-mode_&]:bg-[#0E0E10] border border-black/[0.04] dark:border-white/[0.08] p-6 sm:p-8 text-center space-y-4 shadow-[0_6px_24px_rgba(0,0,0,0.04)]">
+                <div className="w-14 h-14 mx-auto rounded-2xl bg-[#6B8CAE]/15 dark:bg-[#6B8CAE]/25 text-[#4B6B8D] dark:text-[#9BB8D6] flex items-center justify-center">
+                  <Clock className="w-7 h-7" />
+                </div>
+                <div className="space-y-1.5">
+                  <h2 className="text-lg font-bold text-neutral-950 dark:text-white">
+                    记录值得期盼与回味的日子
+                  </h2>
+                  <p className="text-[13px] text-neutral-500 dark:text-neutral-400 max-w-md mx-auto leading-relaxed">
+                    支持公历与农历双历法、闰月与闰日自动顺延、自然年月日拆解，并可同步至主日历视图。
+                  </p>
+                </div>
+
+                <div className="pt-1">
+                  <button
+                    type="button"
+                    onClick={() => openCreateForm()}
+                    className="inline-flex items-center gap-1.5 px-5 py-2.5 rounded-full bg-neutral-950 dark:bg-white text-white dark:text-neutral-950 text-[14px] font-semibold shadow-sm active:scale-95 transition-transform cursor-pointer"
+                  >
+                    <Plus className="w-4 h-4" />
+                    <span>新建倒数纪念日</span>
+                  </button>
+                </div>
+              </div>
+
+              <div className="space-y-2">
+                <div className="text-[13px] font-semibold text-neutral-500 dark:text-neutral-400 px-2">
+                  一键从常用模板创建
+                </div>
+                <div className="flex flex-wrap gap-2">
+                  {coldStartTemplates.map((tpl) => {
+                    const theme = getMorandiTheme(tpl.themeColor);
+                    return (
+                      <button
+                        key={tpl.key}
+                        type="button"
+                        onClick={() => openCreateForm(tpl)}
+                        className="inline-flex items-center gap-2 px-3.5 py-2 rounded-2xl bg-white dark:bg-[#1C1C1E] border border-black/[0.05] dark:border-white/[0.08] text-[13px] font-semibold text-neutral-800 dark:text-neutral-100 hover:border-black/15 dark:hover:border-white/20 active:scale-95 transition-all cursor-pointer shadow-2xs"
+                      >
+                        <span
+                          className={`w-6 h-6 rounded-lg flex items-center justify-center ${theme.iconBgClass} ${theme.iconTextClass}`}
+                        >
+                          {getCategoryIcon(tpl.category, 'w-3.5 h-3.5')}
+                        </span>
+                        <span>{tpl.label}</span>
+                      </button>
+                    );
+                  })}
+                </div>
+              </div>
+            </div>
+          ) : (
+            /* Responsive iPadOS & Landscape Split Layout */
+            <div className="grid grid-cols-1 md:grid-cols-12 [@media(orientation:landscape)_and_(min-width:560px)]:grid-cols-12 gap-5 items-start">
+              {/* LEFT COLUMN: 22px Hero Lock-Screen Spotlight Widget + Overview */}
+              <div className="md:col-span-5 [@media(orientation:landscape)_and_(min-width:560px)]:col-span-5 md:sticky md:top-14 space-y-4">
+                {heroItem && (() => {
+                  const theme = getMorandiTheme(heroItem.item.themeColor);
+                  const absDays = Math.abs(heroItem.diffDays);
+                  return (
+                    <button
+                      type="button"
+                      onClick={() => {
+                        setConfirmDeleteId(null);
+                        setSelectedDetailId(heroItem.item.id);
+                      }}
+                      className={`w-full text-start rounded-[22px] relative overflow-hidden p-5 border border-white/80 dark:border-white/12 shadow-[0_12px_32px_rgba(0,0,0,0.06)] dark:shadow-[0_14px_36px_rgba(0,0,0,0.45)] bg-gradient-to-br ${theme.heroGradientClass} backdrop-blur-2xl transition-transform active:scale-[0.985] cursor-pointer`}
+                    >
+                      {/* Top Optical Highlight Border */}
+                      <span
+                        aria-hidden="true"
+                        className="pointer-events-none absolute inset-x-0 top-0 h-px bg-gradient-to-r from-transparent via-white/95 dark:via-white/30 to-transparent"
+                      />
+
+                      <div className="space-y-4">
+                        <div className="flex items-center justify-between gap-2">
+                          <div className="flex items-center gap-2 min-w-0">
+                            <span
+                              className={`w-7 h-7 rounded-xl flex items-center justify-center shrink-0 ${theme.iconBgClass} ${theme.iconTextClass}`}
+                            >
+                              {getCategoryIcon(heroItem.item.category, 'w-4 h-4')}
+                            </span>
+                            <span className="text-[12px] font-semibold text-neutral-600 dark:text-neutral-300 truncate">
+                              {heroItem.item.isPinned ? '焦点置顶' : '最近焦点'} · {getCategoryLabel(heroItem.item.category)}
+                              {heroItem.item.repeatMode !== 'none'
+                                ? ` · ${getRepeatLabel(heroItem.item.repeatMode)}`
+                                : ''}
+                            </span>
+                          </div>
+                          {heroItem.item.calendarType === 'lunar' && (
+                            <span className="text-[11px] font-semibold text-neutral-500 dark:text-neutral-400 shrink-0">
+                              农历历法
+                            </span>
+                          )}
+                        </div>
+
+                        <div className="space-y-1">
+                          <h2 className="text-[20px] sm:text-[22px] font-bold tracking-tight text-neutral-950 dark:text-white leading-snug truncate">
+                            {heroItem.item.title}
+                          </h2>
+                          <p className="text-[12.5px] font-medium text-neutral-600 dark:text-neutral-300 tabular-nums">
+                            {heroItem.effectiveSolarYmd} · 农历{heroItem.effectiveLunarLabel}
+                          </p>
+                        </div>
+
+                        <div className="pt-1 flex items-baseline justify-between gap-2">
+                          {heroItem.isToday ? (
+                            <div className={`text-4xl font-black tracking-tight ${theme.accentTextClass}`}>
+                              就在今天
+                            </div>
+                          ) : (
+                            <div className="flex items-baseline gap-1.5 tabular-nums">
+                              <span className="text-[13px] font-semibold text-neutral-500 dark:text-neutral-400">
+                                {heroItem.isFuture ? '还有' : '已经'}
+                              </span>
+                              <span className="text-[46px] leading-none font-black tracking-tight text-neutral-950 dark:text-white">
+                                {absDays.toLocaleString()}
+                              </span>
+                              <span className="text-[14px] font-semibold text-neutral-600 dark:text-neutral-300">
+                                天
+                              </span>
+                            </div>
+                          )}
+
+                          {heroItem.isPast && heroItem.naturalSpanFromOrigin && (
+                            <span className="text-[12px] font-semibold text-neutral-500 dark:text-neutral-400 tabular-nums text-end">
+                              {heroItem.naturalSpanFromOrigin.years > 0
+                                ? `${heroItem.naturalSpanFromOrigin.years}年`
+                                : ''}
+                              {heroItem.naturalSpanFromOrigin.months > 0
+                                ? `${heroItem.naturalSpanFromOrigin.months}个月`
+                                : ''}
+                              {heroItem.naturalSpanFromOrigin.days}天
+                            </span>
+                          )}
+                        </div>
+
+                        {/* Progress Track */}
+                        <div className="space-y-1.5 pt-1">
+                          <div className="h-1.5 w-full rounded-full bg-black/[0.08] dark:bg-white/[0.12] overflow-hidden">
+                            <div
+                              className={`h-full rounded-full transition-all duration-500 ${theme.progressBarClass}`}
+                              style={{ width: `${heroItem.progressPct}%` }}
+                            />
+                          </div>
+                          <div className="flex items-center justify-between text-[11px] font-medium text-neutral-500 dark:text-neutral-400 tabular-nums">
+                            <span>
+                              {heroItem.isPast && heroItem.nextHundredMilestone
+                                ? `距离第 ${heroItem.nextHundredMilestone.targetDay} 天还有 ${heroItem.nextHundredMilestone.daysRemaining} 天`
+                                : heroItem.isToday
+                                ? '里程碑达成时刻'
+                                : '周期进度'}
+                            </span>
+                            <span>{heroItem.progressPct}%</span>
+                          </div>
+                        </div>
+                      </div>
+                    </button>
+                  );
+                })()}
+
+                {/* Tablet / Landscape Quick Overview Card */}
+                <div className="hidden md:block [@media(orientation:landscape)_and_(min-width:560px)]:block rounded-2xl bg-white dark:bg-[#1C1C1E] [.amoled-mode_&]:bg-[#0E0E10] border border-black/[0.04] dark:border-white/[0.08] p-4 space-y-3">
+                  <div className="flex items-center justify-between text-[13px] font-semibold text-neutral-700 dark:text-neutral-200">
+                    <span>日程概览</span>
+                    <button
+                      type="button"
+                      onClick={() => openCreateForm()}
+                      className="text-[12px] font-semibold text-[#4E6F91] dark:text-[#8FB0D2] hover:underline cursor-pointer"
+                    >
+                      + 新建一项
+                    </button>
+                  </div>
+                  <div className="grid grid-cols-3 gap-2 text-center tabular-nums">
+                    <div className="py-2 rounded-xl bg-black/[0.03] dark:bg-white/[0.05]">
+                      <div className="text-[18px] font-bold text-neutral-950 dark:text-white">
+                        {upcomingRows.length}
+                      </div>
+                      <div className="text-[11px] text-neutral-500 dark:text-neutral-400">即将到来</div>
+                    </div>
+                    <div className="py-2 rounded-xl bg-black/[0.03] dark:bg-white/[0.05]">
+                      <div className="text-[18px] font-bold text-neutral-950 dark:text-white">
+                        {pastRows.length}
+                      </div>
+                      <div className="text-[11px] text-neutral-500 dark:text-neutral-400">时光累计</div>
+                    </div>
+                    <div className="py-2 rounded-xl bg-black/[0.03] dark:bg-white/[0.05]">
+                      <div className="text-[18px] font-bold text-neutral-950 dark:text-white">
+                        {syncedCount}
+                      </div>
+                      <div className="text-[11px] text-neutral-500 dark:text-neutral-400">日历同步</div>
+                    </div>
+                  </div>
+                </div>
+              </div>
+
+              {/* RIGHT COLUMN: Inset Grouped Lists */}
+              <div className="md:col-span-7 [@media(orientation:landscape)_and_(min-width:560px)]:col-span-7 space-y-5">
+                {upcomingRows.length === 0 && pastRows.length === 0 ? (
+                  <div className="rounded-2xl bg-white dark:bg-[#1C1C1E] border border-black/[0.04] dark:border-white/[0.08] p-8 text-center space-y-2">
+                    <p className="text-[14px] font-semibold text-neutral-700 dark:text-neutral-200">
+                      未找到匹配的纪念日
+                    </p>
+                    <p className="text-[12px] text-neutral-400 dark:text-neutral-500">
+                      试试更换筛选条件或清除搜索关键词
+                    </p>
+                  </div>
+                ) : (
+                  <>
+                    {renderInsetGroup('即将到来（倒数）', upcomingRows, false)}
+                    {renderInsetGroup('时光累计（正数）', pastRows, true)}
+                  </>
+                )}
+              </div>
+            </div>
+          )}
+        </div>
       </div>
 
-      {/* Category Tabs - Balanced 6-category grid */}
-      <div className="grid grid-cols-3 sm:grid-cols-6 gap-1 p-1 rounded-2xl sm:rounded-full bg-neutral-100/95 dark:bg-white/[0.08] border border-neutral-200/75 dark:border-white/10 w-full shrink-0">
-        {categoriesList.map((cat) => {
-          const Icon = cat.icon;
-          const isActive = activeCategory === cat.id;
+      {/* ================= PORTAL BOTTOM SHEET 1: DETAIL SHEET ================= */}
+      {typeof document !== 'undefined' &&
+        isDetailOpen &&
+        detailComputed &&
+        createPortal(
+          <div
+            dir={isRtl ? 'rtl' : 'ltr'}
+            className={`${detailTheme.isDark ? 'dark' : ''} ${
+              detailTheme.isAmoled ? 'amoled-mode' : ''
+            } fixed inset-0 z-[60] flex items-end sm:items-center justify-center`}
+          >
+            {/* Backdrop */}
+            <div
+              onClick={closeDetailSheet}
+              className={`absolute inset-0 bg-black/45 backdrop-blur-sm transition-opacity duration-200 ${
+                detailSwipe.isClosing ? 'opacity-0' : 'opacity-100'
+              }`}
+            />
 
-          return (
-            <button
-              key={cat.id}
-              type="button"
-              onClick={() => setActiveCategory(cat.id)}
-              className={`flex items-center justify-center gap-1 px-2 py-1.5 rounded-xl sm:rounded-full text-xs font-semibold transition-all cursor-pointer min-w-0 ${
-                isActive
-                  ? 'bg-white dark:bg-neutral-800 text-neutral-950 dark:text-white font-bold shadow-sm'
-                  : 'text-neutral-600 dark:text-neutral-400 hover:text-neutral-900 dark:hover:text-white'
+            {/* Sheet Container */}
+            <div
+              role="dialog"
+              aria-modal="true"
+              aria-label={detailComputed.item.title}
+              style={detailSwipe.panelStyle}
+              className={`relative w-full sm:max-w-lg max-h-[90dvh] flex flex-col rounded-t-[26px] sm:rounded-[26px] bg-[#F2F2F7] dark:bg-[#1C1C1E] [.amoled-mode_&]:bg-[#0D0D0F] text-neutral-950 dark:text-white shadow-2xl border border-black/[0.06] dark:border-white/[0.12] overflow-hidden will-change-transform ${
+                detailSwipe.isClosing ? 'opacity-0 transition-opacity duration-200' : 'animate-modal-sheet'
               }`}
             >
-              <Icon className="w-3.5 h-3.5 shrink-0" />
-              <span className="truncate">{cat.label}</span>
-            </button>
-          );
-        })}
-      </div>
-
-      {/* Pinned Spotlight Card */}
-      {spotlightPinned && (
-        <div
-          onClick={(e) => openEditModal(spotlightPinned.item, e)}
-          className="rounded-3xl p-4 sm:p-5 bg-gradient-to-br from-blue-600/[0.09] via-indigo-500/[0.06] to-amber-500/[0.09] dark:from-blue-600/20 dark:via-indigo-500/15 dark:to-amber-500/15 border border-blue-500/25 dark:border-blue-400/25 shadow-sm cursor-pointer transition-all hover:shadow-md shrink-0 space-y-2.5"
-        >
-          <div className="flex items-start justify-between gap-2">
-            <div className="min-w-0 space-y-1">
-              <div className="flex items-center gap-1.5 text-[11px] font-bold text-amber-600 dark:text-amber-400">
-                <Pin className="w-3.5 h-3.5 fill-current shrink-0" />
-                <span>{labels.pinnedHero}</span>
-                {spotlightPinned.item.repeatMode !== 'none' && (
-                  <span className="inline-flex items-center gap-1 px-1.5 py-0.5 rounded-full bg-blue-500/10 text-blue-600 dark:text-blue-300 text-[10px]">
-                    <Repeat className="w-2.5 h-2.5" />
-                    {spotlightPinned.item.repeatMode === 'yearly' ? labels.repeatYearly : labels.repeatMonthly}
+              {/* Grab Handle + Swipeable Header */}
+              <div
+                {...detailSwipe.handleTouchHandlers}
+                className="shrink-0 pt-2.5 pb-2 px-5 flex flex-col items-center border-b border-black/[0.06] dark:border-white/[0.08] touch-none select-none"
+              >
+                <div className="w-9 h-1 rounded-full bg-black/20 dark:bg-white/25 mb-2.5" />
+                <div className="w-full flex items-center justify-between gap-2">
+                  <span className="text-[13px] font-semibold text-neutral-500 dark:text-neutral-400">
+                    纪念日详情
                   </span>
-                )}
+                  <button
+                    type="button"
+                    data-back={isDetailOpen && !isFormOpen ? 'true' : undefined}
+                    onClick={closeDetailSheet}
+                    aria-label="关闭详情"
+                    className="w-8 h-8 rounded-full bg-black/[0.06] dark:bg-white/[0.1] hover:bg-black/[0.1] dark:hover:bg-white/[0.18] text-neutral-600 dark:text-neutral-300 flex items-center justify-center transition-colors cursor-pointer"
+                  >
+                    <X className="w-4 h-4 stroke-[2.2]" />
+                  </button>
+                </div>
               </div>
-              <h3 className="text-base sm:text-lg font-black text-neutral-950 dark:text-white truncate">
-                {spotlightPinned.item.title}
-              </h3>
-              <div className="text-xs font-mono text-neutral-500 dark:text-neutral-400">
-                {spotlightPinned.effectiveDate}
-                {spotlightPinned.effectiveDate !== spotlightPinned.item.targetDate && (
-                  <span className="ms-2 opacity-75">({labels.originDate}: {spotlightPinned.item.targetDate})</span>
-                )}
-              </div>
-              {spotlightPinned.item.notes && (
-                <p className="text-xs text-neutral-600 dark:text-neutral-300 line-clamp-1">
-                  {spotlightPinned.item.notes}
-                </p>
-              )}
-            </div>
 
-            <div className="text-end shrink-0">
-              <div className="flex items-baseline justify-end gap-1 font-mono tabular-nums">
-                <span className="text-3xl sm:text-4xl font-black text-blue-600 dark:text-blue-400">
-                  {Math.abs(spotlightPinned.diff)}
-                </span>
-                <span className="text-xs font-bold text-neutral-500">{ui.countdownDaysUnit}</span>
-              </div>
-              <div className="text-[11px] font-bold text-neutral-500 dark:text-neutral-400">
-                {spotlightPinned.diff === 0
-                  ? ui.countdownToday
-                  : spotlightPinned.diff < 0
-                  ? ui.countdownPast
-                  : ui.countdownLeft}
-              </div>
-            </div>
-          </div>
+              {/* Scrollable Sheet Body */}
+              <div className="flex-1 min-h-0 overflow-y-auto overscroll-contain p-4 sm:p-5 space-y-4">
+                {(() => {
+                  const { item } = detailComputed;
+                  const theme = getMorandiTheme(item.themeColor);
+                  const absDays = Math.abs(detailComputed.diffDays);
 
-          <div className="flex items-center justify-between gap-3 pt-1">
-            <div className="flex-1 h-1.5 rounded-full bg-neutral-200/80 dark:bg-white/10 overflow-hidden">
-              <div
-                className="h-full rounded-full bg-blue-600 dark:bg-blue-400 transition-all"
-                style={{ width: `${spotlightPinned.progressPct}%` }}
-              />
-            </div>
-            <div className="flex items-center gap-1 shrink-0">
-              {onAddToCalendar && (
-                <button
-                  type="button"
-                  onClick={(e) => handleSyncToCalendar(spotlightPinned.item, spotlightPinned.effectiveDate, e)}
-                  title={labels.addToCal}
-                  className="w-8 h-8 rounded-xl flex items-center justify-center text-neutral-500 hover:text-blue-600 hover:bg-blue-500/10 cursor-pointer"
-                >
-                  <CalendarPlus className="w-4 h-4" />
-                </button>
-              )}
-              <button
-                type="button"
-                onClick={(e) => openEditModal(spotlightPinned.item, e)}
-                title={labels.editTitle}
-                className="w-8 h-8 rounded-xl flex items-center justify-center text-neutral-500 hover:text-indigo-600 hover:bg-indigo-500/10 cursor-pointer"
-              >
-                <Pencil className="w-4 h-4" />
-              </button>
-              <button
-                type="button"
-                onClick={(e) => handleTogglePin(spotlightPinned.item.id, e)}
-                title={t.countdownPinned}
-                className="w-8 h-8 rounded-xl flex items-center justify-center text-amber-500 bg-amber-500/10 cursor-pointer"
-              >
-                <Pin className="w-4 h-4 fill-current" />
-              </button>
-              <button
-                type="button"
-                onClick={(e) => handleDelete(spotlightPinned.item.id, e)}
-                title={t.deleteEvent}
-                className="w-8 h-8 rounded-xl flex items-center justify-center text-neutral-400 hover:text-rose-500 hover:bg-rose-500/10 cursor-pointer"
-              >
-                <Trash2 className="w-4 h-4" />
-              </button>
-            </div>
-          </div>
-        </div>
-      )}
+                  return (
+                    <>
+                      {/* Hero Summary Banner */}
+                      <div
+                        className={`rounded-[20px] p-5 bg-gradient-to-br ${theme.heroGradientClass} border border-white/80 dark:border-white/10 space-y-3`}
+                      >
+                        <div className="flex items-center justify-between gap-2">
+                          <div className="flex items-center gap-2">
+                            <span
+                              className={`w-8 h-8 rounded-xl flex items-center justify-center ${theme.iconBgClass} ${theme.iconTextClass}`}
+                            >
+                              {getCategoryIcon(item.category, 'w-4 h-4')}
+                            </span>
+                            <span className="text-[12.5px] font-semibold text-neutral-600 dark:text-neutral-300">
+                              {getCategoryLabel(item.category)} ·{' '}
+                              {item.calendarType === 'lunar' ? '农历' : '公历'} ·{' '}
+                              {getRepeatLabel(item.repeatMode)}
+                            </span>
+                          </div>
+                        </div>
 
-      {/* Cards Grid */}
-      {filtered.length === 0 ? (
-        <div className="p-10 text-center rounded-3xl bg-white/60 dark:bg-neutral-900/60 backdrop-blur-xl border border-neutral-200/60 dark:border-neutral-800 space-y-2">
-          <Clock className="w-10 h-10 mx-auto text-neutral-300 dark:text-neutral-700" />
-          <h4 className="font-bold text-sm text-neutral-700 dark:text-neutral-300">
-            {t.emptyCountdownsTitle}
-          </h4>
-          <p className="text-xs text-neutral-400 max-w-sm mx-auto">
-            {t.emptyCountdownsDesc}
-          </p>
-        </div>
-      ) : (
-        <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 gap-3">
-          {gridEntries.map(({ item, effectiveDate, diff, progressPct, nextHundredDays }) => {
-            const isPast = diff < 0;
-            const isToday = diff === 0;
-            const CatIcon = getCategoryIcon(item.category);
+                        <h2 className="text-[22px] font-bold tracking-tight text-neutral-950 dark:text-white leading-snug">
+                          {item.title}
+                        </h2>
 
-            return (
-              <div
-                key={item.id}
-                onClick={(e) => openEditModal(item, e)}
-                className="group relative p-4 rounded-3xl bg-white/85 dark:bg-neutral-900/80 backdrop-blur-2xl border border-neutral-200/80 dark:border-neutral-800 shadow-xs hover:shadow-md hover:border-blue-400/50 transition-all flex flex-col justify-between min-h-[152px] cursor-pointer"
-              >
-                <div>
-                  <div className="flex items-start justify-between gap-2">
-                    <div className="flex items-center gap-1.5 min-w-0 pt-1">
-                      <CatIcon className="w-3.5 h-3.5 text-blue-500 shrink-0" />
-                      <span className="font-bold text-sm text-neutral-900 dark:text-neutral-100 truncate">
-                        {item.title}
-                      </span>
-                    </div>
-                    <div className="flex items-center gap-0.5 shrink-0">
-                      {onAddToCalendar && (
+                        <div className="flex items-baseline gap-2 tabular-nums pt-1">
+                          {detailComputed.isToday ? (
+                            <span className={`text-4xl font-black ${theme.accentTextClass}`}>
+                              就在今天
+                            </span>
+                          ) : (
+                            <>
+                              <span className="text-[13px] font-semibold text-neutral-500 dark:text-neutral-400">
+                                {detailComputed.isFuture ? '距离目标还有' : '起始日至今已过'}
+                              </span>
+                              <span className="text-4xl font-black tracking-tight text-neutral-950 dark:text-white">
+                                {absDays.toLocaleString()}
+                              </span>
+                              <span className="text-[14px] font-semibold text-neutral-600 dark:text-neutral-300">
+                                天
+                              </span>
+                            </>
+                          )}
+                        </div>
+
+                        <div className="text-[12.5px] text-neutral-600 dark:text-neutral-300 space-y-0.5 tabular-nums">
+                          <div>
+                            目标日期：{detailComputed.effectiveSolarYmd} · 农历
+                            {detailComputed.effectiveLunarLabel}
+                          </div>
+                          {item.repeatMode !== 'none' && (
+                            <div className="text-neutral-500 dark:text-neutral-400">
+                              起始记录：{detailComputed.originSolarYmd} · 农历
+                              {detailComputed.originLunarLabel}
+                            </div>
+                          )}
+                        </div>
+
+                        {(detailComputed.usedFeb28Fallback ||
+                          detailComputed.usedLunarDay29Fallback ||
+                          detailComputed.usedLunarLeapFallback) && (
+                          <div className="text-[11.5px] font-medium text-neutral-600 dark:text-neutral-300 pt-1 border-t border-black/[0.06] dark:border-white/[0.1]">
+                            {detailComputed.usedFeb28Fallback &&
+                              '今年非闰年，已按 2 月 28 日计算纪念日'}
+                            {detailComputed.usedLunarDay29Fallback &&
+                              ' 目标农历月为小月（29天），已按廿九顺延计算'}
+                            {detailComputed.usedLunarLeapFallback &&
+                              ' 目标农历年份不含该闰月，已自动按对应平月计算'}
+                          </div>
+                        )}
+                      </div>
+
+                      {/* Natural Calendar Span + Milestones */}
+                      {(detailComputed.naturalSpanFromOrigin ||
+                        detailComputed.nextHundredMilestone ||
+                        detailComputed.nextThousandMilestone) && (
+                        <div className="rounded-2xl bg-white dark:bg-white/[0.06] border border-black/[0.04] dark:border-white/[0.08] overflow-hidden">
+                          {detailComputed.naturalSpanFromOrigin && (
+                            <div className="px-4 py-3 flex items-center justify-between gap-3">
+                              <span className="text-[13px] text-neutral-500 dark:text-neutral-400">
+                                自然年月拆解
+                              </span>
+                              <span className="text-[14px] font-bold text-neutral-950 dark:text-white tabular-nums">
+                                {detailComputed.naturalSpanFromOrigin.years}年{' '}
+                                {detailComputed.naturalSpanFromOrigin.months}个月{' '}
+                                {detailComputed.naturalSpanFromOrigin.days}天
+                              </span>
+                            </div>
+                          )}
+
+                          {detailComputed.nextHundredMilestone && (
+                            <>
+                              {detailComputed.naturalSpanFromOrigin && (
+                                <div className="ms-4 border-t border-black/[0.06] dark:border-white/[0.08]" />
+                              )}
+                              <div className="px-4 py-3 flex items-center justify-between gap-3">
+                                <span className="text-[13px] text-neutral-500 dark:text-neutral-400">
+                                  下一个整百日（第 {detailComputed.nextHundredMilestone.targetDay} 天）
+                                </span>
+                                <span className="text-[14px] font-semibold text-neutral-800 dark:text-neutral-100 tabular-nums">
+                                  还有 {detailComputed.nextHundredMilestone.daysRemaining} 天
+                                </span>
+                              </div>
+                            </>
+                          )}
+
+                          {detailComputed.nextThousandMilestone && (
+                            <>
+                              <div className="ms-4 border-t border-black/[0.06] dark:border-white/[0.08]" />
+                              <div className="px-4 py-3 flex items-center justify-between gap-3">
+                                <span className="text-[13px] text-neutral-500 dark:text-neutral-400">
+                                  下一个整千日（第 {detailComputed.nextThousandMilestone.targetDay} 天）
+                                </span>
+                                <span className="text-[14px] font-semibold text-neutral-800 dark:text-neutral-100 tabular-nums">
+                                  还有 {detailComputed.nextThousandMilestone.daysRemaining} 天
+                                </span>
+                              </div>
+                            </>
+                          )}
+                        </div>
+                      )}
+
+                      {/* Notes */}
+                      {item.notes && (
+                        <div className="rounded-2xl bg-white dark:bg-white/[0.06] border border-black/[0.04] dark:border-white/[0.08] px-4 py-3 space-y-1">
+                          <div className="text-[12px] font-semibold text-neutral-400 dark:text-neutral-500">
+                            备注
+                          </div>
+                          <p className="text-[14px] text-neutral-800 dark:text-neutral-200 whitespace-pre-wrap leading-relaxed">
+                            {item.notes}
+                          </p>
+                        </div>
+                      )}
+
+                      {/* Inset Action Controls */}
+                      <div className="rounded-2xl bg-white dark:bg-white/[0.06] border border-black/[0.04] dark:border-white/[0.08] overflow-hidden">
                         <button
                           type="button"
-                          onClick={(e) => handleSyncToCalendar(item, effectiveDate, e)}
-                          className="w-7 h-7 rounded-xl flex items-center justify-center opacity-80 sm:opacity-0 sm:group-hover:opacity-100 text-neutral-400 hover:text-blue-600 hover:bg-blue-500/10 transition-all cursor-pointer"
-                          title={labels.addToCal}
-                          aria-label={labels.addToCal}
+                          onClick={() => handleTogglePin(item.id)}
+                          className="w-full px-4 py-3.5 flex items-center justify-between gap-3 hover:bg-black/[0.025] dark:hover:bg-white/[0.04] cursor-pointer"
                         >
-                          <CalendarPlus className="w-3.5 h-3.5" />
+                          <span className="flex items-center gap-2.5 text-[15px] font-medium">
+                            {item.isPinned ? (
+                              <PinOff className="w-4 h-4 text-neutral-500" />
+                            ) : (
+                              <Pin className="w-4 h-4 text-neutral-500" />
+                            )}
+                            <span>{item.isPinned ? '取消首页焦点置顶' : '设为首页焦点置顶'}</span>
+                          </span>
+                          <span
+                            className={`w-11 h-6 rounded-full p-0.5 transition-colors flex items-center ${
+                              item.isPinned
+                                ? 'bg-emerald-500 justify-end'
+                                : 'bg-black/15 dark:bg-white/20 justify-start'
+                            }`}
+                          >
+                            <span className="w-5 h-5 rounded-full bg-white shadow-xs" />
+                          </span>
                         </button>
-                      )}
-                      <button
-                        type="button"
-                        onClick={(e) => handleDelete(item.id, e)}
-                        className="w-7 h-7 rounded-xl flex items-center justify-center opacity-80 sm:opacity-0 sm:group-hover:opacity-100 text-neutral-400 hover:text-rose-500 hover:bg-rose-500/10 transition-all cursor-pointer"
-                        title={t.deleteEvent}
-                        aria-label={t.deleteEvent}
-                      >
-                        <Trash2 className="w-3.5 h-3.5" />
-                      </button>
-                      <button
-                        type="button"
-                        onClick={(e) => handleTogglePin(item.id, e)}
-                        className={`w-7 h-7 rounded-xl flex items-center justify-center text-xs transition-colors cursor-pointer ${
-                          item.isPinned ? 'text-amber-500 bg-amber-500/10' : 'text-neutral-300 hover:text-neutral-500 hover:bg-neutral-500/10'
-                        }`}
-                        title={t.countdownPinned}
-                        aria-label={t.countdownPinned}
-                      >
-                        <Pin className="w-3.5 h-3.5 fill-current" />
-                      </button>
-                    </div>
-                  </div>
-                  <div className="flex items-center gap-1.5 text-[11px] font-mono text-neutral-400 mt-0.5">
-                    <span>{effectiveDate}</span>
-                    {item.repeatMode !== 'none' && (
-                      <span className="inline-flex items-center gap-0.5 text-blue-500 dark:text-blue-400 font-sans font-semibold">
-                        <Repeat className="w-3 h-3" />
-                        {item.repeatMode === 'yearly' ? labels.repeatYearly : labels.repeatMonthly}
-                      </span>
-                    )}
-                  </div>
-                  {item.notes && (
-                    <p className="text-xs text-neutral-500 dark:text-neutral-400 mt-1.5 line-clamp-2">
-                      {item.notes}
-                    </p>
-                  )}
-                  {nextHundredDays !== null && (
-                    <div className="text-[10.5px] font-semibold text-amber-600 dark:text-amber-400 mt-1.5">
-                      {labels.nextMilestone}: +{nextHundredDays} {ui.countdownDaysUnit}
-                    </div>
-                  )}
-                </div>
 
-                <div className="mt-3 space-y-2">
-                  <div className="h-1 rounded-full bg-neutral-100 dark:bg-neutral-800 overflow-hidden">
-                    <div
-                      className={`h-full rounded-full transition-all ${
-                        isToday ? 'bg-emerald-500' : isPast ? 'bg-neutral-400' : 'bg-blue-500'
-                      }`}
-                      style={{ width: `${progressPct}%` }}
-                    />
-                  </div>
-                  <div className="pt-2 border-t border-neutral-100 dark:border-neutral-800/80 flex items-end justify-between">
-                    <div className="text-xs text-neutral-400 font-medium">
-                      {isToday ? ui.countdownToday : isPast ? ui.countdownPast : ui.countdownLeft}
-                    </div>
-                    <div className="flex items-baseline gap-1 font-mono tabular-nums">
-                      <span
-                        className={`text-2xl font-black ${
-                          isToday
-                            ? 'text-emerald-500'
-                            : isPast
-                            ? 'text-neutral-400'
-                            : 'text-blue-600 dark:text-blue-400'
-                        }`}
-                      >
-                        {Math.abs(diff)}
-                      </span>
-                      <span className="text-xs font-bold text-neutral-500">{ui.countdownDaysUnit}</span>
-                    </div>
-                  </div>
-                </div>
+                        <div className="ms-4 border-t border-black/[0.06] dark:border-white/[0.08]" />
+
+                        <button
+                          type="button"
+                          onClick={() => handleToggleSyncToCalendar(item.id)}
+                          className="w-full px-4 py-3.5 flex items-center justify-between gap-3 hover:bg-black/[0.025] dark:hover:bg-white/[0.04] cursor-pointer"
+                        >
+                          <span className="flex items-center gap-2.5 text-[15px] font-medium">
+                            <CalendarCheck2 className="w-4 h-4 text-neutral-500" />
+                            <span>同步显示在主日历</span>
+                          </span>
+                          <span
+                            className={`w-11 h-6 rounded-full p-0.5 transition-colors flex items-center ${
+                              item.syncToCalendar
+                                ? 'bg-emerald-500 justify-end'
+                                : 'bg-black/15 dark:bg-white/20 justify-start'
+                            }`}
+                          >
+                            <span className="w-5 h-5 rounded-full bg-white shadow-xs" />
+                          </span>
+                        </button>
+
+                        <div className="ms-4 border-t border-black/[0.06] dark:border-white/[0.08]" />
+
+                        <button
+                          type="button"
+                          onClick={() => openEditForm(item)}
+                          className="w-full px-4 py-3.5 flex items-center justify-between gap-3 hover:bg-black/[0.025] dark:hover:bg-white/[0.04] text-[#007AFF] dark:text-[#0A84FF] cursor-pointer"
+                        >
+                          <span className="flex items-center gap-2.5 text-[15px] font-semibold">
+                            <Pencil className="w-4 h-4" />
+                            <span>编辑此纪念日</span>
+                          </span>
+                          <ChevronRight className="w-4 h-4 opacity-50 rtl:rotate-180" />
+                        </button>
+
+                        <div className="ms-4 border-t border-black/[0.06] dark:border-white/[0.08]" />
+
+                        {confirmDeleteId === item.id ? (
+                          <div className="px-4 py-3 flex items-center justify-between gap-2 bg-rose-500/[0.06]">
+                            <span className="text-[13px] font-semibold text-rose-600 dark:text-rose-400">
+                              确认删除此条记录？
+                            </span>
+                            <div className="flex items-center gap-2">
+                              <button
+                                type="button"
+                                onClick={() => setConfirmDeleteId(null)}
+                                className="px-3 py-1 rounded-full bg-black/[0.06] dark:bg-white/[0.1] text-[12px] font-semibold cursor-pointer"
+                              >
+                                取消
+                              </button>
+                              <button
+                                type="button"
+                                onClick={() => handleDelete(item.id)}
+                                className="px-3 py-1 rounded-full bg-rose-600 text-white text-[12px] font-semibold cursor-pointer"
+                              >
+                                删除
+                              </button>
+                            </div>
+                          </div>
+                        ) : (
+                          <button
+                            type="button"
+                            onClick={() => setConfirmDeleteId(item.id)}
+                            className="w-full px-4 py-3.5 flex items-center gap-2.5 text-[15px] font-semibold text-rose-600 dark:text-rose-400 hover:bg-rose-500/[0.05] cursor-pointer"
+                          >
+                            <Trash2 className="w-4 h-4" />
+                            <span>删除纪念日</span>
+                          </button>
+                        )}
+                      </div>
+                    </>
+                  );
+                })()}
               </div>
-            );
-          })}
-        </div>
-      )}
 
-      {/* Create / Edit Modal */}
-      {isModalOpen && (
-        <div
-          className="fixed inset-0 z-50 flex items-center justify-center p-3 pt-[max(0.75rem,env(safe-area-inset-top))] pb-[max(0.75rem,env(safe-area-inset-bottom))] bg-black/60 backdrop-blur-md animate-modal-backdrop"
-          onClick={(e) => {
-            if (e.target === e.currentTarget) setIsModalOpen(false);
-          }}
-        >
-          <form
-            onSubmit={handleSave}
-            className="w-full max-w-md max-h-[calc(100dvh-1.5rem-env(safe-area-inset-top)-env(safe-area-inset-bottom))] overflow-y-auto rounded-3xl bg-white dark:bg-neutral-900 border border-neutral-200 dark:border-neutral-800 p-6 shadow-2xl space-y-4 animate-modal-sheet"
+              {/* Safe Area Bottom Padding */}
+              <div className="shrink-0 h-[max(0.75rem,env(safe-area-inset-bottom))]" />
+            </div>
+          </div>,
+          document.body
+        )}
+
+      {/* ================= PORTAL BOTTOM SHEET 2: CREATE / EDIT FORM SHEET ================= */}
+      {typeof document !== 'undefined' &&
+        isFormOpen &&
+        createPortal(
+          <div
+            dir={isRtl ? 'rtl' : 'ltr'}
+            className={`${formTheme.isDark ? 'dark' : ''} ${
+              formTheme.isAmoled ? 'amoled-mode' : ''
+            } fixed inset-0 z-[60] flex items-end sm:items-center justify-center`}
           >
-            <div className="flex items-center justify-between">
-              <h3 className="text-base font-bold text-neutral-900 dark:text-neutral-100">
-                {editingId ? labels.editTitle : t.addCountdown}
-              </h3>
-              <button
-                type="button"
-                onClick={() => setIsModalOpen(false)}
-                aria-label={t.cancel}
-                className="w-9 h-9 rounded-xl flex items-center justify-center text-neutral-400 hover:text-neutral-600 hover:bg-neutral-100 dark:hover:bg-neutral-800 transition-colors cursor-pointer"
+            {/* Backdrop */}
+            <div
+              onClick={closeFormSheet}
+              className={`absolute inset-0 bg-black/45 backdrop-blur-sm transition-opacity duration-200 ${
+                formSwipe.isClosing ? 'opacity-0' : 'opacity-100'
+              }`}
+            />
+
+            <form
+              onSubmit={handleSaveForm}
+              role="dialog"
+              aria-modal="true"
+              aria-label={editingItemId ? '编辑纪念日' : '新建纪念日'}
+              style={formSwipe.panelStyle}
+              className={`relative w-full sm:max-w-lg max-h-[92dvh] flex flex-col rounded-t-[26px] sm:rounded-[26px] bg-[#F2F2F7] dark:bg-[#1C1C1E] [.amoled-mode_&]:bg-[#0D0D0F] text-neutral-950 dark:text-white shadow-2xl border border-black/[0.06] dark:border-white/[0.12] overflow-hidden will-change-transform ${
+                formSwipe.isClosing ? 'opacity-0 transition-opacity duration-200' : 'animate-modal-sheet'
+              }`}
+            >
+              {/* Grab Handle + Swipeable Header */}
+              <div
+                {...formSwipe.handleTouchHandlers}
+                className="shrink-0 pt-2.5 pb-2.5 px-5 flex flex-col items-center border-b border-black/[0.06] dark:border-white/[0.08] touch-none select-none"
               >
-                <X className="w-5 h-5" />
-              </button>
-            </div>
-
-            <div>
-              <label className="text-xs font-bold text-neutral-700 dark:text-neutral-300 block mb-1">
-                {ui.countdownTitleField}
-              </label>
-              <input
-                type="text"
-                required
-                value={title}
-                onChange={(e) => setTitle(e.target.value)}
-                placeholder={t.countdownTitlePlaceholder}
-                className="w-full p-2.5 rounded-2xl bg-neutral-100 dark:bg-neutral-800 border border-neutral-200 dark:border-neutral-700 text-xs text-neutral-900 dark:text-neutral-100"
-              />
-            </div>
-
-            <div className="grid grid-cols-2 gap-3">
-              <div>
-                <label className="text-xs font-bold text-neutral-700 dark:text-neutral-300 block mb-1">
-                  {t.countdownTargetDate}
-                </label>
-                <input
-                  type="date"
-                  required
-                  value={targetDate}
-                  onChange={(e) => setTargetDate(e.target.value)}
-                  className="w-full p-2.5 rounded-2xl bg-neutral-100 dark:bg-neutral-800 border border-neutral-200 dark:border-neutral-700 text-xs font-mono text-neutral-900 dark:text-neutral-100"
-                />
-              </div>
-
-              <div>
-                <label className="text-xs font-bold text-neutral-700 dark:text-neutral-300 block mb-1">
-                  {ui.countdownCategoryField}
-                </label>
-                <select
-                  value={category}
-                  onChange={(e) => setCategory(e.target.value as CountdownCategory)}
-                  className="w-full p-2.5 rounded-2xl bg-neutral-100 dark:bg-neutral-800 border border-neutral-200 dark:border-neutral-700 text-xs text-neutral-900 dark:text-neutral-100"
-                >
-                  <option value="anniversary">{t.countdownCategoryAnniversary}</option>
-                  <option value="exam">{t.countdownCategoryExam}</option>
-                  <option value="birthday">{t.countdownCategoryBirthday}</option>
-                  <option value="holiday">{t.countdownCategoryHoliday}</option>
-                  <option value="life">{t.countdownCategoryLife}</option>
-                </select>
-              </div>
-            </div>
-
-            <div>
-              <label className="text-xs font-bold text-neutral-700 dark:text-neutral-300 block mb-1">
-                {labels.repeatLabel}
-              </label>
-              <div className="grid grid-cols-3 gap-1 p-1 rounded-full bg-neutral-100 dark:bg-neutral-800 border border-neutral-200 dark:border-neutral-700 text-xs">
-                {[
-                  { id: 'none' as const, label: labels.repeatNone },
-                  { id: 'yearly' as const, label: labels.repeatYearly },
-                  { id: 'monthly' as const, label: labels.repeatMonthly },
-                ].map((opt) => (
+                <div className="w-9 h-1 rounded-full bg-black/20 dark:bg-white/25 mb-2.5" />
+                <div className="w-full flex items-center justify-between gap-2">
+                  <span className="text-[16px] font-bold tracking-tight">
+                    {editingItemId ? '编辑倒数纪念日' : '新建倒数纪念日'}
+                  </span>
                   <button
-                    key={opt.id}
                     type="button"
-                    onClick={() => setRepeatMode(opt.id)}
-                    className={`py-1.5 px-2 rounded-full transition-all cursor-pointer truncate ${
-                      repeatMode === opt.id
-                        ? 'bg-white dark:bg-neutral-700 text-neutral-950 dark:text-white font-bold shadow-2xs'
-                        : 'text-neutral-500 dark:text-neutral-400 font-semibold'
-                    }`}
+                    data-back={isFormOpen ? 'true' : undefined}
+                    onClick={closeFormSheet}
+                    aria-label="关闭表单"
+                    className="w-8 h-8 rounded-full bg-black/[0.06] dark:bg-white/[0.1] hover:bg-black/[0.1] dark:hover:bg-white/[0.18] text-neutral-600 dark:text-neutral-300 flex items-center justify-center transition-colors cursor-pointer"
                   >
-                    {opt.label}
+                    <X className="w-4 h-4 stroke-[2.2]" />
                   </button>
-                ))}
+                </div>
               </div>
-            </div>
 
-            <div>
-              <label className="text-xs font-bold text-neutral-700 dark:text-neutral-300 block mb-1">
-                {ui.countdownNotesField}
-              </label>
-              <textarea
-                value={notes}
-                onChange={(e) => setNotes(e.target.value)}
-                placeholder={t.countdownNotesPlaceholder}
-                rows={3}
-                className="w-full p-2.5 rounded-2xl bg-neutral-100 dark:bg-neutral-800 border border-neutral-200 dark:border-neutral-700 text-xs text-neutral-900 dark:text-neutral-100"
-              />
-            </div>
+              {/* Scrollable Form Fields */}
+              <div className="flex-1 min-h-0 overflow-y-auto overscroll-contain p-4 sm:p-5 space-y-4">
+                {/* Title Input */}
+                <div className="rounded-2xl bg-white dark:bg-white/[0.06] border border-black/[0.04] dark:border-white/[0.08] px-4 py-3">
+                  <label className="block text-[12px] font-semibold text-neutral-400 dark:text-neutral-500 mb-1">
+                    标题
+                  </label>
+                  <input
+                    type="text"
+                    value={formTitle}
+                    onChange={(e) => setFormTitle(e.target.value)}
+                    placeholder="例如：结婚纪念日、考研、2027 春节"
+                    maxLength={80}
+                    className="w-full bg-transparent text-[16px] font-semibold text-neutral-950 dark:text-white placeholder:text-neutral-400 outline-none"
+                  />
+                </div>
 
-            <div className="flex items-center justify-between pt-2">
-              <label className="flex items-center gap-2 text-xs font-semibold text-neutral-700 dark:text-neutral-300 cursor-pointer">
-                <input
-                  type="checkbox"
-                  checked={isPinned}
-                  onChange={(e) => setIsPinned(e.target.checked)}
-                  className="rounded text-blue-600"
-                />
-                <span>{t.countdownPinned}</span>
-              </label>
+                {/* iOS Segmented Controls: Calendar Type & Repeat Mode */}
+                <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                  <div className="space-y-1.5">
+                    <div className="text-[12px] font-semibold text-neutral-500 dark:text-neutral-400 px-1 flex items-center gap-1">
+                      <Calendar className="w-3.5 h-3.5" />
+                      <span>历法选择</span>
+                    </div>
+                    <div className="grid grid-cols-2 p-1 rounded-xl bg-black/[0.06] dark:bg-white/[0.08]">
+                      {(
+                        [
+                          { id: 'solar', label: '公历' },
+                          { id: 'lunar', label: '农历' },
+                        ] as Array<{ id: CountdownCalendarType; label: string }>
+                      ).map((opt) => (
+                        <button
+                          key={opt.id}
+                          type="button"
+                          onClick={() => handleSwitchFormCalendarType(opt.id)}
+                          className={`py-1.5 rounded-[9px] text-[13px] font-semibold transition-all cursor-pointer ${
+                            formCalendarType === opt.id
+                              ? 'bg-white dark:bg-[#2C2C2E] text-neutral-950 dark:text-white shadow-xs'
+                              : 'text-neutral-500 dark:text-neutral-400'
+                          }`}
+                        >
+                          {opt.label}
+                        </button>
+                      ))}
+                    </div>
+                  </div>
 
-              <div className="flex gap-2">
+                  <div className="space-y-1.5">
+                    <div className="text-[12px] font-semibold text-neutral-500 dark:text-neutral-400 px-1 flex items-center gap-1">
+                      <Repeat className="w-3.5 h-3.5" />
+                      <span>周期模式</span>
+                    </div>
+                    <div className="grid grid-cols-3 p-1 rounded-xl bg-black/[0.06] dark:bg-white/[0.08]">
+                      {(
+                        [
+                          { id: 'none', label: '单次' },
+                          { id: 'yearly', label: '每年循环' },
+                          { id: 'monthly', label: '每月' },
+                        ] as Array<{ id: CountdownRepeatMode; label: string }>
+                      ).map((opt) => (
+                        <button
+                          key={opt.id}
+                          type="button"
+                          onClick={() => setFormRepeatMode(opt.id)}
+                          className={`py-1.5 rounded-[9px] text-[12.5px] font-semibold transition-all cursor-pointer whitespace-nowrap ${
+                            formRepeatMode === opt.id
+                              ? 'bg-white dark:bg-[#2C2C2E] text-neutral-950 dark:text-white shadow-xs'
+                              : 'text-neutral-500 dark:text-neutral-400'
+                          }`}
+                        >
+                          {opt.label}
+                        </button>
+                      ))}
+                    </div>
+                  </div>
+                </div>
+
+                {/* Linked Date Selector (Solar YYYY-MM-DD OR Lunar Year/Month/Day) */}
+                <div className="rounded-2xl bg-white dark:bg-white/[0.06] border border-black/[0.04] dark:border-white/[0.08] p-4 space-y-3">
+                  <div className="flex items-center justify-between gap-2">
+                    <span className="text-[13px] font-semibold text-neutral-700 dark:text-neutral-200">
+                      {formCalendarType === 'solar' ? '公历日期 (YYYY-MM-DD)' : '农历日期选择'}
+                    </span>
+                    <span className="text-[12px] font-mono tabular-nums text-neutral-500 dark:text-neutral-400">
+                      {formCalendarType === 'solar' ? formSolarYmd : formLiveLunarPreview}
+                    </span>
+                  </div>
+
+                  {formCalendarType === 'solar' ? (
+                    <div className="grid grid-cols-3 gap-2">
+                      <select
+                        aria-label="公历年份"
+                        value={solarParts.y}
+                        onChange={(e) => updateSolarPart({ y: Number(e.target.value) })}
+                        className="px-2.5 py-2 rounded-xl bg-black/[0.04] dark:bg-white/[0.08] text-[14px] font-semibold tabular-nums outline-none cursor-pointer"
+                      >
+                        {YEAR_OPTIONS.map((y) => (
+                          <option key={y} value={y}>
+                            {y} 年
+                          </option>
+                        ))}
+                      </select>
+
+                      <select
+                        aria-label="公历月份"
+                        value={solarParts.m}
+                        onChange={(e) => updateSolarPart({ m: Number(e.target.value) })}
+                        className="px-2.5 py-2 rounded-xl bg-black/[0.04] dark:bg-white/[0.08] text-[14px] font-semibold tabular-nums outline-none cursor-pointer"
+                      >
+                        {Array.from({ length: 12 }, (_, i) => i + 1).map((m) => (
+                          <option key={m} value={m}>
+                            {pad2(m)} 月
+                          </option>
+                        ))}
+                      </select>
+
+                      <select
+                        aria-label="公历日期"
+                        value={solarParts.d}
+                        onChange={(e) => updateSolarPart({ d: Number(e.target.value) })}
+                        className="px-2.5 py-2 rounded-xl bg-black/[0.04] dark:bg-white/[0.08] text-[14px] font-semibold tabular-nums outline-none cursor-pointer"
+                      >
+                        {Array.from(
+                          { length: daysInGregorianMonth(solarParts.y, solarParts.m) },
+                          (_, i) => i + 1
+                        ).map((d) => (
+                          <option key={d} value={d}>
+                            {pad2(d)} 日
+                          </option>
+                        ))}
+                      </select>
+                    </div>
+                  ) : (
+                    <div className="grid grid-cols-3 gap-2">
+                      <select
+                        aria-label="农历年份"
+                        value={formLunarYear}
+                        onChange={(e) => updateLunarCoords({ y: Number(e.target.value) })}
+                        className="px-2.5 py-2 rounded-xl bg-black/[0.04] dark:bg-white/[0.08] text-[14px] font-semibold tabular-nums outline-none cursor-pointer"
+                      >
+                        {YEAR_OPTIONS.map((y) => (
+                          <option key={y} value={y}>
+                            {y} 年
+                          </option>
+                        ))}
+                      </select>
+
+                      <select
+                        aria-label="农历月份"
+                        value={`m-${formLunarMonth}-${
+                          formLunarIsLeap && leapMonthForFormLunarYear === formLunarMonth ? 1 : 0
+                        }`}
+                        onChange={(e) => {
+                          const [, mStr, leapStr] = e.target.value.split('-');
+                          updateLunarCoords({
+                            m: Number(mStr),
+                            isLeap: leapStr === '1',
+                          });
+                        }}
+                        className="px-2.5 py-2 rounded-xl bg-black/[0.04] dark:bg-white/[0.08] text-[14px] font-semibold outline-none cursor-pointer"
+                      >
+                        {lunarMonthSelectOptions.map((opt) => (
+                          <option key={opt.value} value={opt.value}>
+                            {opt.label}
+                          </option>
+                        ))}
+                      </select>
+
+                      <select
+                        aria-label="农历日期"
+                        value={Math.min(formLunarDay, maxLunarDayForForm)}
+                        onChange={(e) => updateLunarCoords({ d: Number(e.target.value) })}
+                        className="px-2.5 py-2 rounded-xl bg-black/[0.04] dark:bg-white/[0.08] text-[14px] font-semibold outline-none cursor-pointer"
+                      >
+                        {Array.from({ length: maxLunarDayForForm }, (_, i) => i + 1).map((d) => (
+                          <option key={d} value={d}>
+                            {LUNAR_DAY_NAMES[d - 1]}
+                          </option>
+                        ))}
+                      </select>
+                    </div>
+                  )}
+
+                  <div className="text-[12px] text-neutral-500 dark:text-neutral-400 tabular-nums">
+                    {formCalendarType === 'solar'
+                      ? `对应农历：${formLiveLunarPreview}`
+                      : `对应公历：${formLiveSolarPreview}`}
+                  </div>
+                </div>
+
+                {/* Category Selection */}
+                <div className="space-y-1.5">
+                  <div className="text-[12px] font-semibold text-neutral-500 dark:text-neutral-400 px-1">
+                    分类标签
+                  </div>
+                  <div className="flex flex-wrap gap-1.5">
+                    {(
+                      [
+                        'anniversary',
+                        'birthday',
+                        'exam',
+                        'holiday',
+                        'life',
+                      ] as CountdownCategory[]
+                    ).map((cat) => {
+                      const active = formCategory === cat;
+                      return (
+                        <button
+                          key={cat}
+                          type="button"
+                          onClick={() => {
+                            setFormCategory(cat);
+                            if (!editingItemId) {
+                              setFormThemeColor(defaultMorandiForCategory(cat));
+                            }
+                          }}
+                          className={`inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-full text-[13px] font-semibold transition-all cursor-pointer ${
+                            active
+                              ? 'bg-neutral-950 text-white dark:bg-white dark:text-neutral-950 shadow-2xs'
+                              : 'bg-white dark:bg-white/[0.06] text-neutral-600 dark:text-neutral-300 border border-black/[0.05] dark:border-white/[0.08]'
+                          }`}
+                        >
+                          {getCategoryIcon(cat, 'w-3.5 h-3.5')}
+                          <span>{getCategoryLabel(cat)}</span>
+                        </button>
+                      );
+                    })}
+                  </div>
+                </div>
+
+                {/* 6 Low-Saturation Morandi Color Swatches (No Image Upload) */}
+                <div className="rounded-2xl bg-white dark:bg-white/[0.06] border border-black/[0.04] dark:border-white/[0.08] p-4 space-y-2.5">
+                  <div className="flex items-center justify-between text-[13px] font-semibold text-neutral-700 dark:text-neutral-200">
+                    <span>莫兰迪主题色</span>
+                    <span className="text-[12px] text-neutral-400">
+                      {getMorandiTheme(formThemeColor).label}
+                    </span>
+                  </div>
+                  <div className="flex items-center justify-between gap-2">
+                    {MORANDI_THEMES.map((swatch) => {
+                      const selected = formThemeColor === swatch.id;
+                      return (
+                        <button
+                          key={swatch.id}
+                          type="button"
+                          aria-label={swatch.label}
+                          title={swatch.label}
+                          onClick={() => setFormThemeColor(swatch.id)}
+                          className={`w-9 h-9 rounded-full flex items-center justify-center transition-transform cursor-pointer ${
+                            selected ? 'scale-110 ring-2 ring-offset-2 ring-neutral-900 dark:ring-white dark:ring-offset-[#1C1C1E]' : 'hover:scale-105'
+                          }`}
+                          style={{ backgroundColor: swatch.hex }}
+                        >
+                          {selected && <Check className="w-4 h-4 text-white stroke-[2.6]" />}
+                        </button>
+                      );
+                    })}
+                  </div>
+                </div>
+
+                {/* Pin & Sync to Calendar Toggles */}
+                <div className="rounded-2xl bg-white dark:bg-white/[0.06] border border-black/[0.04] dark:border-white/[0.08] overflow-hidden">
+                  <button
+                    type="button"
+                    onClick={() => setFormPinned((v) => !v)}
+                    className="w-full px-4 py-3 flex items-center justify-between gap-3 cursor-pointer"
+                  >
+                    <span className="text-[14px] font-medium">置顶为首页大卡片</span>
+                    <span
+                      className={`w-11 h-6 rounded-full p-0.5 transition-colors flex items-center ${
+                        formPinned
+                          ? 'bg-emerald-500 justify-end'
+                          : 'bg-black/15 dark:bg-white/20 justify-start'
+                      }`}
+                    >
+                      <span className="w-5 h-5 rounded-full bg-white shadow-xs" />
+                    </span>
+                  </button>
+
+                  <div className="ms-4 border-t border-black/[0.06] dark:border-white/[0.08]" />
+
+                  <button
+                    type="button"
+                    onClick={() => setFormSyncToCalendar((v) => !v)}
+                    className="w-full px-4 py-3 flex items-center justify-between gap-3 cursor-pointer"
+                  >
+                    <span className="text-[14px] font-medium">同步显示在主日历格子</span>
+                    <span
+                      className={`w-11 h-6 rounded-full p-0.5 transition-colors flex items-center ${
+                        formSyncToCalendar
+                          ? 'bg-emerald-500 justify-end'
+                          : 'bg-black/15 dark:bg-white/20 justify-start'
+                      }`}
+                    >
+                      <span className="w-5 h-5 rounded-full bg-white shadow-xs" />
+                    </span>
+                  </button>
+                </div>
+
+                {/* Optional Notes */}
+                <div className="rounded-2xl bg-white dark:bg-white/[0.06] border border-black/[0.04] dark:border-white/[0.08] px-4 py-3">
+                  <label className="block text-[12px] font-semibold text-neutral-400 dark:text-neutral-500 mb-1">
+                    备注（可选）
+                  </label>
+                  <textarea
+                    value={formNotes}
+                    onChange={(e) => setFormNotes(e.target.value)}
+                    rows={2}
+                    maxLength={500}
+                    placeholder="写点纪念意义或准备事项..."
+                    className="w-full bg-transparent text-[14px] text-neutral-900 dark:text-white placeholder:text-neutral-400 outline-none resize-none"
+                  />
+                </div>
+              </div>
+
+              {/* Safe-Area Sticky Footer (Never covered by soft keyboard) */}
+              <div className="shrink-0 px-4 sm:px-5 pt-3 pb-[max(0.75rem,env(safe-area-inset-bottom))] bg-[#F2F2F7]/95 dark:bg-[#1C1C1E]/95 border-t border-black/[0.06] dark:border-white/[0.08] flex items-center gap-2.5">
                 <button
                   type="button"
-                  onClick={() => setIsModalOpen(false)}
-                  className="px-4 py-2 rounded-xl text-xs font-semibold text-neutral-600 dark:text-neutral-400 cursor-pointer"
+                  onClick={closeFormSheet}
+                  className="px-5 py-3 rounded-2xl bg-black/[0.06] dark:bg-white/[0.1] text-[15px] font-semibold text-neutral-700 dark:text-neutral-200 cursor-pointer active:scale-95 transition-transform"
                 >
-                  {t.cancel}
+                  取消
                 </button>
                 <button
                   type="submit"
-                  className="px-5 py-2 rounded-2xl bg-blue-600 text-white text-xs font-bold shadow-md cursor-pointer"
+                  className="flex-1 py-3 rounded-2xl bg-neutral-950 dark:bg-white text-white dark:text-neutral-950 text-[15px] font-bold shadow-sm cursor-pointer active:scale-[0.985] transition-transform"
                 >
-                  {ui.countdownSaveBtn}
+                  {editingItemId ? '保存修改' : '保存倒数日'}
                 </button>
               </div>
-            </div>
-          </form>
-        </div>
-      )}
+            </form>
+          </div>,
+          document.body
+        )}
     </div>
   );
 };

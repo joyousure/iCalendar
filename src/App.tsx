@@ -74,7 +74,13 @@ import {
   saveNoteIdb,
   getNotePreviewText,
 } from './utils/notesDb';
-import { scheduleIdleOfflineDbPrewarm, syncTasksToTodosIdb } from './utils/offlineDb';
+import {
+  loadCountdownsIdb,
+  replaceAllCountdownsIdb,
+  scheduleIdleOfflineDbPrewarm,
+  syncTasksToTodosIdb,
+} from './utils/offlineDb';
+import { normalizeCountdownList } from './utils/countdownEngine';
 
 // Lazy-Loaded Non-First-Screen Views & Modals
 const WeekView = lazy(() => import('./components/WeekView').then((m) => ({ default: m.WeekView })));
@@ -206,8 +212,41 @@ export function App() {
     saveSettingsToStorage(settings);
   }, [settings]);
 
+  const countdownsHydratedRef = useRef(false);
+  const userEditedCountdownsRef = useRef(false);
+
+  useEffect(() => {
+    let cancelled = false;
+    void loadCountdownsIdb().then((idbRows) => {
+      if (cancelled) return;
+      if (userEditedCountdownsRef.current) {
+        countdownsHydratedRef.current = true;
+        return;
+      }
+      if (idbRows.length > 0) {
+        setCountdowns((prev) => {
+          const prevStr = JSON.stringify(prev);
+          const nextStr = JSON.stringify(idbRows);
+          return prevStr === nextStr ? prev : idbRows;
+        });
+      } else {
+        const localRows = loadCountdownsFromStorage();
+        if (localRows.length > 0) {
+          void replaceAllCountdownsIdb(localRows);
+        }
+      }
+      countdownsHydratedRef.current = true;
+    });
+    return () => {
+      cancelled = true;
+    };
+  }, []);
+
   useEffect(() => {
     saveCountdownsToStorage(countdowns);
+    if (countdownsHydratedRef.current) {
+      void replaceAllCountdownsIdb(countdowns);
+    }
   }, [countdowns]);
 
   useEffect(() => {
@@ -215,7 +254,18 @@ export function App() {
       setEvents(loadEventsFromStorage());
       setCategories(loadCategoriesFromStorage());
       setSettings(loadSettingsFromStorage());
-      setCountdowns(loadCountdownsFromStorage());
+      const localCountdowns = loadCountdownsFromStorage();
+      setCountdowns(localCountdowns);
+      void loadCountdownsIdb().then((idbRows) => {
+        if (idbRows.length > 0) {
+          const normalized = normalizeCountdownList(idbRows);
+          setCountdowns(normalized);
+          saveCountdownsToStorage(normalized);
+        } else if (localCountdowns.length > 0) {
+          void replaceAllCountdownsIdb(localCountdowns);
+        }
+        countdownsHydratedRef.current = true;
+      });
     };
     window.addEventListener('app-data-restored', onRestored);
     return () => window.removeEventListener('app-data-restored', onRestored);
@@ -1505,6 +1555,8 @@ export function App() {
 
   const handleUpdateCountdownsWithUndo = useCallback(
     (nextCountdowns: CountdownItem[]) => {
+      userEditedCountdownsRef.current = true;
+      countdownsHydratedRef.current = true;
       const prevCountdowns = countdowns;
       if (nextCountdowns.length < prevCountdowns.length) {
         const nextIds = new Set(nextCountdowns.map((c) => c.id));
@@ -1884,6 +1936,7 @@ export function App() {
             dateStr={selectedDateForSchedule}
             events={events}
             categories={categories}
+            countdowns={countdowns}
             settings={settings}
             location={weatherLocation}
             onSelectEvent={(e) => {

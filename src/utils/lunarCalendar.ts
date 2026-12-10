@@ -166,68 +166,137 @@ export function getUpcomingSolarTerms(fromDate: Date, count = 4): UpcomingSolarT
   return results;
 }
 
+export function getLunarLeapMonth(y: number): number {
+  if (y < 1900 || y > 2100) return 0;
+  return getLeapMonth(y);
+}
+
+export function getLunarMonthLength(y: number, m: number, isLeap = false): number {
+  if (y < 1900 || y > 2100) return 29;
+  if (isLeap) {
+    return getLeapMonth(y) === m ? getLeapMonthDays(y) : 0;
+  }
+  return getLunarMonthDays(y, m);
+}
+
+/**
+ * Converts a lunar date (1900..2100) to an exact UTC midnight timestamp (ms).
+ * Automatically clamps lunarDay to the target month's actual length (e.g. 30 -> 29)
+ * and falls back to the regular month if the target year does not have the requested leap month.
+ */
+export function lunarToSolarUtcMs(
+  lunarYear: number,
+  lunarMonth: number,
+  lunarDay: number,
+  isLeap = false
+): number {
+  const safeYear = Math.max(1900, Math.min(2100, lunarYear));
+  const safeMonth = Math.max(1, Math.min(12, lunarMonth));
+  let offsetDays = 0;
+
+  for (let y = 1900; y < safeYear; y++) {
+    offsetDays += getLunarYearDays(y);
+  }
+
+  const leapMonth = getLeapMonth(safeYear);
+  const useLeap = Boolean(isLeap && leapMonth === safeMonth);
+
+  for (let m = 1; m <= 12; m++) {
+    const regDays = getLunarMonthDays(safeYear, m);
+    if (m === safeMonth && !useLeap) {
+      const clampedDay = Math.max(1, Math.min(lunarDay, regDays));
+      offsetDays += clampedDay - 1;
+      break;
+    }
+    offsetDays += regDays;
+
+    if (leapMonth === m) {
+      const leapDays = getLeapMonthDays(safeYear);
+      if (m === safeMonth && useLeap) {
+        const clampedDay = Math.max(1, Math.min(lunarDay, leapDays));
+        offsetDays += clampedDay - 1;
+        break;
+      }
+      offsetDays += leapDays;
+    }
+  }
+
+  return Date.UTC(1900, 0, 31) + offsetDays * 86400000;
+}
+
 export function getLunarInfo(solarDate: Date): LunarInfo {
   const y = solarDate.getFullYear();
   const m = solarDate.getMonth() + 1;
   const d = solarDate.getDate();
 
   // Base date: 1900-01-31 is Lunar Year 1900 正月初一 (庚子年 丁丑月 甲午日)
-  const baseDate = new Date(1900, 0, 31);
-  let offsetDays = Math.floor((new Date(y, m - 1, d).getTime() - baseDate.getTime()) / 86400000);
+  // Pure UTC day subtraction guarantees DST-safe exact integer day offsets.
+  const baseUtcMs = Date.UTC(1900, 0, 31);
+  const targetUtcMs = Date.UTC(y, m - 1, d);
+  const totalDaysFromRef = Math.round((targetUtcMs - baseUtcMs) / 86400000);
+  let offsetDays = totalDaysFromRef;
 
   let lunarYear = 1900;
-  let daysInYear = 0;
-  for (let i = 1900; i < 2100 && offsetDays > 0; i++) {
-    daysInYear = getLunarYearDays(i);
-    if (offsetDays < daysInYear) {
-      lunarYear = i;
-      break;
-    }
-    offsetDays -= daysInYear;
-    lunarYear = i + 1;
-  }
-
-  const leapMonth = getLeapMonth(lunarYear);
-  let isLeap = false;
   let lunarMonth = 1;
-  let daysInMonth = 0;
+  let lunarDay = 1;
+  let isLeap = false;
 
-  for (let i = 1; i <= 12; i++) {
-    // Regular month
-    if (leapMonth > 0 && i === (leapMonth + 1) && !isLeap) {
-      isLeap = true;
-      i--;
-      daysInMonth = getLeapMonthDays(lunarYear);
-    } else {
-      daysInMonth = getLunarMonthDays(lunarYear, i);
-      isLeap = false;
+  if (offsetDays < 0) {
+    // 1900-01-01 .. 1900-01-30 belongs to Lunar 1899 腊月 (30 days in 1899-12)
+    lunarYear = 1899;
+    lunarMonth = 12;
+    lunarDay = Math.max(1, 31 + offsetDays);
+  } else {
+    let daysInYear = 0;
+    for (let i = 1900; i <= 2100 && offsetDays > 0; i++) {
+      daysInYear = getLunarYearDays(i);
+      if (offsetDays < daysInYear) {
+        lunarYear = i;
+        break;
+      }
+      offsetDays -= daysInYear;
+      lunarYear = Math.min(2100, i + 1);
     }
 
-    if (offsetDays < daysInMonth) {
-      lunarMonth = i;
-      break;
+    const leapMonth = getLeapMonth(lunarYear);
+    let daysInMonth = 0;
+
+    for (let i = 1; i <= 12; i++) {
+      // Regular month first, then leap month if i === leapMonth + 1
+      if (leapMonth > 0 && i === leapMonth + 1 && !isLeap) {
+        isLeap = true;
+        i--;
+        daysInMonth = getLeapMonthDays(lunarYear);
+      } else {
+        daysInMonth = getLunarMonthDays(lunarYear, i);
+        isLeap = false;
+      }
+
+      if (offsetDays < daysInMonth) {
+        lunarMonth = i;
+        break;
+      }
+      offsetDays -= daysInMonth;
     }
-    offsetDays -= daysInMonth;
+
+    lunarDay = offsetDays + 1;
   }
-
-  const lunarDay = offsetDays + 1;
 
   // GanZhi calculation:
   // Year GanZhi (1900 is 庚子)
-  const yearIdx = (lunarYear - 4) % 60;
+  const yearIdx = (((lunarYear - 4) % 60) + 60) % 60;
   const ganZhiYear = `${TIAN_GAN[yearIdx % 10]}${DI_ZHI[yearIdx % 12]}年`;
   const zodiac = ZODIAC_ANIMALS[yearIdx % 12];
 
   // Month GanZhi
   // Wu Hu Dun (五虎遁): Year Gan determines month Gan for 正月 (寅月)
-  const yearGanIdx = (lunarYear - 4) % 10;
+  const yearGanIdx = (((lunarYear - 4) % 10) + 10) % 10;
   const monthGanBase = (yearGanIdx % 5) * 2 + 2; // 正月天干
   const monthGanIdx = (monthGanBase + (lunarMonth - 1)) % 10;
   const monthZhiIdx = (lunarMonth + 1) % 12; // 正月为寅(2)
   const ganZhiMonth = `${TIAN_GAN[monthGanIdx]}${DI_ZHI[monthZhiIdx]}月`;
 
   // Day GanZhi (1900-01-31 is 甲午日, index 30 in 60-cycle: 甲=0, 午=6)
-  const totalDaysFromRef = Math.floor((new Date(y, m - 1, d).getTime() - new Date(1900, 0, 31).getTime()) / 86400000);
   const dayCycleIdx = (30 + totalDaysFromRef) % 60;
   const positiveDayIdx = (dayCycleIdx + 60) % 60;
   const ganZhiDay = `${TIAN_GAN[positiveDayIdx % 10]}${DI_ZHI[positiveDayIdx % 12]}日`;

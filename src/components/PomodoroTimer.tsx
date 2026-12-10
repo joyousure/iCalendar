@@ -28,6 +28,12 @@ interface PomodoroTimerProps {
   onCloseSheet?: () => void;
   isTopBackLayer?: boolean;
   compactSheet?: boolean;
+  headerTouchHandlers?: {
+    onTouchStart: (e: React.TouchEvent<HTMLElement>) => void;
+    onTouchMove: (e: React.TouchEvent<HTMLElement>) => void;
+    onTouchEnd: (e: React.TouchEvent<HTMLElement>) => void;
+    onTouchCancel: () => void;
+  };
 }
 
 export const PomodoroTimer: React.FC<PomodoroTimerProps> = ({
@@ -40,6 +46,7 @@ export const PomodoroTimer: React.FC<PomodoroTimerProps> = ({
   onCloseSheet,
   isTopBackLayer = false,
   compactSheet = false,
+  headerTouchHandlers,
 }) => {
   const t = getTranslation(settings.language);
   const tf = getTodoFocusLabels(settings.language);
@@ -102,89 +109,108 @@ export const PomodoroTimer: React.FC<PomodoroTimerProps> = ({
 
   return (
     <div
-      className={`relative rounded-3xl transition-all duration-300 ${
-        compactSheet ? 'p-4 sm:p-5' : 'p-5 sm:p-6'
+      className={`relative transition-all duration-300 ${
+        compactSheet
+          ? 'rounded-t-3xl sm:rounded-3xl flex flex-col max-h-[90dvh] overflow-hidden'
+          : 'rounded-3xl p-5 sm:p-6'
       } bg-white/95 dark:bg-neutral-900/95 [.amoled-mode_&]:bg-neutral-950 backdrop-blur-2xl border border-neutral-200/80 dark:border-white/10 shadow-xl`}
     >
-      {/* Top Grab Handle in Sheet Mode */}
-      {compactSheet && (
-        <div className="w-10 h-1 rounded-full bg-neutral-300 dark:bg-neutral-700 mx-auto mb-3" />
-      )}
+      {/* Grab Handle & Header Bar (Exclusive Swipe-Down Region in Sheet Mode) */}
+      <div
+        {...(compactSheet ? headerTouchHandlers : {})}
+        className={
+          compactSheet
+            ? 'shrink-0 px-4 pt-3 sm:px-5 sm:pt-4 select-none cursor-grab active:cursor-grabbing'
+            : ''
+        }
+      >
+        {compactSheet && (
+          <div className="w-10 h-1 rounded-full bg-neutral-300 dark:bg-neutral-700 mx-auto mb-3" />
+        )}
 
-      {/* Top Header */}
-      <div className="w-full flex items-center justify-between gap-2 pb-3 border-b border-neutral-200/70 dark:border-white/10">
-        <div className="flex items-center gap-2.5 min-w-0">
-          <h2 className="text-sm sm:text-base font-bold text-neutral-900 dark:text-neutral-100 flex items-center gap-2 truncate">
-            <span>🍅 {t.pomodoroTitle}</span>
-            <span className="text-xs text-rose-600 dark:text-rose-400 font-mono tabular-nums">
-              {snap.todayMinutes}m · {snap.todayCount}
-            </span>
-          </h2>
-        </div>
+        {/* Top Header */}
+        <div className="w-full flex items-center justify-between gap-2 pb-3 border-b border-neutral-200/70 dark:border-white/10">
+          <div className="flex items-center gap-2.5 min-w-0">
+            <h2 className="text-sm sm:text-base font-bold text-neutral-900 dark:text-neutral-100 flex items-center gap-2 truncate">
+              <span>🍅 {t.pomodoroTitle}</span>
+              <span className="text-xs text-rose-600 dark:text-rose-400 font-mono tabular-nums">
+                {snap.todayMinutes}m · {snap.todayCount}
+              </span>
+            </h2>
+          </div>
 
-        <div className="flex items-center gap-1.5 shrink-0">
-          {onOpenFullFocus && (
-            <button
-              type="button"
-              onClick={() => onOpenFullFocus(snap.taskId)}
-              className="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-lg bg-neutral-100 dark:bg-white/[0.08] hover:bg-neutral-200 dark:hover:bg-white/[0.14] text-xs font-semibold text-neutral-700 dark:text-neutral-200 transition-colors cursor-pointer whitespace-nowrap"
-            >
-              <span>{tf.openFocusStudio}</span>
-              <ArrowUpRight className="w-3.5 h-3.5" />
-            </button>
-          )}
-          {onCloseSheet && (
-            <button
-              type="button"
-              onClick={onCloseSheet}
-              aria-label="关闭"
-              data-back={isTopBackLayer ? 'true' : undefined}
-              className="w-9 h-9 rounded-full flex items-center justify-center bg-neutral-100 dark:bg-white/10 text-neutral-600 dark:text-neutral-300 hover:bg-neutral-200 dark:hover:bg-white/15 cursor-pointer"
-            >
-              <X className="w-4 h-4" />
-            </button>
-          )}
-        </div>
-      </div>
-
-      {/* Mode Switcher Tabs (25m Focus / 5m Break / 15m Long Break) */}
-      <div className="flex items-center justify-center gap-2 my-3.5">
-        <div className="grid grid-cols-3 p-1 rounded-xl bg-neutral-100 dark:bg-white/[0.06] border border-neutral-200/70 dark:border-white/10 w-full max-w-md">
-          <button
-            type="button"
-            onClick={() => pomodoroController.switchMode('work')}
-            className={`px-2.5 py-1.5 rounded-lg text-xs transition-colors cursor-pointer truncate ${
-              snap.mode === 'work'
-                ? 'bg-white dark:bg-neutral-800 text-rose-600 dark:text-rose-400 font-bold shadow-xs'
-                : 'text-neutral-600 dark:text-neutral-400 hover:text-neutral-900 dark:hover:text-neutral-100 font-semibold'
-            }`}
-          >
-            {t.pomoWork} ({snap.customWorkMinutes}m)
-          </button>
-          <button
-            type="button"
-            onClick={() => pomodoroController.switchMode('short_break')}
-            className={`px-2.5 py-1.5 rounded-lg text-xs transition-colors cursor-pointer truncate ${
-              snap.mode === 'short_break'
-                ? 'bg-white dark:bg-neutral-800 text-emerald-600 dark:text-emerald-400 font-bold shadow-xs'
-                : 'text-neutral-600 dark:text-neutral-400 hover:text-neutral-900 dark:hover:text-neutral-100 font-semibold'
-            }`}
-          >
-            {t.pomoShortBreak} (5m)
-          </button>
-          <button
-            type="button"
-            onClick={() => pomodoroController.switchMode('long_break')}
-            className={`px-2.5 py-1.5 rounded-lg text-xs transition-colors cursor-pointer truncate ${
-              snap.mode === 'long_break'
-                ? 'bg-white dark:bg-neutral-800 text-blue-600 dark:text-blue-400 font-bold shadow-xs'
-                : 'text-neutral-600 dark:text-neutral-400 hover:text-neutral-900 dark:hover:text-neutral-100 font-semibold'
-            }`}
-          >
-            {t.pomoLongBreak} (15m)
-          </button>
+          <div className="flex items-center gap-1.5 shrink-0">
+            {onOpenFullFocus && (
+              <button
+                type="button"
+                onClick={() => onOpenFullFocus(snap.taskId)}
+                className="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-lg bg-neutral-100 dark:bg-white/[0.08] hover:bg-neutral-200 dark:hover:bg-white/[0.14] text-xs font-semibold text-neutral-700 dark:text-neutral-200 transition-colors cursor-pointer whitespace-nowrap"
+              >
+                <span>{tf.openFocusStudio}</span>
+                <ArrowUpRight className="w-3.5 h-3.5" />
+              </button>
+            )}
+            {onCloseSheet && (
+              <button
+                type="button"
+                onClick={onCloseSheet}
+                aria-label="关闭"
+                data-back={isTopBackLayer ? 'true' : undefined}
+                className="w-9 h-9 rounded-full flex items-center justify-center bg-neutral-100 dark:bg-white/10 text-neutral-600 dark:text-neutral-300 hover:bg-neutral-200 dark:hover:bg-white/15 cursor-pointer"
+              >
+                <X className="w-4 h-4" />
+              </button>
+            )}
+          </div>
         </div>
       </div>
+
+      {/* Scrollable Body (Isolated from Swipe-Down Close, Safe-Area Bottom Clearance) */}
+      <div
+        className={
+          compactSheet
+            ? 'flex-1 min-h-0 overflow-y-auto overscroll-contain px-4 pt-3.5 pb-[calc(1.25rem+env(safe-area-inset-bottom))] sm:px-5 sm:pb-5'
+            : ''
+        }
+      >
+        {/* Mode Switcher Tabs (Clean Single-Word Labels, Centered Zero-Ellipsis) */}
+        <div className={`flex items-center justify-center gap-2 ${compactSheet ? 'mb-3.5' : 'my-3.5'}`}>
+          <div className="grid grid-cols-3 p-1 rounded-xl bg-neutral-100 dark:bg-white/[0.06] border border-neutral-200/70 dark:border-white/10 w-full max-w-md">
+            <button
+              type="button"
+              onClick={() => pomodoroController.switchMode('work')}
+              className={`px-1.5 sm:px-2.5 py-1.5 rounded-lg text-xs text-center whitespace-nowrap transition-colors cursor-pointer ${
+                snap.mode === 'work'
+                  ? 'bg-white dark:bg-neutral-800 text-rose-600 dark:text-rose-400 font-bold shadow-xs'
+                  : 'text-neutral-600 dark:text-neutral-400 hover:text-neutral-900 dark:hover:text-neutral-100 font-semibold'
+              }`}
+            >
+              {t.pomoWork}
+            </button>
+            <button
+              type="button"
+              onClick={() => pomodoroController.switchMode('short_break')}
+              className={`px-1.5 sm:px-2.5 py-1.5 rounded-lg text-xs text-center whitespace-nowrap transition-colors cursor-pointer ${
+                snap.mode === 'short_break'
+                  ? 'bg-white dark:bg-neutral-800 text-emerald-600 dark:text-emerald-400 font-bold shadow-xs'
+                  : 'text-neutral-600 dark:text-neutral-400 hover:text-neutral-900 dark:hover:text-neutral-100 font-semibold'
+              }`}
+            >
+              {t.pomoShortBreak}
+            </button>
+            <button
+              type="button"
+              onClick={() => pomodoroController.switchMode('long_break')}
+              className={`px-1.5 sm:px-2.5 py-1.5 rounded-lg text-xs text-center whitespace-nowrap transition-colors cursor-pointer ${
+                snap.mode === 'long_break'
+                  ? 'bg-white dark:bg-neutral-800 text-blue-600 dark:text-blue-400 font-bold shadow-xs'
+                  : 'text-neutral-600 dark:text-neutral-400 hover:text-neutral-900 dark:hover:text-neutral-100 font-semibold'
+              }`}
+            >
+              {t.pomoLongBreak}
+            </button>
+          </div>
+        </div>
 
       {/* Custom Focus Duration Presets */}
       {!snap.isRunning && snap.mode === 'work' && (
@@ -402,6 +428,7 @@ export const PomodoroTimer: React.FC<PomodoroTimerProps> = ({
             <span>{t.strictModeLabel}</span>
           </button>
         </div>
+      </div>
       </div>
     </div>
   );

@@ -1,5 +1,6 @@
 import { useEffect, useId, useRef, useSyncExternalStore } from 'react';
 import { triggerHaptic } from './haptics';
+import { consumeBackThrottle } from './portalLayer';
 
 export interface SystemBackLayer {
   id: string;
@@ -205,6 +206,7 @@ export type SystemBackTriggerSource =
 export function triggerSystemBack(source: SystemBackTriggerSource = 'button'): boolean {
   const top = getTopSystemBackLayer();
   if (!top) return false;
+  if (!consumeBackThrottle(150)) return true;
 
   layers.delete(top.id);
   notifyStackListeners();

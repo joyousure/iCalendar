@@ -112,23 +112,30 @@ export function getLatencyToneClass(latencyMs: number | null, status: NodeProbeS
       displayText: '--',
     };
   }
-  if (latencyMs < 150) {
+  if (latencyMs < 100) {
     return {
       dotClass: 'bg-emerald-500',
-      textClass: 'text-neutral-800 dark:text-neutral-100',
+      textClass: 'text-emerald-700 dark:text-emerald-300',
       displayText: `${latencyMs}ms`,
     };
   }
-  if (latencyMs <= 600) {
+  if (latencyMs <= 300) {
     return {
-      dotClass: 'bg-amber-500',
-      textClass: 'text-neutral-800 dark:text-neutral-100',
+      dotClass: 'bg-sky-500',
+      textClass: 'text-sky-700 dark:text-sky-300',
+      displayText: `${latencyMs}ms`,
+    };
+  }
+  if (latencyMs <= 800) {
+    return {
+      dotClass: 'bg-orange-500',
+      textClass: 'text-orange-600 dark:text-orange-400',
       displayText: `${latencyMs}ms`,
     };
   }
   return {
-    dotClass: 'bg-neutral-400 dark:bg-neutral-500',
-    textClass: 'text-neutral-500 dark:text-neutral-400',
+    dotClass: 'bg-rose-500',
+    textClass: 'text-rose-600 dark:text-rose-400',
     displayText: `${latencyMs}ms`,
   };
 }

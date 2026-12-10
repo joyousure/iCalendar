@@ -1,4 +1,5 @@
 import React, { useState, useMemo, useRef, useEffect, useCallback } from 'react';
+import { createPortal } from 'react-dom';
 import {
   CalendarEvent,
   EventCategory,
@@ -46,6 +47,13 @@ import {
 } from '../utils/ticktickEngine';
 import { usePomodoroTimerState } from '../utils/pomodoroController';
 import { BACK_PRIORITY, useSystemBackLayer } from '../utils/systemBack';
+import {
+  blurActiveElement,
+  consumeBackThrottle,
+  useBodyScrollLock,
+  usePortalThemeSync,
+  useSheetSwipeDownClose,
+} from '../utils/portalLayer';
 import { TaskInspectorModal } from './TaskInspectorModal';
 import { HabitTrackerPanel } from './HabitTrackerPanel';
 import { TickTickStatsPanel } from './TickTickStatsPanel';
@@ -305,6 +313,7 @@ export const AgendaView: React.FC<AgendaViewProps> = ({
   const [showTemplatesDrawer, setShowTemplatesDrawer] = useState(false);
   const [isQuickInputFocused, setIsQuickInputFocused] = useState(false);
   const quickAddRef = useRef<HTMLInputElement>(null);
+  const isQuickComposingRef = useRef<boolean>(false);
   const baselineViewportHeightRef = useRef<number>(
     typeof window !== 'undefined' ? window.innerHeight : 0
   );
@@ -455,22 +464,54 @@ export const AgendaView: React.FC<AgendaViewProps> = ({
     [inspectedEventId, allTaskEvents]
   );
 
+  const portalTheme = usePortalThemeSync(
+    isMobileSidebarOpen || showMiniFocusSheet || isFilterModalOpen || Boolean(isListModalOpen)
+  );
+  useBodyScrollLock(isMobileSidebarOpen);
+  useBodyScrollLock(showMiniFocusSheet);
+
+  useEffect(() => {
+    if (isMobileSidebarOpen || showMiniFocusSheet) {
+      blurActiveElement();
+    }
+  }, [isMobileSidebarOpen, showMiniFocusSheet]);
+
+  const closeMobileDrawer = useCallback(() => {
+    if (!consumeBackThrottle(150)) return;
+    setIsMobileSidebarOpen(false);
+  }, []);
+
+  const closeMiniFocusSheet = useCallback(() => {
+    if (!consumeBackThrottle(150)) return;
+    setShowMiniFocusSheet(false);
+  }, []);
+
+  const closeInspectorLayer = useCallback(() => {
+    if (!consumeBackThrottle(150)) return;
+    setInspectedEventId(null);
+  }, []);
+
+  const miniFocusSwipe = useSheetSwipeDownClose(showMiniFocusSheet, () => {
+    setShowMiniFocusSheet(false);
+  });
+
   // Register overlay layers strictly into System Back LIFO stack & determine single topmost data-back="true"
   useSystemBackLayer(
     isMobileSidebarOpen,
-    () => setIsMobileSidebarOpen(false),
+    closeMobileDrawer,
     BACK_PRIORITY.MODAL,
     'agenda-list-drawer'
   );
   useSystemBackLayer(
     showMiniFocusSheet,
-    () => setShowMiniFocusSheet(false),
+    closeMiniFocusSheet,
     BACK_PRIORITY.MODAL + 1,
     'agenda-mini-pomo'
   );
   useSystemBackLayer(
     isFilterModalOpen || Boolean(isListModalOpen),
     () => {
+      if (!consumeBackThrottle(150)) return;
       setIsFilterModalOpen(false);
       setIsListModalOpen(null);
     },
@@ -479,7 +520,7 @@ export const AgendaView: React.FC<AgendaViewProps> = ({
   );
   useSystemBackLayer(
     Boolean(inspectedEvent),
-    () => setInspectedEventId(null),
+    closeInspectorLayer,
     BACK_PRIORITY.MODAL + 3,
     'agenda-task-inspector'
   );
@@ -2580,38 +2621,44 @@ export const AgendaView: React.FC<AgendaViewProps> = ({
         </div>
       )}
 
-      {/* Left Slide-Over Drawer (Mobile < md, Click-to-Open Only — Zero Left-Edge Swipe Conflict) */}
-      {isMobileSidebarOpen && (
-        <div
-          className="fixed inset-0 z-40 md:hidden flex"
-          onClick={(e) => {
-            if (e.target === e.currentTarget) setIsMobileSidebarOpen(false);
-          }}
-        >
-          <div
-            onClick={() => setIsMobileSidebarOpen(false)}
-            className="fixed inset-0 bg-black/35 dark:bg-black/55 backdrop-blur-sm animate-modal-backdrop"
-            aria-hidden="true"
-          />
-          <aside className="relative z-10 w-[82vw] max-w-[300px] h-full bg-white/95 dark:bg-neutral-900/95 [.amoled-mode_&]:bg-neutral-950 backdrop-blur-2xl border-r border-neutral-200/80 dark:border-white/10 shadow-2xl flex flex-col">
-            <div className="px-4 py-3.5 border-b border-neutral-200/70 dark:border-white/10 flex items-center justify-between">
-              <span className="text-sm font-extrabold text-neutral-900 dark:text-neutral-100">
-                {tt.workspaceTasks}
-              </span>
-              <button
-                type="button"
-                onClick={() => setIsMobileSidebarOpen(false)}
-                aria-label="关闭"
-                data-back={topBackLayer === 'drawer' ? 'true' : undefined}
-                className="w-8 h-8 rounded-full flex items-center justify-center bg-neutral-100 dark:bg-white/10 text-neutral-600 dark:text-neutral-300 cursor-pointer"
-              >
-                <X className="w-4 h-4" />
-              </button>
+      {/* Left Slide-Over Drawer (Portal-mounted at z-[60], Safe Area Top & Bottom) */}
+      {isMobileSidebarOpen &&
+        (() => {
+          const drawerNode = (
+            <div
+              className={`${portalTheme.isDark ? 'dark' : ''} ${portalTheme.isAmoled ? 'amoled-mode' : ''} fixed inset-0 z-[60] md:hidden flex`}
+              onClick={(e) => {
+                if (e.target === e.currentTarget) closeMobileDrawer();
+              }}
+            >
+              <div
+                onClick={closeMobileDrawer}
+                className="fixed inset-0 bg-black/40 dark:bg-black/60 backdrop-blur-[2px] animate-modal-backdrop"
+                aria-hidden="true"
+              />
+              <aside className="relative z-10 w-[82vw] max-w-[300px] h-full bg-white/95 dark:bg-neutral-900/95 [.amoled-mode_&]:bg-neutral-950 backdrop-blur-2xl border-r border-neutral-200/80 dark:border-white/10 shadow-2xl flex flex-col">
+                <div className="px-4 pb-3.5 pt-[calc(0.75rem+env(safe-area-inset-top))] border-b border-neutral-200/70 dark:border-white/10 flex items-center justify-between shrink-0">
+                  <span className="text-sm font-extrabold text-neutral-900 dark:text-neutral-100">
+                    {tt.workspaceTasks}
+                  </span>
+                  <button
+                    type="button"
+                    onClick={closeMobileDrawer}
+                    aria-label="关闭"
+                    data-back={topBackLayer === 'drawer' ? 'true' : undefined}
+                    className="w-8 h-8 rounded-full flex items-center justify-center bg-neutral-100 dark:bg-white/10 text-neutral-600 dark:text-neutral-300 cursor-pointer"
+                  >
+                    <X className="w-4 h-4" />
+                  </button>
+                </div>
+                <div className="flex-1 min-h-0 overflow-y-auto overscroll-contain p-3 pb-[calc(1.25rem+env(safe-area-inset-bottom))]">
+                  {sidebarContent}
+                </div>
+              </aside>
             </div>
-            <div className="flex-1 overflow-y-auto p-3">{sidebarContent}</div>
-          </aside>
-        </div>
-      )}
+          );
+          return typeof document !== 'undefined' ? createPortal(drawerNode, document.body) : drawerNode;
+        })()}
 
       {/* 3-Second Snapshot Undo Floating Bar */}
       {undoSnapshot && (
@@ -2740,7 +2787,7 @@ export const AgendaView: React.FC<AgendaViewProps> = ({
               <form
                 onSubmit={(e) => {
                   e.preventDefault();
-                  if (!quickInput.trim()) return;
+                  if (isQuickComposingRef.current || !quickInput.trim()) return;
                   handleCreateTask(quickInput);
                   setQuickInput('');
                 }}
@@ -2770,12 +2817,27 @@ export const AgendaView: React.FC<AgendaViewProps> = ({
                   value={quickInput}
                   onFocus={() => setIsQuickInputFocused(true)}
                   onBlur={() => {
+                    isQuickComposingRef.current = false;
                     window.setTimeout(() => {
                       if (document.activeElement !== quickAddRef.current) {
                         setIsQuickInputFocused(false);
                         setShowTemplatesDrawer(false);
                       }
                     }, 120);
+                  }}
+                  onCompositionStart={() => {
+                    isQuickComposingRef.current = true;
+                  }}
+                  onCompositionEnd={() => {
+                    isQuickComposingRef.current = false;
+                  }}
+                  onKeyDown={(e) => {
+                    if (
+                      e.key === 'Enter' &&
+                      (e.nativeEvent.isComposing || e.keyCode === 229 || isQuickComposingRef.current)
+                    ) {
+                      e.preventDefault();
+                    }
                   }}
                   onChange={(e) => setQuickInput(e.target.value)}
                   placeholder={tt.nlpPlaceholder}
@@ -2797,28 +2859,40 @@ export const AgendaView: React.FC<AgendaViewProps> = ({
         </div>
       )}
 
-      {/* Frosted Mini Pomodoro Sheet (Collapsing keeps timer ticking smoothly in background!) */}
-      {showMiniFocusSheet && (
-        <div
-          className="fixed inset-0 z-50 flex items-end sm:items-center justify-center bg-black/45 backdrop-blur-sm p-0 sm:p-4"
-          onClick={(e) => {
-            if (e.target === e.currentTarget) setShowMiniFocusSheet(false);
-          }}
-        >
-          <div className="w-full max-w-md max-h-[90vh] overflow-y-auto animate-modal-content">
-            <PomodoroTimer
-              events={allTaskEvents}
-              settings={settings}
-              activeTaskId={miniFocusTaskId}
-              onSelectTask={setMiniFocusTaskId}
-              onUpdateEvent={handleSaveInspected}
-              onCloseSheet={() => setShowMiniFocusSheet(false)}
-              isTopBackLayer={topBackLayer === 'pomodoro'}
-              compactSheet
-            />
-          </div>
-        </div>
-      )}
+      {/* Frosted Mini Pomodoro Sheet (Portal-mounted at z-[60], Swipe-Down Header, Safe Area) */}
+      {showMiniFocusSheet &&
+        (() => {
+          const pomoSheetNode = (
+            <div
+              className={`${portalTheme.isDark ? 'dark' : ''} ${portalTheme.isAmoled ? 'amoled-mode' : ''} fixed inset-0 z-[60] flex items-end sm:items-center justify-center bg-black/40 dark:bg-black/60 backdrop-blur-[2px] p-0 sm:p-4 ${
+                miniFocusSwipe.isClosing ? 'pointer-events-none' : ''
+              }`}
+              onClick={(e) => {
+                if (e.target === e.currentTarget && !miniFocusSwipe.isClosing) closeMiniFocusSheet();
+              }}
+            >
+              <div
+                style={miniFocusSwipe.panelStyle}
+                className={`will-change-transform w-full max-w-md max-h-[90dvh] rounded-t-3xl sm:rounded-3xl overflow-hidden animate-modal-content ${
+                  miniFocusSwipe.isClosing ? 'pointer-events-none' : ''
+                }`}
+              >
+                <PomodoroTimer
+                  events={allTaskEvents}
+                  settings={settings}
+                  activeTaskId={miniFocusTaskId}
+                  onSelectTask={setMiniFocusTaskId}
+                  onUpdateEvent={handleSaveInspected}
+                  onCloseSheet={closeMiniFocusSheet}
+                  isTopBackLayer={topBackLayer === 'pomodoro'}
+                  compactSheet
+                  headerTouchHandlers={miniFocusSwipe.handleTouchHandlers}
+                />
+              </div>
+            </div>
+          );
+          return typeof document !== 'undefined' ? createPortal(pomoSheetNode, document.body) : pomoSheetNode;
+        })()}
 
       {/* Deep Task & Note Inspector Drawer */}
       <TaskInspectorModal

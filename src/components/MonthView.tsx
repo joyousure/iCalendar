@@ -41,7 +41,13 @@ import {
   ArrowRight,
   Calendar as CalendarIcon,
   BellRing,
+  Gift,
 } from 'lucide-react';
+import {
+  computeCountdownStatus,
+  getCountdownsForCalendarDate,
+  getMorandiTheme,
+} from '../utils/countdownEngine';
 import {
   UnifiedNote,
   SYSTEM_FOLDER_IDS,
@@ -473,16 +479,17 @@ export const MonthView: React.FC<MonthViewProps> = ({
       isSolarTerm?: boolean;
     }[] = [];
 
+    const todayYmd = toDateString(todayDate);
     countdowns.forEach((c) => {
-      const target = parseDate(c.targetDate);
-      const targetOnly = new Date(target.getFullYear(), target.getMonth(), target.getDate());
-      const daysAway = Math.round((targetOnly.getTime() - baseOnly.getTime()) / 86400000);
-      if (daysAway >= 0) {
+      const status = computeCountdownStatus(c, todayYmd);
+      if (status.diffDays >= 0) {
+        const target = parseDate(status.effectiveSolarYmd);
+        const targetOnly = new Date(target.getFullYear(), target.getMonth(), target.getDate());
         items.push({
           id: c.id,
           title: c.title,
           dateLabel: formatDateWithWeekday(targetOnly),
-          daysAway,
+          daysAway: status.diffDays,
         });
       }
     });
@@ -730,6 +737,12 @@ export const MonthView: React.FC<MonthViewProps> = ({
               const hasDayNotes = (notesByDate.get(dateStr)?.length || 0) > 0;
               const hasDayReminder = reminderDateMap.has(dateStr);
               const studyPlanDay = studyPlanDayMap.get(dateStr) || null;
+              const daySyncedCountdowns = getCountdownsForCalendarDate(
+                countdowns,
+                cell.date,
+                dateStr,
+                lunar
+              );
 
               return (
                 <button
@@ -863,6 +876,31 @@ export const MonthView: React.FC<MonthViewProps> = ({
                       )}
                     </>
                   )}
+
+                  {/* Synced Countdown Anniversary Badge */}
+                  {daySyncedCountdowns.length > 0 && (() => {
+                    const firstCd = daySyncedCountdowns[0];
+                    const cdTheme = getMorandiTheme(firstCd.themeColor);
+                    return (
+                      <span
+                        onClick={(e) => {
+                          e.stopPropagation();
+                          onDateClick(dateStr);
+                        }}
+                        className={`mt-0.5 inline-flex items-center gap-0.5 px-1.5 py-[1px] rounded text-[9px] font-bold leading-tight truncate max-w-full ${
+                          isSelected ? 'bg-white/25 text-white' : cdTheme.calendarBadgeClass
+                        }`}
+                        title={daySyncedCountdowns.map((cd) => `纪念日：${cd.title}`).join(' · ')}
+                      >
+                        <Gift className="w-2.5 h-2.5 shrink-0" />
+                        <span className="truncate">
+                          {daySyncedCountdowns.length > 1
+                            ? `${firstCd.title} +${daySyncedCountdowns.length - 1}`
+                            : firstCd.title}
+                        </span>
+                      </span>
+                    );
+                  })()}
 
                   {/* Event Time Chip & Note/Event/StudyPlan/Finance Dot Indicators */}
                   {firstTimeChip ? (

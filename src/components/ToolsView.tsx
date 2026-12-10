@@ -1,9 +1,8 @@
 import React, { useState, useEffect, useRef, useMemo, useCallback, lazy, Suspense } from 'react';
 import { AppSettings, CalendarEvent } from '../types/calendar';
 import { CountdownItem } from '../types/countdown';
-import { getTranslation, getExtraLabels, getLocaleCode, isChineseLocale, isRtlLanguage } from '../utils/i18n';
-import { toDateString, parseDate } from '../utils/dateUtils';
-import { getLunarInfo } from '../utils/lunarCalendar';
+import { getExtraLabels, isChineseLocale, isRtlLanguage } from '../utils/i18n';
+import { toDateString } from '../utils/dateUtils';
 import { runSharedTransition, sharedTransitionStyle } from '../utils/viewTransitions';
 import {
   LiveMarketQuote,
@@ -75,19 +74,18 @@ const SpeedTestPanel = lazy(() =>
 const AccountingPanel = lazy(() =>
   import('./AccountingPanel').then((m) => ({ default: m.AccountingPanel }))
 );
+const DateCalcPanel = lazy(() =>
+  import('./DateCalcPanel').then((m) => ({ default: m.DateCalcPanel }))
+);
 import { CountdownView } from './CountdownView';
 import {
   Activity,
-  Clock,
-  Calculator,
   Sparkles,
   RefreshCw,
   ArrowRightLeft,
   Award,
   X,
   Leaf,
-  Calendar as CalendarIcon,
-  Gift,
   Copy,
   Check,
   TrendingUp,
@@ -139,9 +137,7 @@ export const ToolsView: React.FC<ToolsViewProps> = ({
   toolsResetSeq = 0,
   onSuppressFabChange,
 }) => {
-  const t = getTranslation(settings.language);
   const ui = getExtraLabels(settings.language);
-  const localeCode = getLocaleCode(settings.language);
   const isChinese = isChineseLocale(settings.language);
   const isRtl = isRtlLanguage(settings.language);
   const todayStr = toDateString(new Date());
@@ -957,178 +953,7 @@ export const ToolsView: React.FC<ToolsViewProps> = ({
 
   // Tool 5: 💳 记账管理 now powered by AccountingPanel (IndexedDB transactions/budgets + Bottom Sheet)
 
-  // -------------------------------------------------------------
-  // Tool 9: 🔢 日期计算 (顶端三标签分拆：日期间隔 · 日期推算 · 年龄换算)
-  // -------------------------------------------------------------
-  const [dateCalcSubTab, setDateCalcSubTab] = useState<'diff' | 'offset' | 'age'>('diff');
-
-  // 模块 1: 日期间隔计算
-  const [intervalStart, setIntervalStart] = useState(todayStr);
-  const [intervalEnd, setIntervalEnd] = useState(() => {
-    const d = new Date();
-    d.setDate(d.getDate() + 100);
-    return toDateString(d);
-  });
-  const [includeEndDay, setIncludeEndDay] = useState(true);
-
-  // 模块 2: 日期偏移推算
-  const [offsetBaseDate, setOffsetBaseDate] = useState(todayStr);
-  const [offsetDays, setOffsetDays] = useState(30);
-  const [offsetDaysInput, setOffsetDaysInput] = useState('30');
-  const [offsetDirection, setOffsetDirection] = useState<'forward' | 'backward'>('forward');
-  const [workdaysOnly, setWorkdaysOnly] = useState(false);
-
-  // Interval calculation between 2 dates (DST-safe UTC day diff + boundary-aligned workdays)
-  const intervalResult = useMemo(() => {
-    try {
-      const s = parseDate(intervalStart);
-      const e = parseDate(intervalEnd);
-      if (isNaN(s.getTime()) || isNaN(e.getTime())) return null;
-
-      const sUtc = Date.UTC(s.getFullYear(), s.getMonth(), s.getDate());
-      const eUtc = Date.UTC(e.getFullYear(), e.getMonth(), e.getDate());
-      const rawDiff = eUtc - sUtc;
-      const isReverse = rawDiff < 0;
-      let diffDays = Math.abs(Math.round(rawDiff / 86400000));
-      if (includeEndDay) diffDays += 1;
-
-      // Workdays count aligned with includeEndDay boundary
-      let workdays = 0;
-      const cur = new Date(isReverse ? e : s);
-      const endD = new Date(isReverse ? s : e);
-      while (includeEndDay ? cur <= endD : cur < endD) {
-        const day = cur.getDay();
-        if (day !== 0 && day !== 6) {
-          workdays++;
-        }
-        cur.setDate(cur.getDate() + 1);
-      }
-
-      const weeks = Math.floor(diffDays / 7);
-      const remDays = diffDays % 7;
-
-      return {
-        diffDays,
-        weeks,
-        remDays,
-        workdays,
-        weekendDays: Math.max(0, diffDays - workdays),
-        isReverse,
-      };
-    } catch {
-      return null;
-    }
-  }, [intervalStart, intervalEnd, includeEndDay]);
-
-  const offsetCalcResult = (() => {
-    try {
-      const d = parseDate(offsetBaseDate);
-      if (isNaN(d.getTime())) return null;
-
-      const step = offsetDirection === 'forward' ? 1 : -1;
-      let remaining = Math.max(1, offsetDays);
-
-      while (remaining > 0) {
-        d.setDate(d.getDate() + step);
-        if (workdaysOnly) {
-          const day = d.getDay();
-          if (day !== 0 && day !== 6) {
-            remaining--;
-          }
-        } else {
-          remaining--;
-        }
-      }
-
-      const lunar = getLunarInfo(d);
-      const weekDayStr = new Intl.DateTimeFormat(localeCode === 'fa-IR' ? 'fa-IR' : localeCode, {
-        weekday: 'short',
-      }).format(d);
-      return {
-        targetDateStr: toDateString(d),
-        weekDayStr,
-        lunarMonthDay: `${lunar.lunarMonthName}${lunar.lunarDayName}`,
-        fullGanZhi: lunar.fullGanZhi,
-        solarTerm: lunar.solarTerm,
-        festival: lunar.lunarFestival || lunar.solarFestival,
-        yi: lunar.yi.slice(0, 4).join(' · '),
-        ji: lunar.ji.slice(0, 3).join(' · '),
-      };
-    } catch {
-      return null;
-    }
-  })();
-
-  // Sub B: 生辰与年龄精算
-  const [birthDateInput, setBirthDateInput] = useState('1998-06-18');
-
-  const ageCalcResult = (() => {
-    try {
-      const birth = parseDate(birthDateInput);
-      const now = new Date();
-      const today = new Date(now.getFullYear(), now.getMonth(), now.getDate());
-      if (isNaN(birth.getTime())) return null;
-
-      const diffTime = today.getTime() - birth.getTime();
-      const livingDays = Math.max(0, Math.floor(diffTime / 86400000));
-
-      let zhouSui = today.getFullYear() - birth.getFullYear();
-      const mDiff = today.getMonth() - birth.getMonth();
-      if (mDiff < 0 || (mDiff === 0 && today.getDate() < birth.getDate())) {
-        zhouSui--;
-      }
-      zhouSui = Math.max(0, zhouSui);
-
-      const xuSui = birth > today ? 0 : today.getFullYear() - birth.getFullYear() + 1;
-
-      let nextBday = new Date(today.getFullYear(), birth.getMonth(), birth.getDate());
-      if (nextBday.getTime() < today.getTime()) {
-        nextBday = new Date(today.getFullYear() + 1, birth.getMonth(), birth.getDate());
-      }
-      const daysToNextBday = Math.round((nextBday.getTime() - today.getTime()) / 86400000);
-
-      // Western 12 Zodiac Sign
-      const m = birth.getMonth() + 1;
-      const d = birth.getDate();
-      const signs: { names: Partial<Record<typeof settings.language, string>> & { en: string }; symbol: string; startM: number; startD: number; endM: number; endD: number }[] = [
-        { symbol: '♒', startM: 1, startD: 20, endM: 2, endD: 18, names: { 'zh-CN': '水瓶座', 'zh-TW': '水瓶座', en: 'Aquarius', ja: 'みずがめ座', ko: '물병자리', fr: 'Verseau', fa: 'دلو', mn: 'Хумх', ru: 'Водолей', ug: 'سۇغۇلغان' } },
-        { symbol: '♓', startM: 2, startD: 19, endM: 3, endD: 20, names: { 'zh-CN': '双鱼座', 'zh-TW': '雙魚座', en: 'Pisces', ja: 'うお座', ko: '물고기자리', fr: 'Poissons', fa: 'حوت', mn: 'Загас', ru: 'Рыбы', ug: 'بېلىق' } },
-        { symbol: '♈', startM: 3, startD: 21, endM: 4, endD: 19, names: { 'zh-CN': '白羊座', 'zh-TW': '牡羊座', en: 'Aries', ja: 'おひつじ座', ko: '양자리', fr: 'Bélier', fa: 'حمل', mn: 'Хонь', ru: 'Овен', ug: 'قوزا' } },
-        { symbol: '♉', startM: 4, startD: 20, endM: 5, endD: 20, names: { 'zh-CN': '金牛座', 'zh-TW': '金牛座', en: 'Taurus', ja: 'おうし座', ko: '황소자리', fr: 'Taureau', fa: 'ثور', mn: 'Үхэр', ru: 'Телец', ug: 'بۇقا' } },
-        { symbol: '♊', startM: 5, startD: 21, endM: 6, endD: 21, names: { 'zh-CN': '双子座', 'zh-TW': '雙子座', en: 'Gemini', ja: 'ふたご座', ko: '쌍둥이자리', fr: 'Gémeaux', fa: 'جوزا', mn: 'Ихэр', ru: 'Близнецы', ug: 'قوشماق' } },
-        { symbol: '♋', startM: 6, startD: 22, endM: 7, endD: 22, names: { 'zh-CN': '巨蟹座', 'zh-TW': '巨蟹座', en: 'Cancer', ja: 'かに座', ko: '게자리', fr: 'Cancer', fa: 'سرطان', mn: 'Мэлхий', ru: 'Рак', ug: 'قىسقۇچپاقا' } },
-        { symbol: '♌', startM: 7, startD: 23, endM: 8, endD: 22, names: { 'zh-CN': '狮子座', 'zh-TW': '獅子座', en: 'Leo', ja: 'しし座', ko: '사자자리', fr: 'Lion', fa: 'اسد', mn: 'Арслан', ru: 'Лев', ug: 'شىر' } },
-        { symbol: '♍', startM: 8, startD: 23, endM: 9, endD: 22, names: { 'zh-CN': '处女座', 'zh-TW': '處女座', en: 'Virgo', ja: 'おとめ座', ko: '처녀자리', fr: 'Vierge', fa: 'سنبله', mn: 'Охин', ru: 'Дева', ug: 'سۇمبۇلە' } },
-        { symbol: '♎', startM: 9, startD: 23, endM: 10, endD: 23, names: { 'zh-CN': '天秤座', 'zh-TW': '天秤座', en: 'Libra', ja: 'てんびん座', ko: '천칭자리', fr: 'Balance', fa: 'میزان', mn: 'Жинлүүр', ru: 'Весы', ug: 'تارازا' } },
-        { symbol: '♏', startM: 10, startD: 24, endM: 11, endD: 22, names: { 'zh-CN': '天蝎座', 'zh-TW': '天蠍座', en: 'Scorpio', ja: 'さそり座', ko: '전갈자리', fr: 'Scorpion', fa: 'عقرب', mn: 'Хилэнц', ru: 'Скорпион', ug: 'چايان' } },
-        { symbol: '♐', startM: 11, startD: 23, endM: 12, endD: 21, names: { 'zh-CN': '射手座', 'zh-TW': '射手座', en: 'Sagittarius', ja: 'いて座', ko: '사수자리', fr: 'Sagittaire', fa: 'قوس', mn: 'Нум', ru: 'Стрелец', ug: 'ياي' } },
-        { symbol: '♑', startM: 12, startD: 22, endM: 1, endD: 19, names: { 'zh-CN': '摩羯座', 'zh-TW': '摩羯座', en: 'Capricorn', ja: 'やぎ座', ko: '염소자리', fr: 'Capricorne', fa: 'جدی', mn: 'Матар', ru: 'Козерог', ug: 'ئوغلاق' } },
-      ];
-      const matched = signs.find((s) => {
-        if (s.startM === m && d >= s.startD) return true;
-        if (s.endM === m && d <= s.endD) return true;
-        return false;
-      }) || signs[2];
-      const sign = {
-        name: matched.names[settings.language] || matched.names.en,
-        symbol: matched.symbol,
-      };
-
-      const lunar = getLunarInfo(birth);
-
-      return {
-        zhouSui,
-        xuSui,
-        livingDays,
-        daysToNextBday: daysToNextBday < 0 ? 0 : daysToNextBday,
-        sign,
-        zodiac: lunar.zodiac,
-        lunarBirth: `${lunar.lunarYear} ${lunar.lunarMonthName}${lunar.lunarDayName}`,
-      };
-    } catch {
-      return null;
-    }
-  })();
+  // Tool 9: 🔢 日期计算 now powered by DateCalcPanel (UTC DST-safe engine + statutory workdays + dual birthdays)
 
   // Tool 10 (备忘录) now powered by AppleNotesWorkspace (auto-migrates tools_memos_v1)
 
@@ -1163,6 +988,8 @@ export const ToolsView: React.FC<ToolsViewProps> = ({
     activeTab === 'rates' ||
     activeTab === 'speedtest' ||
     activeTab === 'accounting' ||
+    activeTab === 'calc' ||
+    activeTab === 'countdowns' ||
     Boolean(selectedQuote) ||
     (activeTab === 'opinions' && isOpinionsMobileReaderOpen) ||
     (activeTab === 'stocks' &&
@@ -1188,12 +1015,17 @@ export const ToolsView: React.FC<ToolsViewProps> = ({
   );
 
   const isOpinionsDetail = viewMode === 'detail' && activeTab === 'opinions';
+  const isSpeedtestDetail = viewMode === 'detail' && activeTab === 'speedtest';
 
   return (
     <div
       dir={isRtl ? 'rtl' : 'ltr'}
-      className={`flex-1 flex flex-col h-dvh pt-[max(0.9rem,calc(var(--safe-top,env(safe-area-inset-top))+0.45rem))] sm:pt-[max(1.25rem,calc(var(--safe-top,env(safe-area-inset-top))+0.65rem))] [@media(max-height:560px)]:pt-[max(0.45rem,var(--safe-top,env(safe-area-inset-top)))] overflow-hidden relative px-2 pb-1.5 sm:px-4 sm:pb-3 [@media(max-height:560px)]:px-2 [@media(max-height:560px)]:pb-1 mx-auto w-full gap-1.5 sm:gap-2 bg-[#F2F2F7] dark:bg-black ${
-        isOpinionsDetail ? 'max-w-[1440px] select-text' : 'max-w-7xl select-none'
+      className={`flex-1 flex flex-col h-dvh overflow-hidden relative mx-auto w-full gap-1.5 sm:gap-2 ${
+        isSpeedtestDetail
+          ? 'pt-0 px-0 pb-0 bg-white dark:bg-neutral-950 [.amoled-mode_&]:bg-black md:bg-[#F2F2F7] md:dark:bg-black md:px-4 md:pt-[max(1rem,calc(var(--safe-top,env(safe-area-inset-top))+0.4rem))] md:pb-3 [@media(orientation:landscape)_and_(max-height:600px)]:pt-0 [@media(orientation:landscape)_and_(max-height:600px)]:px-0 [@media(orientation:landscape)_and_(max-height:600px)]:pb-0 [@media(orientation:landscape)_and_(max-height:600px)]:bg-white [@media(orientation:landscape)_and_(max-height:600px)]:dark:bg-neutral-950 max-w-7xl select-none'
+          : `pt-[max(0.9rem,calc(var(--safe-top,env(safe-area-inset-top))+0.45rem))] sm:pt-[max(1.25rem,calc(var(--safe-top,env(safe-area-inset-top))+0.65rem))] [@media(max-height:560px)]:pt-[max(0.45rem,var(--safe-top,env(safe-area-inset-top)))] px-2 pb-1.5 sm:px-4 sm:pb-3 [@media(max-height:560px)]:px-2 [@media(max-height:560px)]:pb-1 bg-[#F2F2F7] dark:bg-black ${
+              isOpinionsDetail ? 'max-w-[1440px] select-text' : 'max-w-7xl select-none'
+            }`
       }`}
     >
       {/* Toast Feedback */}
@@ -1237,21 +1069,27 @@ export const ToolsView: React.FC<ToolsViewProps> = ({
           className={`flex-1 min-h-0 flex flex-col animate-tool-expand ${
             activeTab === 'macro'
               ? 'pb-[calc(86px+env(safe-area-inset-bottom))] sm:pb-[calc(98px+env(safe-area-inset-bottom))] [@media(max-height:600px)]:pb-0'
-              : activeTab === 'travel'
+              : activeTab === 'travel' || activeTab === 'countdowns'
               ? 'pb-[env(safe-area-inset-bottom)]'
+              : activeTab === 'speedtest'
+              ? 'pb-0'
               : 'pb-[calc(76px+env(safe-area-inset-bottom))] sm:pb-[calc(90px+env(safe-area-inset-bottom))] [@media(max-height:560px)]:pb-[calc(62px+env(safe-area-inset-bottom))]'
           }`}
         >
           <div
             style={sharedTransitionStyle(`hero-tool-${activeTab}`)}
-            className={`min-h-0 overflow-hidden flex flex-col bg-white/85 dark:bg-white/[0.06] backdrop-blur-2xl border border-white/85 dark:border-white/12 shadow-xs ${
-              isOpinionsDetail
-                ? 'flex-1 justify-between rounded-3xl p-2.5 sm:p-4 lg:p-5'
+            className={`min-h-0 overflow-hidden flex flex-col ${
+              activeTab === 'countdowns'
+                ? 'flex-1 justify-between border shadow-xs rounded-3xl p-0 bg-[#F2F2F7] dark:bg-black [.amoled-mode_&]:bg-black border-black/[0.05] dark:border-white/[0.08]'
+                : activeTab === 'speedtest'
+                ? 'flex-1 p-0 rounded-none border-0 shadow-none bg-white dark:bg-neutral-950 [.amoled-mode_&]:bg-black md:rounded-3xl md:border md:border-white/85 md:dark:border-white/12 md:shadow-xs md:bg-white/90 md:dark:bg-white/[0.06] md:backdrop-blur-2xl [@media(orientation:landscape)_and_(max-height:600px)]:rounded-none [@media(orientation:landscape)_and_(max-height:600px)]:border-0 [@media(orientation:landscape)_and_(max-height:600px)]:shadow-none [@media(orientation:landscape)_and_(max-height:600px)]:bg-white [@media(orientation:landscape)_and_(max-height:600px)]:dark:bg-neutral-950'
+                : isOpinionsDetail
+                ? 'flex-1 justify-between border shadow-xs rounded-3xl p-2.5 sm:p-4 lg:p-5 bg-white/85 dark:bg-white/[0.06] backdrop-blur-2xl border-white/85 dark:border-white/12'
                 : activeTab === 'notes'
-                ? 'flex-1 justify-between rounded-3xl p-0'
+                ? 'flex-1 justify-between border shadow-xs rounded-3xl p-0 bg-white/85 dark:bg-white/[0.06] backdrop-blur-2xl border-white/85 dark:border-white/12'
                 : activeTab === 'macro'
-                ? 'flex-1 justify-between lg:max-h-[min(860px,100%)] lg:my-auto rounded-2xl sm:rounded-3xl p-2 sm:p-3.5 lg:p-4 [@media(max-height:600px)]:p-1.5'
-                : 'flex-1 justify-between rounded-3xl p-2.5 sm:p-4 lg:p-5 [@media(max-height:560px)]:p-2'
+                ? 'flex-1 justify-between border shadow-xs lg:max-h-[min(860px,100%)] lg:my-auto rounded-2xl sm:rounded-3xl p-2 sm:p-3.5 lg:p-4 [@media(max-height:600px)]:p-1.5 bg-white/85 dark:bg-white/[0.06] backdrop-blur-2xl border-white/85 dark:border-white/12'
+                : 'flex-1 justify-between border shadow-xs rounded-3xl p-2.5 sm:p-4 lg:p-5 [@media(max-height:560px)]:p-2 bg-white/85 dark:bg-white/[0.06] backdrop-blur-2xl border-white/85 dark:border-white/12'
             }`}
           >
         {/* ================= TAB 1: 📈 股市能源 (3大独立分类卡片 + 点击展开Google财经交互图表) ================= */}
@@ -2388,346 +2226,16 @@ export const ToolsView: React.FC<ToolsViewProps> = ({
           </div>
         )}
 
-        {/* ================= TAB 9: 🔢 日期计算 (顶端分拆三标签：日期间隔 · 日期推算 · 年龄换算) ================= */}
+        {/* ================= TAB 9: 🔢 日期计算 (DateCalcPanel：统一YYYY-MM-DD + UTC历法 + 法定调休 + 双历生日) ================= */}
         {activeTab === 'calc' && (
-          <div className="h-full flex flex-col justify-between overflow-hidden gap-2.5">
-            <div className="flex items-center justify-between gap-2 border-b border-neutral-200/70 dark:border-white/10 pb-2.5 shrink-0">
-              <div className="min-w-0">
-                <h2 className="text-base font-black text-neutral-900 dark:text-neutral-100 flex items-center gap-2 truncate">
-                  <span className="p-1.5 rounded-xl bg-purple-500/10 text-purple-600 dark:text-purple-400 shrink-0">
-                    <Calculator className="w-4 h-4" />
-                  </span>
-                  <span className="truncate">{ui.toolTabDateCalc}</span>
-                </h2>
-              </div>
-              {toolCloseBtn}
-            </div>
-
-            {/* 3-Segment Category Switcher (Matched to 行情市场 top bar) */}
-            <div className="grid grid-cols-3 gap-1 p-1 rounded-full bg-neutral-100/95 dark:bg-white/[0.08] border border-neutral-200/75 dark:border-white/10 w-full shrink-0">
-              <button
-                type="button"
-                onClick={() => setDateCalcSubTab('diff')}
-                className={`flex items-center justify-center gap-1.5 py-2 px-2 sm:px-3 rounded-full text-xs sm:text-sm transition-all cursor-pointer min-w-0 ${
-                  dateCalcSubTab === 'diff'
-                    ? 'bg-white dark:bg-neutral-800 text-neutral-950 dark:text-white font-bold shadow-sm'
-                    : 'text-neutral-600 dark:text-neutral-400 hover:text-neutral-900 dark:hover:text-neutral-100 font-semibold'
-                }`}
-              >
-                <CalendarIcon className="w-3.5 h-3.5 sm:w-4 sm:h-4 text-purple-500 shrink-0" />
-                <span className="truncate">{ui.toolCalcTabDiff}</span>
-              </button>
-              <button
-                type="button"
-                onClick={() => setDateCalcSubTab('offset')}
-                className={`flex items-center justify-center gap-1.5 py-2 px-2 sm:px-3 rounded-full text-xs sm:text-sm transition-all cursor-pointer min-w-0 ${
-                  dateCalcSubTab === 'offset'
-                    ? 'bg-white dark:bg-neutral-800 text-neutral-950 dark:text-white font-bold shadow-sm'
-                    : 'text-neutral-600 dark:text-neutral-400 hover:text-neutral-900 dark:hover:text-neutral-100 font-semibold'
-                }`}
-              >
-                <Clock className="w-3.5 h-3.5 sm:w-4 sm:h-4 text-indigo-500 shrink-0" />
-                <span className="truncate">{ui.toolCalcTabOffset}</span>
-              </button>
-              <button
-                type="button"
-                onClick={() => setDateCalcSubTab('age')}
-                className={`flex items-center justify-center gap-1.5 py-2 px-2 sm:px-3 rounded-full text-xs sm:text-sm transition-all cursor-pointer min-w-0 ${
-                  dateCalcSubTab === 'age'
-                    ? 'bg-white dark:bg-neutral-800 text-neutral-950 dark:text-white font-bold shadow-sm'
-                    : 'text-neutral-600 dark:text-neutral-400 hover:text-neutral-900 dark:hover:text-neutral-100 font-semibold'
-                }`}
-              >
-                <Gift className="w-3.5 h-3.5 sm:w-4 sm:h-4 text-rose-500 shrink-0" />
-                <span className="truncate">{ui.toolCalcTabAge}</span>
-              </button>
-            </div>
-
-            {/* Active Date Calc Sub-Module Content */}
-            <div className="flex-1 min-h-0 overflow-y-auto py-0.5 pb-24">
-              {dateCalcSubTab === 'diff' && (
-                <div className="max-w-xl mx-auto p-4 sm:p-5 rounded-2xl bg-neutral-50/85 dark:bg-neutral-800/60 border border-neutral-200/70 dark:border-neutral-700/60 space-y-4">
-                  <div className="flex items-center justify-between pb-2 border-b border-neutral-200/60 dark:border-neutral-700/60">
-                    <span className="text-sm font-black text-purple-600 dark:text-purple-400 flex items-center gap-1.5">
-                      <CalendarIcon className="w-4 h-4" />
-                      <span>{ui.toolCalcDiffTitle}</span>
-                    </span>
-                  </div>
-
-                  <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
-                    <div className="space-y-1">
-                      <label className="text-xs font-bold text-neutral-500">{t.startDate}</label>
-                      <input
-                        type="date"
-                        value={intervalStart}
-                        onChange={(e) => setIntervalStart(e.target.value)}
-                        className="w-full px-3 py-2 rounded-xl bg-white dark:bg-neutral-800 border border-neutral-200 dark:border-neutral-700 text-sm font-bold font-mono focus:outline-none focus:border-purple-500 transition-colors"
-                      />
-                    </div>
-                    <div className="space-y-1">
-                      <label className="text-xs font-bold text-neutral-500">{t.endDate}</label>
-                      <input
-                        type="date"
-                        value={intervalEnd}
-                        onChange={(e) => setIntervalEnd(e.target.value)}
-                        className="w-full px-3 py-2 rounded-xl bg-white dark:bg-neutral-800 border border-neutral-200 dark:border-neutral-700 text-sm font-bold font-mono focus:outline-none focus:border-purple-500 transition-colors"
-                      />
-                    </div>
-                  </div>
-
-                  <label className="flex items-center gap-2 text-xs font-bold text-neutral-600 dark:text-neutral-300 cursor-pointer select-none">
-                    <input
-                      type="checkbox"
-                      checked={includeEndDay}
-                      onChange={(e) => setIncludeEndDay(e.target.checked)}
-                      className="rounded accent-purple-600"
-                    />
-                    <span>+1 {ui.daysUnit}</span>
-                  </label>
-
-                  <div className="p-4 rounded-xl bg-purple-500/10 border border-purple-500/20 space-y-2.5">
-                    <div className="flex items-baseline justify-between">
-                      <span className="text-xs text-neutral-500 font-bold">{ui.toolCalcDaysTotal}</span>
-                      <div className="text-3xl font-black font-mono tabular-nums text-purple-700 dark:text-purple-300">
-                        {intervalResult?.diffDays ?? 0} <span className="text-sm font-bold">{ui.daysUnit}</span>
-                      </div>
-                    </div>
-                    <div className="text-xs text-neutral-500 font-mono tabular-nums">
-                      {ui.toolCalcWeeksDays
-                        .replace('{weeks}', String(intervalResult?.weeks ?? 0))
-                        .replace('{days}', String(intervalResult?.remDays ?? 0))}
-                    </div>
-
-                    <div className="grid grid-cols-2 gap-2 pt-2 border-t border-purple-500/20 text-center">
-                      <div className="p-2 rounded-lg bg-white/80 dark:bg-neutral-800/80">
-                        <div className="text-[11px] text-neutral-400">{t.categoryWork}</div>
-                        <div className="text-base font-black font-mono tabular-nums text-emerald-600">
-                          {intervalResult?.workdays ?? 0} {ui.daysUnit}
-                        </div>
-                      </div>
-                      <div className="p-2 rounded-lg bg-white/80 dark:bg-neutral-800/80">
-                        <div className="text-[11px] text-neutral-400">{t.holidayOffBadge}</div>
-                        <div className="text-base font-black font-mono tabular-nums text-blue-600">
-                          {intervalResult?.weekendDays ?? 0} {ui.daysUnit}
-                        </div>
-                      </div>
-                    </div>
-                  </div>
-                </div>
-              )}
-
-              {dateCalcSubTab === 'offset' && (
-                <div className="max-w-xl mx-auto p-4 sm:p-5 rounded-2xl bg-neutral-50/85 dark:bg-neutral-800/60 border border-neutral-200/70 dark:border-neutral-700/60 space-y-4">
-                  <div className="flex items-center justify-between pb-2 border-b border-neutral-200/60 dark:border-neutral-700/60">
-                    <span className="text-sm font-black text-indigo-600 dark:text-indigo-400 flex items-center gap-1.5">
-                      <Clock className="w-4 h-4" />
-                      <span>{ui.toolCalcOffsetTitle}</span>
-                    </span>
-                  </div>
-
-                  <div className="grid grid-cols-2 gap-3">
-                    <div className="space-y-1">
-                      <label className="text-xs font-bold text-neutral-500">{t.startDate}</label>
-                      <input
-                        type="date"
-                        value={offsetBaseDate}
-                        onChange={(e) => setOffsetBaseDate(e.target.value)}
-                        className="w-full px-3 py-2 rounded-xl bg-white dark:bg-neutral-800 border border-neutral-200 dark:border-neutral-700 text-sm font-bold font-mono focus:outline-none focus:border-indigo-500"
-                      />
-                    </div>
-                    <div className="space-y-1">
-                      <label className="text-xs font-bold text-neutral-500">{ui.daysUnit}</label>
-                      <input
-                        type="text"
-                        inputMode="numeric"
-                        value={offsetDaysInput}
-                        onChange={(e) => {
-                          const digits = e.target.value.replace(/\D/g, '').slice(0, 4);
-                          setOffsetDaysInput(digits);
-                          const parsed = parseInt(digits, 10);
-                          if (Number.isFinite(parsed) && parsed >= 1) {
-                            setOffsetDays(Math.min(3650, parsed));
-                          }
-                        }}
-                        onBlur={() => {
-                          const parsed = parseInt(offsetDaysInput, 10);
-                          const safe = Number.isFinite(parsed) ? Math.max(1, Math.min(3650, parsed)) : 1;
-                          setOffsetDays(safe);
-                          setOffsetDaysInput(String(safe));
-                        }}
-                        className="w-full px-3 py-2 rounded-xl bg-white dark:bg-neutral-800 border border-neutral-200 dark:border-neutral-700 text-sm font-bold font-mono tabular-nums focus:outline-none focus:border-indigo-500"
-                      />
-                    </div>
-                  </div>
-
-                  <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
-                    <div className="grid grid-cols-5 gap-1.5 w-full sm:flex-1">
-                      {[7, 15, 30, 60, 100].map((d) => (
-                        <button
-                          key={d}
-                          type="button"
-                          onClick={() => {
-                            setOffsetDays(d);
-                            setOffsetDaysInput(String(d));
-                          }}
-                          className={`text-xs px-1.5 py-1 rounded-full border cursor-pointer font-mono text-center truncate min-w-0 transition-colors ${
-                            offsetDays === d ? 'bg-indigo-600 text-white border-indigo-600 font-bold' : 'bg-white dark:bg-neutral-800 border-neutral-200 dark:border-neutral-700'
-                          }`}
-                        >
-                          {d}{ui.wcDaysShort}
-                        </button>
-                      ))}
-                    </div>
-
-                    <div className="grid grid-cols-2 gap-1 p-1 rounded-full bg-neutral-100/95 dark:bg-white/[0.08] border border-neutral-200/75 dark:border-white/10 w-full sm:w-44 shrink-0">
-                      <button
-                        type="button"
-                        onClick={() => setOffsetDirection('forward')}
-                        className={`px-2 py-1 rounded-full text-xs text-center truncate min-w-0 cursor-pointer transition-all ${
-                          offsetDirection === 'forward' ? 'bg-white dark:bg-neutral-800 text-neutral-950 dark:text-white font-bold shadow-sm' : 'text-neutral-600 dark:text-neutral-400 font-semibold'
-                        }`}
-                      >
-                        +{ui.daysUnit}
-                      </button>
-                      <button
-                        type="button"
-                        onClick={() => setOffsetDirection('backward')}
-                        className={`px-2 py-1 rounded-full text-xs text-center truncate min-w-0 cursor-pointer transition-all ${
-                          offsetDirection === 'backward' ? 'bg-white dark:bg-neutral-800 text-neutral-950 dark:text-white font-bold shadow-sm' : 'text-neutral-600 dark:text-neutral-400 font-semibold'
-                        }`}
-                      >
-                        -{ui.daysUnit}
-                      </button>
-                    </div>
-                  </div>
-
-                  <label className="flex items-center gap-2 text-xs font-bold text-neutral-600 dark:text-neutral-300 cursor-pointer select-none">
-                    <input
-                      type="checkbox"
-                      checked={workdaysOnly}
-                      onChange={(e) => setWorkdaysOnly(e.target.checked)}
-                      className="rounded accent-indigo-600"
-                    />
-                    <span>{t.categoryWork}</span>
-                  </label>
-
-                  <div className="p-4 rounded-xl bg-indigo-500/10 border border-indigo-500/20 space-y-2.5">
-                    <div className="flex items-baseline justify-between gap-2">
-                      <span className="text-xs text-indigo-600 dark:text-indigo-400 font-bold">{t.countdownTargetDate}</span>
-                      <div className="text-xl sm:text-2xl font-black font-mono tabular-nums text-indigo-700 dark:text-indigo-300">
-                        {offsetCalcResult?.targetDateStr}
-                        <span className="text-xs font-bold ms-1.5">({offsetCalcResult?.weekDayStr})</span>
-                      </div>
-                    </div>
-
-                    {isChinese && (
-                      <>
-                        <div className="text-xs font-bold text-neutral-700 dark:text-neutral-200 flex items-center justify-between gap-1 flex-wrap">
-                          <span>{offsetCalcResult?.lunarMonthDay}</span>
-                          {offsetCalcResult?.solarTerm && (
-                            <span className="px-2 py-0.5 rounded bg-amber-500/15 text-amber-600 text-[11px]">
-                              {offsetCalcResult.solarTerm}
-                            </span>
-                          )}
-                        </div>
-                        <div className="text-[11px] font-mono text-neutral-500 truncate">{offsetCalcResult?.fullGanZhi}</div>
-                      </>
-                    )}
-
-                    <button
-                      type="button"
-                      onClick={() => {
-                        if (offsetCalcResult) {
-                          onUpdateEvent({
-                            id: `evt-offset-${Date.now()}`,
-                            title: `📌 ${offsetCalcResult.targetDateStr} (${offsetDirection === 'forward' ? '+' : '-'}${offsetDays})`,
-                            startDate: offsetCalcResult.targetDateStr,
-                            endDate: offsetCalcResult.targetDateStr,
-                            isAllDay: true,
-                            categoryId: 'default',
-                            recurrence: 'none',
-                            reminder: 'none',
-                            description: `${offsetBaseDate} (${offsetDirection === 'forward' ? '+' : '-'}${offsetDays})`,
-                            createdAt: Date.now(),
-                            updatedAt: Date.now(),
-                          });
-                          showToast(`${offsetCalcResult.targetDateStr}`);
-                        }
-                      }}
-                      className="w-full py-2 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-bold cursor-pointer shadow-xs active:scale-95 transition-all"
-                    >
-                      {ui.toolTravelAddScheduleBtn}
-                    </button>
-                  </div>
-                </div>
-              )}
-
-              {dateCalcSubTab === 'age' && (
-                <div className="max-w-xl mx-auto p-4 sm:p-5 rounded-2xl bg-neutral-50/85 dark:bg-neutral-800/60 border border-neutral-200/70 dark:border-neutral-700/60 space-y-4">
-                  <div className="flex items-center justify-between pb-2 border-b border-neutral-200/60 dark:border-neutral-700/60">
-                    <span className="text-sm font-black text-rose-600 dark:text-rose-400 flex items-center gap-1.5">
-                      <Gift className="w-4 h-4" />
-                      <span>{ui.toolCalcAgeTitle}</span>
-                    </span>
-                  </div>
-
-                  <div className="space-y-1">
-                    <label className="text-xs font-bold text-neutral-500">{ui.toolCalcBirthdayInput}</label>
-                    <input
-                      type="date"
-                      value={birthDateInput}
-                      onChange={(e) => setBirthDateInput(e.target.value)}
-                      className="w-full px-3 py-2 rounded-xl bg-white dark:bg-neutral-800 border border-neutral-200 dark:border-neutral-700 text-sm font-bold font-mono focus:outline-none focus:border-rose-500"
-                    />
-                  </div>
-
-                  <div className="grid grid-cols-2 gap-3 text-center">
-                    <div className="p-3 rounded-xl bg-white dark:bg-neutral-800/80 border border-neutral-200/60 dark:border-neutral-700/60">
-                      <div className="text-xs text-neutral-500 font-bold">{ui.toolCalcActualAge}</div>
-                      <div className="text-2xl font-black font-mono tabular-nums text-rose-600 mt-1">{ageCalcResult?.zhouSui ?? 0}</div>
-                    </div>
-                    <div className="p-3 rounded-xl bg-white dark:bg-neutral-800/80 border border-neutral-200/60 dark:border-neutral-700/60">
-                      <div className="text-xs text-neutral-500 font-bold">{ui.toolCalcNominalAge}</div>
-                      <div className="text-2xl font-black font-mono tabular-nums text-neutral-800 dark:text-neutral-200 mt-1">{ageCalcResult?.xuSui ?? 0}</div>
-                    </div>
-                  </div>
-
-                  <div className="p-4 rounded-xl bg-rose-500/10 border border-rose-500/20 space-y-2.5">
-                    <div className="grid grid-cols-3 gap-2 text-center">
-                      <div className="p-2 rounded-lg bg-white/80 dark:bg-neutral-800/80">
-                        <div className="text-[11px] text-neutral-400">{ui.toolCalcDaysAgo}</div>
-                        <div className="text-sm font-black font-mono tabular-nums text-blue-600 mt-0.5">
-                          {ageCalcResult?.livingDays?.toLocaleString('en-US') ?? 0} {ui.wcDaysShort}
-                        </div>
-                      </div>
-                      <div className="p-2 rounded-lg bg-white/80 dark:bg-neutral-800/80">
-                        <div className="text-[11px] text-neutral-400">{ui.toolCalcNextBday}</div>
-                        <div className="text-sm font-black font-mono tabular-nums text-amber-600 mt-0.5">
-                          {ageCalcResult?.daysToNextBday ?? 0} {ui.wcDaysShort}
-                        </div>
-                      </div>
-                      <div className="p-2 rounded-lg bg-white/80 dark:bg-neutral-800/80">
-                        <div className="text-[11px] text-neutral-400">{ui.toolCalcZodiacLabel}</div>
-                        <div className="text-xs font-bold text-neutral-800 dark:text-neutral-200 mt-1 truncate">
-                          {ageCalcResult?.sign.symbol} {ageCalcResult?.sign.name}
-                        </div>
-                      </div>
-                    </div>
-
-                    {isChinese && (
-                      <div className="text-xs text-neutral-500 font-mono text-center pt-1.5 border-t border-rose-500/15 truncate">
-                        {ageCalcResult?.zodiac} · <span className="font-bold text-neutral-700 dark:text-neutral-200">{ageCalcResult?.lunarBirth}</span>
-                      </div>
-                    )}
-                  </div>
-                </div>
-              )}
-            </div>
-
-            <div className="text-[10px] text-neutral-400 text-end shrink-0">
-              1900–2100
-            </div>
-          </div>
+          <Suspense fallback={<div className="p-6 text-center text-xs text-neutral-400">...</div>}>
+            <DateCalcPanel
+              settings={settings}
+              onUpdateEvent={onUpdateEvent}
+              showToast={showToast}
+              onClose={closeToolDetail}
+            />
+          </Suspense>
         )}
 
         {/* ================= TAB 10: 📝 备忘录 (对标 iOS 27 Apple Notes) ================= */}
