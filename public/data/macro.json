@@ -1,6 +1,6 @@
 {
   "ok": true,
-  "syncedAt": 1796994641163,
+  "syncedAt": 1797015570450,
   "sourcesUsed": [
     "Federal Reserve",
     "CNBC Economy",
@@ -8,6 +8,11 @@
   ],
   "series": {},
   "headlines": [
+    {
+      "media": "Federal Reserve",
+      "title": "Federal Reserve Board issues enforcement actions with former employee of BancFirst, former employee of Bank of Hawaii, and former employee of Frost Bank",
+      "pubDate": "2026-12-11"
+    },
     {
       "media": "Federal Reserve",
       "title": "Agencies issue final rules to modernize the regulatory capital framework and maintain the strength of the banking system",
@@ -24,8 +29,8 @@
       "pubDate": "2026-12-11"
     },
     {
-      "media": "Federal Reserve",
-      "title": "Federal Reserve Board announces approval of application by First Bancorp",
+      "media": "CNBC Economy",
+      "title": "Government stock-trading ban tops voters’ priorities as corruption concerns grip U.S.: CNBC survey",
       "pubDate": "2026-12-11"
     },
     {
@@ -44,28 +49,23 @@
       "pubDate": "2026-12-10"
     },
     {
-      "media": "CNBC Economy",
-      "title": "Lost entry-level jobs from AI could cost U.S. economy $11 billion per year, report says",
-      "pubDate": "2026-12-10"
-    },
-    {
       "media": "Google Business",
-      "title": "Stocks tumble as investors fret over stubborn inflation and rising interest rates - CBS News",
+      "title": "U.S. hemp THC restrictions take effect after shoppers rush to stock up - CNBC",
       "pubDate": "2026-12-11"
     },
     {
       "media": "Google Business",
-      "title": "A Federal THC ban is a buzzkill for customers and businesses - NPR",
+      "title": "Customers locked out of their retirement accounts for more than a week after cyber incident at major 401(k) provider - CNN",
       "pubDate": "2026-12-11"
     },
     {
       "media": "Google Business",
-      "title": "Jensen Huang gets bipartisan criticism after his testimony as lawmakers describe ‘counterintelligence catastrophe’ - NBC News",
+      "title": "Nvidia Stock Has Almost Erased Its Huang Bump. What Happens Next. - Barron's",
       "pubDate": "2026-12-11"
     },
     {
       "media": "Google Business",
-      "title": "Nvidia’s stock gives back its Huang bump entirely - TechCrunch",
+      "title": "Oil falls after US House vote to curb Iran war, Netanyahu ouster - Reuters",
       "pubDate": "2026-12-11"
     }
   ]
