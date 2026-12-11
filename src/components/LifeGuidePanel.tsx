@@ -617,7 +617,7 @@ export const LifeGuidePanel: React.FC<LifeGuidePanelProps> = ({
             type="button"
             onClick={handleRewriteIdb}
             disabled={isWritingIdb}
-            className="inline-flex items-center gap-1.5 px-3 py-1 text-xs font-medium rounded-lg bg-stone-900 dark:bg-stone-100 text-white dark:text-stone-900 hover:bg-stone-800 dark:hover:bg-white transition-colors whitespace-nowrap shrink-0 cursor-pointer disabled:opacity-60"
+            className="inline-flex items-center gap-1.5 px-3 py-1 text-xs font-medium rounded-full bg-[var(--ios-accent)] text-white hover:opacity-90 transition-all whitespace-nowrap shrink-0 cursor-pointer disabled:opacity-60"
           >
             <RefreshCw className={`w-3 h-3 ${isWritingIdb ? 'animate-spin' : ''}`} />
             <span>{isWritingIdb ? '写入中...' : '校验并写入离线库'}</span>
@@ -627,7 +627,7 @@ export const LifeGuidePanel: React.FC<LifeGuidePanelProps> = ({
 
       {/* Mode Switcher Bar (4 Modes) */}
       <div className="flex flex-wrap items-center justify-between gap-2 shrink-0">
-        <div className="flex items-center gap-1 p-1 bg-stone-100/90 dark:bg-white/[0.06] rounded-lg overflow-x-auto max-w-full">
+        <div className="flex items-center gap-1 p-1 bg-[#F2F2F7] dark:bg-[#2C2C2E] rounded-xl overflow-x-auto no-scrollbar mask-fade-x max-w-full">
           {(
             [
               { id: 'explore', label: `高性价比检索 (${ratioCounts.total || 785})`, icon: Search },
@@ -646,9 +646,9 @@ export const LifeGuidePanel: React.FC<LifeGuidePanelProps> = ({
                   setMode(tab.id);
                   setMobilePane('list');
                 }}
-                className={`inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-medium rounded-md transition-colors whitespace-nowrap shrink-0 tabular-nums cursor-pointer ${
+                className={`inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-medium rounded-lg transition-colors whitespace-nowrap shrink-0 tabular-nums cursor-pointer ${
                   active
-                    ? 'bg-white dark:bg-neutral-800 text-stone-900 dark:text-stone-50 shadow-xs'
+                    ? 'bg-white dark:bg-[#1C1C1E] text-stone-900 dark:text-stone-50 shadow-xs'
                     : 'text-stone-600 dark:text-stone-400 hover:text-stone-900 dark:hover:text-stone-100'
                 }`}
               >
@@ -674,7 +674,7 @@ export const LifeGuidePanel: React.FC<LifeGuidePanelProps> = ({
                 value={searchQuery}
                 onChange={(e) => setSearchQuery(e.target.value)}
                 placeholder="搜关键词（支持多词空格组合）..."
-                className="w-full pl-8 pr-7 py-1.5 text-xs rounded-full bg-white dark:bg-white/[0.06] border border-stone-200/90 dark:border-white/12 text-stone-900 dark:text-stone-100 placeholder:text-stone-400 shadow-xs focus:outline-none focus:border-stone-400 dark:focus:border-white/30"
+                className="w-full pl-8 pr-7 py-1.5 text-base sm:text-xs rounded-full bg-white dark:bg-[#1C1C1E] border border-black/[0.08] dark:border-white/[0.12] text-stone-900 dark:text-stone-100 placeholder:text-stone-400 shadow-xs focus:outline-none focus:border-[var(--ios-accent)]"
               />
               {searchQuery && (
                 <button
@@ -724,13 +724,16 @@ export const LifeGuidePanel: React.FC<LifeGuidePanelProps> = ({
         <>
           {/* ================= MODE 1: HIGH-ROI EXPLORER (GOOGLE-STYLE SEARCH + READER) ================= */}
           {mode === 'explore' && showGoogleLanding && (
-            <div className="flex-1 min-h-0 flex flex-col items-center justify-center px-4 sm:px-6 py-6 overflow-y-auto">
+            <div className="flex-1 min-h-0 flex flex-col items-center justify-center px-4 sm:px-6 pt-6 pb-24 overflow-y-auto">
               <div className="w-full max-w-xl flex flex-col items-center">
-                {/* Clean Google-style Wordmark */}
-                <div className="text-center mb-6 sm:mb-7 select-none">
-                  <h1 className="text-3xl sm:text-5xl font-bold tracking-tight text-stone-900 dark:text-stone-50">
-                    人生指南
-                  </h1>
+                {/* Clean Centered Subtitle (avoids duplicate header title) */}
+                <div className="text-center mb-5 sm:mb-6 select-none space-y-1">
+                  <p className="text-lg sm:text-2xl font-semibold tracking-tight text-stone-900 dark:text-stone-50">
+                    循证生活百科检索
+                  </p>
+                  <p className="text-xs text-stone-500 dark:text-stone-400">
+                    输入生活问题或点击下方精选专题，直达循证建议与研究出处
+                  </p>
                 </div>
 
                 {/* Centered Rounded Search Pill + Live Autocomplete Suggestions */}
@@ -740,7 +743,7 @@ export const LifeGuidePanel: React.FC<LifeGuidePanelProps> = ({
                       e.preventDefault();
                       submitGoogleSearch();
                     }}
-                    className="w-full rounded-full bg-white dark:bg-neutral-900 border border-stone-200/95 dark:border-white/15 shadow-sm hover:shadow-md focus-within:shadow-md focus-within:border-stone-400 dark:focus-within:border-white/30 px-4 sm:px-5 py-2.5 sm:py-3 flex items-center gap-3 transition-all"
+                    className="w-full rounded-full bg-white dark:bg-[#1C1C1E] border border-black/[0.08] dark:border-white/[0.12] shadow-sm hover:shadow-md focus-within:shadow-md focus-within:border-[var(--ios-accent)] px-4 sm:px-5 py-2.5 sm:py-3 flex items-center gap-3 transition-all"
                   >
                     <Search className="w-4 h-4 sm:w-5 sm:h-5 text-stone-400 shrink-0" />
                     <input
@@ -748,7 +751,7 @@ export const LifeGuidePanel: React.FC<LifeGuidePanelProps> = ({
                       value={searchQuery}
                       onChange={(e) => setSearchQuery(e.target.value)}
                       placeholder="搜任何生活问题：睡眠、低钠盐、裁员、买房防坑..."
-                      className="flex-1 min-w-0 bg-transparent text-sm sm:text-base text-stone-900 dark:text-stone-100 placeholder:text-stone-400 focus:outline-none"
+                      className="flex-1 min-w-0 bg-transparent text-base text-stone-900 dark:text-stone-100 placeholder:text-stone-400 focus:outline-none"
                     />
                     {searchQuery && (
                       <button
@@ -860,17 +863,17 @@ export const LifeGuidePanel: React.FC<LifeGuidePanelProps> = ({
           {mode === 'explore' && !showGoogleLanding && (
             <div className="flex-1 min-h-0 flex flex-col gap-2 overflow-hidden">
               {/* Quick Presets Row */}
-              <div className="flex items-center gap-1.5 overflow-x-auto pb-0.5 no-scrollbar shrink-0">
+              <div className="flex items-center gap-1.5 overflow-x-auto pb-0.5 no-scrollbar mask-fade-x shrink-0">
                 <button
                   type="button"
                   onClick={() => {
                     resetExploreFilters();
                     setRatioFilters(['极高']);
                   }}
-                  className={`px-2.5 py-1 text-xs font-medium rounded-md border whitespace-nowrap shrink-0 cursor-pointer transition-colors ${
+                  className={`px-2.5 py-1 text-xs font-medium rounded-full border whitespace-nowrap shrink-0 cursor-pointer transition-colors ${
                     ratioFilters.length === 1 && ratioFilters[0] === '极高' && selectedSec === 'all' && gradeFilters.length === 0
-                      ? 'bg-stone-900 dark:bg-stone-100 text-white dark:text-stone-900 border-stone-900 dark:border-stone-100'
-                      : 'border-stone-200 dark:border-white/12 text-stone-600 dark:text-stone-300 hover:bg-stone-100 dark:hover:bg-white/10'
+                      ? 'bg-[var(--ios-accent)] text-white border-[var(--ios-accent)]'
+                      : 'border-black/[0.08] dark:border-white/12 text-stone-600 dark:text-stone-300 hover:bg-black/[0.04] dark:hover:bg-white/10'
                   }`}
                 >
                   性价比极高 ({ratioCounts.ultra})
@@ -881,10 +884,10 @@ export const LifeGuidePanel: React.FC<LifeGuidePanelProps> = ({
                     resetExploreFilters();
                     setGradeFilters(['A']);
                   }}
-                  className={`px-2.5 py-1 text-xs font-medium rounded-md border whitespace-nowrap shrink-0 cursor-pointer transition-colors ${
+                  className={`px-2.5 py-1 text-xs font-medium rounded-full border whitespace-nowrap shrink-0 cursor-pointer transition-colors ${
                     gradeFilters.length === 1 && gradeFilters[0] === 'A' && ratioFilters.length === 0
-                      ? 'bg-stone-900 dark:bg-stone-100 text-white dark:text-stone-900 border-stone-900 dark:border-stone-100'
-                      : 'border-stone-200 dark:border-white/12 text-stone-600 dark:text-stone-300 hover:bg-stone-100 dark:hover:bg-white/10'
+                      ? 'bg-[var(--ios-accent)] text-white border-[var(--ios-accent)]'
+                      : 'border-black/[0.08] dark:border-white/12 text-stone-600 dark:text-stone-300 hover:bg-black/[0.04] dark:hover:bg-white/10'
                   }`}
                 >
                   A 级强证据 ({ratioCounts.gradeA})
@@ -896,10 +899,10 @@ export const LifeGuidePanel: React.FC<LifeGuidePanelProps> = ({
                     setMoneyFilters(['0']);
                     setWillFilters(['否']);
                   }}
-                  className={`px-2.5 py-1 text-xs font-medium rounded-md border whitespace-nowrap shrink-0 cursor-pointer transition-colors ${
+                  className={`px-2.5 py-1 text-xs font-medium rounded-full border whitespace-nowrap shrink-0 cursor-pointer transition-colors ${
                     moneyFilters.includes('0') && willFilters.includes('否')
-                      ? 'bg-stone-900 dark:bg-stone-100 text-white dark:text-stone-900 border-stone-900 dark:border-stone-100'
-                      : 'border-stone-200 dark:border-white/12 text-stone-600 dark:text-stone-300 hover:bg-stone-100 dark:hover:bg-white/10'
+                      ? 'bg-[var(--ios-accent)] text-white border-[var(--ios-accent)]'
+                      : 'border-black/[0.08] dark:border-white/12 text-stone-600 dark:text-stone-300 hover:bg-black/[0.04] dark:hover:bg-white/10'
                   }`}
                 >
                   不花钱 · 一次办完
@@ -918,10 +921,10 @@ export const LifeGuidePanel: React.FC<LifeGuidePanelProps> = ({
                       resetExploreFilters();
                       setSelectedSec(preset.sec);
                     }}
-                    className={`px-2.5 py-1 text-xs font-medium rounded-md border whitespace-nowrap shrink-0 cursor-pointer transition-colors ${
+                    className={`px-2.5 py-1 text-xs font-medium rounded-full border whitespace-nowrap shrink-0 cursor-pointer transition-colors ${
                       selectedSec === preset.sec
-                        ? 'bg-stone-900 dark:bg-stone-100 text-white dark:text-stone-900 border-stone-900 dark:border-stone-100'
-                        : 'border-stone-200 dark:border-white/12 text-stone-600 dark:text-stone-300 hover:bg-stone-100 dark:hover:bg-white/10'
+                        ? 'bg-[var(--ios-accent)] text-white border-[var(--ios-accent)]'
+                        : 'border-black/[0.08] dark:border-white/12 text-stone-600 dark:text-stone-300 hover:bg-black/[0.04] dark:hover:bg-white/10'
                     }`}
                   >
                     {preset.label}
@@ -931,7 +934,7 @@ export const LifeGuidePanel: React.FC<LifeGuidePanelProps> = ({
                   <button
                     type="button"
                     onClick={resetExploreFilters}
-                    className="px-2.5 py-1 text-xs font-medium rounded-md text-stone-600 dark:text-stone-300 hover:underline whitespace-nowrap shrink-0 cursor-pointer"
+                    className="px-2.5 py-1 text-xs font-medium rounded-full text-stone-600 dark:text-stone-300 hover:underline whitespace-nowrap shrink-0 cursor-pointer"
                   >
                     清空筛选
                   </button>
@@ -940,7 +943,7 @@ export const LifeGuidePanel: React.FC<LifeGuidePanelProps> = ({
 
               {/* Multi-Dimensional Filter Panel (Money / Time / Will / Ratio / Lens / Grade / Chapter) */}
               {showFiltersBar && (
-                <div className="shrink-0 rounded-xl border border-stone-200 dark:border-white/12 bg-stone-50/90 dark:bg-neutral-900/70 p-3 text-xs space-y-2.5">
+                <div className="shrink-0 rounded-2xl border border-black/[0.06] dark:border-white/[0.08] bg-white dark:bg-[#1C1C1E] p-3 text-xs space-y-2.5">
                   <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-2.5">
                     <label className="flex items-center gap-2">
                       <span className="text-stone-500 dark:text-stone-400 shrink-0 w-14">所属章节</span>
@@ -949,7 +952,7 @@ export const LifeGuidePanel: React.FC<LifeGuidePanelProps> = ({
                         onChange={(e) =>
                           setSelectedSec(e.target.value === 'all' ? 'all' : Number(e.target.value))
                         }
-                        className="flex-1 min-w-0 px-2 py-1 rounded-md bg-white dark:bg-neutral-800 border border-stone-200 dark:border-white/12 text-stone-900 dark:text-stone-100 text-xs"
+                        className="flex-1 min-w-0 px-2 py-1 rounded-lg bg-[#F2F2F7] dark:bg-[#2C2C2E] border border-black/[0.06] dark:border-white/[0.08] text-stone-900 dark:text-stone-100 text-base sm:text-xs"
                       >
                         <option value="all">全部 35 节</option>
                         {chapters.map((ch) => (
@@ -967,10 +970,10 @@ export const LifeGuidePanel: React.FC<LifeGuidePanelProps> = ({
                           key={r}
                           type="button"
                           onClick={() => setRatioFilters((prev) => toggleInArray(prev, r))}
-                          className={`px-2 py-0.5 rounded border text-xs cursor-pointer ${
+                          className={`px-2 py-0.5 rounded-md border text-xs cursor-pointer ${
                             ratioFilters.includes(r)
-                              ? 'bg-stone-900 dark:bg-stone-100 text-white dark:text-stone-900 border-stone-900'
-                              : 'border-stone-200 dark:border-white/15 text-stone-600 dark:text-stone-300'
+                              ? 'bg-[var(--ios-accent)] text-white border-[var(--ios-accent)]'
+                              : 'border-black/[0.08] dark:border-white/15 text-stone-600 dark:text-stone-300'
                           }`}
                         >
                           {r}
@@ -985,10 +988,10 @@ export const LifeGuidePanel: React.FC<LifeGuidePanelProps> = ({
                           key={g}
                           type="button"
                           onClick={() => setGradeFilters((prev) => toggleInArray(prev, g))}
-                          className={`px-2 py-0.5 rounded border text-xs cursor-pointer ${
+                          className={`px-2 py-0.5 rounded-md border text-xs cursor-pointer ${
                             gradeFilters.includes(g)
-                              ? 'bg-stone-900 dark:bg-stone-100 text-white dark:text-stone-900 border-stone-900'
-                              : 'border-stone-200 dark:border-white/15 text-stone-600 dark:text-stone-300'
+                              ? 'bg-[var(--ios-accent)] text-white border-[var(--ios-accent)]'
+                              : 'border-black/[0.08] dark:border-white/15 text-stone-600 dark:text-stone-300'
                           }`}
                         >
                           {g} 级
@@ -1003,10 +1006,10 @@ export const LifeGuidePanel: React.FC<LifeGuidePanelProps> = ({
                           key={lens}
                           type="button"
                           onClick={() => setLensFilters((prev) => toggleInArray(prev, lens))}
-                          className={`px-2 py-0.5 rounded border text-xs cursor-pointer ${
+                          className={`px-2 py-0.5 rounded-md border text-xs cursor-pointer ${
                             lensFilters.includes(lens)
-                              ? 'bg-stone-900 dark:bg-stone-100 text-white dark:text-stone-900 border-stone-900'
-                              : 'border-stone-200 dark:border-white/15 text-stone-600 dark:text-stone-300'
+                              ? 'bg-[var(--ios-accent)] text-white border-[var(--ios-accent)]'
+                              : 'border-black/[0.08] dark:border-white/15 text-stone-600 dark:text-stone-300'
                           }`}
                         >
                           {lens}
@@ -1027,10 +1030,10 @@ export const LifeGuidePanel: React.FC<LifeGuidePanelProps> = ({
                           key={m.id}
                           type="button"
                           onClick={() => setMoneyFilters((prev) => toggleInArray(prev, m.id))}
-                          className={`px-2 py-0.5 rounded border text-xs cursor-pointer ${
+                          className={`px-2 py-0.5 rounded-md border text-xs cursor-pointer ${
                             moneyFilters.includes(m.id)
-                              ? 'bg-stone-900 dark:bg-stone-100 text-white dark:text-stone-900 border-stone-900'
-                              : 'border-stone-200 dark:border-white/15 text-stone-600 dark:text-stone-300'
+                              ? 'bg-[var(--ios-accent)] text-white border-[var(--ios-accent)]'
+                              : 'border-black/[0.08] dark:border-white/15 text-stone-600 dark:text-stone-300'
                           }`}
                         >
                           {m.label}
@@ -1051,10 +1054,10 @@ export const LifeGuidePanel: React.FC<LifeGuidePanelProps> = ({
                           key={w.id}
                           type="button"
                           onClick={() => setWillFilters((prev) => toggleInArray(prev, w.id))}
-                          className={`px-2 py-0.5 rounded border text-xs cursor-pointer ${
+                          className={`px-2 py-0.5 rounded-md border text-xs cursor-pointer ${
                             willFilters.includes(w.id)
-                              ? 'bg-stone-900 dark:bg-stone-100 text-white dark:text-stone-900 border-stone-900'
-                              : 'border-stone-200 dark:border-white/15 text-stone-600 dark:text-stone-300'
+                              ? 'bg-[var(--ios-accent)] text-white border-[var(--ios-accent)]'
+                              : 'border-black/[0.08] dark:border-white/15 text-stone-600 dark:text-stone-300'
                           }`}
                         >
                           {w.label}
@@ -1063,7 +1066,7 @@ export const LifeGuidePanel: React.FC<LifeGuidePanelProps> = ({
                     </div>
                   </div>
 
-                  <div className="flex flex-wrap items-center justify-between gap-2 pt-1.5 border-t border-stone-200/70 dark:border-white/10">
+                  <div className="flex flex-wrap items-center justify-between gap-2 pt-1.5 border-t border-black/[0.06] dark:border-white/10">
                     <div className="flex items-center gap-2 flex-wrap">
                       <span className="text-stone-500 dark:text-stone-400">时间成本：</span>
                       {(
@@ -1077,10 +1080,10 @@ export const LifeGuidePanel: React.FC<LifeGuidePanelProps> = ({
                           key={tm.id}
                           type="button"
                           onClick={() => setTimeFilters((prev) => toggleInArray(prev, tm.id))}
-                          className={`px-2 py-0.5 rounded border text-xs cursor-pointer ${
+                          className={`px-2 py-0.5 rounded-md border text-xs cursor-pointer ${
                             timeFilters.includes(tm.id)
-                              ? 'bg-stone-900 dark:bg-stone-100 text-white dark:text-stone-900 border-stone-900'
-                              : 'border-stone-200 dark:border-white/15 text-stone-600 dark:text-stone-300'
+                              ? 'bg-[var(--ios-accent)] text-white border-[var(--ios-accent)]'
+                              : 'border-black/[0.08] dark:border-white/15 text-stone-600 dark:text-stone-300'
                           }`}
                         >
                           {tm.label}
@@ -1104,11 +1107,11 @@ export const LifeGuidePanel: React.FC<LifeGuidePanelProps> = ({
               <div className="flex-1 min-h-0 grid grid-cols-1 lg:grid-cols-12 gap-3 overflow-hidden">
                 {/* Left Catalog List */}
                 <div
-                  className={`lg:col-span-5 min-h-0 flex flex-col border border-stone-200/80 dark:border-white/10 rounded-xl bg-stone-50/70 dark:bg-neutral-900/40 overflow-hidden ${
+                  className={`lg:col-span-5 min-h-0 flex flex-col border border-black/[0.06] dark:border-white/[0.08] rounded-2xl bg-white dark:bg-[#1C1C1E] overflow-hidden ${
                     mobilePane === 'reader' ? 'hidden lg:flex' : 'flex'
                   }`}
                 >
-                  <div className="px-3.5 py-2 border-b border-stone-200/70 dark:border-white/10 flex items-center justify-between text-xs text-stone-500 dark:text-stone-400 shrink-0 tabular-nums">
+                  <div className="px-3.5 py-2 border-b border-black/[0.06] dark:border-white/10 flex items-center justify-between text-xs text-stone-500 dark:text-stone-400 shrink-0 tabular-nums">
                     <span>
                       {selectedSec === 'all'
                         ? `匹配 ${filteredEntries.length} 条`
@@ -1117,14 +1120,14 @@ export const LifeGuidePanel: React.FC<LifeGuidePanelProps> = ({
                     <span>已做到 {doneEntryIds.length} · 待办 {todoEntryIds.length}</span>
                   </div>
 
-                  <div className="flex-1 min-h-0 overflow-y-auto divide-y divide-stone-200/70 dark:divide-white/10">
+                  <div className="flex-1 min-h-0 overflow-y-auto pb-24 divide-y divide-black/[0.06] dark:divide-white/10">
                     {filteredEntries.length === 0 ? (
                       <div className="p-8 text-center text-xs text-stone-500 dark:text-stone-400 space-y-2">
                         <p>当前筛选条件下没有匹配条目。</p>
                         <button
                           type="button"
                           onClick={resetExploreFilters}
-                          className="px-3 py-1 rounded-md border border-stone-300 dark:border-white/15 text-stone-700 dark:text-stone-200 hover:bg-stone-100 dark:hover:bg-white/10 cursor-pointer"
+                          className="px-3 py-1 rounded-md border border-black/[0.08] dark:border-white/15 text-stone-700 dark:text-stone-200 hover:bg-black/[0.04] dark:hover:bg-white/10 cursor-pointer"
                         >
                           重置所有筛选
                         </button>
@@ -1143,10 +1146,10 @@ export const LifeGuidePanel: React.FC<LifeGuidePanelProps> = ({
                               setMobilePane('reader');
                               setActiveTermMeaning(null);
                             }}
-                            className={`w-full text-left px-3.5 py-2.5 transition-colors cursor-pointer block ${
+                            className={`w-full text-left px-3.5 py-2.5 ios-list-cv transition-colors cursor-pointer block ${
                               isSelected
-                                ? 'bg-white dark:bg-white/[0.08]'
-                                : 'hover:bg-white/80 dark:hover:bg-white/[0.04]'
+                                ? 'bg-[var(--ios-accent-soft)]'
+                                : 'hover:bg-black/[0.025] dark:hover:bg-white/[0.04]'
                             }`}
                           >
                             {/* Clean unboxed typographic metadata row — zero pills */}
@@ -1205,7 +1208,7 @@ export const LifeGuidePanel: React.FC<LifeGuidePanelProps> = ({
 
                 {/* Right Detail Reader */}
                 <div
-                  className={`lg:col-span-7 min-h-0 flex flex-col border border-stone-200/80 dark:border-white/10 rounded-xl bg-[#FBF9F5] dark:bg-neutral-950/60 overflow-hidden ${
+                  className={`lg:col-span-7 min-h-0 flex flex-col border border-black/[0.06] dark:border-white/[0.08] rounded-2xl bg-white dark:bg-[#1C1C1E] overflow-hidden ${
                     mobilePane === 'list' ? 'hidden lg:flex' : 'flex'
                   }`}
                 >
@@ -1291,7 +1294,7 @@ export const LifeGuidePanel: React.FC<LifeGuidePanelProps> = ({
                       </div>
 
                       {/* Prose Area */}
-                      <div className="flex-1 min-h-0 overflow-y-auto px-5 sm:px-7 py-5">
+                      <div className="flex-1 min-h-0 overflow-y-auto px-5 sm:px-7 pt-5 pb-24">
                         <article className="max-w-prose mx-auto space-y-4">
                           {/* Quiet Typographic Metadata Line (Zero Pills) */}
                           <div className="flex flex-wrap items-center gap-2 text-xs text-stone-500 dark:text-stone-400 tabular-nums">
@@ -1391,8 +1394,8 @@ export const LifeGuidePanel: React.FC<LifeGuidePanelProps> = ({
                                     }
                                     className={`px-2 py-0.5 text-xs rounded border cursor-pointer transition-colors ${
                                       activeTermMeaning?.term === g.term
-                                        ? 'bg-stone-900 dark:bg-stone-100 text-white dark:text-stone-900 border-stone-900'
-                                        : 'border-stone-200 dark:border-white/15 text-stone-700 dark:text-stone-300 hover:bg-stone-100 dark:hover:bg-white/10'
+                                        ? 'bg-[var(--ios-accent)] text-white border-[var(--ios-accent)] font-semibold'
+                                        : 'border-black/[0.08] dark:border-white/15 text-stone-700 dark:text-stone-300 hover:bg-black/[0.04] dark:hover:bg-white/10'
                                     }`}
                                   >
                                     {g.term}
@@ -1486,9 +1489,9 @@ export const LifeGuidePanel: React.FC<LifeGuidePanelProps> = ({
 
           {/* ================= MODE 2: SELF-CHECK (生活自查 · PORTED FROM selfcheck.html) ================= */}
           {mode === 'selfcheck' && (
-            <div className="flex-1 min-h-0 flex flex-col border border-stone-200/80 dark:border-white/10 rounded-xl bg-[#FBF9F5] dark:bg-neutral-950/60 overflow-hidden">
+            <div className="flex-1 min-h-0 flex flex-col border border-black/[0.06] dark:border-white/[0.08] rounded-2xl bg-white dark:bg-[#1C1C1E] overflow-hidden">
               {/* Sub-header */}
-              <div className="px-4 py-2.5 border-b border-stone-200/80 dark:border-white/10 flex flex-wrap items-center justify-between gap-2 shrink-0">
+              <div className="px-4 py-2.5 border-b border-black/[0.06] dark:border-white/10 flex flex-wrap items-center justify-between gap-2 shrink-0">
                 <div className="flex items-center gap-2 text-xs text-stone-600 dark:text-stone-300 tabular-nums">
                   <span>
                     {profileReady
@@ -1513,7 +1516,7 @@ export const LifeGuidePanel: React.FC<LifeGuidePanelProps> = ({
                       setSelfcheckView('questions');
                       onToast('已重置自查答案');
                     }}
-                    className="inline-flex items-center gap-1 px-2.5 py-1 text-xs font-medium rounded-lg border border-stone-200 dark:border-white/15 text-stone-600 dark:text-stone-300 hover:bg-stone-100 dark:hover:bg-white/10 cursor-pointer"
+                    className="inline-flex items-center gap-1 px-2.5 py-1 text-xs font-medium rounded-full border border-black/[0.08] dark:border-white/15 text-stone-600 dark:text-stone-300 hover:bg-black/[0.04] dark:hover:bg-white/10 cursor-pointer"
                   >
                     <RotateCcw className="w-3 h-3" />
                     <span>重填</span>
@@ -1523,14 +1526,14 @@ export const LifeGuidePanel: React.FC<LifeGuidePanelProps> = ({
                     onClick={() =>
                       setSelfcheckView((v) => (v === 'questions' ? 'report' : 'questions'))
                     }
-                    className="px-3.5 py-1 text-xs font-medium rounded-lg bg-stone-900 dark:bg-stone-100 text-white dark:text-stone-900 hover:bg-stone-800 dark:hover:bg-white cursor-pointer"
+                    className="px-3.5 py-1 text-xs font-semibold rounded-full bg-[var(--ios-accent)] text-white hover:opacity-90 active:scale-[0.98] transition-all cursor-pointer"
                   >
                     {selfcheckView === 'questions' ? '查看差距分析' : '返回继续答题'}
                   </button>
                 </div>
               </div>
 
-              <div className="flex-1 min-h-0 overflow-y-auto px-4 sm:px-7 py-5">
+              <div className="flex-1 min-h-0 overflow-y-auto px-4 sm:px-7 pt-5 pb-24">
                 {selfcheckView === 'questions' ? (
                   <div className="max-w-3xl mx-auto space-y-6">
                     {/* Profile Setup */}
@@ -1542,7 +1545,7 @@ export const LifeGuidePanel: React.FC<LifeGuidePanelProps> = ({
                         </span>
                       </h3>
 
-                      <div className="divide-y divide-stone-200/70 dark:divide-white/10 border border-stone-200/80 dark:border-white/10 rounded-xl bg-white/70 dark:bg-white/[0.03] px-4">
+                      <div className="divide-y divide-black/[0.06] dark:divide-white/10 border border-black/[0.06] dark:border-white/10 rounded-2xl bg-[#F2F2F7]/65 dark:bg-[#2C2C2E]/65 px-4">
                         <div className="py-3 flex items-center justify-between gap-4">
                           <label htmlFor="selfcheck-age" className="text-xs sm:text-sm text-stone-800 dark:text-stone-200">
                             你的周岁年龄
@@ -1559,17 +1562,17 @@ export const LifeGuidePanel: React.FC<LifeGuidePanelProps> = ({
                             onChange={(e) =>
                               setSelfcheckProfile((p) => ({ ...p, ageYears: e.target.value }))
                             }
-                            className={`w-24 px-2.5 py-1 text-xs sm:text-sm rounded-lg border bg-white dark:bg-neutral-900 text-stone-900 dark:text-stone-100 tabular-nums ${
+                            className={`w-24 px-2.5 py-1 text-base sm:text-sm rounded-lg border bg-white dark:bg-[#1C1C1E] text-stone-900 dark:text-stone-100 tabular-nums ${
                               selfcheckProfile.ageYears && !isValidSelfCheckAge(selfcheckProfile.ageYears)
                                 ? 'border-rose-500'
-                                : 'border-stone-200 dark:border-white/15'
+                                : 'border-black/[0.08] dark:border-white/15'
                             }`}
                           />
                         </div>
 
                         <div className="py-3 flex items-center justify-between gap-4">
                           <span className="text-xs sm:text-sm text-stone-800 dark:text-stone-200">你的性别</span>
-                          <div className="inline-flex rounded-lg border border-stone-200 dark:border-white/15 overflow-hidden">
+                          <div className="inline-flex rounded-lg border border-black/[0.08] dark:border-white/15 overflow-hidden">
                             {(
                               [
                                 { v: 'm', label: '男' },
@@ -1582,8 +1585,8 @@ export const LifeGuidePanel: React.FC<LifeGuidePanelProps> = ({
                                 onClick={() => setSelfcheckProfile((p) => ({ ...p, sex: opt.v }))}
                                 className={`px-3.5 py-1 text-xs cursor-pointer transition-colors ${
                                   selfcheckProfile.sex === opt.v
-                                    ? 'bg-stone-900 dark:bg-stone-100 text-white dark:text-stone-900 font-semibold'
-                                    : 'text-stone-600 dark:text-stone-300 hover:bg-stone-100 dark:hover:bg-white/10'
+                                    ? 'bg-[var(--ios-accent)] text-white font-semibold'
+                                    : 'text-stone-600 dark:text-stone-300 hover:bg-black/[0.04] dark:hover:bg-white/10'
                                 }`}
                               >
                                 {opt.label}
@@ -1596,7 +1599,7 @@ export const LifeGuidePanel: React.FC<LifeGuidePanelProps> = ({
                           <span className="text-xs sm:text-sm text-stone-800 dark:text-stone-200">
                             家里有 4 岁以下的孩子吗
                           </span>
-                          <div className="inline-flex rounded-lg border border-stone-200 dark:border-white/15 overflow-hidden">
+                          <div className="inline-flex rounded-lg border border-black/[0.08] dark:border-white/15 overflow-hidden">
                             {(
                               [
                                 { v: 'y', label: '有' },
@@ -1609,8 +1612,8 @@ export const LifeGuidePanel: React.FC<LifeGuidePanelProps> = ({
                                 onClick={() => setSelfcheckProfile((p) => ({ ...p, kid: opt.v }))}
                                 className={`px-3.5 py-1 text-xs cursor-pointer transition-colors ${
                                   selfcheckProfile.kid === opt.v
-                                    ? 'bg-stone-900 dark:bg-stone-100 text-white dark:text-stone-900 font-semibold'
-                                    : 'text-stone-600 dark:text-stone-300 hover:bg-stone-100 dark:hover:bg-white/10'
+                                    ? 'bg-[var(--ios-accent)] text-white font-semibold'
+                                    : 'text-stone-600 dark:text-stone-300 hover:bg-black/[0.04] dark:hover:bg-white/10'
                                 }`}
                               >
                                 {opt.label}
@@ -1636,8 +1639,8 @@ export const LifeGuidePanel: React.FC<LifeGuidePanelProps> = ({
                                   }
                                   className={`px-2.5 py-1 text-xs rounded-md border cursor-pointer transition-colors ${
                                     enabled
-                                      ? 'border-stone-900 dark:border-stone-100 bg-stone-900 dark:bg-stone-100 text-white dark:text-stone-900 font-medium'
-                                      : 'border-stone-200 dark:border-white/15 text-stone-400 line-through'
+                                      ? 'border-[var(--ios-accent)] bg-[var(--ios-accent)] text-white font-medium'
+                                      : 'border-black/[0.08] dark:border-white/15 text-stone-400 line-through'
                                   }`}
                                 >
                                   {m}
@@ -1896,14 +1899,14 @@ export const LifeGuidePanel: React.FC<LifeGuidePanelProps> = ({
           {mode === 'docs' && (
             <div className="flex-1 min-h-0 grid grid-cols-1 lg:grid-cols-12 gap-3 overflow-hidden">
               <div
-                className={`lg:col-span-4 min-h-0 flex flex-col border border-stone-200/80 dark:border-white/10 rounded-xl bg-stone-50/70 dark:bg-neutral-900/40 overflow-hidden ${
+                className={`lg:col-span-4 min-h-0 flex flex-col border border-black/[0.06] dark:border-white/[0.08] rounded-2xl bg-white dark:bg-[#1C1C1E] overflow-hidden ${
                   mobilePane === 'reader' ? 'hidden lg:flex' : 'flex'
                 }`}
               >
-                <div className="px-3.5 py-2 border-b border-stone-200/70 dark:border-white/10 text-xs text-stone-500 dark:text-stone-400 shrink-0 tabular-nums">
+                <div className="px-3.5 py-2 border-b border-black/[0.06] dark:border-white/10 text-xs text-stone-500 dark:text-stone-400 shrink-0 tabular-nums">
                   实战情景专题 · 共 {docsPack?.docs.length || 0} 篇
                 </div>
-                <div className="flex-1 min-h-0 overflow-y-auto divide-y divide-stone-200/70 dark:divide-white/10">
+                <div className="flex-1 min-h-0 overflow-y-auto pb-24 divide-y divide-black/[0.06] dark:divide-white/10">
                   {(docsPack?.docs || []).map((doc) => {
                     const selected = activeDoc?.id === doc.id;
                     return (
@@ -1914,10 +1917,10 @@ export const LifeGuidePanel: React.FC<LifeGuidePanelProps> = ({
                           setSelectedDocId(doc.id);
                           setMobilePane('reader');
                         }}
-                        className={`w-full text-left px-3.5 py-3 transition-colors cursor-pointer block ${
+                        className={`w-full text-left px-3.5 py-3 ios-list-cv transition-colors cursor-pointer block ${
                           selected
-                            ? 'bg-white dark:bg-white/[0.08]'
-                            : 'hover:bg-white/80 dark:hover:bg-white/[0.04]'
+                            ? 'bg-[var(--ios-accent-soft)]'
+                            : 'hover:bg-black/[0.025] dark:hover:bg-white/[0.04]'
                         }`}
                       >
                         <div className="text-[11px] text-stone-500 dark:text-stone-400 mb-1 tabular-nums">
@@ -1936,13 +1939,13 @@ export const LifeGuidePanel: React.FC<LifeGuidePanelProps> = ({
               </div>
 
               <div
-                className={`lg:col-span-8 min-h-0 flex flex-col border border-stone-200/80 dark:border-white/10 rounded-xl bg-[#FBF9F5] dark:bg-neutral-950/60 overflow-hidden ${
+                className={`lg:col-span-8 min-h-0 flex flex-col border border-black/[0.06] dark:border-white/[0.08] rounded-2xl bg-white dark:bg-[#1C1C1E] overflow-hidden ${
                   mobilePane === 'list' ? 'hidden lg:flex' : 'flex'
                 }`}
               >
                 {activeDoc && (
                   <>
-                    <div className="px-4 py-2 border-b border-stone-200/80 dark:border-white/10 flex items-center justify-between gap-2 shrink-0">
+                    <div className="px-4 py-2 border-b border-black/[0.06] dark:border-white/10 flex items-center justify-between gap-2 shrink-0">
                       <button
                         type="button"
                         onClick={() => setMobilePane('list')}
@@ -1956,13 +1959,13 @@ export const LifeGuidePanel: React.FC<LifeGuidePanelProps> = ({
                       </span>
                     </div>
 
-                    <div className="flex-1 min-h-0 overflow-y-auto px-5 sm:px-8 py-5">
+                    <div className="flex-1 min-h-0 overflow-y-auto px-5 sm:px-8 pt-5 pb-24">
                       <article className="max-w-prose mx-auto space-y-5">
                         <h1 className="text-xl font-bold text-stone-900 dark:text-stone-50 leading-snug">
                           {activeDoc.title}
                         </h1>
                         {activeDoc.lead && (
-                          <p className="text-sm text-stone-700 dark:text-stone-300 leading-relaxed pb-3 border-b border-stone-200/80 dark:border-white/10">
+                          <p className="text-sm text-stone-700 dark:text-stone-300 leading-relaxed pb-3 border-b border-black/[0.06] dark:border-white/10">
                             {cleanLifeGuideMarkdown(activeDoc.lead)}
                           </p>
                         )}
@@ -2013,9 +2016,9 @@ export const LifeGuidePanel: React.FC<LifeGuidePanelProps> = ({
 
           {/* ================= MODE 4: SAVED TODOS, DONE & BOOKMARKS ================= */}
           {mode === 'saved' && (
-            <div className="flex-1 min-h-0 flex flex-col border border-stone-200/80 dark:border-white/10 rounded-xl bg-[#FBF9F5] dark:bg-neutral-950/60 overflow-hidden">
-              <div className="px-4 py-2.5 border-b border-stone-200/80 dark:border-white/10 flex flex-wrap items-center justify-between gap-2 shrink-0">
-                <div className="flex items-center gap-1 p-1 bg-stone-100 dark:bg-white/[0.06] rounded-lg">
+            <div className="flex-1 min-h-0 flex flex-col border border-black/[0.06] dark:border-white/[0.08] rounded-2xl bg-white dark:bg-[#1C1C1E] overflow-hidden">
+              <div className="px-4 py-2.5 border-b border-black/[0.06] dark:border-white/10 flex flex-wrap items-center justify-between gap-2 shrink-0">
+                <div className="flex items-center gap-1 p-1 bg-[#F2F2F7] dark:bg-[#2C2C2E] rounded-lg">
                   {(
                     [
                       { id: 'todo', label: `我的待办 (${todoEntryIds.length})` },
@@ -2029,7 +2032,7 @@ export const LifeGuidePanel: React.FC<LifeGuidePanelProps> = ({
                       onClick={() => setSavedSubTab(st.id)}
                       className={`px-3 py-1 text-xs font-medium rounded-md transition-colors tabular-nums cursor-pointer ${
                         savedSubTab === st.id
-                          ? 'bg-white dark:bg-neutral-800 text-stone-900 dark:text-stone-50 shadow-xs'
+                          ? 'bg-white dark:bg-[#1C1C1E] text-stone-900 dark:text-stone-50 shadow-xs'
                           : 'text-stone-600 dark:text-stone-400 hover:text-stone-900 dark:hover:text-stone-100'
                       }`}
                     >
@@ -2042,7 +2045,7 @@ export const LifeGuidePanel: React.FC<LifeGuidePanelProps> = ({
                 </span>
               </div>
 
-              <div className="flex-1 min-h-0 overflow-y-auto divide-y divide-stone-200/70 dark:divide-white/10 px-4">
+              <div className="flex-1 min-h-0 overflow-y-auto pb-24 divide-y divide-black/[0.06] dark:divide-white/10 px-4">
                 {savedEntries.length === 0 ? (
                   <div className="p-10 text-center text-xs text-stone-500 dark:text-stone-400 space-y-2">
                     <p>

@@ -385,8 +385,10 @@ export const BottomDock: React.FC<BottomDockProps> = ({
             <div
               role="menu"
               aria-label={t.createEvent}
-              className={`fixed bottom-[86px] sm:bottom-[96px] [@media(orientation:landscape)_and_(max-height:500px)]:bottom-4 z-50 pointer-events-none ${
-                isRtl ? 'left-4 sm:left-6 [@media(orientation:landscape)_and_(max-height:500px)]:left-20' : 'right-4 sm:right-6'
+              className={`fixed bottom-[calc(78px+env(safe-area-inset-bottom))] [@media(orientation:landscape)_and_(max-height:500px)]:bottom-4 z-50 pointer-events-none ${
+                isRtl
+                  ? 'left-4 sm:left-6 [@media(orientation:landscape)_and_(max-height:500px)]:left-[92px]'
+                  : 'right-4 sm:right-6'
               }`}
             >
               <div className="relative w-12 h-12 sm:w-[50px] sm:h-[50px]">
@@ -414,7 +416,7 @@ export const BottomDock: React.FC<BottomDockProps> = ({
                       >
                         <Icon className="w-5 h-5" />
                         <span
-                          className={`pointer-events-none absolute top-1/2 -translate-y-1/2 whitespace-nowrap px-2.5 py-1 rounded-full text-[11px] font-bold bg-white/95 dark:bg-neutral-900/95 text-neutral-900 dark:text-neutral-100 border border-neutral-200/80 dark:border-white/15 shadow-md backdrop-blur-xl ${
+                          className={`pointer-events-none absolute top-1/2 -translate-y-1/2 whitespace-nowrap px-2.5 py-1 rounded-full text-[11px] font-bold bg-white/95 dark:bg-[#1C1C1E]/95 text-neutral-900 dark:text-[#F5F5F7] border border-black/10 dark:border-white/15 shadow-md backdrop-blur-xl ${
                             isRtl ? 'left-full ml-2' : 'right-full mr-2'
                           }`}
                         >
@@ -437,12 +439,14 @@ export const BottomDock: React.FC<BottomDockProps> = ({
             onPointerCancel={handleFabPointerUpOrCancel}
             onContextMenu={(e) => e.preventDefault()}
             onClick={handleFabClick}
-            className={`fixed bottom-[86px] sm:bottom-[96px] [@media(orientation:landscape)_and_(max-height:500px)]:bottom-4 z-50 w-12 h-12 sm:w-[50px] sm:h-[50px] rounded-full flex items-center justify-center active:scale-92 transition-all cursor-pointer touch-none select-none backdrop-blur-2xl backdrop-saturate-180 ${
-              isRtl ? 'left-4 sm:left-6 [@media(orientation:landscape)_and_(max-height:500px)]:left-20' : 'right-4 sm:right-6'
+            className={`fixed bottom-[calc(78px+env(safe-area-inset-bottom))] [@media(orientation:landscape)_and_(max-height:500px)]:bottom-4 z-50 w-12 h-12 sm:w-[50px] sm:h-[50px] rounded-full flex items-center justify-center active:scale-92 transition-all cursor-pointer touch-none select-none backdrop-blur-2xl backdrop-saturate-180 ${
+              isRtl
+                ? 'left-4 sm:left-6 [@media(orientation:landscape)_and_(max-height:500px)]:left-[92px]'
+                : 'right-4 sm:right-6'
             } ${
               isRadialOpen
-                ? 'bg-neutral-900 text-white dark:bg-white dark:text-neutral-900 shadow-[0_12px_32px_rgba(0,0,0,0.28)] rotate-45 border border-white/20'
-                : 'bg-white/84 hover:bg-white/95 dark:bg-neutral-900/82 dark:hover:bg-neutral-800/90 text-neutral-900 dark:text-white border border-black/[0.07] dark:border-white/[0.15] shadow-[0_8px_24px_rgba(0,0,0,0.10),0_2px_6px_rgba(0,0,0,0.05),inset_0_1px_1px_rgba(255,255,255,0.95)] dark:shadow-[0_10px_28px_rgba(0,0,0,0.45),inset_0_1px_1px_rgba(255,255,255,0.16)]'
+                ? 'bg-[var(--ios-accent)] text-white shadow-[0_12px_32px_rgba(0,0,0,0.28)] rotate-45 border border-white/25'
+                : 'bg-white/82 hover:bg-white/95 dark:bg-[#1C1C1E]/82 dark:hover:bg-[#2C2C2E]/90 text-neutral-900 dark:text-white border border-black/10 dark:border-white/15 shadow-[0_8px_24px_rgba(0,0,0,0.12),inset_0_1px_0_rgba(255,255,255,0.75)] dark:shadow-[0_10px_28px_rgba(0,0,0,0.48),inset_0_1px_0_rgba(255,255,255,0.16)]'
             }`}
             title={t.createEvent}
             aria-label={t.createEvent}
@@ -457,13 +461,17 @@ export const BottomDock: React.FC<BottomDockProps> = ({
         </>
       )}
 
-      {/* Native iOS Floating Capsule Liquid-Glass Tab Dock (Bottom Dock in portrait/tablet, Left Rail on phone landscape) */}
-      {!hideDock && (
+      {/* Always-mounted Native iOS 27.2 Docked Liquid Glass Navigation (Bottom Bar in Portrait, Edge-Docked 76px Full-Height Sidebar in Landscape) */}
       <nav
         aria-label="Bottom Navigation"
-        className="fixed bottom-0 inset-x-0 z-40 pointer-events-none px-3.5 sm:px-6 pb-[max(0.7rem,env(safe-area-inset-bottom))] sm:pb-5 [@media(orientation:landscape)_and_(max-height:500px)]:inset-y-0 [@media(orientation:landscape)_and_(max-height:500px)]:inset-x-auto [@media(orientation:landscape)_and_(max-height:500px)]:start-0 [@media(orientation:landscape)_and_(max-height:500px)]:w-16 [@media(orientation:landscape)_and_(max-height:500px)]:px-1.5 [@media(orientation:landscape)_and_(max-height:500px)]:py-2 [@media(orientation:landscape)_and_(max-height:500px)]:flex [@media(orientation:landscape)_and_(max-height:500px)]:items-center select-none"
+        aria-hidden={hideDock}
+        className={`fixed bottom-0 inset-x-0 z-40 select-none transition-all duration-200 ease-[cubic-bezier(0.32,0.72,0,1)] [@media(orientation:landscape)_and_(max-height:500px)]:inset-y-0 [@media(orientation:landscape)_and_(max-height:500px)]:inset-x-auto [@media(orientation:landscape)_and_(max-height:500px)]:start-0 [@media(orientation:landscape)_and_(max-height:500px)]:w-[76px] [@media(orientation:landscape)_and_(max-height:500px)]:h-[100dvh] ${
+          hideDock
+            ? 'pointer-events-none opacity-0 translate-y-full [@media(orientation:landscape)_and_(max-height:500px)]:translate-y-0 [@media(orientation:landscape)_and_(max-height:500px)]:-translate-x-full'
+            : 'pointer-events-auto opacity-100 translate-y-0 [@media(orientation:landscape)_and_(max-height:500px)]:translate-x-0'
+        }`}
       >
-        <div className="pointer-events-auto mx-auto w-full max-w-[440px] sm:max-w-[480px] md:max-w-[540px] lg:max-w-[580px] [@media(orientation:landscape)_and_(max-height:500px)]:max-w-none [@media(orientation:landscape)_and_(max-height:500px)]:h-full [@media(orientation:landscape)_and_(max-height:500px)]:max-h-[320px] [@media(orientation:landscape)_and_(max-height:500px)]:rounded-2xl rounded-full p-1.5 bg-white/82 dark:bg-neutral-900/82 [.amoled-mode_&]:bg-neutral-950/92 backdrop-blur-2xl backdrop-saturate-180 border border-black/[0.06] dark:border-white/[0.12] [.amoled-mode_&]:border-white/[0.14] shadow-[0_12px_36px_rgba(0,0,0,0.09),0_2px_8px_rgba(0,0,0,0.04),inset_0_1px_1px_rgba(255,255,255,0.96)] dark:shadow-[0_14px_40px_rgba(0,0,0,0.52),inset_0_1px_1px_rgba(255,255,255,0.14)] transition-colors">
+        <div className="w-full h-full px-2 sm:px-6 pt-1.5 pb-[max(0.5rem,env(safe-area-inset-bottom))] [@media(orientation:landscape)_and_(max-height:500px)]:px-1.5 [@media(orientation:landscape)_and_(max-height:500px)]:py-3 [@media(orientation:landscape)_and_(max-height:500px)]:flex [@media(orientation:landscape)_and_(max-height:500px)]:flex-col [@media(orientation:landscape)_and_(max-height:500px)]:justify-center bg-white/80 dark:bg-[#1C1C1E]/80 backdrop-blur-2xl backdrop-saturate-180 border-t border-black/10 dark:border-white/15 [@media(orientation:landscape)_and_(max-height:500px)]:border-t-0 [@media(orientation:landscape)_and_(max-height:500px)]:border-e [@media(orientation:landscape)_and_(max-height:500px)]:border-black/10 [@media(orientation:landscape)_and_(max-height:500px)]:dark:border-white/15 shadow-[inset_0_1px_0_rgba(255,255,255,0.75)] dark:shadow-[inset_0_1px_0_rgba(255,255,255,0.16)] transition-colors">
           <div
             ref={trackRef}
             role="tablist"
@@ -471,7 +479,7 @@ export const BottomDock: React.FC<BottomDockProps> = ({
             onPointerMove={handleTrackPointerMove}
             onPointerUp={(e) => finishScrub(e, true)}
             onPointerCancel={(e) => finishScrub(e, false)}
-            className="relative grid grid-cols-4 [@media(orientation:landscape)_and_(max-height:500px)]:grid-cols-1 [@media(orientation:landscape)_and_(max-height:500px)]:grid-rows-4 [@media(orientation:landscape)_and_(max-height:500px)]:h-full [@media(orientation:landscape)_and_(max-height:500px)]:gap-1 items-center touch-pan-y"
+            className="relative mx-auto w-full max-w-[560px] grid grid-cols-4 [@media(orientation:landscape)_and_(max-height:500px)]:grid-cols-1 [@media(orientation:landscape)_and_(max-height:500px)]:grid-rows-4 [@media(orientation:landscape)_and_(max-height:500px)]:h-full [@media(orientation:landscape)_and_(max-height:500px)]:max-h-[340px] [@media(orientation:landscape)_and_(max-height:500px)]:gap-1.5 items-center touch-pan-y"
           >
             {/* Interactive Liquid-Glass Selection Pill (Horizontal Dock) */}
             {displayIndex >= 0 && (
@@ -480,19 +488,19 @@ export const BottomDock: React.FC<BottomDockProps> = ({
                 style={{
                   transform: `translate3d(${(isRtl ? -1 : 1) * displayIndex * 100}%, 0, 0)`,
                 }}
-                className={`pointer-events-none absolute inset-y-0 [@media(orientation:landscape)_and_(max-height:500px)]:hidden ${
+                className={`pointer-events-none absolute inset-y-0.5 [@media(orientation:landscape)_and_(max-height:500px)]:hidden ${
                   isRtl ? 'right-0' : 'left-0'
-                } w-1/4 ${
+                } w-1/4 px-1 ${
                   isScrubbing
                     ? 'transition-none'
-                    : 'transition-transform duration-300 ease-[cubic-bezier(0.22,1,0.36,1)]'
+                    : 'transition-transform duration-300 ease-[cubic-bezier(0.32,0.72,0,1)]'
                 }`}
               >
                 <div
-                  className={`w-full h-full rounded-full transition-transform duration-150 ${
+                  className={`w-full h-full rounded-2xl transition-transform duration-150 ${
                     isScrubbing
-                      ? 'scale-[1.04] bg-black/[0.09] dark:bg-white/[0.20] border border-white/80 dark:border-white/25 shadow-[0_6px_18px_rgba(0,0,0,0.10),inset_0_1px_1px_rgba(255,255,255,0.95)] dark:shadow-[0_6px_20px_rgba(0,0,0,0.4),inset_0_1px_1px_rgba(255,255,255,0.22)]'
-                      : 'scale-100 bg-black/[0.065] dark:bg-white/[0.14] border border-white/60 dark:border-white/[0.12] shadow-[inset_0_1px_1px_rgba(255,255,255,0.88),0_1px_3px_rgba(0,0,0,0.03)] dark:shadow-[inset_0_1px_1px_rgba(255,255,255,0.16),0_2px_8px_rgba(0,0,0,0.25)]'
+                      ? 'scale-[1.03] bg-[var(--ios-accent-soft)] border border-[var(--ios-accent)]/25 shadow-[inset_0_1px_0_rgba(255,255,255,0.6)] dark:shadow-[inset_0_1px_0_rgba(255,255,255,0.12)]'
+                      : 'scale-100 bg-[var(--ios-accent-soft)] border border-[var(--ios-accent)]/15 shadow-[inset_0_1px_0_rgba(255,255,255,0.5)] dark:shadow-[inset_0_1px_0_rgba(255,255,255,0.1)]'
                   }`}
                 />
               </div>
@@ -507,19 +515,20 @@ export const BottomDock: React.FC<BottomDockProps> = ({
                   key={tab.id}
                   type="button"
                   role="tab"
+                  tabIndex={hideDock ? -1 : 0}
                   aria-selected={currentTab === tab.id}
                   onClick={() => handleTabActivate(tab.id)}
-                  className={`relative z-10 group flex flex-col items-center justify-center min-h-[50px] [@media(orientation:landscape)_and_(max-height:500px)]:min-h-0 [@media(orientation:landscape)_and_(max-height:500px)]:h-full [@media(orientation:landscape)_and_(max-height:500px)]:rounded-xl py-1.5 px-2 [@media(orientation:landscape)_and_(max-height:500px)]:px-1 rounded-full cursor-pointer active:scale-[0.94] transition-all duration-150 ${
+                  className={`relative z-10 group flex flex-col items-center justify-center min-h-[48px] [@media(orientation:landscape)_and_(max-height:500px)]:min-h-0 [@media(orientation:landscape)_and_(max-height:500px)]:h-full [@media(orientation:landscape)_and_(max-height:500px)]:rounded-2xl py-1 px-2 [@media(orientation:landscape)_and_(max-height:500px)]:px-1 rounded-2xl cursor-pointer active:scale-[0.95] transition-all duration-150 ${
                     isSelected
-                      ? '[@media(orientation:landscape)_and_(max-height:500px)]:bg-black/[0.08] dark:[@media(orientation:landscape)_and_(max-height:500px)]:bg-white/[0.15]'
+                      ? '[@media(orientation:landscape)_and_(max-height:500px)]:bg-[var(--ios-accent-soft)] [@media(orientation:landscape)_and_(max-height:500px)]:shadow-[inset_0_1px_0_rgba(255,255,255,0.45)] dark:[@media(orientation:landscape)_and_(max-height:500px)]:shadow-[inset_0_1px_0_rgba(255,255,255,0.1)]'
                       : ''
                   }`}
                 >
                   <span
-                    className={`flex items-center justify-center transition-transform duration-200 ease-[cubic-bezier(0.22,1,0.36,1)] ${
+                    className={`flex items-center justify-center transition-transform duration-200 ease-[cubic-bezier(0.32,0.72,0,1)] ${
                       isSelected
-                        ? 'scale-[1.06] text-neutral-950 dark:text-white'
-                        : 'text-neutral-700 dark:text-neutral-400 group-hover:text-neutral-950 dark:group-hover:text-neutral-200'
+                        ? 'scale-[1.06] text-[var(--ios-accent)]'
+                        : 'text-neutral-600 dark:text-[#98989D] group-hover:text-neutral-950 dark:group-hover:text-neutral-200'
                     }`}
                   >
                     <Icon active={isSelected} className="w-[21px] h-[21px] [@media(orientation:landscape)_and_(max-height:500px)]:w-[19px] [@media(orientation:landscape)_and_(max-height:500px)]:h-[19px]" />
@@ -527,8 +536,8 @@ export const BottomDock: React.FC<BottomDockProps> = ({
                   <span
                     className={`text-[11px] [@media(orientation:landscape)_and_(max-height:500px)]:text-[10px] tracking-tight mt-0.5 leading-tight whitespace-nowrap truncate max-w-full transition-colors duration-150 ${
                       isSelected
-                        ? 'font-semibold text-neutral-950 dark:text-white'
-                        : 'font-medium text-neutral-700 dark:text-neutral-400 group-hover:text-neutral-950 dark:group-hover:text-neutral-200'
+                        ? 'font-semibold text-[var(--ios-accent)]'
+                        : 'font-medium text-neutral-600 dark:text-[#98989D] group-hover:text-neutral-950 dark:group-hover:text-neutral-200'
                     }`}
                   >
                     {tab.label}
@@ -539,7 +548,6 @@ export const BottomDock: React.FC<BottomDockProps> = ({
           </div>
         </div>
       </nav>
-      )}
     </>
   );
 };

@@ -370,20 +370,20 @@ export const VoiceModal: React.FC<VoiceModalProps> = ({
         if (e.target === e.currentTarget) onClose();
       }}
     >
-      <div className="w-full max-w-md max-h-[calc(100dvh-2rem-env(safe-area-inset-top)-env(safe-area-inset-bottom))] overflow-y-auto rounded-3xl bg-white dark:bg-neutral-900 border border-neutral-200 dark:border-neutral-800 shadow-2xl p-5 sm:p-6 text-center animate-modal-sheet" role="dialog" aria-modal="true">
+      <div className="w-full max-w-md max-h-[calc(100dvh-2rem-env(safe-area-inset-top)-env(safe-area-inset-bottom))] overflow-y-auto rounded-3xl bg-white dark:bg-[#1C1C1E] border border-black/[0.08] dark:border-white/[0.12] shadow-2xl p-5 sm:p-6 text-center animate-modal-sheet" role="dialog" aria-modal="true">
         {/* Header */}
         <div className="flex items-center justify-between mb-4">
-          <div className="flex items-center gap-2 text-xs font-bold text-blue-600 dark:text-blue-400">
-            <Sparkles className="w-4 h-4" />
+          <div className="flex items-center gap-2 text-xs font-bold text-[var(--ios-accent)] dark:text-[#64D2FF]">
+            <Sparkles className="w-4 h-4 stroke-[1.75]" />
             <span>{ui.voiceHeaderBadge}</span>
           </div>
           <button
             type="button"
             onClick={onClose}
             aria-label={t.cancel}
-            className="w-10 h-10 -m-1.5 flex items-center justify-center rounded-xl text-neutral-400 hover:text-neutral-700 dark:hover:text-neutral-200 hover:bg-neutral-100 dark:hover:bg-neutral-800 cursor-pointer"
+            className="w-9 h-9 flex items-center justify-center rounded-full text-neutral-500 dark:text-neutral-300 bg-[#F2F2F7] dark:bg-[#2C2C2E] cursor-pointer transition-transform active:scale-95"
           >
-            <X className="w-4 h-4" />
+            <X className="w-4 h-4 stroke-[1.75]" />
           </button>
         </div>
 
@@ -391,21 +391,21 @@ export const VoiceModal: React.FC<VoiceModalProps> = ({
         <div className="my-6 flex flex-col items-center justify-center">
           <div className="relative">
             {isListening && (
-              <span className="absolute -inset-2.5 rounded-full border-2 border-blue-500/40 bg-blue-500/10" />
+              <span className="absolute -inset-2.5 rounded-full border-2 border-[var(--ios-accent)]/40 bg-[var(--ios-accent-soft)]" />
             )}
             <button
               type="button"
               onClick={isListening ? stopListening : startListening}
-              className={`relative z-10 w-20 h-20 rounded-full flex items-center justify-center text-white transition-all shadow-xl active:scale-95 ${
+              className={`relative z-10 w-20 h-20 rounded-full flex items-center justify-center text-white transition-all shadow-xl active:scale-95 cursor-pointer ${
                 isListening
                   ? 'bg-gradient-to-tr from-rose-500 to-amber-500 scale-105'
-                  : 'bg-gradient-to-tr from-blue-600 to-indigo-600 hover:brightness-110'
+                  : 'bg-[var(--ios-accent)] hover:brightness-110'
               }`}
             >
               {isListening ? (
-                <Mic className="w-9 h-9" />
+                <Mic className="w-9 h-9 stroke-[1.75]" />
               ) : (
-                <MicOff className="w-9 h-9" />
+                <MicOff className="w-9 h-9 stroke-[1.75]" />
               )}
             </button>
           </div>
@@ -415,8 +415,8 @@ export const VoiceModal: React.FC<VoiceModalProps> = ({
         </div>
 
         {/* Live Transcript / Feedback */}
-        <div className="p-3.5 rounded-2xl bg-neutral-100/80 dark:bg-neutral-800/80 border border-neutral-200/80 dark:border-neutral-700/80 min-h-[56px] flex items-center justify-center text-center mb-4">
-          <p className="text-sm font-bold text-neutral-800 dark:text-neutral-100">
+        <div className="p-3.5 rounded-2xl bg-[#F2F2F7] dark:bg-[#2C2C2E] border border-transparent dark:border-white/[0.08] min-h-[56px] flex items-center justify-center text-center mb-4">
+          <p className="text-sm font-bold text-neutral-800 dark:text-[#F5F5F7]">
             {transcript || feedback || t.voiceControlHelp}
           </p>
         </div>
@@ -428,14 +428,14 @@ export const VoiceModal: React.FC<VoiceModalProps> = ({
             value={manualInput}
             onChange={(e) => setManualInput(e.target.value)}
             placeholder={ui.voicePlaceholder}
-            className="w-full ps-3.5 pe-11 py-2.5 rounded-2xl bg-neutral-50 dark:bg-neutral-800 border border-neutral-200 dark:border-neutral-700 text-xs focus:outline-none focus:ring-2 focus:ring-blue-500 text-neutral-800 dark:text-neutral-100"
+            className="w-full ps-3.5 pe-12 py-2.5 rounded-2xl bg-[#F2F2F7] dark:bg-[#2C2C2E] border border-transparent dark:border-white/[0.08] text-base sm:text-xs focus:outline-none focus:ring-2 focus:ring-[var(--ios-accent)] text-neutral-800 dark:text-[#F5F5F7]"
           />
           <button
             type="submit"
             aria-label={t.done}
-            className="absolute end-1.5 w-8 h-8 flex items-center justify-center rounded-xl bg-blue-600 text-white hover:bg-blue-700 transition-colors cursor-pointer"
+            className="absolute end-1.5 w-8 h-8 flex items-center justify-center rounded-xl bg-[var(--ios-accent)] text-white hover:brightness-110 transition-all cursor-pointer"
           >
-            <CornerDownLeft className="w-3.5 h-3.5" />
+            <CornerDownLeft className="w-3.5 h-3.5 stroke-[1.75]" />
           </button>
         </form>
 

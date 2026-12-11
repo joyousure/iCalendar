@@ -835,12 +835,12 @@ export const RatesPanel: React.FC<RatesPanelProps> = ({
             disabled={isRatesRefreshing}
             title={ui.toolRefreshLive}
             aria-label={ui.toolRefreshLive}
-            className="relative w-8 h-8 rounded-xl bg-emerald-500/10 hover:bg-emerald-500/20 text-emerald-600 dark:text-emerald-400 border border-emerald-500/20 flex items-center justify-center active:scale-95 transition-all cursor-pointer shrink-0"
+            className="relative w-9 h-9 rounded-full bg-emerald-500/10 hover:bg-emerald-500/20 text-emerald-600 dark:text-emerald-400 border border-emerald-500/20 flex items-center justify-center active:scale-95 transition-all cursor-pointer shrink-0"
           >
             {(isRatesRefreshing || isGlobalSyncing) && (
               <span
                 aria-hidden="true"
-                className="pointer-events-none absolute -inset-1 rounded-2xl border border-emerald-400/55 animate-sync-halo"
+                className="pointer-events-none absolute -inset-1 rounded-full border border-emerald-400/55 animate-sync-halo"
               />
             )}
             <RefreshCw className={`w-3.5 h-3.5 ${isRatesRefreshing || isGlobalSyncing ? 'animate-spin' : ''}`} />
@@ -853,7 +853,7 @@ export const RatesPanel: React.FC<RatesPanelProps> = ({
           onClick={onClose}
           aria-label="关闭"
           title="关闭"
-          className="w-10 h-10 rounded-xl bg-neutral-100/90 dark:bg-white/[0.08] hover:bg-neutral-200/80 dark:hover:bg-white/15 border border-neutral-200/70 dark:border-white/12 text-neutral-600 dark:text-neutral-300 hover:text-neutral-950 dark:hover:text-white flex items-center justify-center transition-all active:scale-95 cursor-pointer shrink-0"
+          className="w-10 h-10 rounded-full bg-black/[0.05] dark:bg-white/[0.08] hover:bg-black/[0.09] dark:hover:bg-white/15 border border-black/[0.06] dark:border-white/[0.08] text-neutral-600 dark:text-neutral-300 hover:text-neutral-950 dark:hover:text-white flex items-center justify-center transition-all active:scale-95 cursor-pointer shrink-0"
         >
           <X className="w-4 h-4 stroke-[2.2]" />
         </button>
@@ -861,13 +861,13 @@ export const RatesPanel: React.FC<RatesPanelProps> = ({
 
       {/* 2-Segment Mode Switcher: 存款 | 贷款 */}
       <div className="max-w-6xl mx-auto w-full shrink-0">
-        <div className="grid grid-cols-2 gap-1 p-1 rounded-full bg-neutral-100/95 dark:bg-white/[0.08] border border-neutral-200/75 dark:border-white/10 w-full">
+        <div className="grid grid-cols-2 gap-1 p-1 rounded-full bg-[#F2F2F7] dark:bg-[#2C2C2E] border border-black/[0.06] dark:border-white/[0.08] w-full">
           <button
             type="button"
             onClick={() => setRateCalcType('deposit')}
             className={`min-h-[40px] flex items-center justify-center gap-1.5 py-2 px-3 rounded-full text-xs sm:text-sm transition-all cursor-pointer min-w-0 ${
               rateCalcType === 'deposit'
-                ? 'bg-white dark:bg-neutral-800 text-emerald-700 dark:text-emerald-400 shadow-sm font-bold'
+                ? 'bg-white dark:bg-[#1C1C1E] text-emerald-700 dark:text-emerald-400 shadow-sm font-bold'
                 : 'text-neutral-600 dark:text-neutral-400 hover:text-neutral-900 dark:hover:text-neutral-100 font-semibold'
             }`}
           >
@@ -881,7 +881,7 @@ export const RatesPanel: React.FC<RatesPanelProps> = ({
             onClick={() => setRateCalcType('loan')}
             className={`min-h-[40px] flex items-center justify-center gap-1.5 py-2 px-3 rounded-full text-xs sm:text-sm transition-all cursor-pointer min-w-0 ${
               rateCalcType === 'loan'
-                ? 'bg-white dark:bg-neutral-800 text-emerald-700 dark:text-emerald-400 shadow-sm font-bold'
+                ? 'bg-white dark:bg-[#1C1C1E] text-emerald-700 dark:text-emerald-400 shadow-sm font-bold'
                 : 'text-neutral-600 dark:text-neutral-400 hover:text-neutral-900 dark:hover:text-neutral-100 font-semibold'
             }`}
           >
@@ -899,7 +899,7 @@ export const RatesPanel: React.FC<RatesPanelProps> = ({
           {rateCalcType === 'deposit' ? (
             <div className="grid grid-cols-1 md:grid-cols-12 [@media(orientation:landscape)_and_(min-width:640px)]:grid-cols-12 gap-3.5 items-start">
               {/* Left Column: Big-4 Benchmark + Principal + Term + 4-Tier Rollover + YYYY-MM-DD Date */}
-              <div className="md:col-span-5 [@media(orientation:landscape)_and_(min-width:640px)]:col-span-5 p-3.5 sm:p-4 rounded-2xl bg-white/85 dark:bg-neutral-900/75 [.amoled-mode_&]:bg-neutral-950 border border-neutral-200/75 dark:border-white/10 space-y-3 shadow-2xs">
+              <div className="md:col-span-5 [@media(orientation:landscape)_and_(min-width:640px)]:col-span-5 p-3.5 sm:p-4 rounded-2xl bg-white dark:bg-[#1C1C1E] border border-black/[0.06] dark:border-white/[0.08] space-y-3 shadow-2xs">
                 {/* Big-4 Rate Switcher */}
                 <div className="grid grid-cols-5 gap-1">
                   {(
@@ -934,7 +934,7 @@ export const RatesPanel: React.FC<RatesPanelProps> = ({
                         className={`min-h-[38px] px-1 py-1.5 rounded-xl border text-[11px] whitespace-nowrap text-center truncate transition-all cursor-pointer ${
                           isBankActive
                             ? 'bg-emerald-600 text-white border-emerald-600 font-bold shadow-xs'
-                            : 'bg-neutral-50 dark:bg-neutral-800 text-neutral-700 dark:text-neutral-200 border-neutral-200 dark:border-neutral-700 hover:border-emerald-400 font-semibold'
+                            : 'bg-[#F2F2F7] dark:bg-[#2C2C2E] text-neutral-700 dark:text-neutral-200 border-black/[0.06] dark:border-white/[0.08] hover:border-emerald-400 font-semibold'
                         }`}
                       >
                         {bankOpt.label}
@@ -965,10 +965,10 @@ export const RatesPanel: React.FC<RatesPanelProps> = ({
                         onKeyDown={handleEnterKeyBlur}
                         placeholder="0"
                         aria-label={ui.toolRatesDepositPrincipal}
-                        className="w-full min-h-[42px] ps-7 pe-2.5 py-2 rounded-xl bg-neutral-50 dark:bg-neutral-800 border border-neutral-200/80 dark:border-neutral-700 text-sm font-bold font-mono tabular-nums focus:outline-none focus:border-emerald-500"
+                        className="w-full min-h-[42px] ps-7 pe-2.5 py-2 rounded-xl bg-[#F2F2F7] dark:bg-[#2C2C2E] border border-black/[0.06] dark:border-white/[0.08] text-base sm:text-sm font-bold font-mono tabular-nums focus:outline-none focus:border-emerald-500"
                       />
                     </div>
-                    <div className="col-span-5 flex items-center gap-1 min-h-[42px] bg-neutral-50 dark:bg-neutral-800 border border-neutral-200/80 dark:border-neutral-700 rounded-xl px-2.5 py-2 focus-within:border-emerald-500">
+                    <div className="col-span-5 flex items-center gap-1 min-h-[42px] bg-[#F2F2F7] dark:bg-[#2C2C2E] border border-black/[0.06] dark:border-white/[0.08] rounded-xl px-2.5 py-2 focus-within:border-emerald-500">
                       <span className="text-[11px] font-bold text-neutral-500 dark:text-neutral-400 whitespace-nowrap shrink-0">
                         {ratesPro.customRateLabel}
                       </span>
@@ -980,7 +980,7 @@ export const RatesPanel: React.FC<RatesPanelProps> = ({
                         onBlur={handleDepositRateBlur}
                         onKeyDown={handleEnterKeyBlur}
                         aria-label={ratesPro.customRateLabel}
-                        className="w-full min-w-0 text-end font-mono font-black text-emerald-600 dark:text-emerald-400 text-sm bg-transparent focus:outline-none tabular-nums"
+                        className="w-full min-w-0 text-end font-mono font-black text-emerald-600 dark:text-emerald-400 text-base sm:text-sm bg-transparent focus:outline-none tabular-nums"
                       />
                     </div>
                   </div>
@@ -1089,7 +1089,7 @@ export const RatesPanel: React.FC<RatesPanelProps> = ({
                       max="2100-12-31"
                       value={depositCalculationResult.startDateStr}
                       onChange={(e) => setDepositStartDate(validateDateInputStr(e.target.value, getLocalTodayStr()))}
-                      className="min-h-[40px] px-2.5 py-1.5 rounded-xl bg-neutral-50 dark:bg-neutral-800 border border-neutral-200 dark:border-neutral-700 text-xs font-mono tabular-nums font-bold text-neutral-900 dark:text-neutral-100 focus:outline-none focus:border-emerald-500"
+                      className="min-h-[40px] px-2.5 py-1.5 rounded-xl bg-[#F2F2F7] dark:bg-[#2C2C2E] border border-black/[0.06] dark:border-white/[0.08] text-base sm:text-xs font-mono tabular-nums font-bold text-neutral-900 dark:text-neutral-100 focus:outline-none focus:border-emerald-500"
                     />
                   </div>
 
@@ -1115,7 +1115,7 @@ export const RatesPanel: React.FC<RatesPanelProps> = ({
                         max="2100-12-31"
                         value={demandEndDate}
                         onChange={(e) => setDemandEndDate(validateDateInputStr(e.target.value, getLocalTodayStr()))}
-                        className="min-h-[40px] px-2.5 py-1.5 rounded-xl bg-neutral-50 dark:bg-neutral-800 border border-neutral-200 dark:border-neutral-700 text-xs font-mono tabular-nums font-bold text-neutral-900 dark:text-neutral-100 focus:outline-none focus:border-emerald-500"
+                        className="min-h-[40px] px-2.5 py-1.5 rounded-xl bg-[#F2F2F7] dark:bg-[#2C2C2E] border border-black/[0.06] dark:border-white/[0.08] text-base sm:text-xs font-mono tabular-nums font-bold text-neutral-900 dark:text-neutral-100 focus:outline-none focus:border-emerald-500"
                       />
                     </div>
                   )}
@@ -1123,7 +1123,7 @@ export const RatesPanel: React.FC<RatesPanelProps> = ({
               </div>
 
               {/* Right Column: Sticky Deposit Yield Breakdown, Early/Overdue Sim & Calendar Integration */}
-              <div className="md:col-span-7 [@media(orientation:landscape)_and_(min-width:640px)]:col-span-7 md:sticky md:top-4 md:max-h-[calc(100dvh-6rem)] md:overflow-y-auto [@media(orientation:landscape)_and_(min-width:640px)]:sticky [@media(orientation:landscape)_and_(min-width:640px)]:top-4 [@media(orientation:landscape)_and_(min-width:640px)]:max-h-[calc(100dvh-6rem)] [@media(orientation:landscape)_and_(min-width:640px)]:overflow-y-auto p-3.5 sm:p-4 rounded-2xl bg-emerald-500/10 dark:bg-emerald-950/25 border border-emerald-500/25 flex flex-col justify-between gap-3 shadow-2xs">
+              <div className="md:col-span-7 [@media(orientation:landscape)_and_(min-width:640px)]:col-span-7 md:sticky md:top-4 [@media(orientation:landscape)_and_(min-width:640px)]:sticky [@media(orientation:landscape)_and_(min-width:640px)]:top-4 p-3.5 sm:p-4 rounded-2xl bg-emerald-500/10 dark:bg-[#1C1C1E] border border-emerald-500/25 flex flex-col justify-between gap-3 shadow-2xs">
                 <div className="text-center space-y-1 py-1">
                   <div className="text-xs font-bold text-emerald-700 dark:text-emerald-300">
                     {ui.toolRatesDepositTotalInterest}
@@ -1293,7 +1293,7 @@ export const RatesPanel: React.FC<RatesPanelProps> = ({
                             onChange={(e) => handleWithdrawDemandRateChange(e.target.value)}
                             onBlur={handleWithdrawDemandRateBlur}
                             onKeyDown={handleEnterKeyBlur}
-                            className="w-20 min-h-[32px] px-2 text-end font-mono tabular-nums font-black text-xs text-emerald-600 dark:text-emerald-400 bg-white dark:bg-neutral-900 rounded-lg border border-neutral-200 dark:border-neutral-700 focus:outline-none focus:border-emerald-500"
+                            className="w-20 min-h-[34px] px-2 text-end font-mono tabular-nums font-black text-base sm:text-xs text-emerald-600 dark:text-emerald-400 bg-white dark:bg-[#1C1C1E] rounded-lg border border-black/[0.06] dark:border-white/[0.08] focus:outline-none focus:border-emerald-500"
                           />
                         </div>
 
@@ -1334,7 +1334,7 @@ export const RatesPanel: React.FC<RatesPanelProps> = ({
                                     )
                                   )
                                 }
-                                className="min-h-[36px] px-2 py-1 rounded-xl bg-neutral-50 dark:bg-neutral-800 border border-neutral-200 dark:border-neutral-700 text-xs font-mono tabular-nums font-bold text-neutral-900 dark:text-neutral-100 focus:outline-none focus:border-emerald-500 shrink-0"
+                                className="min-h-[36px] px-2 py-1 rounded-xl bg-[#F2F2F7] dark:bg-[#2C2C2E] border border-black/[0.06] dark:border-white/[0.08] text-base sm:text-xs font-mono tabular-nums font-bold text-neutral-900 dark:text-neutral-100 focus:outline-none focus:border-emerald-500 shrink-0"
                               />
                             </div>
 
@@ -1362,7 +1362,7 @@ export const RatesPanel: React.FC<RatesPanelProps> = ({
                                     onBlur={handleEarlyWithdrawAmountBlur}
                                     onKeyDown={handleEnterKeyBlur}
                                     aria-label={isChinese ? '提前支取金额' : 'Withdraw Amount'}
-                                    className="w-full min-h-[38px] ps-6 pe-2 py-1 rounded-xl bg-neutral-50 dark:bg-neutral-800 border border-neutral-200 dark:border-neutral-700 text-xs font-mono tabular-nums font-bold focus:outline-none focus:border-emerald-500"
+                                    className="w-full min-h-[38px] ps-6 pe-2 py-1 rounded-xl bg-[#F2F2F7] dark:bg-[#2C2C2E] border border-black/[0.06] dark:border-white/[0.08] text-base sm:text-xs font-mono tabular-nums font-bold focus:outline-none focus:border-emerald-500"
                                   />
                                 </div>
                                 <div className="flex items-center gap-1 shrink-0">
@@ -1496,7 +1496,7 @@ export const RatesPanel: React.FC<RatesPanelProps> = ({
                                     clampIsoDateStr(overdueWithdrawDate, depositCalculationResult.maturityDateStr)
                                   )
                                 }
-                                className="min-h-[36px] px-2 py-1 rounded-xl bg-neutral-50 dark:bg-neutral-800 border border-neutral-200 dark:border-neutral-700 text-xs font-mono tabular-nums font-bold text-neutral-900 dark:text-neutral-100 focus:outline-none focus:border-emerald-500 shrink-0"
+                                className="min-h-[36px] px-2 py-1 rounded-xl bg-[#F2F2F7] dark:bg-[#2C2C2E] border border-black/[0.06] dark:border-white/[0.08] text-base sm:text-xs font-mono tabular-nums font-bold text-neutral-900 dark:text-neutral-100 focus:outline-none focus:border-emerald-500 shrink-0"
                               />
                             </div>
 
@@ -1633,9 +1633,9 @@ export const RatesPanel: React.FC<RatesPanelProps> = ({
             /* ================= LOAN MODE ================= */
             <div className="grid grid-cols-1 md:grid-cols-12 [@media(orientation:landscape)_and_(min-width:640px)]:grid-cols-12 gap-3.5 items-start">
               {/* Left Column: Portfolio, Inputs, LPR Anchors, Repayment Method */}
-              <div className="md:col-span-5 [@media(orientation:landscape)_and_(min-width:640px)]:col-span-5 p-3.5 sm:p-4 rounded-2xl bg-white/85 dark:bg-neutral-900/75 [.amoled-mode_&]:bg-neutral-950 border border-neutral-200/75 dark:border-white/10 space-y-3 shadow-2xs">
+              <div className="md:col-span-5 [@media(orientation:landscape)_and_(min-width:640px)]:col-span-5 p-3.5 sm:p-4 rounded-2xl bg-white dark:bg-[#1C1C1E] border border-black/[0.06] dark:border-white/[0.08] space-y-3 shadow-2xs">
                 {/* 3-Column Portfolio Switcher */}
-                <div className="grid grid-cols-3 gap-1 p-1 rounded-full bg-neutral-100 dark:bg-neutral-800 border border-neutral-200/75 dark:border-white/10">
+                <div className="grid grid-cols-3 gap-1 p-1 rounded-full bg-[#F2F2F7] dark:bg-[#2C2C2E] border border-black/[0.06] dark:border-white/[0.08]">
                   {[
                     { id: 'commercial' as LoanPortfolioType, label: ratesPro.portfolioCommercial },
                     { id: 'provident' as LoanPortfolioType, label: ratesPro.portfolioProvident },
@@ -1647,7 +1647,7 @@ export const RatesPanel: React.FC<RatesPanelProps> = ({
                       onClick={() => setLoanPortfolioType(pt.id)}
                       className={`min-h-[36px] flex items-center justify-center py-1.5 px-2 rounded-full text-xs transition-all cursor-pointer min-w-0 ${
                         loanPortfolioType === pt.id
-                          ? 'bg-white dark:bg-neutral-700 text-emerald-700 dark:text-emerald-400 shadow-sm font-bold'
+                          ? 'bg-white dark:bg-[#1C1C1E] text-emerald-700 dark:text-emerald-400 shadow-sm font-bold'
                           : 'text-neutral-600 dark:text-neutral-400 hover:text-neutral-900 dark:hover:text-neutral-100 font-semibold'
                       }`}
                     >
@@ -1664,7 +1664,7 @@ export const RatesPanel: React.FC<RatesPanelProps> = ({
                     </div>
                   )}
                   <div className="grid grid-cols-3 gap-2">
-                    <div className="flex items-center gap-1 min-w-0 min-h-[42px] bg-neutral-50 dark:bg-neutral-800 border border-neutral-200/80 dark:border-neutral-700 rounded-xl px-2 py-1.5 focus-within:border-emerald-500">
+                    <div className="flex items-center gap-1 min-w-0 min-h-[42px] bg-[#F2F2F7] dark:bg-[#2C2C2E] border border-black/[0.06] dark:border-white/[0.08] rounded-xl px-2 py-1.5 focus-within:border-emerald-500">
                       <span className="text-[11px] font-bold text-neutral-600 dark:text-neutral-300 shrink-0">
                         {loanPortfolioType === 'combined' ? (isChinese ? '商贷' : 'Comm') : ui.toolRatesLoanAmount}
                       </span>
@@ -1677,12 +1677,12 @@ export const RatesPanel: React.FC<RatesPanelProps> = ({
                         onKeyDown={handleEnterKeyBlur}
                         placeholder="0"
                         aria-label={loanPortfolioType === 'combined' ? ratesPro.commercialAmountLabel : ui.toolRatesLoanAmount}
-                        className="flex-1 min-w-0 w-full text-end font-mono tabular-nums font-black text-emerald-700 dark:text-emerald-400 bg-transparent text-xs sm:text-sm focus:outline-none"
+                        className="flex-1 min-w-0 w-full text-end font-mono tabular-nums font-black text-emerald-700 dark:text-emerald-400 bg-transparent text-base sm:text-sm focus:outline-none"
                       />
                       <span className="text-[10.5px] text-neutral-500 font-bold shrink-0">{ui.toolRatesUnitWan}</span>
                     </div>
 
-                    <div className="flex items-center gap-1 min-w-0 min-h-[42px] bg-neutral-50 dark:bg-neutral-800 border border-neutral-200/80 dark:border-neutral-700 rounded-xl px-2 py-1.5 focus-within:border-emerald-500">
+                    <div className="flex items-center gap-1 min-w-0 min-h-[42px] bg-[#F2F2F7] dark:bg-[#2C2C2E] border border-black/[0.06] dark:border-white/[0.08] rounded-xl px-2 py-1.5 focus-within:border-emerald-500">
                       <span className="text-[11px] font-bold text-neutral-600 dark:text-neutral-300 shrink-0">
                         {ui.toolRatesLoanYears}
                       </span>
@@ -1695,13 +1695,13 @@ export const RatesPanel: React.FC<RatesPanelProps> = ({
                         onKeyDown={handleEnterKeyBlur}
                         placeholder="30"
                         aria-label={ui.toolRatesLoanYears}
-                        className="flex-1 min-w-0 w-full text-end font-mono tabular-nums font-black text-emerald-700 dark:text-emerald-400 bg-transparent text-xs sm:text-sm focus:outline-none"
+                        className="flex-1 min-w-0 w-full text-end font-mono tabular-nums font-black text-emerald-700 dark:text-emerald-400 bg-transparent text-base sm:text-sm focus:outline-none"
                       />
                       <span className="text-[10.5px] text-neutral-500 font-bold shrink-0">{ui.toolRatesUnitYears}</span>
                     </div>
 
                     {loanPortfolioType === 'provident' ? (
-                      <div className="flex items-center gap-1 min-w-0 min-h-[42px] bg-neutral-50 dark:bg-neutral-800 border border-neutral-200/80 dark:border-neutral-700 rounded-xl px-2 py-1.5 focus-within:border-emerald-500">
+                      <div className="flex items-center gap-1 min-w-0 min-h-[42px] bg-[#F2F2F7] dark:bg-[#2C2C2E] border border-black/[0.06] dark:border-white/[0.08] rounded-xl px-2 py-1.5 focus-within:border-emerald-500">
                         <span className="text-[11px] font-bold text-emerald-600 dark:text-emerald-400 shrink-0">
                           {ui.toolRatesLoanRate}
                         </span>
@@ -1714,12 +1714,12 @@ export const RatesPanel: React.FC<RatesPanelProps> = ({
                           onKeyDown={handleEnterKeyBlur}
                           placeholder="2.85"
                           aria-label={ui.toolRatesLoanRate}
-                          className="flex-1 min-w-0 w-full text-end font-mono tabular-nums font-black text-emerald-600 dark:text-emerald-400 bg-transparent text-xs sm:text-sm focus:outline-none"
+                          className="flex-1 min-w-0 w-full text-end font-mono tabular-nums font-black text-emerald-600 dark:text-emerald-400 bg-transparent text-base sm:text-sm focus:outline-none"
                         />
                         <span className="text-[10.5px] text-neutral-500 font-bold shrink-0">%</span>
                       </div>
                     ) : (
-                      <div className="flex items-center gap-1 min-w-0 min-h-[42px] bg-neutral-50 dark:bg-neutral-800 border border-neutral-200/80 dark:border-neutral-700 rounded-xl px-2 py-1.5 focus-within:border-emerald-500">
+                      <div className="flex items-center gap-1 min-w-0 min-h-[42px] bg-[#F2F2F7] dark:bg-[#2C2C2E] border border-black/[0.06] dark:border-white/[0.08] rounded-xl px-2 py-1.5 focus-within:border-emerald-500">
                         <span className="text-[11px] font-bold text-neutral-600 dark:text-neutral-300 shrink-0">
                           {ui.toolRatesLoanRate}
                         </span>
@@ -1732,7 +1732,7 @@ export const RatesPanel: React.FC<RatesPanelProps> = ({
                           onKeyDown={handleEnterKeyBlur}
                           placeholder="3.50"
                           aria-label={ui.toolRatesLoanRate}
-                          className="flex-1 min-w-0 w-full text-end font-mono tabular-nums font-black text-emerald-700 dark:text-emerald-400 bg-transparent text-xs sm:text-sm focus:outline-none"
+                          className="flex-1 min-w-0 w-full text-end font-mono tabular-nums font-black text-emerald-700 dark:text-emerald-400 bg-transparent text-base sm:text-sm focus:outline-none"
                         />
                         <span className="text-[10.5px] text-neutral-500 font-bold shrink-0">%</span>
                       </div>
@@ -1797,7 +1797,7 @@ export const RatesPanel: React.FC<RatesPanelProps> = ({
                       {ratesPro.portfolioProvident}
                     </div>
                     <div className="grid grid-cols-3 gap-2">
-                      <div className="flex items-center gap-1 min-w-0 min-h-[42px] bg-neutral-50 dark:bg-neutral-800 border border-neutral-200/80 dark:border-neutral-700 rounded-xl px-2 py-1.5 focus-within:border-emerald-500">
+                      <div className="flex items-center gap-1 min-w-0 min-h-[42px] bg-[#F2F2F7] dark:bg-[#2C2C2E] border border-black/[0.06] dark:border-white/[0.08] rounded-xl px-2 py-1.5 focus-within:border-emerald-500">
                         <span className="text-[11px] font-bold text-emerald-600 dark:text-emerald-400 shrink-0">
                           {ratesPro.hpfShort}
                         </span>
@@ -1810,12 +1810,12 @@ export const RatesPanel: React.FC<RatesPanelProps> = ({
                           onKeyDown={handleEnterKeyBlur}
                           placeholder="80"
                           aria-label={ratesPro.providentAmountLabel}
-                          className="flex-1 min-w-0 w-full text-end font-mono tabular-nums font-black text-emerald-600 dark:text-emerald-400 bg-transparent text-xs sm:text-sm focus:outline-none"
+                          className="flex-1 min-w-0 w-full text-end font-mono tabular-nums font-black text-emerald-600 dark:text-emerald-400 bg-transparent text-base sm:text-sm focus:outline-none"
                         />
                         <span className="text-[10.5px] text-neutral-500 font-bold shrink-0">{ui.toolRatesUnitWan}</span>
                       </div>
 
-                      <div className="flex items-center gap-1 min-w-0 min-h-[42px] bg-neutral-50 dark:bg-neutral-800 border border-neutral-200/80 dark:border-neutral-700 rounded-xl px-2 py-1.5 focus-within:border-emerald-500">
+                      <div className="flex items-center gap-1 min-w-0 min-h-[42px] bg-[#F2F2F7] dark:bg-[#2C2C2E] border border-black/[0.06] dark:border-white/[0.08] rounded-xl px-2 py-1.5 focus-within:border-emerald-500">
                         <span className="text-[11px] font-bold text-emerald-600 dark:text-emerald-400 shrink-0">
                           {ui.toolRatesLoanYears}
                         </span>
@@ -1828,12 +1828,12 @@ export const RatesPanel: React.FC<RatesPanelProps> = ({
                           onKeyDown={handleEnterKeyBlur}
                           placeholder="20"
                           aria-label={`${ratesPro.hpfShort}${ui.toolRatesLoanYears}`}
-                          className="flex-1 min-w-0 w-full text-end font-mono tabular-nums font-black text-emerald-600 dark:text-emerald-400 bg-transparent text-xs sm:text-sm focus:outline-none"
+                          className="flex-1 min-w-0 w-full text-end font-mono tabular-nums font-black text-emerald-600 dark:text-emerald-400 bg-transparent text-base sm:text-sm focus:outline-none"
                         />
                         <span className="text-[10.5px] text-neutral-500 font-bold shrink-0">{ui.toolRatesUnitYears}</span>
                       </div>
 
-                      <div className="flex items-center gap-1 min-w-0 min-h-[42px] bg-neutral-50 dark:bg-neutral-800 border border-neutral-200/80 dark:border-neutral-700 rounded-xl px-2 py-1.5 focus-within:border-emerald-500">
+                      <div className="flex items-center gap-1 min-w-0 min-h-[42px] bg-[#F2F2F7] dark:bg-[#2C2C2E] border border-black/[0.06] dark:border-white/[0.08] rounded-xl px-2 py-1.5 focus-within:border-emerald-500">
                         <span className="text-[11px] font-bold text-emerald-600 dark:text-emerald-400 shrink-0">
                           {ui.toolRatesLoanRate}
                         </span>
@@ -1846,7 +1846,7 @@ export const RatesPanel: React.FC<RatesPanelProps> = ({
                           onKeyDown={handleEnterKeyBlur}
                           placeholder="2.85"
                           aria-label={ratesPro.providentRateLabel}
-                          className="flex-1 min-w-0 w-full text-end font-mono tabular-nums font-black text-emerald-600 dark:text-emerald-400 bg-transparent text-xs sm:text-sm focus:outline-none"
+                          className="flex-1 min-w-0 w-full text-end font-mono tabular-nums font-black text-emerald-600 dark:text-emerald-400 bg-transparent text-base sm:text-sm focus:outline-none"
                         />
                         <span className="text-[10.5px] text-neutral-500 font-bold shrink-0">%</span>
                       </div>
@@ -1893,7 +1893,7 @@ export const RatesPanel: React.FC<RatesPanelProps> = ({
               </div>
 
               {/* Right Column: Sticky Actuarial Summary, Two-Stage / Interest-First Breakdown, P&I Bar, 4 Actions */}
-              <div className="md:col-span-7 [@media(orientation:landscape)_and_(min-width:640px)]:col-span-7 md:sticky md:top-4 md:max-h-[calc(100dvh-6rem)] md:overflow-y-auto [@media(orientation:landscape)_and_(min-width:640px)]:sticky [@media(orientation:landscape)_and_(min-width:640px)]:top-4 [@media(orientation:landscape)_and_(min-width:640px)]:max-h-[calc(100dvh-6rem)] [@media(orientation:landscape)_and_(min-width:640px)]:overflow-y-auto p-3.5 sm:p-4 rounded-2xl bg-white/85 dark:bg-neutral-900/75 [.amoled-mode_&]:bg-neutral-950 border border-neutral-200/75 dark:border-white/10 space-y-3 shadow-2xs">
+              <div className="md:col-span-7 [@media(orientation:landscape)_and_(min-width:640px)]:col-span-7 md:sticky md:top-4 [@media(orientation:landscape)_and_(min-width:640px)]:sticky [@media(orientation:landscape)_and_(min-width:640px)]:top-4 p-3.5 sm:p-4 rounded-2xl bg-white dark:bg-[#1C1C1E] border border-black/[0.06] dark:border-white/[0.08] space-y-3 shadow-2xs">
                 {/* Summary KPI Display */}
                 {loanMethod === 'interest_first' ? (
                   <div className="grid grid-cols-2 sm:grid-cols-4 gap-2 text-center">
@@ -1968,56 +1968,58 @@ export const RatesPanel: React.FC<RatesPanelProps> = ({
                       </div>
                     )}
 
-                    <div className="grid grid-cols-3 gap-2 text-center">
-                      <div className="p-2.5 rounded-xl bg-emerald-500/10 border border-emerald-500/20 min-w-0 flex flex-col justify-between">
-                        <div className="text-[10.5px] text-emerald-700 dark:text-emerald-300 font-bold truncate">
+                    <div className="space-y-2 text-center">
+                      <div className="p-3 rounded-xl bg-emerald-500/10 border border-emerald-500/20 min-w-0 flex flex-col justify-between">
+                        <div className="text-[11px] text-emerald-700 dark:text-emerald-300 font-bold truncate">
                           {loanMethod === 'equal_pi' ? ui.toolRatesMonthlyPay : ui.toolRatesFirstMonthPay}
                         </div>
                         <div
-                          className="text-sm sm:text-lg font-black font-mono tabular-nums text-emerald-600 dark:text-emerald-400 my-0.5 truncate"
+                          className="text-[clamp(1.25rem,3vw,1.65rem)] font-black font-mono tabular-nums whitespace-nowrap text-emerald-600 dark:text-emerald-400 my-0.5 truncate"
                           title={`¥${loanSummary.firstMonthPayment.toFixed(2)}`}
                         >
                           ¥{formatCny(loanSummary.firstMonthPayment)}
                         </div>
                         {loanSummary.isDecreasing ? (
-                          <div className="text-[10px] text-neutral-500 dark:text-neutral-400 font-mono tabular-nums truncate">
+                          <div className="text-[10.5px] text-neutral-500 dark:text-neutral-400 font-mono tabular-nums truncate">
                             {ui.toolRatesLastMonth} ¥{loanSummary.lastMonthPayment.toFixed(0)}
                           </div>
                         ) : (
-                          <div className="text-[10px] text-neutral-500 dark:text-neutral-400 font-mono tabular-nums truncate">
+                          <div className="text-[10.5px] text-neutral-500 dark:text-neutral-400 font-mono tabular-nums truncate">
                             {effectiveAnnualRatePct.toFixed(2)}%
                           </div>
                         )}
                       </div>
 
-                      <div className="p-2.5 rounded-xl bg-rose-500/10 border border-rose-500/20 min-w-0 flex flex-col justify-between">
-                        <div className="text-[10.5px] text-rose-600 dark:text-rose-400 font-bold truncate">
-                          {ui.toolRatesTotalInterest}
+                      <div className="grid grid-cols-2 gap-2">
+                        <div className="p-2.5 rounded-xl bg-rose-500/10 border border-rose-500/20 min-w-0 flex flex-col justify-between">
+                          <div className="text-[10.5px] text-rose-600 dark:text-rose-400 font-bold truncate">
+                            {ui.toolRatesTotalInterest}
+                          </div>
+                          <div
+                            className="text-[clamp(0.95rem,2vw,1.15rem)] font-black font-mono tabular-nums whitespace-nowrap text-rose-600 dark:text-rose-400 my-0.5 truncate"
+                            title={`¥${loanSummary.totalInterest.toFixed(2)}`}
+                          >
+                            ¥{Math.round(loanSummary.totalInterest).toLocaleString('en-US')}
+                          </div>
+                          <div className="text-[10px] text-neutral-500 dark:text-neutral-400 font-mono tabular-nums truncate">
+                            +{loanSummary.interestMultiplierPct}%
+                          </div>
                         </div>
-                        <div
-                          className="text-sm sm:text-lg font-black font-mono tabular-nums text-rose-600 dark:text-rose-400 my-0.5 truncate"
-                          title={`¥${loanSummary.totalInterest.toFixed(2)}`}
-                        >
-                          ¥{Math.round(loanSummary.totalInterest).toLocaleString('en-US')}
-                        </div>
-                        <div className="text-[10px] text-neutral-500 dark:text-neutral-400 font-mono tabular-nums truncate">
-                          +{loanSummary.interestMultiplierPct}%
-                        </div>
-                      </div>
 
-                      <div className="p-2.5 rounded-xl bg-neutral-100/90 dark:bg-neutral-800 border border-neutral-200/75 dark:border-neutral-700 min-w-0 flex flex-col justify-between">
-                        <div className="text-[10.5px] text-neutral-700 dark:text-neutral-200 font-bold truncate">
-                          {ui.toolRatesTotalPayment}
-                        </div>
-                        <div
-                          className="text-sm sm:text-lg font-black font-mono tabular-nums text-neutral-900 dark:text-white my-0.5 truncate"
-                          title={`¥${loanSummary.totalPayment.toFixed(2)}`}
-                        >
-                          ¥{Math.round(loanSummary.totalPayment).toLocaleString('en-US')}
-                        </div>
-                        <div className="text-[10px] text-neutral-500 dark:text-neutral-400 font-mono tabular-nums truncate">
-                          ¥{(loanSummary.principalTotal / 10000).toFixed(0)}
-                          {ui.toolRatesUnitWan}
+                        <div className="p-2.5 rounded-xl bg-[#F2F2F7] dark:bg-[#2C2C2E] border border-black/[0.06] dark:border-white/[0.08] min-w-0 flex flex-col justify-between">
+                          <div className="text-[10.5px] text-neutral-700 dark:text-neutral-200 font-bold truncate">
+                            {ui.toolRatesTotalPayment}
+                          </div>
+                          <div
+                            className="text-[clamp(0.95rem,2vw,1.15rem)] font-black font-mono tabular-nums whitespace-nowrap text-neutral-900 dark:text-white my-0.5 truncate"
+                            title={`¥${loanSummary.totalPayment.toFixed(2)}`}
+                          >
+                            ¥{Math.round(loanSummary.totalPayment).toLocaleString('en-US')}
+                          </div>
+                          <div className="text-[10px] text-neutral-500 dark:text-neutral-400 font-mono tabular-nums truncate">
+                            ¥{(loanSummary.principalTotal / 10000).toFixed(0)}
+                            {ui.toolRatesUnitWan}
+                          </div>
                         </div>
                       </div>
                     </div>
@@ -2143,9 +2145,9 @@ export const RatesPanel: React.FC<RatesPanelProps> = ({
         >
           <div
             onClick={(e) => e.stopPropagation()}
-            className="w-full max-w-2xl max-h-[90dvh] rounded-t-3xl sm:rounded-3xl bg-white dark:bg-neutral-900 border border-neutral-200/80 dark:border-white/12 shadow-2xl flex flex-col overflow-hidden"
+            className="w-full max-w-2xl max-h-[90dvh] rounded-t-3xl sm:rounded-3xl bg-white/95 dark:bg-[#1C1C1E]/95 backdrop-blur-2xl backdrop-saturate-180 border border-black/[0.08] dark:border-white/[0.12] shadow-2xl flex flex-col overflow-hidden"
           >
-            <div className="flex items-center justify-between gap-2 px-4 py-3 border-b border-neutral-200/70 dark:border-white/10 shrink-0">
+            <div className="flex items-center justify-between gap-2 px-4 py-3 border-b border-black/[0.06] dark:border-white/10 shrink-0">
               <div className="flex items-center gap-2 min-w-0">
                 <SlidersHorizontal className="w-4 h-4 text-emerald-600 dark:text-emerald-400 shrink-0" />
                 <h3 className="text-sm sm:text-base font-black text-neutral-900 dark:text-neutral-100 truncate">
@@ -2154,10 +2156,10 @@ export const RatesPanel: React.FC<RatesPanelProps> = ({
               </div>
               <button
                 type="button"
-                data-back="true"
+                data-back={!isLoanCalendarOpen && !isScheduleOpen ? 'true' : undefined}
                 aria-label="关闭"
                 onClick={() => setIsPrepayOpen(false)}
-                className="w-10 h-10 rounded-xl bg-neutral-100 dark:bg-white/[0.08] text-neutral-600 dark:text-neutral-300 flex items-center justify-center cursor-pointer shrink-0"
+                className="w-10 h-10 rounded-full bg-black/[0.05] dark:bg-white/[0.08] text-neutral-600 dark:text-neutral-300 flex items-center justify-center cursor-pointer shrink-0"
               >
                 <X className="w-4 h-4" />
               </button>
@@ -2166,7 +2168,7 @@ export const RatesPanel: React.FC<RatesPanelProps> = ({
             <div className="flex-1 min-h-0 overflow-y-auto p-4 pb-8 space-y-3.5">
               {/* Prepay Parameters */}
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5 text-xs">
-                <div className="flex items-center justify-between gap-2 bg-neutral-50 dark:bg-neutral-800 px-3 py-2.5 rounded-xl border border-neutral-200/80 dark:border-neutral-700">
+                <div className="flex items-center justify-between gap-2 bg-[#F2F2F7] dark:bg-[#2C2C2E] px-3 py-2.5 rounded-xl border border-black/[0.06] dark:border-white/[0.08]">
                   <span className="font-bold text-neutral-600 dark:text-neutral-300">{ratesPro.prepayMonthLabel}</span>
                   <div className="flex items-center gap-1.5 shrink-0">
                     <input
@@ -2176,13 +2178,13 @@ export const RatesPanel: React.FC<RatesPanelProps> = ({
                       onChange={(e) => handlePrepayMonthChange(e.target.value)}
                       onBlur={handlePrepayMonthBlur}
                       onKeyDown={handleEnterKeyBlur}
-                      className="w-16 min-h-[34px] px-2 text-end font-mono tabular-nums font-black bg-white dark:bg-neutral-900 rounded-lg border border-neutral-200 dark:border-neutral-700 text-xs focus:outline-none focus:border-emerald-500"
+                      className="w-16 min-h-[34px] px-2 text-end font-mono tabular-nums font-black bg-white dark:bg-[#1C1C1E] rounded-lg border border-black/[0.06] dark:border-white/[0.08] text-base sm:text-xs focus:outline-none focus:border-emerald-500"
                     />
                     <span className="text-[11px] text-neutral-500 font-bold">{ratesPro.monthsUnit}</span>
                   </div>
                 </div>
 
-                <div className="flex items-center justify-between gap-2 bg-neutral-50 dark:bg-neutral-800 px-3 py-2.5 rounded-xl border border-neutral-200/80 dark:border-neutral-700">
+                <div className="flex items-center justify-between gap-2 bg-[#F2F2F7] dark:bg-[#2C2C2E] px-3 py-2.5 rounded-xl border border-black/[0.06] dark:border-white/[0.08]">
                   <span className="font-bold text-neutral-600 dark:text-neutral-300">{ratesPro.prepayAmountLabel}</span>
                   <div className="flex items-center gap-1.5 shrink-0">
                     <input
@@ -2192,7 +2194,7 @@ export const RatesPanel: React.FC<RatesPanelProps> = ({
                       onChange={(e) => handlePrepayAmountChange(e.target.value)}
                       onBlur={handlePrepayAmountBlur}
                       onKeyDown={handleEnterKeyBlur}
-                      className="w-20 min-h-[34px] px-2 text-end font-mono tabular-nums font-black bg-white dark:bg-neutral-900 rounded-lg border border-neutral-200 dark:border-neutral-700 text-xs focus:outline-none focus:border-emerald-500"
+                      className="w-20 min-h-[34px] px-2 text-end font-mono tabular-nums font-black bg-white dark:bg-[#1C1C1E] rounded-lg border border-black/[0.06] dark:border-white/[0.08] text-base sm:text-xs focus:outline-none focus:border-emerald-500"
                     />
                     <span className="text-[11px] text-neutral-500 font-bold">{ui.toolRatesUnitWan}</span>
                   </div>
@@ -2358,9 +2360,9 @@ export const RatesPanel: React.FC<RatesPanelProps> = ({
         >
           <div
             onClick={(e) => e.stopPropagation()}
-            className="w-full max-w-3xl max-h-[90dvh] rounded-t-3xl sm:rounded-3xl bg-white dark:bg-neutral-900 border border-neutral-200/80 dark:border-white/12 shadow-2xl flex flex-col overflow-hidden"
+            className="w-full max-w-3xl max-h-[90dvh] rounded-t-3xl sm:rounded-3xl bg-white/95 dark:bg-[#1C1C1E]/95 backdrop-blur-2xl backdrop-saturate-180 border border-black/[0.08] dark:border-white/[0.12] shadow-2xl flex flex-col overflow-hidden"
           >
-            <div className="flex items-center justify-between gap-2 px-4 py-3 border-b border-neutral-200/70 dark:border-white/10 shrink-0">
+            <div className="flex items-center justify-between gap-2 px-4 py-3 border-b border-black/[0.06] dark:border-white/10 shrink-0">
               <div className="flex items-center gap-2 min-w-0">
                 <FileText className="w-4 h-4 text-emerald-600 dark:text-emerald-400 shrink-0" />
                 <h3 className="text-sm sm:text-base font-black text-neutral-900 dark:text-neutral-100 truncate">
@@ -2375,17 +2377,17 @@ export const RatesPanel: React.FC<RatesPanelProps> = ({
                 <button
                   type="button"
                   onClick={handleExportLoanCsv}
-                  className="min-h-[36px] px-2.5 py-1 rounded-xl border border-neutral-200 dark:border-neutral-700 text-xs font-bold text-neutral-700 dark:text-neutral-200 hover:border-emerald-500 flex items-center gap-1 cursor-pointer"
+                  className="min-h-[36px] px-2.5 py-1 rounded-full border border-black/[0.08] dark:border-white/12 text-xs font-bold text-neutral-700 dark:text-neutral-200 hover:border-emerald-500 flex items-center gap-1 cursor-pointer"
                 >
                   <Download className="w-3.5 h-3.5 text-emerald-600 dark:text-emerald-400" />
                   <span className="hidden sm:inline">{ratesPro.exportCsvBtn}</span>
                 </button>
                 <button
                   type="button"
-                  data-back="true"
+                  data-back={!isLoanCalendarOpen ? 'true' : undefined}
                   aria-label="关闭"
                   onClick={() => setIsScheduleOpen(false)}
-                  className="w-10 h-10 rounded-xl bg-neutral-100 dark:bg-white/[0.08] text-neutral-600 dark:text-neutral-300 flex items-center justify-center cursor-pointer"
+                  className="w-10 h-10 rounded-full bg-black/[0.05] dark:bg-white/[0.08] text-neutral-600 dark:text-neutral-300 flex items-center justify-center cursor-pointer"
                 >
                   <X className="w-4 h-4" />
                 </button>
@@ -2505,7 +2507,7 @@ export const RatesPanel: React.FC<RatesPanelProps> = ({
         >
           <div
             onClick={(e) => e.stopPropagation()}
-            className="w-full max-w-md rounded-t-3xl sm:rounded-3xl bg-white dark:bg-neutral-900 border border-neutral-200/80 dark:border-white/12 shadow-2xl p-4 pb-8 space-y-3"
+            className="w-full max-w-md rounded-t-3xl sm:rounded-3xl bg-white/95 dark:bg-[#1C1C1E]/95 backdrop-blur-2xl backdrop-saturate-180 border border-black/[0.08] dark:border-white/[0.12] shadow-2xl p-4 pb-8 space-y-3"
           >
             <div className="flex items-center justify-between gap-2">
               <div className="flex items-center gap-2 min-w-0">
@@ -2519,7 +2521,7 @@ export const RatesPanel: React.FC<RatesPanelProps> = ({
                 data-back="true"
                 aria-label="关闭"
                 onClick={() => setIsLoanCalendarOpen(false)}
-                className="w-10 h-10 rounded-xl bg-neutral-100 dark:bg-white/[0.08] text-neutral-600 dark:text-neutral-300 flex items-center justify-center cursor-pointer"
+                className="w-10 h-10 rounded-full bg-black/[0.05] dark:bg-white/[0.08] text-neutral-600 dark:text-neutral-300 flex items-center justify-center cursor-pointer"
               >
                 <X className="w-4 h-4" />
               </button>

@@ -302,10 +302,10 @@ export const ConsumptionExpenditureModal: React.FC<ConsumptionExpenditureModalPr
         role="dialog"
         aria-modal="true"
         aria-label={title}
-        className="econ-modal-cq my-auto w-full max-w-2xl lg:max-w-4xl xl:max-w-5xl [@media(max-height:560px)]:max-w-5xl max-h-[calc(100dvh-2.4rem-env(safe-area-inset-top)-env(safe-area-inset-bottom))] sm:max-h-[min(860px,calc(100dvh-3.2rem-env(safe-area-inset-top)-env(safe-area-inset-bottom)))] [@media(max-height:560px)]:max-h-[calc(100dvh-1.3rem-env(safe-area-inset-top)-env(safe-area-inset-bottom))] flex flex-col overflow-hidden rounded-[22px] bg-white/95 dark:bg-neutral-900/95 [.amoled-mode_&]:bg-black backdrop-blur-2xl border border-neutral-200/90 dark:border-neutral-800 [.amoled-mode_&]:border-white/15 shadow-2xl p-2.5 sm:p-4 [@media(max-height:560px)]:p-2.5 gap-1.5 sm:gap-2 animate-modal-sheet"
+        className="econ-modal-cq my-auto w-full max-w-2xl lg:max-w-4xl xl:max-w-5xl [@media(max-height:560px)]:max-w-5xl max-h-[calc(100dvh-2.4rem-env(safe-area-inset-top)-env(safe-area-inset-bottom))] sm:max-h-[min(860px,calc(100dvh-3.2rem-env(safe-area-inset-top)-env(safe-area-inset-bottom)))] [@media(max-height:560px)]:max-h-[calc(100dvh-1.3rem-env(safe-area-inset-top)-env(safe-area-inset-bottom))] flex flex-col overflow-hidden rounded-2xl bg-[#F2F2F7]/95 dark:bg-[#1C1C1E]/95 [.amoled-mode_&]:bg-black backdrop-blur-2xl backdrop-saturate-180 border border-black/[0.06] dark:border-white/[0.08] shadow-2xl p-2.5 sm:p-4 [@media(max-height:560px)]:p-2.5 gap-1.5 sm:gap-2 animate-modal-sheet"
       >
         {/* Header Title + Divider */}
-        <div className="shrink-0 flex items-center justify-between gap-2 pb-1.5 border-b border-neutral-900/75 dark:border-neutral-200/25 [.amoled-mode_&]:border-white/25">
+        <div className="shrink-0 flex items-center justify-between gap-2 pb-1.5 border-b border-black/[0.08] dark:border-white/[0.1]">
           <div className="min-w-0 flex-1 flex items-center gap-2 flex-wrap">
             <h2 className="econ-modal-title [@media(max-height:560px)]:text-sm font-bold tracking-tight text-neutral-900 dark:text-neutral-50 leading-tight truncate">
               {title}
@@ -318,7 +318,7 @@ export const ConsumptionExpenditureModal: React.FC<ConsumptionExpenditureModalPr
                 <button
                   type="button"
                   onClick={() => setHoveredId(null)}
-                  className="text-[10px] font-semibold px-1.5 py-0.5 rounded-md bg-neutral-200/80 dark:bg-neutral-700/80 text-neutral-700 dark:text-neutral-200 cursor-pointer"
+                  className="text-[10px] font-semibold px-1.5 py-0.5 rounded-md bg-black/[0.06] dark:bg-white/[0.1] text-neutral-700 dark:text-neutral-200 cursor-pointer"
                 >
                   {isZh ? '还原' : 'Reset'}
                 </button>
@@ -332,15 +332,16 @@ export const ConsumptionExpenditureModal: React.FC<ConsumptionExpenditureModalPr
               disabled={isSyncing}
               title={isZh ? '实时同步数据' : 'Sync Live Data'}
               aria-label={isZh ? '实时同步数据' : 'Sync Live Data'}
-              className="w-8 h-8 sm:w-9 sm:h-9 [@media(max-height:560px)]:w-8 [@media(max-height:560px)]:h-8 rounded-xl flex items-center justify-center text-neutral-500 hover:text-neutral-900 dark:hover:text-neutral-100 hover:bg-neutral-100 dark:hover:bg-neutral-800 transition-colors cursor-pointer shrink-0"
+              className="w-8 h-8 sm:w-9 sm:h-9 [@media(max-height:560px)]:w-8 [@media(max-height:560px)]:h-8 rounded-full flex items-center justify-center text-neutral-500 hover:text-neutral-900 dark:hover:text-neutral-100 hover:bg-black/[0.05] dark:hover:bg-white/[0.08] transition-colors cursor-pointer shrink-0"
             >
               <RefreshCw className={`w-4 h-4 ${isSyncing ? 'animate-spin' : ''}`} />
             </button>
             <button
               type="button"
               onClick={onClose}
-              className="w-8 h-8 sm:w-9 sm:h-9 [@media(max-height:560px)]:w-8 [@media(max-height:560px)]:h-8 rounded-xl flex items-center justify-center text-neutral-500 hover:text-neutral-900 dark:hover:text-neutral-100 hover:bg-neutral-100 dark:hover:bg-neutral-800 transition-colors cursor-pointer shrink-0"
-              aria-label="Close"
+              data-back="true"
+              className="w-8 h-8 sm:w-9 sm:h-9 [@media(max-height:560px)]:w-8 [@media(max-height:560px)]:h-8 rounded-full flex items-center justify-center text-neutral-500 hover:text-neutral-900 dark:hover:text-neutral-100 hover:bg-black/[0.05] dark:hover:bg-white/[0.08] transition-colors cursor-pointer shrink-0"
+              aria-label="关闭"
             >
               <X className="w-4 h-4" />
             </button>
@@ -356,7 +357,7 @@ export const ConsumptionExpenditureModal: React.FC<ConsumptionExpenditureModalPr
                 value={activeSnapshot.year}
                 onChange={(e) => handleSelectYear(Number(e.target.value))}
                 aria-label={isZh ? '年份' : 'Year'}
-                className="min-h-[32px] rounded-lg border border-neutral-200/90 dark:border-neutral-700/80 bg-neutral-100/90 dark:bg-neutral-800/85 px-2.5 py-1 text-xs font-mono tabular-nums font-semibold text-neutral-900 dark:text-neutral-100 focus:outline-none focus:ring-2 focus:ring-sky-500/35 cursor-pointer"
+                className="min-h-[34px] rounded-xl border border-black/[0.08] dark:border-white/[0.1] bg-white dark:bg-[#2C2C2E] [.amoled-mode_&]:bg-[#1C1C1E] px-2.5 py-1 text-base sm:text-xs font-mono tabular-nums font-semibold text-neutral-900 dark:text-neutral-100 focus:outline-none focus:ring-2 focus:ring-[var(--ios-accent-ring)] cursor-pointer"
               >
                 {years.map((yr) => (
                   <option key={yr} value={yr}>
@@ -374,7 +375,7 @@ export const ConsumptionExpenditureModal: React.FC<ConsumptionExpenditureModalPr
                   setHoveredId(null);
                 }}
                 aria-label={isZh ? '月份' : 'Month'}
-                className="min-h-[32px] rounded-lg border border-neutral-200/90 dark:border-neutral-700/80 bg-neutral-100/90 dark:bg-neutral-800/85 px-2.5 py-1 text-xs font-mono tabular-nums font-semibold text-neutral-900 dark:text-neutral-100 focus:outline-none focus:ring-2 focus:ring-sky-500/35 cursor-pointer"
+                className="min-h-[34px] rounded-xl border border-black/[0.08] dark:border-white/[0.1] bg-white dark:bg-[#2C2C2E] [.amoled-mode_&]:bg-[#1C1C1E] px-2.5 py-1 text-base sm:text-xs font-mono tabular-nums font-semibold text-neutral-900 dark:text-neutral-100 focus:outline-none focus:ring-2 focus:ring-[var(--ios-accent-ring)] cursor-pointer"
               >
                 {monthsInYear.map((m) => (
                   <option key={m.periodKey} value={m.periodKey}>
@@ -395,7 +396,7 @@ export const ConsumptionExpenditureModal: React.FC<ConsumptionExpenditureModalPr
                 }
               }}
               aria-label={isZh ? '上一统计期' : 'Previous period'}
-              className="w-8 h-8 rounded-lg border border-neutral-200/90 dark:border-neutral-700/80 bg-neutral-100/90 dark:bg-neutral-800/85 text-neutral-700 dark:text-neutral-200 disabled:opacity-35 hover:bg-neutral-200/80 dark:hover:bg-neutral-700 flex items-center justify-center transition-colors cursor-pointer disabled:cursor-default"
+              className="w-8 h-8 rounded-xl border border-black/[0.08] dark:border-white/[0.1] bg-white dark:bg-[#2C2C2E] [.amoled-mode_&]:bg-[#1C1C1E] text-neutral-700 dark:text-neutral-200 disabled:opacity-35 hover:bg-black/[0.04] dark:hover:bg-white/[0.08] flex items-center justify-center transition-colors cursor-pointer disabled:cursor-default"
             >
               <ChevronLeft className="w-4 h-4" />
             </button>
@@ -409,7 +410,7 @@ export const ConsumptionExpenditureModal: React.FC<ConsumptionExpenditureModalPr
                 }
               }}
               aria-label={isZh ? '下一统计期' : 'Next period'}
-              className="w-8 h-8 rounded-lg border border-neutral-200/90 dark:border-neutral-700/80 bg-neutral-100/90 dark:bg-neutral-800/85 text-neutral-700 dark:text-neutral-200 disabled:opacity-35 hover:bg-neutral-200/80 dark:hover:bg-neutral-700 flex items-center justify-center transition-colors cursor-pointer disabled:cursor-default"
+              className="w-8 h-8 rounded-xl border border-black/[0.08] dark:border-white/[0.1] bg-white dark:bg-[#2C2C2E] [.amoled-mode_&]:bg-[#1C1C1E] text-neutral-700 dark:text-neutral-200 disabled:opacity-35 hover:bg-black/[0.04] dark:hover:bg-white/[0.08] flex items-center justify-center transition-colors cursor-pointer disabled:cursor-default"
             >
               <ChevronRight className="w-4 h-4" />
             </button>
@@ -428,7 +429,7 @@ export const ConsumptionExpenditureModal: React.FC<ConsumptionExpenditureModalPr
         </div>
 
         {/* Chart Panel */}
-        <div className="flex-1 min-h-0 rounded-2xl bg-neutral-50/90 dark:bg-neutral-800/70 [.amoled-mode_&]:bg-neutral-950 border border-neutral-200/80 dark:border-neutral-700/70 [.amoled-mode_&]:border-white/12 p-2 sm:p-3 [@media(max-height:560px)]:p-2 flex flex-col justify-between gap-1 overflow-y-auto overscroll-contain">
+        <div className="flex-1 min-h-0 rounded-2xl bg-white dark:bg-[#2C2C2E] [.amoled-mode_&]:bg-[#1C1C1E] border border-black/[0.06] dark:border-white/[0.08] p-2 sm:p-3 [@media(max-height:560px)]:p-2 flex flex-col justify-between gap-1 overflow-y-auto overscroll-contain">
           <div className="econ-chart-cq flex-1 min-h-[160px] [@media(max-height:540px)]:min-h-[140px] flex items-center justify-center overflow-hidden">
             {publishedItems.length === 0 ? (
               <p className="text-xs sm:text-sm text-neutral-500 dark:text-neutral-400 text-center px-4">

@@ -57,23 +57,23 @@ export const NotificationToast: React.FC<NotificationToastProps> = ({
   if (notifications.length === 0) return null;
 
   return (
-    <div className="fixed top-4 right-4 z-50 flex flex-col gap-2 max-w-sm w-full pointer-events-none">
+    <div className="fixed top-[calc(env(safe-area-inset-top)+12px)] left-1/2 -translate-x-1/2 z-[120] flex flex-col gap-2 w-[min(92vw,390px)] pointer-events-none">
       {notifications.map((n) => (
         <div
           key={n.id}
-          className="pointer-events-auto p-4 rounded-3xl bg-neutral-900/90 text-white border border-white/10 shadow-2xl backdrop-blur-xl flex items-start justify-between gap-3 animate-fade-in"
+          className="pointer-events-auto p-3.5 rounded-2xl bg-white/86 dark:bg-[#1C1C1E]/88 text-neutral-900 dark:text-[#F5F5F7] border border-black/10 dark:border-white/15 shadow-[0_14px_38px_rgba(0,0,0,0.18),inset_0_1px_0_rgba(255,255,255,0.75)] dark:shadow-[0_16px_44px_rgba(0,0,0,0.55),inset_0_1px_0_rgba(255,255,255,0.16)] backdrop-blur-2xl backdrop-saturate-180 flex items-start justify-between gap-3 animate-fade-in"
         >
           <div
             onClick={() => onOpenEvent(n.eventId)}
-            className="flex items-start gap-3 cursor-pointer flex-1"
+            className="flex items-start gap-3 cursor-pointer flex-1 min-w-0"
           >
-            <div className="p-2 rounded-2xl bg-blue-600 text-white shrink-0">
+            <div className="p-2 rounded-xl bg-[var(--ios-accent)] text-white shrink-0">
               <Bell className="w-4 h-4 animate-bounce" />
             </div>
-            <div className="space-y-0.5">
-              <div className="text-xs font-bold">{n.title}</div>
-              <div className="text-[11px] text-neutral-300">{n.message}</div>
-              <div className="text-[10px] text-neutral-400 font-mono">{n.timeString}</div>
+            <div className="space-y-0.5 min-w-0">
+              <div className="text-xs font-bold truncate">{n.title}</div>
+              <div className="text-[11px] text-neutral-600 dark:text-neutral-300 line-clamp-2">{n.message}</div>
+              <div className="text-[10px] text-neutral-400 font-mono tabular-nums">{n.timeString}</div>
             </div>
           </div>
 
@@ -82,7 +82,7 @@ export const NotificationToast: React.FC<NotificationToastProps> = ({
             onClick={() => onDismiss(n.id)}
             aria-label={t.done}
             title={t.done}
-            className="p-1 text-neutral-400 hover:text-white"
+            className="p-1 text-neutral-400 hover:text-neutral-900 dark:hover:text-white cursor-pointer shrink-0"
           >
             <X className="w-4 h-4" />
           </button>

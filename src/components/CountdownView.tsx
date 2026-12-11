@@ -737,7 +737,7 @@ export const CountdownView: React.FC<CountdownViewProps> = ({
           </span>
         </div>
 
-        <div className="rounded-2xl bg-white dark:bg-[#1C1C1E] [.amoled-mode_&]:bg-[#0E0E10] border border-black/[0.04] dark:border-white/[0.08] shadow-[0_1px_3px_rgba(0,0,0,0.03)] overflow-hidden">
+        <div className="rounded-2xl bg-white dark:bg-[#1C1C1E] [.amoled-mode_&]:bg-[#0E0E10] border border-black/[0.06] dark:border-white/[0.08] shadow-[0_1px_3px_rgba(0,0,0,0.03)] overflow-hidden ios-list-cv">
           {rows.map((comp, idx) => {
             const { item } = comp;
             const theme = getMorandiTheme(item.themeColor);
@@ -832,7 +832,7 @@ export const CountdownView: React.FC<CountdownViewProps> = ({
     >
       {/* Inline Toast Feedback */}
       {toastMsg && (
-        <div className="fixed top-[max(1rem,var(--safe-top,env(safe-area-inset-top)))] left-1/2 -translate-x-1/2 z-[75] px-4 py-2 rounded-full bg-neutral-900/90 dark:bg-white/95 text-white dark:text-neutral-950 shadow-xl backdrop-blur-md text-xs font-semibold animate-fade-in pointer-events-none">
+        <div className="fixed top-[max(1rem,var(--safe-top,env(safe-area-inset-top)))] left-1/2 -translate-x-1/2 z-[75] px-4 py-2 rounded-full bg-neutral-900/92 dark:bg-[#2C2C2E]/95 text-white shadow-xl backdrop-blur-2xl backdrop-saturate-180 border border-white/10 text-xs font-semibold animate-fade-in pointer-events-none">
           {toastMsg}
         </div>
       )}
@@ -841,7 +841,7 @@ export const CountdownView: React.FC<CountdownViewProps> = ({
       <header
         className={`sticky top-0 z-20 shrink-0 transition-all duration-200 ${
           isHeaderCollapsed
-            ? 'bg-[#F2F2F7]/85 dark:bg-black/80 [.amoled-mode_&]:bg-black/85 backdrop-blur-xl border-b border-black/[0.06] dark:border-white/[0.08]'
+            ? 'bg-[#F2F2F7]/85 dark:bg-black/80 [.amoled-mode_&]:bg-black/85 backdrop-blur-2xl backdrop-saturate-180 border-b border-black/[0.06] dark:border-white/[0.08]'
             : 'bg-transparent border-b border-transparent'
         }`}
       >
@@ -928,7 +928,7 @@ export const CountdownView: React.FC<CountdownViewProps> = ({
                       }
                     }}
                     placeholder="搜索纪念日、农历日期或备注"
-                    className="w-full ps-9 pe-8 py-2 rounded-2xl bg-black/[0.05] dark:bg-white/[0.1] border border-transparent focus:border-black/15 dark:focus:border-white/20 text-[14px] text-neutral-950 dark:text-white placeholder:text-neutral-400 outline-none transition-colors"
+                    className="w-full ps-9 pe-8 py-2 rounded-2xl bg-white dark:bg-[#1C1C1E] border border-black/[0.06] dark:border-white/[0.08] focus:border-[var(--ios-accent)] text-base sm:text-[14px] text-neutral-950 dark:text-white placeholder:text-neutral-400 outline-none transition-colors"
                   />
                   {searchQuery && (
                     <button
@@ -945,7 +945,7 @@ export const CountdownView: React.FC<CountdownViewProps> = ({
                 <button
                   type="button"
                   onClick={() => setSortMode((prev) => (prev === 'soonest' ? 'newest' : 'soonest'))}
-                  className="px-3 py-2 rounded-2xl bg-white dark:bg-[#1C1C1E] border border-black/[0.05] dark:border-white/[0.08] text-[12px] font-semibold text-neutral-700 dark:text-neutral-200 whitespace-nowrap shrink-0 cursor-pointer active:scale-95 transition-transform"
+                  className="px-3 py-2 rounded-2xl bg-white dark:bg-[#1C1C1E] border border-black/[0.06] dark:border-white/[0.08] text-[12px] font-semibold text-neutral-700 dark:text-neutral-200 whitespace-nowrap shrink-0 cursor-pointer active:scale-95 transition-transform"
                 >
                   {sortMode === 'soonest' ? '按近期' : '按创建'}
                 </button>
@@ -964,7 +964,7 @@ export const CountdownView: React.FC<CountdownViewProps> = ({
 
               {/* Single-Row Horizontally Scrollable Filter Strip with Right Fade */}
               <div className="relative">
-                <div className="flex items-center gap-1.5 overflow-x-auto no-scrollbar pe-8 py-0.5">
+                <div className="flex items-center gap-1.5 overflow-x-auto no-scrollbar mask-fade-x pe-8 py-0.5">
                   {(
                     [
                       { id: 'all', label: '全部' },
@@ -983,8 +983,8 @@ export const CountdownView: React.FC<CountdownViewProps> = ({
                         onClick={() => setFilterCat(tab.id)}
                         className={`px-3.5 py-1.5 rounded-full text-[13px] font-semibold whitespace-nowrap shrink-0 transition-all cursor-pointer ${
                           active
-                            ? 'bg-neutral-950 text-white dark:bg-white dark:text-neutral-950 shadow-2xs'
-                            : 'bg-white/80 dark:bg-[#1C1C1E] text-neutral-600 dark:text-neutral-300 border border-black/[0.04] dark:border-white/[0.08]'
+                            ? 'bg-[var(--ios-accent)] text-white shadow-sm'
+                            : 'bg-white/90 dark:bg-[#1C1C1E] text-neutral-600 dark:text-neutral-300 border border-black/[0.06] dark:border-white/[0.08]'
                         }`}
                       >
                         {tab.label}
@@ -992,10 +992,6 @@ export const CountdownView: React.FC<CountdownViewProps> = ({
                     );
                   })}
                 </div>
-                <div
-                  aria-hidden="true"
-                  className="pointer-events-none absolute inset-y-0 end-0 w-8 bg-gradient-to-l from-[#F2F2F7] dark:from-black [.amoled-mode_&]:from-black to-transparent"
-                />
               </div>
             </div>
           )}
@@ -1003,7 +999,7 @@ export const CountdownView: React.FC<CountdownViewProps> = ({
           {/* Cold-Start Empty State */}
           {countdowns.length === 0 ? (
             <div className="pt-4 space-y-5">
-              <div className="rounded-[22px] bg-white dark:bg-[#1C1C1E] [.amoled-mode_&]:bg-[#0E0E10] border border-black/[0.04] dark:border-white/[0.08] p-6 sm:p-8 text-center space-y-4 shadow-[0_6px_24px_rgba(0,0,0,0.04)]">
+              <div className="rounded-[22px] bg-white dark:bg-[#1C1C1E] [.amoled-mode_&]:bg-[#0E0E10] border border-black/[0.06] dark:border-white/[0.08] p-6 sm:p-8 text-center space-y-4 shadow-[0_6px_24px_rgba(0,0,0,0.04)]">
                 <div className="w-14 h-14 mx-auto rounded-2xl bg-[#6B8CAE]/15 dark:bg-[#6B8CAE]/25 text-[#4B6B8D] dark:text-[#9BB8D6] flex items-center justify-center">
                   <Clock className="w-7 h-7" />
                 </div>
@@ -1020,7 +1016,7 @@ export const CountdownView: React.FC<CountdownViewProps> = ({
                   <button
                     type="button"
                     onClick={() => openCreateForm()}
-                    className="inline-flex items-center gap-1.5 px-5 py-2.5 rounded-full bg-neutral-950 dark:bg-white text-white dark:text-neutral-950 text-[14px] font-semibold shadow-sm active:scale-95 transition-transform cursor-pointer"
+                    className="inline-flex items-center gap-1.5 min-h-[44px] px-5 py-2.5 rounded-full bg-[var(--ios-accent)] text-white text-[14px] font-semibold shadow-sm active:scale-95 transition-transform cursor-pointer"
                   >
                     <Plus className="w-4 h-4" />
                     <span>新建倒数纪念日</span>
@@ -1247,7 +1243,7 @@ export const CountdownView: React.FC<CountdownViewProps> = ({
               aria-modal="true"
               aria-label={detailComputed.item.title}
               style={detailSwipe.panelStyle}
-              className={`relative w-full sm:max-w-lg max-h-[90dvh] flex flex-col rounded-t-[26px] sm:rounded-[26px] bg-[#F2F2F7] dark:bg-[#1C1C1E] [.amoled-mode_&]:bg-[#0D0D0F] text-neutral-950 dark:text-white shadow-2xl border border-black/[0.06] dark:border-white/[0.12] overflow-hidden will-change-transform ${
+              className={`relative w-full sm:max-w-lg max-h-[90dvh] flex flex-col rounded-t-[26px] sm:rounded-[26px] bg-[#F2F2F7]/95 dark:bg-[#1C1C1E]/95 [.amoled-mode_&]:bg-[#0D0D0F]/95 backdrop-blur-2xl backdrop-saturate-180 text-neutral-950 dark:text-white shadow-2xl border border-black/[0.06] dark:border-white/[0.12] overflow-hidden will-change-transform ${
                 detailSwipe.isClosing ? 'opacity-0 transition-opacity duration-200' : 'animate-modal-sheet'
               }`}
             >
@@ -1265,7 +1261,7 @@ export const CountdownView: React.FC<CountdownViewProps> = ({
                     type="button"
                     data-back={isDetailOpen && !isFormOpen ? 'true' : undefined}
                     onClick={closeDetailSheet}
-                    aria-label="关闭详情"
+                    aria-label="关闭"
                     className="w-8 h-8 rounded-full bg-black/[0.06] dark:bg-white/[0.1] hover:bg-black/[0.1] dark:hover:bg-white/[0.18] text-neutral-600 dark:text-neutral-300 flex items-center justify-center transition-colors cursor-pointer"
                   >
                     <X className="w-4 h-4 stroke-[2.2]" />
@@ -1547,7 +1543,7 @@ export const CountdownView: React.FC<CountdownViewProps> = ({
               aria-modal="true"
               aria-label={editingItemId ? '编辑纪念日' : '新建纪念日'}
               style={formSwipe.panelStyle}
-              className={`relative w-full sm:max-w-lg max-h-[92dvh] flex flex-col rounded-t-[26px] sm:rounded-[26px] bg-[#F2F2F7] dark:bg-[#1C1C1E] [.amoled-mode_&]:bg-[#0D0D0F] text-neutral-950 dark:text-white shadow-2xl border border-black/[0.06] dark:border-white/[0.12] overflow-hidden will-change-transform ${
+              className={`relative w-full sm:max-w-lg max-h-[92dvh] flex flex-col rounded-t-[26px] sm:rounded-[26px] bg-[#F2F2F7]/95 dark:bg-[#1C1C1E]/95 [.amoled-mode_&]:bg-[#0D0D0F]/95 backdrop-blur-2xl backdrop-saturate-180 text-neutral-950 dark:text-white shadow-2xl border border-black/[0.06] dark:border-white/[0.12] overflow-hidden will-change-transform ${
                 formSwipe.isClosing ? 'opacity-0 transition-opacity duration-200' : 'animate-modal-sheet'
               }`}
             >
@@ -1565,7 +1561,7 @@ export const CountdownView: React.FC<CountdownViewProps> = ({
                     type="button"
                     data-back={isFormOpen ? 'true' : undefined}
                     onClick={closeFormSheet}
-                    aria-label="关闭表单"
+                    aria-label="关闭"
                     className="w-8 h-8 rounded-full bg-black/[0.06] dark:bg-white/[0.1] hover:bg-black/[0.1] dark:hover:bg-white/[0.18] text-neutral-600 dark:text-neutral-300 flex items-center justify-center transition-colors cursor-pointer"
                   >
                     <X className="w-4 h-4 stroke-[2.2]" />
@@ -1667,7 +1663,7 @@ export const CountdownView: React.FC<CountdownViewProps> = ({
                         aria-label="公历年份"
                         value={solarParts.y}
                         onChange={(e) => updateSolarPart({ y: Number(e.target.value) })}
-                        className="px-2.5 py-2 rounded-xl bg-black/[0.04] dark:bg-white/[0.08] text-[14px] font-semibold tabular-nums outline-none cursor-pointer"
+                        className="px-2.5 py-2 rounded-xl bg-[#F2F2F7] dark:bg-[#2C2C2E] text-base sm:text-[14px] font-semibold tabular-nums outline-none cursor-pointer"
                       >
                         {YEAR_OPTIONS.map((y) => (
                           <option key={y} value={y}>
@@ -1680,7 +1676,7 @@ export const CountdownView: React.FC<CountdownViewProps> = ({
                         aria-label="公历月份"
                         value={solarParts.m}
                         onChange={(e) => updateSolarPart({ m: Number(e.target.value) })}
-                        className="px-2.5 py-2 rounded-xl bg-black/[0.04] dark:bg-white/[0.08] text-[14px] font-semibold tabular-nums outline-none cursor-pointer"
+                        className="px-2.5 py-2 rounded-xl bg-[#F2F2F7] dark:bg-[#2C2C2E] text-base sm:text-[14px] font-semibold tabular-nums outline-none cursor-pointer"
                       >
                         {Array.from({ length: 12 }, (_, i) => i + 1).map((m) => (
                           <option key={m} value={m}>
@@ -1693,7 +1689,7 @@ export const CountdownView: React.FC<CountdownViewProps> = ({
                         aria-label="公历日期"
                         value={solarParts.d}
                         onChange={(e) => updateSolarPart({ d: Number(e.target.value) })}
-                        className="px-2.5 py-2 rounded-xl bg-black/[0.04] dark:bg-white/[0.08] text-[14px] font-semibold tabular-nums outline-none cursor-pointer"
+                        className="px-2.5 py-2 rounded-xl bg-[#F2F2F7] dark:bg-[#2C2C2E] text-base sm:text-[14px] font-semibold tabular-nums outline-none cursor-pointer"
                       >
                         {Array.from(
                           { length: daysInGregorianMonth(solarParts.y, solarParts.m) },
@@ -1711,7 +1707,7 @@ export const CountdownView: React.FC<CountdownViewProps> = ({
                         aria-label="农历年份"
                         value={formLunarYear}
                         onChange={(e) => updateLunarCoords({ y: Number(e.target.value) })}
-                        className="px-2.5 py-2 rounded-xl bg-black/[0.04] dark:bg-white/[0.08] text-[14px] font-semibold tabular-nums outline-none cursor-pointer"
+                        className="px-2.5 py-2 rounded-xl bg-[#F2F2F7] dark:bg-[#2C2C2E] text-base sm:text-[14px] font-semibold tabular-nums outline-none cursor-pointer"
                       >
                         {YEAR_OPTIONS.map((y) => (
                           <option key={y} value={y}>
@@ -1732,7 +1728,7 @@ export const CountdownView: React.FC<CountdownViewProps> = ({
                             isLeap: leapStr === '1',
                           });
                         }}
-                        className="px-2.5 py-2 rounded-xl bg-black/[0.04] dark:bg-white/[0.08] text-[14px] font-semibold outline-none cursor-pointer"
+                        className="px-2.5 py-2 rounded-xl bg-[#F2F2F7] dark:bg-[#2C2C2E] text-base sm:text-[14px] font-semibold outline-none cursor-pointer"
                       >
                         {lunarMonthSelectOptions.map((opt) => (
                           <option key={opt.value} value={opt.value}>
@@ -1745,7 +1741,7 @@ export const CountdownView: React.FC<CountdownViewProps> = ({
                         aria-label="农历日期"
                         value={Math.min(formLunarDay, maxLunarDayForForm)}
                         onChange={(e) => updateLunarCoords({ d: Number(e.target.value) })}
-                        className="px-2.5 py-2 rounded-xl bg-black/[0.04] dark:bg-white/[0.08] text-[14px] font-semibold outline-none cursor-pointer"
+                        className="px-2.5 py-2 rounded-xl bg-[#F2F2F7] dark:bg-[#2C2C2E] text-base sm:text-[14px] font-semibold outline-none cursor-pointer"
                       >
                         {Array.from({ length: maxLunarDayForForm }, (_, i) => i + 1).map((d) => (
                           <option key={d} value={d}>
@@ -1791,8 +1787,8 @@ export const CountdownView: React.FC<CountdownViewProps> = ({
                           }}
                           className={`inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-full text-[13px] font-semibold transition-all cursor-pointer ${
                             active
-                              ? 'bg-neutral-950 text-white dark:bg-white dark:text-neutral-950 shadow-2xs'
-                              : 'bg-white dark:bg-white/[0.06] text-neutral-600 dark:text-neutral-300 border border-black/[0.05] dark:border-white/[0.08]'
+                              ? 'bg-[var(--ios-accent)] text-white shadow-sm'
+                              : 'bg-white dark:bg-[#2C2C2E] text-neutral-600 dark:text-neutral-300 border border-black/[0.05] dark:border-white/[0.08]'
                           }`}
                         >
                           {getCategoryIcon(cat, 'w-3.5 h-3.5')}
@@ -1822,7 +1818,7 @@ export const CountdownView: React.FC<CountdownViewProps> = ({
                           title={swatch.label}
                           onClick={() => setFormThemeColor(swatch.id)}
                           className={`w-9 h-9 rounded-full flex items-center justify-center transition-transform cursor-pointer ${
-                            selected ? 'scale-110 ring-2 ring-offset-2 ring-neutral-900 dark:ring-white dark:ring-offset-[#1C1C1E]' : 'hover:scale-105'
+                            selected ? 'scale-110 ring-2 ring-offset-2 ring-[var(--ios-accent)] dark:ring-offset-[#1C1C1E]' : 'hover:scale-105'
                           }`}
                           style={{ backgroundColor: swatch.hex }}
                         >
@@ -1883,23 +1879,23 @@ export const CountdownView: React.FC<CountdownViewProps> = ({
                     rows={2}
                     maxLength={500}
                     placeholder="写点纪念意义或准备事项..."
-                    className="w-full bg-transparent text-[14px] text-neutral-900 dark:text-white placeholder:text-neutral-400 outline-none resize-none"
+                    className="w-full bg-transparent text-base sm:text-[14px] text-neutral-900 dark:text-white placeholder:text-neutral-400 outline-none resize-none"
                   />
                 </div>
               </div>
 
               {/* Safe-Area Sticky Footer (Never covered by soft keyboard) */}
-              <div className="shrink-0 px-4 sm:px-5 pt-3 pb-[max(0.75rem,env(safe-area-inset-bottom))] bg-[#F2F2F7]/95 dark:bg-[#1C1C1E]/95 border-t border-black/[0.06] dark:border-white/[0.08] flex items-center gap-2.5">
+              <div className="shrink-0 px-4 sm:px-5 pt-3 pb-[max(0.75rem,env(safe-area-inset-bottom))] bg-[#F2F2F7]/95 dark:bg-[#1C1C1E]/95 backdrop-blur-2xl border-t border-black/[0.06] dark:border-white/[0.08] flex items-center gap-2.5">
                 <button
                   type="button"
                   onClick={closeFormSheet}
-                  className="px-5 py-3 rounded-2xl bg-black/[0.06] dark:bg-white/[0.1] text-[15px] font-semibold text-neutral-700 dark:text-neutral-200 cursor-pointer active:scale-95 transition-transform"
+                  className="min-h-[44px] px-5 py-2.5 rounded-full bg-black/[0.06] dark:bg-white/[0.1] text-[15px] font-semibold text-neutral-700 dark:text-neutral-200 cursor-pointer active:scale-95 transition-transform"
                 >
                   取消
                 </button>
                 <button
                   type="submit"
-                  className="flex-1 py-3 rounded-2xl bg-neutral-950 dark:bg-white text-white dark:text-neutral-950 text-[15px] font-bold shadow-sm cursor-pointer active:scale-[0.985] transition-transform"
+                  className="flex-1 min-h-[44px] py-2.5 rounded-full bg-[var(--ios-accent)] text-white text-[15px] font-bold shadow-sm cursor-pointer active:scale-[0.985] transition-transform"
                 >
                   {editingItemId ? '保存修改' : '保存倒数日'}
                 </button>

@@ -108,6 +108,7 @@ interface ToolsViewProps {
   } | null;
   toolsResetSeq?: number;
   onSuppressFabChange?: (hidden: boolean) => void;
+  onDetailModeChange?: (isDetail: boolean) => void;
 }
 
 // 10 Tools categorized by Financial and Utilities
@@ -136,6 +137,7 @@ export const ToolsView: React.FC<ToolsViewProps> = ({
   requestedSubTab = null,
   toolsResetSeq = 0,
   onSuppressFabChange,
+  onDetailModeChange,
 }) => {
   const ui = getExtraLabels(settings.language);
   const isChinese = isChineseLocale(settings.language);
@@ -252,14 +254,16 @@ export const ToolsView: React.FC<ToolsViewProps> = ({
     }
   }, [viewMode, activeTab, marketCategoryTab, marketRegionTab]);
   useEffect(() => {
-    const shouldHideFab = viewMode === 'detail';
-    onSuppressFabChange?.(shouldHideFab);
-  }, [viewMode, onSuppressFabChange]);
+    const isDetail = viewMode === 'detail';
+    onSuppressFabChange?.(isDetail);
+    onDetailModeChange?.(isDetail);
+  }, [viewMode, onSuppressFabChange, onDetailModeChange]);
   useEffect(() => {
     return () => {
       onSuppressFabChange?.(false);
+      onDetailModeChange?.(false);
     };
-  }, [onSuppressFabChange]);
+  }, [onSuppressFabChange, onDetailModeChange]);
   const [isGlobalSyncing, setIsGlobalSyncing] = useState(false);
   const [lastStockUpdateTime, setLastStockUpdateTime] = useState<string>(() => {
     const cached = loadCachedMarketQuotes();
@@ -1030,8 +1034,8 @@ export const ToolsView: React.FC<ToolsViewProps> = ({
     >
       {/* Toast Feedback */}
       {toastMessage && (
-        <div className="fixed top-[max(1rem,var(--safe-top,env(safe-area-inset-top)))] left-1/2 -translate-x-1/2 z-50 px-4 py-2 rounded-2xl bg-neutral-900/90 text-white dark:bg-white/90 dark:text-neutral-900 shadow-xl backdrop-blur-md text-xs font-bold animate-fade-in flex items-center gap-2">
-          <Sparkles className="w-4 h-4 text-amber-400" />
+        <div className="fixed top-[max(1rem,var(--safe-top,env(safe-area-inset-top)))] left-1/2 -translate-x-1/2 z-50 px-4 py-2 rounded-full bg-white/88 dark:bg-[#1C1C1E]/88 [.amoled-mode_&]:bg-[#1C1C1E]/95 text-neutral-900 dark:text-white border border-black/[0.08] dark:border-white/[0.12] shadow-xl backdrop-blur-2xl backdrop-saturate-180 text-xs font-bold animate-fade-in flex items-center gap-2">
+          <Sparkles className="w-4 h-4 text-[var(--ios-accent)]" />
           <span>{toastMessage}</span>
         </div>
       )}
@@ -1046,7 +1050,7 @@ export const ToolsView: React.FC<ToolsViewProps> = ({
                 type="button"
                 onClick={() => openToolDetail(tab.id)}
                 style={sharedTransitionStyle(`hero-tool-${tab.id}`)}
-                className="group relative h-full min-h-0 rounded-2xl sm:rounded-3xl bg-white/75 dark:bg-neutral-900/60 [.amoled-mode_&]:bg-neutral-950/90 backdrop-blur-2xl border border-white/85 dark:border-white/10 hover:border-blue-400/55 dark:hover:border-blue-400/45 shadow-[0_6px_20px_rgba(0,0,0,0.03)] hover:shadow-[0_12px_28px_rgba(37,99,235,0.1)] p-2 sm:p-5 [@media(max-height:560px)]:p-1.5 flex flex-col items-center justify-center gap-1.5 sm:gap-3 [@media(max-height:560px)]:gap-1 text-center transition-all duration-200 active:scale-[0.97] cursor-pointer overflow-hidden"
+                className="group relative h-full min-h-0 rounded-2xl sm:rounded-3xl bg-white dark:bg-[#1C1C1E] [.amoled-mode_&]:bg-[#1C1C1E] border border-black/[0.06] dark:border-white/[0.08] hover:border-[var(--ios-accent)] shadow-[0_4px_16px_rgba(0,0,0,0.03)] p-2 sm:p-5 [@media(max-height:560px)]:p-1.5 flex flex-col items-center justify-center gap-1.5 sm:gap-3 [@media(max-height:560px)]:gap-1 text-center transition-all duration-200 active:scale-[0.97] cursor-pointer overflow-hidden"
               >
                 <span
                   aria-hidden="true"
@@ -1082,46 +1086,105 @@ export const ToolsView: React.FC<ToolsViewProps> = ({
               activeTab === 'countdowns'
                 ? 'flex-1 justify-between border shadow-xs rounded-3xl p-0 bg-[#F2F2F7] dark:bg-black [.amoled-mode_&]:bg-black border-black/[0.05] dark:border-white/[0.08]'
                 : activeTab === 'speedtest'
-                ? 'flex-1 p-0 rounded-none border-0 shadow-none bg-white dark:bg-neutral-950 [.amoled-mode_&]:bg-black md:rounded-3xl md:border md:border-white/85 md:dark:border-white/12 md:shadow-xs md:bg-white/90 md:dark:bg-white/[0.06] md:backdrop-blur-2xl [@media(orientation:landscape)_and_(max-height:600px)]:rounded-none [@media(orientation:landscape)_and_(max-height:600px)]:border-0 [@media(orientation:landscape)_and_(max-height:600px)]:shadow-none [@media(orientation:landscape)_and_(max-height:600px)]:bg-white [@media(orientation:landscape)_and_(max-height:600px)]:dark:bg-neutral-950'
+                ? 'flex-1 p-0 rounded-none border-0 shadow-none bg-white dark:bg-black [.amoled-mode_&]:bg-black md:rounded-3xl md:border md:border-black/[0.06] md:dark:border-white/[0.08] md:shadow-xs md:bg-white md:dark:bg-[#1C1C1E] [@media(orientation:landscape)_and_(max-height:600px)]:rounded-none [@media(orientation:landscape)_and_(max-height:600px)]:border-0 [@media(orientation:landscape)_and_(max-height:600px)]:shadow-none [@media(orientation:landscape)_and_(max-height:600px)]:bg-white [@media(orientation:landscape)_and_(max-height:600px)]:dark:bg-black'
                 : isOpinionsDetail
-                ? 'flex-1 justify-between border shadow-xs rounded-3xl p-2.5 sm:p-4 lg:p-5 bg-white/85 dark:bg-white/[0.06] backdrop-blur-2xl border-white/85 dark:border-white/12'
+                ? 'flex-1 justify-between border shadow-xs rounded-3xl p-2.5 sm:p-4 lg:p-5 bg-[#F2F2F7] dark:bg-[#141416] [.amoled-mode_&]:bg-black border-black/[0.06] dark:border-white/[0.08]'
                 : activeTab === 'notes'
-                ? 'flex-1 justify-between border shadow-xs rounded-3xl p-0 bg-white/85 dark:bg-white/[0.06] backdrop-blur-2xl border-white/85 dark:border-white/12'
+                ? 'flex-1 justify-between border shadow-xs rounded-3xl p-0 bg-white dark:bg-[#1C1C1E] [.amoled-mode_&]:bg-black border-black/[0.06] dark:border-white/[0.08]'
                 : activeTab === 'macro'
-                ? 'flex-1 justify-between border shadow-xs lg:max-h-[min(860px,100%)] lg:my-auto rounded-2xl sm:rounded-3xl p-2 sm:p-3.5 lg:p-4 [@media(max-height:600px)]:p-1.5 bg-white/85 dark:bg-white/[0.06] backdrop-blur-2xl border-white/85 dark:border-white/12'
-                : 'flex-1 justify-between border shadow-xs rounded-3xl p-2.5 sm:p-4 lg:p-5 [@media(max-height:560px)]:p-2 bg-white/85 dark:bg-white/[0.06] backdrop-blur-2xl border-white/85 dark:border-white/12'
+                ? 'flex-1 justify-between border shadow-xs lg:max-h-[min(860px,100%)] lg:my-auto rounded-2xl sm:rounded-3xl p-2 sm:p-3.5 lg:p-4 [@media(max-height:600px)]:p-1.5 bg-[#F2F2F7] dark:bg-[#141416] [.amoled-mode_&]:bg-black border-black/[0.06] dark:border-white/[0.08]'
+                : 'flex-1 justify-between border shadow-xs rounded-3xl p-2.5 sm:p-4 lg:p-5 [@media(max-height:560px)]:p-2 bg-[#F2F2F7] dark:bg-[#141416] [.amoled-mode_&]:bg-black border-black/[0.06] dark:border-white/[0.08]'
             }`}
           >
         {/* ================= TAB 1: 📈 股市能源 (3大独立分类卡片 + 点击展开Google财经交互图表) ================= */}
         {activeTab === 'stocks' && (
-          <div className="h-full flex flex-col justify-between overflow-hidden gap-2.5">
-            <div className="flex items-center justify-between gap-2 border-b border-neutral-200/70 dark:border-white/10 pb-2.5 shrink-0">
-              <div className="flex items-center gap-2 min-w-0">
-                <h2 className="text-base font-black text-neutral-900 dark:text-neutral-100 flex items-center gap-2 truncate">
-                  <Activity className="w-4 h-4 text-rose-500 shrink-0" />
-                  <span className="truncate">{ui.toolTabStocks}</span>
-                </h2>
+          <div className="h-full flex flex-col justify-between overflow-hidden gap-2">
+            {/* Compact Header + Merged Landscape Level-1 Category Switcher */}
+            <div className="flex flex-col [@media(orientation:landscape)_and_(max-height:600px)]:flex-row [@media(orientation:landscape)_and_(max-height:600px)]:items-center [@media(orientation:landscape)_and_(max-height:600px)]:justify-between gap-2 border-b border-black/[0.06] dark:border-white/[0.08] pb-2 shrink-0">
+              <div className="flex items-center justify-between gap-2 min-w-0">
+                <div className="flex items-center gap-2 min-w-0">
+                  <h2 className="text-base font-black text-neutral-900 dark:text-neutral-100 flex items-center gap-2 truncate">
+                    <Activity className="w-4 h-4 text-rose-500 shrink-0" />
+                    <span className="truncate">{ui.toolTabStocks}</span>
+                  </h2>
+                  <button
+                    type="button"
+                    onClick={handleRefreshStockMarket}
+                    disabled={stocksSyncActive}
+                    title={ui.toolRefreshLive}
+                    aria-label={ui.toolRefreshLive}
+                    className="relative w-7 h-7 rounded-xl bg-rose-500/10 hover:bg-rose-500/20 text-rose-600 dark:text-rose-400 border border-rose-500/20 flex items-center justify-center active:scale-95 transition-all cursor-pointer shrink-0"
+                  >
+                    {stocksSyncActive && (
+                      <span
+                        aria-hidden="true"
+                        className="pointer-events-none absolute -inset-1 rounded-2xl border border-rose-400/55 animate-sync-halo"
+                      />
+                    )}
+                    <RefreshCw className={`w-3.5 h-3.5 ${stocksSyncActive ? 'animate-spin' : ''}`} />
+                  </button>
+                </div>
+
+                <div className="flex items-center gap-2 shrink-0 [@media(orientation:landscape)_and_(max-height:600px)]:hidden">
+                  <span className="text-[11px] font-mono tabular-nums text-neutral-500 dark:text-neutral-400 font-semibold">
+                    {ui.toolLastUpdated}{' '}
+                    {marketCategoryTab === 'energy' && lastEnergyUpdateTime
+                      ? lastEnergyUpdateTime
+                      : marketCategoryTab === 'metal' && lastMetalUpdateTime
+                      ? lastMetalUpdateTime
+                      : marketCategoryTab === 'index' && marketRegionTab === 'wind' && lastPolymarketUpdateTime
+                      ? lastPolymarketUpdateTime
+                      : lastStockUpdateTime}
+                  </span>
+                  {toolCloseBtn}
+                </div>
+              </div>
+
+              {/* 3-Segment Category Switcher (股市 | 能源 | 贵金属) */}
+              <div className="grid grid-cols-3 gap-1 p-1 rounded-full bg-[#E5E5EA]/75 dark:bg-[#1C1C1E] border border-black/[0.06] dark:border-white/[0.08] w-full [@media(orientation:landscape)_and_(max-height:600px)]:w-auto [@media(orientation:landscape)_and_(max-height:600px)]:min-w-[260px] shrink-0">
                 <button
                   type="button"
-                  onClick={handleRefreshStockMarket}
-                  disabled={stocksSyncActive}
-                  title={ui.toolRefreshLive}
-                  aria-label={ui.toolRefreshLive}
-                  className="relative w-7 h-7 rounded-xl bg-rose-500/10 hover:bg-rose-500/20 text-rose-600 dark:text-rose-400 border border-rose-500/20 flex items-center justify-center active:scale-95 transition-all cursor-pointer shrink-0"
+                  onClick={() => {
+                    setMarketCategoryTab('index');
+                    if (marketRegionTab === 'wind') setMarketRegionTab('cn');
+                  }}
+                  className={`flex items-center justify-center gap-1.5 py-1.5 px-2 sm:px-3 rounded-full text-xs sm:text-sm transition-all cursor-pointer min-w-0 ${
+                    marketCategoryTab === 'index' && marketRegionTab !== 'wind'
+                      ? 'bg-white dark:bg-[#3A3A3C] text-neutral-950 dark:text-white font-bold shadow-sm'
+                      : 'text-neutral-600 dark:text-neutral-400 hover:text-neutral-900 dark:hover:text-neutral-100 font-semibold'
+                  }`}
                 >
-                  {stocksSyncActive && (
-                    <span
-                      aria-hidden="true"
-                      className="pointer-events-none absolute -inset-1 rounded-2xl border border-rose-400/55 animate-sync-halo"
-                    />
-                  )}
-                  <RefreshCw className={`w-3.5 h-3.5 ${stocksSyncActive ? 'animate-spin' : ''}`} />
+                  <Activity className="w-3.5 h-3.5 sm:w-4 sm:h-4 text-rose-500 shrink-0" />
+                  <span className="truncate">{ui.toolStocksCategory}</span>
+                </button>
+                <button
+                  type="button"
+                  onClick={() => setMarketCategoryTab('energy')}
+                  className={`flex items-center justify-center gap-1.5 py-1.5 px-2 sm:px-3 rounded-full text-xs sm:text-sm transition-all cursor-pointer min-w-0 ${
+                    marketCategoryTab === 'energy'
+                      ? 'bg-white dark:bg-[#3A3A3C] text-neutral-950 dark:text-white font-bold shadow-sm'
+                      : 'text-neutral-600 dark:text-neutral-400 hover:text-neutral-900 dark:hover:text-neutral-100 font-semibold'
+                  }`}
+                >
+                  <Leaf className="w-3.5 h-3.5 sm:w-4 sm:h-4 text-sky-500 shrink-0" />
+                  <span className="truncate">{ui.toolEnergyCategory}</span>
+                </button>
+                <button
+                  type="button"
+                  onClick={() => setMarketCategoryTab('metal')}
+                  className={`flex items-center justify-center gap-1.5 py-1.5 px-2 sm:px-3 rounded-full text-xs sm:text-sm transition-all cursor-pointer min-w-0 ${
+                    marketCategoryTab === 'metal'
+                      ? 'bg-white dark:bg-[#3A3A3C] text-neutral-950 dark:text-white font-bold shadow-sm'
+                      : 'text-neutral-600 dark:text-neutral-400 hover:text-neutral-900 dark:hover:text-neutral-100 font-semibold'
+                  }`}
+                >
+                  <Award className="w-3.5 h-3.5 sm:w-4 sm:h-4 text-amber-500 shrink-0" />
+                  <span className="truncate">{ui.toolMetalsCategory}</span>
                 </button>
               </div>
 
-              <div className="flex items-center gap-2 shrink-0">
+              <div className="hidden [@media(orientation:landscape)_and_(max-height:600px)]:flex items-center gap-2 shrink-0">
                 <span className="text-[11px] font-mono tabular-nums text-neutral-500 dark:text-neutral-400 font-semibold">
-                  {ui.toolLastUpdated}{' '}
                   {marketCategoryTab === 'energy' && lastEnergyUpdateTime
                     ? lastEnergyUpdateTime
                     : marketCategoryTab === 'metal' && lastMetalUpdateTime
@@ -1134,52 +1197,9 @@ export const ToolsView: React.FC<ToolsViewProps> = ({
               </div>
             </div>
 
-            {/* 3-Segment Category Switcher (股市 | 能源 | 贵金属) */}
-            <div className="grid grid-cols-3 gap-1 p-1 rounded-full bg-neutral-100/95 dark:bg-white/[0.08] border border-neutral-200/75 dark:border-white/10 w-full shrink-0">
-              <button
-                type="button"
-                onClick={() => {
-                  setMarketCategoryTab('index');
-                  if (marketRegionTab === 'wind') setMarketRegionTab('cn');
-                }}
-                className={`flex items-center justify-center gap-1.5 py-2 px-2 sm:px-3 rounded-full text-xs sm:text-sm transition-all cursor-pointer min-w-0 ${
-                  marketCategoryTab === 'index' && marketRegionTab !== 'wind'
-                    ? 'bg-white dark:bg-neutral-800 text-neutral-950 dark:text-white font-bold shadow-sm'
-                    : 'text-neutral-600 dark:text-neutral-400 hover:text-neutral-900 dark:hover:text-neutral-100 font-semibold'
-                }`}
-              >
-                <Activity className="w-3.5 h-3.5 sm:w-4 sm:h-4 text-rose-500 shrink-0" />
-                <span className="truncate">{ui.toolStocksCategory}</span>
-              </button>
-              <button
-                type="button"
-                onClick={() => setMarketCategoryTab('energy')}
-                className={`flex items-center justify-center gap-1.5 py-2 px-2 sm:px-3 rounded-full text-xs sm:text-sm transition-all cursor-pointer min-w-0 ${
-                  marketCategoryTab === 'energy'
-                    ? 'bg-white dark:bg-neutral-800 text-neutral-950 dark:text-white font-bold shadow-sm'
-                    : 'text-neutral-600 dark:text-neutral-400 hover:text-neutral-900 dark:hover:text-neutral-100 font-semibold'
-                }`}
-              >
-                <Leaf className="w-3.5 h-3.5 sm:w-4 sm:h-4 text-sky-500 shrink-0" />
-                <span className="truncate">{ui.toolEnergyCategory}</span>
-              </button>
-              <button
-                type="button"
-                onClick={() => setMarketCategoryTab('metal')}
-                className={`flex items-center justify-center gap-1.5 py-2 px-2 sm:px-3 rounded-full text-xs sm:text-sm transition-all cursor-pointer min-w-0 ${
-                  marketCategoryTab === 'metal'
-                    ? 'bg-white dark:bg-neutral-800 text-neutral-950 dark:text-white font-bold shadow-sm'
-                    : 'text-neutral-600 dark:text-neutral-400 hover:text-neutral-900 dark:hover:text-neutral-100 font-semibold'
-                }`}
-              >
-                <Award className="w-3.5 h-3.5 sm:w-4 sm:h-4 text-amber-500 shrink-0" />
-                <span className="truncate">{ui.toolMetalsCategory}</span>
-              </button>
-            </div>
-
             {/* Regional Filter Row + Wind Macro Sentiment Tab for Stocks */}
             {marketCategoryTab === 'index' && (
-              <div className="grid grid-cols-5 gap-1 p-1 rounded-full bg-neutral-100/95 dark:bg-white/[0.08] border border-neutral-200/75 dark:border-white/10 w-full shrink-0">
+              <div className="grid grid-cols-5 gap-1 p-1 rounded-full bg-[#E5E5EA]/75 dark:bg-[#1C1C1E] border border-black/[0.06] dark:border-white/[0.08] w-full shrink-0">
                 {(
                   [
                     { id: 'cn', label: ui.marketRegionCn },
@@ -1197,7 +1217,7 @@ export const ToolsView: React.FC<ToolsViewProps> = ({
                       onClick={() => setMarketRegionTab(reg.id)}
                       className={`px-1 sm:px-3 py-1.5 rounded-full text-xs sm:text-[13px] transition-all text-center truncate cursor-pointer border min-w-0 ${
                         isActive
-                          ? 'bg-white dark:bg-neutral-800 border-neutral-300/70 dark:border-white/25 text-neutral-950 dark:text-white font-bold shadow-sm'
+                          ? 'bg-white dark:bg-[#3A3A3C] border-black/[0.06] dark:border-white/15 text-neutral-950 dark:text-white font-bold shadow-sm'
                           : 'bg-transparent border-transparent text-neutral-600 dark:text-neutral-400 hover:text-neutral-900 dark:hover:text-neutral-200 hover:bg-white/60 dark:hover:bg-white/[0.06] font-medium'
                       }`}
                     >
@@ -1210,7 +1230,7 @@ export const ToolsView: React.FC<ToolsViewProps> = ({
 
             {/* Clean Stacked Quote Cards / Wind Macro Pulse / Energy Pro Panel / Cross-Market Metal Arbitrage Terminal */}
             {marketCategoryTab === 'metal' ? (
-              <div className="flex-1 min-h-0 overflow-y-auto py-0.5 pb-24 pe-0.5">
+              <div className="flex-1 min-h-0 overflow-y-auto py-0.5 pb-[calc(env(safe-area-inset-bottom)+80px)] pe-0.5">
                 <Suspense
                   fallback={
                     <div className="py-12 text-center text-xs text-neutral-400">
@@ -1262,7 +1282,7 @@ export const ToolsView: React.FC<ToolsViewProps> = ({
                 />
               </Suspense>
             ) : (
-            <div className="flex-1 min-h-0 overflow-y-auto space-y-2.5 py-0.5 pb-24 pe-0.5">
+            <div className="flex-1 min-h-0 overflow-y-auto space-y-2.5 py-0.5 pb-[calc(env(safe-area-inset-bottom)+80px)] pe-0.5">
               {liveQuotes
                 .filter(
                   (q) =>
@@ -1352,7 +1372,7 @@ export const ToolsView: React.FC<ToolsViewProps> = ({
                     key={item.id}
                     type="button"
                     onClick={() => setSelectedQuote(item)}
-                    className="w-full text-start px-3.5 sm:px-4 py-3 sm:py-3.5 rounded-2xl bg-white/95 dark:bg-white/[0.05] border border-neutral-200/75 dark:border-white/10 hover:border-blue-400/60 dark:hover:border-blue-400/50 hover:bg-white dark:hover:bg-white/[0.09] transition-all cursor-pointer group flex items-center justify-between gap-2.5 shadow-2xs"
+                    className="ios-list-cv w-full text-start px-3.5 sm:px-4 py-3 sm:py-3.5 rounded-2xl bg-white dark:bg-[#1C1C1E] border border-black/[0.06] dark:border-white/[0.08] hover:border-blue-400/60 dark:hover:border-blue-400/50 hover:bg-white dark:hover:bg-[#2C2C2E]/80 transition-all cursor-pointer group flex items-center justify-between gap-2.5 shadow-2xs"
                   >
                     <div className="min-w-0 flex-1 space-y-1">
                       <div className="flex flex-wrap items-baseline gap-x-2 gap-y-0.5">
@@ -1455,8 +1475,8 @@ export const ToolsView: React.FC<ToolsViewProps> = ({
           const fxMax = fxVals.length > 0 ? Math.max(...fxVals) : chartSpotRef;
           const fxRawDiff = fxMax - fxMin;
           const isFxFlat = !Number.isFinite(fxRawDiff) || fxRawDiff <= 1e-8;
-          const fxPlotMin = isFxFlat ? fxMin - 1 : fxMin - fxRawDiff * 0.14;
-          const fxPlotMax = isFxFlat ? fxMax + 1 : fxMax + fxRawDiff * 0.14;
+          const fxPlotMin = isFxFlat ? fxMin - 1 : fxMin - fxRawDiff * 0.15;
+          const fxPlotMax = isFxFlat ? fxMax + 1 : fxMax + fxRawDiff * 0.15;
           const fxPlotSpan = Math.max(fxPlotMax - fxPlotMin, 1e-8);
 
           const effectiveChangePct =
@@ -1475,9 +1495,9 @@ export const ToolsView: React.FC<ToolsViewProps> = ({
             fxMin > 0 && fxMax >= fxMin ? ((fxMax - fxMin) / fxMin) * 100 : 0;
 
           const FX_W = 480;
-          const FX_H = 92;
-          const FX_PX = 8;
-          const FX_PY = 10;
+          const FX_H = 112;
+          const FX_PX = 10;
+          const FX_PY = 24;
           const mapFxX = (idx: number) =>
             pairPts.length <= 1 ? FX_PX : FX_PX + (idx / (pairPts.length - 1)) * (FX_W - FX_PX * 2);
           const mapFxY = (r: number) =>
@@ -1564,10 +1584,10 @@ export const ToolsView: React.FC<ToolsViewProps> = ({
               : '--';
 
           return (
-            <div className="max-w-6xl mx-auto w-full h-full flex flex-col justify-between overflow-hidden gap-1.5">
+            <div className="max-w-6xl mx-auto w-full h-full flex flex-col overflow-hidden gap-1.5">
               {/* Header Bar */}
               <div className="flex items-center justify-between gap-2 border-b border-neutral-200/70 dark:border-white/10 pb-1.5 shrink-0">
-                <div className="min-w-0 space-y-0.5">
+                <div className="flex-1 min-w-0 space-y-0.5">
                   <div className="flex items-center gap-2 min-w-0">
                     <h2 className="text-sm sm:text-base font-black text-neutral-900 dark:text-neutral-100 flex items-center gap-1.5 truncate">
                       <ArrowRightLeft className="w-4 h-4 text-indigo-500 shrink-0" />
@@ -1632,21 +1652,21 @@ export const ToolsView: React.FC<ToolsViewProps> = ({
               </div>
 
               {/* Responsive 2-Column Trading Desk Split (>=768px & Landscape Short Viewports) */}
-              <div className="flex-1 min-h-0 flex flex-col md:grid md:grid-cols-12 [@media(max-height:560px)]:grid [@media(max-height:560px)]:grid-cols-12 gap-2.5 py-0.5 overflow-y-auto md:overflow-hidden [@media(max-height:560px)]:overflow-hidden pb-24 md:pb-1 [@media(max-height:560px)]:pb-1">
+              <div className="flex-1 min-h-0 flex flex-col md:grid md:grid-cols-12 md:grid-rows-[minmax(0,1fr)] [@media(max-height:560px)]:grid [@media(max-height:560px)]:grid-cols-12 [@media(max-height:560px)]:grid-rows-[minmax(0,1fr)] gap-2.5 py-0.5 overflow-y-auto md:overflow-hidden [@media(max-height:560px)]:overflow-hidden pb-6 md:pb-1 [@media(max-height:560px)]:pb-1">
                 {/* Left Column: Bidirectional Converter + iOS Inset Grouped Strip + Trend Chart */}
-                <div className="md:col-span-6 [@media(max-height:560px)]:col-span-6 flex flex-col gap-2 min-h-0 md:overflow-y-auto [@media(max-height:560px)]:overflow-y-auto md:pb-24 [@media(max-height:560px)]:pb-24">
+                <div className="shrink-0 md:shrink [@media(max-height:560px)]:shrink md:col-span-6 [@media(max-height:560px)]:col-span-6 flex flex-col gap-2 md:min-h-0 [@media(max-height:560px)]:min-h-0 md:h-full [@media(max-height:560px)]:h-full md:overflow-y-auto [@media(max-height:560px)]:overflow-y-auto md:pb-6 [@media(max-height:560px)]:pb-6 pe-0.5">
                   {/* Bidirectional Dual-Currency Converter Card */}
                   <div className="rounded-2xl bg-gradient-to-br from-indigo-500/[0.09] via-blue-500/[0.06] to-sky-500/[0.09] dark:from-indigo-500/15 dark:via-blue-500/10 dark:to-sky-500/15 border border-indigo-500/20 dark:border-indigo-400/25 p-2.5 space-y-2 shadow-2xs shrink-0">
                     <div className="grid grid-cols-[minmax(0,1fr)_auto_minmax(0,1fr)] items-center gap-1 sm:gap-1.5">
                       {/* From Side (Clean Decimal Input without Inner Crowded Icons) */}
                       <div
-                        className={`rounded-xl bg-white/95 dark:bg-neutral-900/90 border px-2.5 py-2 space-y-1 shadow-2xs transition-all min-w-0 ${
+                        className={`rounded-xl bg-white dark:bg-[#1C1C1E] border px-2.5 py-2 space-y-1 shadow-2xs transition-all min-w-0 overflow-hidden ${
                           forexActiveSide === 'base'
                             ? 'border-indigo-500/60 ring-1 ring-indigo-500/15'
-                            : 'border-neutral-200/80 dark:border-white/10'
+                            : 'border-black/[0.06] dark:border-white/[0.08]'
                         } focus-within:border-indigo-500 focus-within:ring-2 focus-within:ring-indigo-500/20`}
                       >
-                        <div className="flex items-center gap-1 min-w-0">
+                        <div className="flex items-center gap-1 min-w-0 overflow-hidden">
                           <span className="text-sm leading-none shrink-0" aria-hidden="true">
                             {currencyMatrix[forexBaseCurrency]?.flag}
                           </span>
@@ -1660,7 +1680,7 @@ export const ToolsView: React.FC<ToolsViewProps> = ({
                               setIsForexChartInverted(false);
                             }}
                             aria-label={forexPro.fromLabel}
-                            className="w-full min-w-0 bg-transparent text-[11px] sm:text-[11.5px] font-bold text-neutral-900 dark:text-neutral-100 focus:outline-none cursor-pointer truncate"
+                            className="w-full min-w-0 bg-transparent text-base sm:text-xs font-bold text-neutral-900 dark:text-neutral-100 focus:outline-none cursor-pointer truncate"
                           >
                             {Object.keys(currencyMatrix).map((code) => (
                               <option key={code} value={code}>
@@ -1709,14 +1729,14 @@ export const ToolsView: React.FC<ToolsViewProps> = ({
 
                       {/* To Side (Copy Micro-Button Cleanly Beside Header Currency Label) */}
                       <div
-                        className={`rounded-xl bg-white/95 dark:bg-neutral-900/90 border px-2.5 py-2 space-y-1 shadow-2xs transition-all min-w-0 ${
+                        className={`rounded-xl bg-white dark:bg-[#1C1C1E] border px-2.5 py-2 space-y-1 shadow-2xs transition-all min-w-0 overflow-hidden ${
                           forexActiveSide === 'quote'
                             ? 'border-indigo-500/60 ring-1 ring-indigo-500/15'
                             : 'border-indigo-200/80 dark:border-indigo-500/30'
                         } focus-within:border-indigo-500 focus-within:ring-2 focus-within:ring-indigo-500/20`}
                       >
                         <div className="flex items-center justify-between gap-1 min-w-0">
-                          <div className="flex items-center gap-1 min-w-0 flex-1">
+                          <div className="flex items-center gap-1 min-w-0 flex-1 overflow-hidden">
                             <span className="text-sm leading-none shrink-0" aria-hidden="true">
                               {currencyMatrix[forexTargetCurrency]?.flag}
                             </span>
@@ -1730,7 +1750,7 @@ export const ToolsView: React.FC<ToolsViewProps> = ({
                                 setIsForexChartInverted(false);
                               }}
                               aria-label={forexPro.toLabel}
-                              className="w-full min-w-0 bg-transparent text-[11px] sm:text-[11.5px] font-bold text-neutral-900 dark:text-neutral-100 focus:outline-none cursor-pointer truncate"
+                              className="w-full min-w-0 bg-transparent text-base sm:text-xs font-bold text-neutral-900 dark:text-neutral-100 focus:outline-none cursor-pointer truncate"
                             >
                               {Object.keys(currencyMatrix).map((code) => (
                                 <option key={code} value={code}>
@@ -1777,7 +1797,7 @@ export const ToolsView: React.FC<ToolsViewProps> = ({
 
                     {/* One-Handed Quick Amount Row + Adaptive Precision Quote */}
                     <div className="flex flex-wrap items-center justify-between gap-1.5">
-                      <div className="flex items-center gap-1">
+                      <div className="flex flex-wrap items-center gap-1">
                         {[100, 1000, 5000, 10000].map((amt) => {
                           const activeMatch =
                             forexActiveSide === 'base' && displayBaseStr === String(amt);
@@ -1903,7 +1923,7 @@ export const ToolsView: React.FC<ToolsViewProps> = ({
                   </div>
 
                   {/* Interactive Apple Stocks-Grade Pair Trend + Touch Scrub + Range Watermark Bar */}
-                  <div className="rounded-2xl bg-neutral-50/90 dark:bg-neutral-800/65 [.amoled-mode_&]:bg-neutral-950 border border-neutral-200/75 dark:border-white/10 p-2.5 flex flex-col justify-between gap-2 shrink-0">
+                  <div className="rounded-2xl bg-white dark:bg-[#1C1C1E] [.amoled-mode_&]:bg-neutral-950 border border-black/[0.06] dark:border-white/[0.08] p-2.5 flex flex-col justify-between gap-2 shrink-0">
                     <div className="flex flex-wrap items-center justify-between gap-1.5 shrink-0">
                       <div className="flex items-center gap-1.5 min-w-0">
                         <TrendingUp className="w-3.5 h-3.5 text-indigo-500 shrink-0" />
@@ -1929,7 +1949,7 @@ export const ToolsView: React.FC<ToolsViewProps> = ({
                       </div>
 
                       <div className="flex items-center gap-1.5 shrink-0">
-                        <div className="grid grid-cols-4 gap-0.5 p-0.5 rounded-full bg-neutral-200/75 dark:bg-white/[0.08] border border-neutral-200/70 dark:border-white/10">
+                        <div className="grid grid-cols-4 gap-0.5 p-0.5 rounded-full bg-[#F2F2F7] dark:bg-[#2C2C2E] border border-black/[0.06] dark:border-white/[0.08]">
                           {(['7D', '1M', '3M', '1Y'] as ForexPairTimeframe[]).map((tf) => (
                             <button
                               key={tf}
@@ -1937,7 +1957,7 @@ export const ToolsView: React.FC<ToolsViewProps> = ({
                               onClick={() => setForexPairTimeframe(tf)}
                               className={`px-2 py-0.5 rounded-full text-[10px] font-semibold cursor-pointer transition-colors ${
                                 forexPairTimeframe === tf
-                                  ? 'bg-white dark:bg-neutral-800 text-neutral-950 dark:text-white font-bold shadow-2xs'
+                                  ? 'bg-white dark:bg-[#3A3A3C] text-neutral-950 dark:text-white font-bold shadow-2xs'
                                   : 'text-neutral-600 dark:text-neutral-400 hover:text-neutral-900 dark:hover:text-white'
                               }`}
                             >
@@ -1955,7 +1975,7 @@ export const ToolsView: React.FC<ToolsViewProps> = ({
                           className={`px-2 py-0.5 rounded-full text-[10px] font-bold border transition-colors cursor-pointer whitespace-nowrap ${
                             isForexChartInverted
                               ? 'bg-indigo-600 text-white border-indigo-600 shadow-2xs'
-                              : 'bg-white/80 dark:bg-neutral-800/80 text-neutral-600 dark:text-neutral-300 border-neutral-200/80 dark:border-white/10 hover:border-indigo-400/60'
+                              : 'bg-[#F2F2F7] dark:bg-[#2C2C2E] text-neutral-600 dark:text-neutral-300 border-black/[0.06] dark:border-white/[0.08] hover:border-indigo-400/60'
                           }`}
                         >
                           ⇄ {forexPro.invertLabel}
@@ -1963,10 +1983,10 @@ export const ToolsView: React.FC<ToolsViewProps> = ({
                       </div>
                     </div>
 
-                    <div className="relative w-full flex items-center min-h-[96px] touch-pan-y">
+                    <div className="relative mt-1 w-full flex items-center min-h-[112px] overflow-hidden touch-pan-y">
                       {hoverPt && (
                         <div
-                          className="pointer-events-none absolute top-0 z-10 px-2 py-1 rounded-lg bg-neutral-900/92 dark:bg-neutral-950/95 text-white border border-white/15 shadow-lg text-[10px] font-mono tabular-nums whitespace-nowrap"
+                          className="pointer-events-none absolute top-1 z-10 px-2 py-1 rounded-lg bg-neutral-900/92 dark:bg-neutral-950/95 text-white border border-white/15 shadow-lg text-[10px] font-mono tabular-nums whitespace-nowrap"
                           style={{
                             left: `${Math.max(18, Math.min(82, hoverLeftPct))}%`,
                             transform: 'translateX(-50%)',
@@ -1982,12 +2002,12 @@ export const ToolsView: React.FC<ToolsViewProps> = ({
                       )}
 
                       {isForexHistoryLoading && pairPts.length === 0 ? (
-                        <div className="h-24 w-full flex items-center justify-center text-xs text-neutral-400 gap-1.5">
+                        <div className="h-28 w-full flex items-center justify-center text-xs text-neutral-400 gap-1.5">
                           <RefreshCw className="w-3.5 h-3.5 animate-spin text-indigo-500" />
                           <span>{ui.gfSyncing}</span>
                         </div>
                       ) : pairPts.length < 2 ? (
-                        <div className="h-24 w-full flex flex-col items-center justify-center text-[11px] font-mono tabular-nums text-neutral-400 gap-1">
+                        <div className="h-28 w-full flex flex-col items-center justify-center text-[11px] font-mono tabular-nums text-neutral-400 gap-1">
                           <div className="w-full h-px bg-neutral-300/70 dark:bg-white/15" />
                           <span>{formatAdaptiveFx(chartSpotRef)}</span>
                         </div>
@@ -1995,7 +2015,7 @@ export const ToolsView: React.FC<ToolsViewProps> = ({
                         <svg
                           ref={forexSvgRef}
                           viewBox={`0 0 ${FX_W} ${FX_H}`}
-                          className="w-full h-24 sm:h-28 overflow-visible touch-pan-y cursor-crosshair select-none"
+                          className="w-full h-28 sm:h-32 touch-pan-y cursor-crosshair select-none"
                           onPointerDown={(e) => {
                             e.currentTarget.setPointerCapture?.(e.pointerId);
                             updateHoverFromClientX(e.clientX);
@@ -2092,7 +2112,7 @@ export const ToolsView: React.FC<ToolsViewProps> = ({
                 </div>
 
                 {/* Right Column: Clean 2-Column Multi-Currency Grid (Tap-to-Target + Anti-Self-Exchange Swap) + Attribution */}
-                <div className="md:col-span-6 [@media(max-height:560px)]:col-span-6 flex flex-col gap-2 min-h-0 md:overflow-y-auto [@media(max-height:560px)]:overflow-y-auto md:pb-24 [@media(max-height:560px)]:pb-24">
+                <div className="shrink-0 md:shrink [@media(max-height:560px)]:shrink md:col-span-6 [@media(max-height:560px)]:col-span-6 flex flex-col gap-2 md:min-h-0 [@media(max-height:560px)]:min-h-0 md:h-full [@media(max-height:560px)]:h-full md:overflow-y-auto [@media(max-height:560px)]:overflow-y-auto md:pb-6 [@media(max-height:560px)]:pb-6 pe-0.5">
                   <div className="grid grid-cols-2 gap-1.5">
                     {Object.keys(currencyMatrix).map((code) => {
                       const item = currencyMatrix[code];
@@ -2115,12 +2135,12 @@ export const ToolsView: React.FC<ToolsViewProps> = ({
                               setIsForexChartInverted(false);
                             }
                           }}
-                          className={`text-start px-2.5 py-2 rounded-xl border cursor-pointer transition-all flex flex-col justify-between gap-0.5 min-w-0 ${
+                          className={`text-start px-2.5 py-2 rounded-xl border cursor-pointer transition-all flex flex-col justify-between gap-0.5 min-w-0 overflow-hidden ${
                             isBase
                               ? 'bg-indigo-600/10 border-indigo-500 shadow-xs ring-1 ring-indigo-500/40'
                               : isTarget
                               ? 'bg-emerald-500/10 border-emerald-500/80 shadow-xs ring-1 ring-emerald-500/35'
-                              : 'bg-white/90 dark:bg-neutral-800/65 [.amoled-mode_&]:bg-neutral-950 border-neutral-200/70 dark:border-neutral-700/60 hover:border-indigo-400/60 hover:bg-white dark:hover:bg-neutral-800'
+                              : 'bg-white dark:bg-[#1C1C1E] [.amoled-mode_&]:bg-neutral-950 border-black/[0.06] dark:border-white/[0.08] hover:border-indigo-400/60 dark:hover:bg-[#2C2C2E]'
                           }`}
                         >
                           <div className="flex items-center justify-between text-[11px] font-bold text-neutral-600 dark:text-neutral-300 gap-1">

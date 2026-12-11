@@ -56,7 +56,6 @@ import {
   Check,
   RefreshCw,
   Trash2,
-  ArrowLeft,
   ChevronLeft,
   ChevronRight,
   ChevronDown,
@@ -822,7 +821,7 @@ export const SettingsView: React.FC<SettingsViewProps> = ({
   const activeSectionMeta = sections.find((s) => s.id === activeSection) || sections[0];
 
   const cardSurfaceClass =
-    'rounded-2xl bg-white/88 dark:bg-white/[0.06] [.amoled-mode_&]:bg-neutral-950/90 backdrop-blur-2xl border border-neutral-200/75 dark:border-white/12 [.amoled-mode_&]:border-white/15 shadow-2xs';
+    'rounded-2xl bg-white dark:bg-[#1C1C1E] [.amoled-mode_&]:bg-[#1C1C1E] border border-black/[0.06] dark:border-white/[0.08] [.amoled-mode_&]:border-white/[0.08] shadow-xs';
 
   const renderToggle = (
     checked: boolean,
@@ -839,7 +838,7 @@ export const SettingsView: React.FC<SettingsViewProps> = ({
       onClick={onToggle}
       className={`w-11 h-6 rounded-full transition-colors relative shrink-0 p-0.5 ${
         disabled ? 'opacity-45 cursor-not-allowed' : 'cursor-pointer'
-      } ${checked ? 'bg-emerald-500' : 'bg-neutral-300 dark:bg-neutral-700'}`}
+      } ${checked ? 'bg-[var(--ios-accent)]' : 'bg-neutral-300 dark:bg-neutral-700'}`}
     >
       <span
         className={`block w-5 h-5 rounded-full bg-white shadow-sm transition-transform duration-200 ${
@@ -1054,7 +1053,7 @@ export const SettingsView: React.FC<SettingsViewProps> = ({
                       <button
                         type="button"
                         onClick={handleRequestSysPerm}
-                        className="h-7 px-2 rounded-lg bg-blue-600 hover:bg-blue-700 text-white text-[11px] font-bold transition-colors cursor-pointer whitespace-nowrap"
+                        className="h-7 px-2.5 rounded-full bg-[var(--ios-accent)] hover:opacity-90 text-white text-[11px] font-bold transition-opacity cursor-pointer whitespace-nowrap"
                       >
                         {sysUi.requestBtn}
                       </button>
@@ -1062,7 +1061,7 @@ export const SettingsView: React.FC<SettingsViewProps> = ({
                     <button
                       type="button"
                       onClick={handleTestSysNotif}
-                      className="h-7 px-2 rounded-lg bg-neutral-100 dark:bg-neutral-800 hover:bg-neutral-200 dark:hover:bg-neutral-700 border border-neutral-200/80 dark:border-neutral-700 text-neutral-700 dark:text-neutral-200 text-[11px] font-semibold transition-colors cursor-pointer whitespace-nowrap"
+                      className="h-7 px-2.5 rounded-full bg-[#F2F2F7] dark:bg-[#2C2C2E] hover:opacity-90 border border-black/[0.06] dark:border-white/[0.08] text-neutral-700 dark:text-neutral-200 text-[11px] font-semibold transition-colors cursor-pointer whitespace-nowrap"
                     >
                       {sysUi.testBtn}
                     </button>
@@ -1234,25 +1233,25 @@ export const SettingsView: React.FC<SettingsViewProps> = ({
                     }}
                     className={`p-2.5 min-h-[76px] rounded-2xl border text-start transition-all cursor-pointer space-y-2 ${
                       active
-                        ? 'border-emerald-500 bg-emerald-50/70 dark:bg-emerald-950/30 ring-2 ring-emerald-500/20'
-                        : 'border-neutral-200/80 dark:border-neutral-700/80 bg-neutral-50/70 dark:bg-neutral-800/60 hover:bg-neutral-100 dark:hover:bg-neutral-800'
+                        ? 'border-[var(--ios-accent)] bg-[var(--ios-accent-soft)] ring-2 ring-[var(--ios-accent-ring)]'
+                        : 'border-black/[0.06] dark:border-white/[0.08] bg-[#F2F2F7] dark:bg-[#2C2C2E] hover:opacity-90'
                     }`}
                   >
                     <div
-                      className={`h-8 w-full rounded-xl border border-neutral-300/60 dark:border-neutral-700 ${item.previewClass}`}
+                      className={`h-8 w-full rounded-xl border border-black/[0.08] dark:border-white/[0.08] ${item.previewClass}`}
                     />
                     <div className="flex items-center justify-between gap-1">
                       <span
                         className={`text-xs font-bold truncate ${
                           active
-                            ? 'text-emerald-700 dark:text-emerald-300'
+                            ? 'text-[var(--ios-accent)]'
                             : 'text-neutral-700 dark:text-neutral-300'
                         }`}
                       >
                         {item.label}
                       </span>
                       {active && (
-                        <Check className="w-3.5 h-3.5 text-emerald-600 dark:text-emerald-400 shrink-0" />
+                        <Check className="w-3.5 h-3.5 text-[var(--ios-accent)] shrink-0" />
                       )}
                     </div>
                   </button>
@@ -1284,7 +1283,7 @@ export const SettingsView: React.FC<SettingsViewProps> = ({
                     }}
                     className={`w-11 h-11 rounded-2xl transition-transform flex items-center justify-center cursor-pointer shadow-xs ${
                       isSelected
-                        ? 'scale-105 ring-2 ring-offset-2 ring-neutral-900 dark:ring-white ring-offset-white dark:ring-offset-neutral-900'
+                        ? 'scale-105 ring-2 ring-offset-2 ring-[var(--ios-accent)] ring-offset-white dark:ring-offset-[#1C1C1E]'
                         : 'hover:scale-105'
                     }`}
                     style={{ backgroundColor: palette.color }}
@@ -1307,7 +1306,7 @@ export const SettingsView: React.FC<SettingsViewProps> = ({
             {ui.languageAutoNote}
           </div>
           <div
-            className={`${cardSurfaceClass} overflow-hidden grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-3 divide-y sm:divide-y-0 sm:gap-px sm:bg-neutral-200/60 sm:dark:bg-white/10`}
+            className={`${cardSurfaceClass} overflow-hidden grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-3 divide-y sm:divide-y-0 sm:gap-px sm:bg-black/[0.06] sm:dark:bg-white/[0.08]`}
           >
             {LANGUAGES_LIST.map((lang) => {
               const isSel = settings.language === lang.id;
@@ -1321,8 +1320,8 @@ export const SettingsView: React.FC<SettingsViewProps> = ({
                   }}
                   className={`px-3.5 py-3 min-h-[54px] text-start flex items-center justify-between gap-2 transition-colors cursor-pointer ${
                     isSel
-                      ? 'bg-emerald-50/90 dark:bg-emerald-950/40 text-emerald-800 dark:text-emerald-200'
-                      : 'bg-white/95 dark:bg-neutral-900/90 [.amoled-mode_&]:bg-neutral-950 hover:bg-neutral-50 dark:hover:bg-neutral-800/80 text-neutral-800 dark:text-neutral-200'
+                      ? 'bg-[var(--ios-accent-soft)] text-[var(--ios-accent)]'
+                      : 'bg-white dark:bg-[#1C1C1E] hover:bg-neutral-50 dark:hover:bg-[#2C2C2E] text-neutral-800 dark:text-neutral-200'
                   }`}
                 >
                   <div className="min-w-0">
@@ -1332,7 +1331,7 @@ export const SettingsView: React.FC<SettingsViewProps> = ({
                     </div>
                   </div>
                   {isSel && (
-                    <Check className="w-4 h-4 text-emerald-600 dark:text-emerald-400 shrink-0" />
+                    <Check className="w-4 h-4 text-[var(--ios-accent)] shrink-0" />
                   )}
                 </button>
               );
@@ -1352,7 +1351,7 @@ export const SettingsView: React.FC<SettingsViewProps> = ({
               type="color"
               value={newCatColor}
               onChange={(e) => setNewCatColor(e.target.value)}
-              className="w-10 h-10 rounded-xl cursor-pointer border-0 bg-transparent shrink-0"
+              className="w-11 h-11 rounded-xl cursor-pointer border-0 bg-transparent shrink-0"
               aria-label="Category color"
             />
             <input
@@ -1360,12 +1359,12 @@ export const SettingsView: React.FC<SettingsViewProps> = ({
               value={newCatName}
               onChange={(e) => setNewCatName(e.target.value)}
               placeholder={t.newCategoryPlaceholder}
-              className="flex-1 min-w-0 min-h-[40px] px-3 py-2 text-xs bg-neutral-100/90 dark:bg-neutral-800 rounded-xl border border-neutral-200/80 dark:border-neutral-700 focus:outline-none focus:border-emerald-500 text-neutral-900 dark:text-neutral-100"
+              className="flex-1 min-w-0 min-h-[44px] px-3 py-2 text-base sm:text-xs bg-[#F2F2F7] dark:bg-[#2C2C2E] rounded-xl border border-black/[0.06] dark:border-white/[0.08] focus:outline-none focus:border-[var(--ios-accent)] text-neutral-900 dark:text-neutral-100"
             />
             <button
               type="submit"
               disabled={!newCatName.trim()}
-              className="min-h-[40px] px-3.5 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white font-bold text-xs disabled:opacity-40 shrink-0 flex items-center gap-1 cursor-pointer transition-colors"
+              className="min-h-[44px] px-4 py-2 rounded-full bg-[var(--ios-accent)] hover:opacity-90 text-white font-bold text-xs disabled:opacity-40 shrink-0 flex items-center gap-1 cursor-pointer transition-all active:scale-[0.98]"
             >
               <Plus className="w-3.5 h-3.5" />
               <span className="whitespace-nowrap">{t.add}</span>
@@ -1373,7 +1372,7 @@ export const SettingsView: React.FC<SettingsViewProps> = ({
           </form>
 
           <div
-            className={`${cardSurfaceClass} overflow-hidden grid grid-cols-1 lg:grid-cols-2 divide-y lg:divide-y-0 lg:gap-px lg:bg-neutral-200/60 lg:dark:bg-white/10`}
+            className={`${cardSurfaceClass} overflow-hidden grid grid-cols-1 lg:grid-cols-2 divide-y lg:divide-y-0 lg:gap-px lg:bg-black/[0.06] lg:dark:bg-white/[0.08]`}
           >
             {categories.map((cat) => {
               const count = eventCountByCategory[cat.id] || 0;
@@ -1381,7 +1380,7 @@ export const SettingsView: React.FC<SettingsViewProps> = ({
               return (
                 <div
                   key={cat.id}
-                  className="px-3.5 py-2.5 min-h-[52px] flex items-center justify-between gap-2 bg-white/95 dark:bg-neutral-900/90 [.amoled-mode_&]:bg-neutral-950"
+                  className="px-3.5 py-2.5 min-h-[52px] flex items-center justify-between gap-2 bg-white dark:bg-[#1C1C1E]"
                 >
                   <div className="flex items-center gap-2.5 min-w-0">
                     <span
@@ -1431,7 +1430,7 @@ export const SettingsView: React.FC<SettingsViewProps> = ({
               </span>
             </div>
 
-            <div className="grid grid-cols-5 gap-1 sm:gap-2 pt-0.5">
+            <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-5 gap-2 pt-0.5">
               {/* Merged: 下载备份 + 选择文件夹导出 */}
               <div ref={jsonExportMenuRef} className="relative min-w-0">
                 <button
@@ -1440,7 +1439,7 @@ export const SettingsView: React.FC<SettingsViewProps> = ({
                   title={`${t.downloadJson} / ${folderExportLabel}`}
                   aria-label={`${t.downloadJson} / ${folderExportLabel}`}
                   aria-expanded={showJsonExportMenu}
-                  className="w-full min-h-[44px] sm:min-h-[40px] flex flex-col sm:flex-row items-center justify-center gap-0.5 sm:gap-1 px-1 sm:px-2 py-1.5 sm:py-2 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-[10px] sm:text-xs font-bold leading-tight text-center transition-all shadow-xs active:scale-95 cursor-pointer"
+                  className="w-full min-h-[44px] flex items-center justify-center gap-1.5 px-2.5 py-2 rounded-full bg-[var(--ios-accent)] hover:opacity-90 text-white text-xs font-bold leading-tight text-center transition-all shadow-xs active:scale-[0.98] cursor-pointer"
                 >
                   <Download className="w-3.5 h-3.5 shrink-0" />
                   <span className="truncate max-w-full">
@@ -1452,16 +1451,16 @@ export const SettingsView: React.FC<SettingsViewProps> = ({
                   </span>
                 </button>
                 {showJsonExportMenu && (
-                  <div className="absolute start-0 top-full mt-1.5 z-30 min-w-[176px] rounded-xl bg-white dark:bg-neutral-900 border border-neutral-200 dark:border-white/15 shadow-xl p-1 space-y-0.5">
+                  <div className="absolute start-0 top-full mt-1.5 z-30 min-w-[176px] rounded-2xl bg-white dark:bg-[#2C2C2E] border border-black/[0.08] dark:border-white/[0.1] shadow-xl p-1 space-y-0.5">
                     <button
                       type="button"
                       onClick={() => {
                         setShowJsonExportMenu(false);
                         void handleExportData();
                       }}
-                      className="w-full flex items-center gap-2 px-2.5 py-2 rounded-lg hover:bg-emerald-50 dark:hover:bg-emerald-950/40 text-start text-xs font-bold text-neutral-800 dark:text-neutral-100 cursor-pointer"
+                      className="w-full flex items-center gap-2 px-2.5 py-2 rounded-xl hover:bg-black/5 dark:hover:bg-white/10 text-start text-xs font-bold text-neutral-800 dark:text-neutral-100 cursor-pointer"
                     >
-                      <Download className="w-3.5 h-3.5 text-emerald-600 dark:text-emerald-400 shrink-0" />
+                      <Download className="w-3.5 h-3.5 text-[var(--ios-accent)] shrink-0" />
                       <span className="truncate">{t.downloadJson}</span>
                     </button>
                     <button
@@ -1470,7 +1469,7 @@ export const SettingsView: React.FC<SettingsViewProps> = ({
                         setShowJsonExportMenu(false);
                         void handleExportDataToFolder();
                       }}
-                      className="w-full flex items-center gap-2 px-2.5 py-2 rounded-lg hover:bg-teal-50 dark:hover:bg-teal-950/40 text-start text-xs font-bold text-neutral-800 dark:text-neutral-100 cursor-pointer"
+                      className="w-full flex items-center gap-2 px-2.5 py-2 rounded-xl hover:bg-black/5 dark:hover:bg-white/10 text-start text-xs font-bold text-neutral-800 dark:text-neutral-100 cursor-pointer"
                     >
                       <FolderDown className="w-3.5 h-3.5 text-teal-600 dark:text-teal-400 shrink-0" />
                       <span className="truncate">{folderExportLabel}</span>
@@ -1484,7 +1483,7 @@ export const SettingsView: React.FC<SettingsViewProps> = ({
                 onClick={handlePickAndImportJson}
                 title={t.restoreJson}
                 aria-label={t.restoreJson}
-                className="min-h-[44px] sm:min-h-[40px] flex flex-col sm:flex-row items-center justify-center gap-0.5 sm:gap-1 px-1 sm:px-2 py-1.5 sm:py-2 rounded-xl bg-neutral-100 dark:bg-neutral-800 hover:bg-neutral-200 dark:hover:bg-neutral-700 text-neutral-800 dark:text-neutral-200 text-[10px] sm:text-xs font-bold leading-tight text-center cursor-pointer transition-all border border-neutral-200 dark:border-neutral-700 min-w-0"
+                className="min-h-[44px] flex items-center justify-center gap-1.5 px-2.5 py-2 rounded-full bg-[#F2F2F7] dark:bg-[#2C2C2E] hover:opacity-90 text-neutral-800 dark:text-neutral-200 text-xs font-bold leading-tight text-center cursor-pointer transition-all border border-black/[0.06] dark:border-white/[0.08] min-w-0"
               >
                 <Upload className="w-3.5 h-3.5 shrink-0" />
                 <span className="truncate max-w-full">
@@ -1501,7 +1500,7 @@ export const SettingsView: React.FC<SettingsViewProps> = ({
                 onClick={handleExportIcs}
                 title={t.exportIcs}
                 aria-label={t.exportIcs}
-                className="min-h-[44px] sm:min-h-[40px] flex flex-col sm:flex-row items-center justify-center gap-0.5 sm:gap-1 px-1 sm:px-2 py-1.5 sm:py-2 rounded-xl bg-blue-600 hover:bg-blue-700 text-white text-[10px] sm:text-xs font-bold leading-tight text-center transition-all shadow-xs active:scale-95 cursor-pointer min-w-0"
+                className="min-h-[44px] flex items-center justify-center gap-1.5 px-2.5 py-2 rounded-full bg-[#007AFF] dark:bg-[#0A84FF] hover:opacity-90 text-white text-xs font-bold leading-tight text-center transition-all shadow-xs active:scale-[0.98] cursor-pointer min-w-0"
               >
                 <Download className="w-3.5 h-3.5 shrink-0" />
                 <span className="xl:hidden truncate max-w-full">
@@ -1525,7 +1524,7 @@ export const SettingsView: React.FC<SettingsViewProps> = ({
                 onClick={handlePickAndImportIcs}
                 title={t.importIcs}
                 aria-label={t.importIcs}
-                className="min-h-[44px] sm:min-h-[40px] flex flex-col sm:flex-row items-center justify-center gap-0.5 sm:gap-1 px-1 sm:px-2 py-1.5 sm:py-2 rounded-xl bg-neutral-100 dark:bg-neutral-800 hover:bg-neutral-200 dark:hover:bg-neutral-700 text-neutral-800 dark:text-neutral-200 text-[10px] sm:text-xs font-bold leading-tight text-center cursor-pointer transition-all border border-neutral-200 dark:border-neutral-700 min-w-0"
+                className="min-h-[44px] flex items-center justify-center gap-1.5 px-2.5 py-2 rounded-full bg-[#F2F2F7] dark:bg-[#2C2C2E] hover:opacity-90 text-neutral-800 dark:text-neutral-200 text-xs font-bold leading-tight text-center cursor-pointer transition-all border border-black/[0.06] dark:border-white/[0.08] min-w-0"
               >
                 <Upload className="w-3.5 h-3.5 shrink-0" />
                 <span className="xl:hidden truncate max-w-full">
@@ -1552,7 +1551,7 @@ export const SettingsView: React.FC<SettingsViewProps> = ({
                 }}
                 title={t.clearAll}
                 aria-label={t.clearAll}
-                className="min-h-[44px] sm:min-h-[40px] flex flex-col sm:flex-row items-center justify-center gap-0.5 sm:gap-1 px-1 sm:px-2 py-1.5 sm:py-2 rounded-xl bg-rose-500/10 hover:bg-rose-500/20 text-rose-600 dark:text-rose-400 border border-rose-500/20 text-[10px] sm:text-xs font-bold leading-tight text-center transition-all cursor-pointer min-w-0"
+                className="col-span-2 sm:col-span-1 min-h-[44px] flex items-center justify-center gap-1.5 px-2.5 py-2 rounded-full bg-rose-500/15 hover:bg-rose-500/20 text-rose-600 dark:text-rose-400 border border-rose-500/25 text-xs font-bold leading-tight text-center transition-all cursor-pointer min-w-0"
               >
                 <RotateCcw className="w-3.5 h-3.5 shrink-0" />
                 <span className="xl:hidden truncate max-w-full">
@@ -1567,7 +1566,7 @@ export const SettingsView: React.FC<SettingsViewProps> = ({
           <div className={`${cardSurfaceClass} p-3.5 sm:p-4 space-y-3`}>
             <div className="flex flex-wrap items-center justify-between gap-2">
               <div className="flex items-center gap-1.5 min-w-0">
-                <HardDrive className="w-4 h-4 text-blue-600 dark:text-blue-400 shrink-0" />
+                <HardDrive className="w-4 h-4 text-[var(--ios-accent)] shrink-0" />
                 <div className="min-w-0">
                   <h3 className="text-[13px] font-extrabold text-neutral-900 dark:text-neutral-100">
                     全站离线库扩容与无上限备份
@@ -1581,10 +1580,10 @@ export const SettingsView: React.FC<SettingsViewProps> = ({
                 <button
                   type="button"
                   onClick={() => void handleEnablePersistentStorage()}
-                  className={`px-2.5 py-1 rounded-lg text-[11px] font-bold border transition-colors cursor-pointer ${
+                  className={`px-2.5 py-1 rounded-full text-[11px] font-bold border transition-colors cursor-pointer ${
                     offlineReport?.persisted
-                      ? 'bg-emerald-500/12 border-emerald-500/30 text-emerald-700 dark:text-emerald-300'
-                      : 'bg-neutral-100 dark:bg-neutral-800 border-neutral-200 dark:border-neutral-700 text-neutral-700 dark:text-neutral-200'
+                      ? 'bg-[#30D158]/15 border-[#30D158]/25 text-emerald-700 dark:text-[#32D74B]'
+                      : 'bg-[#F2F2F7] dark:bg-[#2C2C2E] border-black/[0.06] dark:border-white/[0.08] text-neutral-700 dark:text-neutral-200'
                   }`}
                 >
                   {offlineReport?.persisted ? '持久化防清理：已启用' : '开启持久化保护'}
@@ -1592,7 +1591,7 @@ export const SettingsView: React.FC<SettingsViewProps> = ({
                 <button
                   type="button"
                   onClick={() => void refreshOfflineStorage()}
-                  className="p-1.5 rounded-lg bg-neutral-100 dark:bg-neutral-800 hover:bg-neutral-200 dark:hover:bg-neutral-700 text-neutral-600 dark:text-neutral-300 cursor-pointer"
+                  className="p-1.5 rounded-full bg-[#F2F2F7] dark:bg-[#2C2C2E] hover:opacity-80 text-neutral-600 dark:text-neutral-300 cursor-pointer"
                   aria-label="刷新离线存储配额"
                 >
                   <RefreshCw className="w-3.5 h-3.5" />
@@ -1602,13 +1601,13 @@ export const SettingsView: React.FC<SettingsViewProps> = ({
 
             {offlineReport && (
               <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 gap-2 text-[11px]">
-                <div className="rounded-xl bg-neutral-100/80 dark:bg-neutral-800/60 px-2.5 py-2">
+                <div className="rounded-xl bg-[#F2F2F7] dark:bg-[#2C2C2E] border border-black/[0.04] dark:border-white/[0.06] px-2.5 py-2">
                   <div className="text-neutral-400">IndexedDB 已用</div>
                   <div className="font-bold font-mono tabular-nums text-neutral-900 dark:text-neutral-100 mt-0.5">
                     {formatBytesLabel(offlineReport.totalIdbBytes)}
                   </div>
                 </div>
-                <div className="rounded-xl bg-neutral-100/80 dark:bg-neutral-800/60 px-2.5 py-2">
+                <div className="rounded-xl bg-[#F2F2F7] dark:bg-[#2C2C2E] border border-black/[0.04] dark:border-white/[0.06] px-2.5 py-2">
                   <div className="text-neutral-400">浏览器可用配额</div>
                   <div className="font-bold font-mono tabular-nums text-neutral-900 dark:text-neutral-100 mt-0.5">
                     {offlineReport.browserQuotaBytes
@@ -1616,7 +1615,7 @@ export const SettingsView: React.FC<SettingsViewProps> = ({
                       : '动态扩容'}
                   </div>
                 </div>
-                <div className="rounded-xl bg-neutral-100/80 dark:bg-neutral-800/60 px-2.5 py-2">
+                <div className="rounded-xl bg-[#F2F2F7] dark:bg-[#2C2C2E] border border-black/[0.04] dark:border-white/[0.06] px-2.5 py-2">
                   <div className="text-neutral-400">雅思 · 法规 · 指南</div>
                   <div className="font-bold font-mono tabular-nums text-neutral-900 dark:text-neutral-100 mt-0.5">
                     {formatBytesLabel(
@@ -1627,7 +1626,7 @@ export const SettingsView: React.FC<SettingsViewProps> = ({
                     )}
                   </div>
                 </div>
-                <div className="rounded-xl bg-neutral-100/80 dark:bg-neutral-800/60 px-2.5 py-2">
+                <div className="rounded-xl bg-[#F2F2F7] dark:bg-[#2C2C2E] border border-black/[0.04] dark:border-white/[0.06] px-2.5 py-2">
                   <div className="text-neutral-400">观点 · 宏观 · 进度</div>
                   <div className="font-bold font-mono tabular-nums text-neutral-900 dark:text-neutral-100 mt-0.5">
                     {formatBytesLabel(
@@ -1641,12 +1640,12 @@ export const SettingsView: React.FC<SettingsViewProps> = ({
             )}
 
             {vaultProgressText && (
-              <div className="rounded-xl bg-blue-500/10 border border-blue-500/20 px-3 py-2 text-xs font-semibold text-blue-700 dark:text-blue-300">
+              <div className="rounded-xl bg-[var(--ios-accent-soft)] border border-[var(--ios-accent-ring)] px-3 py-2 text-xs font-semibold text-[var(--ios-accent)]">
                 {vaultProgressText}
               </div>
             )}
 
-            <div className="grid grid-cols-2 gap-1.5 sm:gap-2 pt-0.5">
+            <div className="grid grid-cols-2 gap-2 pt-0.5">
               {/* Merged: 全量离线库导出 (.json) + 全量压缩备份 (.json.gz) */}
               <div ref={vaultExportMenuRef} className="relative min-w-0">
                 <button
@@ -1654,7 +1653,7 @@ export const SettingsView: React.FC<SettingsViewProps> = ({
                   disabled={isVaultBusy}
                   onClick={() => setShowVaultExportMenu((prev) => !prev)}
                   aria-expanded={showVaultExportMenu}
-                  className="w-full min-h-[42px] flex items-center justify-center gap-1 sm:gap-1.5 px-2.5 sm:px-3.5 py-2 rounded-xl bg-blue-600 hover:bg-blue-700 disabled:opacity-60 text-white text-[11px] sm:text-xs font-bold transition-all shadow-xs active:scale-95 cursor-pointer"
+                  className="w-full min-h-[44px] flex items-center justify-center gap-1.5 px-3 py-2 rounded-full bg-[var(--ios-accent)] hover:opacity-90 disabled:opacity-60 text-white text-xs font-bold transition-all shadow-xs active:scale-[0.98] cursor-pointer"
                 >
                   <Download className="w-3.5 h-3.5 shrink-0" />
                   <span className="truncate">全量离线库导出</span>
@@ -1665,7 +1664,7 @@ export const SettingsView: React.FC<SettingsViewProps> = ({
                   />
                 </button>
                 {showVaultExportMenu && (
-                  <div className="absolute start-0 top-full mt-1.5 z-30 w-full min-w-[196px] rounded-xl bg-white dark:bg-neutral-900 border border-neutral-200 dark:border-white/15 shadow-xl p-1 space-y-0.5">
+                  <div className="absolute start-0 top-full mt-1.5 z-30 w-full min-w-[196px] rounded-2xl bg-white dark:bg-[#2C2C2E] border border-black/[0.08] dark:border-white/[0.1] shadow-xl p-1 space-y-0.5">
                     <button
                       type="button"
                       disabled={isVaultBusy}
@@ -1673,9 +1672,9 @@ export const SettingsView: React.FC<SettingsViewProps> = ({
                         setShowVaultExportMenu(false);
                         void handleExportFullVault(false);
                       }}
-                      className="w-full flex items-center gap-2 px-2.5 py-2 rounded-lg hover:bg-blue-50 dark:hover:bg-blue-950/40 text-start text-xs font-bold text-neutral-800 dark:text-neutral-100 cursor-pointer"
+                      className="w-full flex items-center gap-2 px-2.5 py-2 rounded-xl hover:bg-black/5 dark:hover:bg-white/10 text-start text-xs font-bold text-neutral-800 dark:text-neutral-100 cursor-pointer"
                     >
-                      <Download className="w-3.5 h-3.5 text-blue-600 dark:text-blue-400 shrink-0" />
+                      <Download className="w-3.5 h-3.5 text-[var(--ios-accent)] shrink-0" />
                       <span className="truncate">全量离线库导出 (.json)</span>
                     </button>
                     <button
@@ -1685,7 +1684,7 @@ export const SettingsView: React.FC<SettingsViewProps> = ({
                         setShowVaultExportMenu(false);
                         void handleExportFullVault(true);
                       }}
-                      className="w-full flex items-center gap-2 px-2.5 py-2 rounded-lg hover:bg-indigo-50 dark:hover:bg-indigo-950/40 text-start text-xs font-bold text-neutral-800 dark:text-neutral-100 cursor-pointer"
+                      className="w-full flex items-center gap-2 px-2.5 py-2 rounded-xl hover:bg-black/5 dark:hover:bg-white/10 text-start text-xs font-bold text-neutral-800 dark:text-neutral-100 cursor-pointer"
                     >
                       <Download className="w-3.5 h-3.5 text-indigo-600 dark:text-indigo-400 shrink-0" />
                       <span className="truncate">全量压缩备份 (.json.gz)</span>
@@ -1697,7 +1696,7 @@ export const SettingsView: React.FC<SettingsViewProps> = ({
                         setShowVaultExportMenu(false);
                         void handleExportFullVault(false, true);
                       }}
-                      className="w-full flex items-center gap-2 px-2.5 py-2 rounded-lg hover:bg-emerald-50 dark:hover:bg-emerald-950/40 text-start text-xs font-bold text-neutral-800 dark:text-neutral-100 cursor-pointer"
+                      className="w-full flex items-center gap-2 px-2.5 py-2 rounded-xl hover:bg-black/5 dark:hover:bg-white/10 text-start text-xs font-bold text-neutral-800 dark:text-neutral-100 cursor-pointer"
                     >
                       <Check className="w-3.5 h-3.5 text-emerald-600 dark:text-emerald-400 shrink-0" />
                       <span className="truncate">复制完整 JSON 到剪贴板</span>
@@ -1710,7 +1709,7 @@ export const SettingsView: React.FC<SettingsViewProps> = ({
                 type="button"
                 disabled={isVaultBusy}
                 onClick={() => void handleImportFullVault()}
-                className="min-h-[42px] flex items-center justify-center gap-1 sm:gap-1.5 px-2.5 sm:px-3.5 py-2 rounded-xl bg-neutral-100 dark:bg-neutral-800 hover:bg-neutral-200 dark:hover:bg-neutral-700 disabled:opacity-60 text-neutral-800 dark:text-neutral-200 text-[11px] sm:text-xs font-bold cursor-pointer transition-all border border-neutral-200 dark:border-neutral-700 min-w-0"
+                className="min-h-[44px] flex items-center justify-center gap-1.5 px-3 py-2 rounded-full bg-[#F2F2F7] dark:bg-[#2C2C2E] hover:opacity-90 disabled:opacity-60 text-neutral-800 dark:text-neutral-200 text-xs font-bold cursor-pointer transition-all border border-black/[0.06] dark:border-white/[0.08] min-w-0"
               >
                 <Upload className="w-3.5 h-3.5 shrink-0" />
                 <span className="truncate">无上限恢复全量备份</span>
@@ -1834,7 +1833,7 @@ export const SettingsView: React.FC<SettingsViewProps> = ({
                     setCleanupStartDate(e.target.value);
                     setSelectedCleanupIds(new Set());
                   }}
-                  className="w-full min-h-[38px] px-2.5 py-1.5 rounded-xl bg-neutral-100 dark:bg-neutral-800 border border-neutral-200 dark:border-neutral-700 text-xs font-mono text-neutral-800 dark:text-neutral-100"
+                  className="w-full min-h-[42px] px-2.5 py-1.5 rounded-xl bg-[#F2F2F7] dark:bg-[#2C2C2E] border border-black/[0.06] dark:border-white/[0.08] text-base sm:text-xs font-mono text-neutral-800 dark:text-neutral-100"
                   aria-label={ui.cleanupStartDateAria}
                 />
                 <input
@@ -1844,7 +1843,7 @@ export const SettingsView: React.FC<SettingsViewProps> = ({
                     setCleanupEndDate(e.target.value);
                     setSelectedCleanupIds(new Set());
                   }}
-                  className="w-full min-h-[38px] px-2.5 py-1.5 rounded-xl bg-neutral-100 dark:bg-neutral-800 border border-neutral-200 dark:border-neutral-700 text-xs font-mono text-neutral-800 dark:text-neutral-100"
+                  className="w-full min-h-[42px] px-2.5 py-1.5 rounded-xl bg-[#F2F2F7] dark:bg-[#2C2C2E] border border-black/[0.06] dark:border-white/[0.08] text-base sm:text-xs font-mono text-neutral-800 dark:text-neutral-100"
                   aria-label={ui.cleanupEndDateAria}
                 />
               </div>
@@ -1858,7 +1857,7 @@ export const SettingsView: React.FC<SettingsViewProps> = ({
                     setCleanupCategoryId(e.target.value);
                     setSelectedCleanupIds(new Set());
                   }}
-                  className="min-h-[36px] px-2.5 py-1.5 rounded-xl bg-neutral-100 dark:bg-neutral-800 border border-neutral-200 dark:border-neutral-700 text-xs font-semibold text-neutral-800 dark:text-neutral-100"
+                  className="min-h-[40px] px-2.5 py-1.5 rounded-xl bg-[#F2F2F7] dark:bg-[#2C2C2E] border border-black/[0.06] dark:border-white/[0.08] text-base sm:text-xs font-semibold text-neutral-800 dark:text-neutral-100"
                   aria-label={ui.cleanupCategoryAria}
                 >
                   <option value="all">{ui.cleanupAllCategories}</option>
@@ -1975,11 +1974,11 @@ export const SettingsView: React.FC<SettingsViewProps> = ({
   return (
     <div
       dir={isRtl ? 'rtl' : 'ltr'}
-      className="flex-1 flex flex-col h-full overflow-y-auto select-none px-3 sm:px-5 lg:px-8 pt-[max(0.75rem,var(--safe-top,env(safe-area-inset-top)))] sm:pt-[max(1rem,var(--safe-top,env(safe-area-inset-top)))] pb-[calc(7.5rem+env(safe-area-inset-bottom))] max-w-7xl mx-auto w-full space-y-3 bg-[#F2F2F7] dark:bg-neutral-950 [.amoled-mode_&]:bg-black"
+      className="flex-1 flex flex-col h-full overflow-y-auto select-none px-3 sm:px-5 lg:px-8 pb-[calc(env(safe-area-inset-bottom)+80px)] max-w-7xl mx-auto w-full space-y-3 bg-[#F2F2F7] dark:bg-black"
     >
       {/* 30-Day Unbacked-Up Gentle Reminder Banner */}
       {backupReminderInfo.shouldRemind && !dismissedBackupBanner && (
-        <div className="px-3.5 py-2.5 rounded-2xl bg-amber-500/10 dark:bg-amber-500/15 backdrop-blur-xl border border-amber-500/25 text-amber-900 dark:text-amber-200 text-xs flex flex-wrap items-center justify-between gap-2 animate-fade-in">
+        <div className="mt-3 px-3.5 py-2.5 rounded-2xl bg-amber-500/12 dark:bg-amber-500/15 backdrop-blur-xl border border-amber-500/25 text-amber-900 dark:text-amber-200 text-xs flex flex-wrap items-center justify-between gap-2 animate-fade-in">
           <div className="flex items-center gap-2 min-w-0">
             <AlertCircle className="w-4 h-4 text-amber-600 dark:text-amber-400 shrink-0" />
             <span className="font-medium leading-snug">
@@ -1995,7 +1994,7 @@ export const SettingsView: React.FC<SettingsViewProps> = ({
             <button
               type="button"
               onClick={handleExportData}
-              className="min-h-[34px] px-3 py-1 rounded-xl bg-amber-600 hover:bg-amber-700 text-white text-[11px] font-bold transition-colors cursor-pointer"
+              className="min-h-[34px] px-3 py-1 rounded-full bg-amber-600 hover:bg-amber-700 text-white text-[11px] font-bold transition-colors cursor-pointer"
             >
               {ui.backupReminderAction}
             </button>
@@ -2015,10 +2014,10 @@ export const SettingsView: React.FC<SettingsViewProps> = ({
         <div
           role="status"
           aria-live="polite"
-          className={`px-3.5 py-2.5 rounded-2xl text-xs font-bold animate-fade-in flex items-center gap-2 border ${
+          className={`mt-2 px-3.5 py-2.5 rounded-2xl text-xs font-bold animate-fade-in flex items-center gap-2 border ${
             notice.tone === 'warning'
-              ? 'bg-amber-500/12 border-amber-500/30 text-amber-800 dark:text-amber-200'
-              : 'bg-emerald-500/10 border-emerald-500/30 text-emerald-700 dark:text-emerald-300'
+              ? 'bg-amber-500/15 border-amber-500/30 text-amber-800 dark:text-amber-200'
+              : 'bg-[#30D158]/15 border-[#30D158]/25 text-emerald-700 dark:text-[#32D74B]'
           }`}
         >
           {notice.tone === 'warning' ? (
@@ -2034,17 +2033,18 @@ export const SettingsView: React.FC<SettingsViewProps> = ({
       <div className="md:hidden space-y-3">
         {mobilePanel === 'home' ? (
           <div className="space-y-3 animate-fade-in">
-            {/* Compact Top Action Bar */}
-            <div className="flex items-center justify-between gap-2 px-0.5">
+            {/* Compact Liquid Glass Sticky Top Action Bar */}
+            <div className="sticky top-0 z-30 -mx-3 px-3 py-2.5 pt-[max(0.65rem,var(--safe-top,env(safe-area-inset-top)))] bg-[#F2F2F7]/80 dark:bg-black/80 backdrop-blur-2xl backdrop-saturate-180 border-b border-black/[0.06] dark:border-white/[0.08] flex items-center justify-between gap-2">
               <div className="flex items-center gap-2 min-w-0">
                 {onBack && (
                   <button
                     type="button"
                     onClick={onBack}
-                    className="w-10 h-10 rounded-xl bg-white/85 dark:bg-white/[0.08] border border-white/80 dark:border-white/12 flex items-center justify-center text-neutral-700 dark:text-neutral-200 shrink-0 active:scale-95 transition-transform cursor-pointer"
+                    className="min-h-[36px] inline-flex items-center gap-1 px-2.5 rounded-full bg-white/85 dark:bg-[#1C1C1E]/85 border border-black/[0.06] dark:border-white/[0.08] text-xs font-bold text-[var(--ios-accent)] shrink-0 active:scale-[0.98] transition-transform cursor-pointer"
                     aria-label={t.backButton}
                   >
-                    <ArrowLeft className={`w-4 h-4 ${isRtl ? 'rotate-180' : ''}`} />
+                    <BackChevron className="w-4 h-4" strokeWidth={2} />
+                    <span>{t.backButton}</span>
                   </button>
                 )}
                 <h1 className="text-lg font-black text-neutral-900 dark:text-neutral-50 tracking-tight truncate">
@@ -2059,7 +2059,7 @@ export const SettingsView: React.FC<SettingsViewProps> = ({
                   disabled={isRefreshingAll}
                   title={ui.refreshLabel}
                   aria-label={ui.refreshLabel}
-                  className="w-10 h-10 rounded-xl bg-white/85 dark:bg-white/[0.08] border border-white/80 dark:border-white/12 text-emerald-700 dark:text-emerald-300 flex items-center justify-center shrink-0 active:scale-95 transition-transform cursor-pointer disabled:opacity-50"
+                  className="w-9 h-9 rounded-full bg-white/85 dark:bg-[#1C1C1E]/85 border border-black/[0.06] dark:border-white/[0.08] text-[var(--ios-accent)] flex items-center justify-center shrink-0 active:scale-[0.98] transition-transform cursor-pointer disabled:opacity-50"
                 >
                   <RefreshCw className={`w-4 h-4 ${isRefreshingAll ? 'animate-spin' : ''}`} />
                 </button>
@@ -2067,7 +2067,7 @@ export const SettingsView: React.FC<SettingsViewProps> = ({
             </div>
 
             {/* Primary Settings Group 1: General, Appearance, Language */}
-            <div className={`${cardSurfaceClass} overflow-hidden divide-y divide-neutral-100 dark:divide-white/8`}>
+            <div className={`${cardSurfaceClass} overflow-hidden divide-y divide-black/[0.06] dark:divide-white/[0.08]`}>
               {sections.slice(0, 3).map((sec) => {
                 const Icon = sec.icon;
                 return (
@@ -2097,7 +2097,7 @@ export const SettingsView: React.FC<SettingsViewProps> = ({
                       <span className="text-xs text-neutral-400 dark:text-neutral-500 truncate max-w-[120px]">
                         {sec.summary}
                       </span>
-                      <DrillChevron className="w-4 h-4 text-neutral-300 dark:text-neutral-600 shrink-0" />
+                      <DrillChevron className="w-4 h-4 text-neutral-400 shrink-0" strokeWidth={1.75} />
                     </div>
                   </button>
                 );
@@ -2105,7 +2105,7 @@ export const SettingsView: React.FC<SettingsViewProps> = ({
             </div>
 
             {/* Primary Settings Group 2: Categories & Backup */}
-            <div className={`${cardSurfaceClass} overflow-hidden divide-y divide-neutral-100 dark:divide-white/8`}>
+            <div className={`${cardSurfaceClass} overflow-hidden divide-y divide-black/[0.06] dark:divide-white/[0.08]`}>
               {sections.slice(3).map((sec) => {
                 const Icon = sec.icon;
                 return (
@@ -2129,7 +2129,7 @@ export const SettingsView: React.FC<SettingsViewProps> = ({
                       <span className="text-xs font-mono tabular-nums text-neutral-400 dark:text-neutral-500">
                         {sec.summary}
                       </span>
-                      <DrillChevron className="w-4 h-4 text-neutral-300 dark:text-neutral-600 shrink-0" />
+                      <DrillChevron className="w-4 h-4 text-neutral-400 shrink-0" strokeWidth={1.75} />
                     </div>
                   </button>
                 );
@@ -2138,14 +2138,14 @@ export const SettingsView: React.FC<SettingsViewProps> = ({
           </div>
         ) : (
           <div className="space-y-3 animate-fade-in">
-            {/* Mobile Sub-view Sticky Back Header (Safe-Area Aware) */}
-            <div className="sticky top-[env(safe-area-inset-top)] z-20 -mx-3 px-3 py-2 bg-[#F2F2F7]/92 dark:bg-neutral-950/92 [.amoled-mode_&]:bg-black/92 backdrop-blur-xl flex items-center justify-between gap-2">
+            {/* Mobile Sub-view Sticky Back Header (Liquid Glass) */}
+            <div className="sticky top-0 z-30 -mx-3 px-3 py-2.5 pt-[max(0.65rem,var(--safe-top,env(safe-area-inset-top)))] bg-[#F2F2F7]/80 dark:bg-black/80 backdrop-blur-2xl backdrop-saturate-180 border-b border-black/[0.06] dark:border-white/[0.08] flex items-center justify-between gap-2">
               <button
                 type="button"
                 onClick={closeMobileSection}
-                className="min-h-[40px] inline-flex items-center gap-1 px-2.5 py-1.5 rounded-xl bg-white/85 dark:bg-white/[0.08] border border-white/80 dark:border-white/12 text-xs font-bold text-neutral-800 dark:text-neutral-100 active:scale-95 transition-transform cursor-pointer shrink-0"
+                className="min-h-[36px] inline-flex items-center gap-1 px-2.5 rounded-full bg-white/85 dark:bg-[#1C1C1E]/85 border border-black/[0.06] dark:border-white/[0.08] text-xs font-bold text-[var(--ios-accent)] active:scale-[0.98] transition-transform cursor-pointer shrink-0"
               >
-                <BackChevron className="w-4 h-4" />
+                <BackChevron className="w-4 h-4" strokeWidth={2} />
                 <span>{t.settingsTitle}</span>
               </button>
 
@@ -2153,14 +2153,14 @@ export const SettingsView: React.FC<SettingsViewProps> = ({
                 {activeSectionMeta.label}
               </span>
 
-              <div className="w-10 shrink-0 flex justify-end">
+              <div className="w-9 shrink-0 flex justify-end">
                 {onRefreshAll && !settings.offlineMode && (
                   <button
                     type="button"
                     onClick={onRefreshAll}
                     disabled={isRefreshingAll}
                     aria-label={ui.refreshLabel}
-                    className="w-10 h-10 rounded-xl bg-white/85 dark:bg-white/[0.08] border border-white/80 dark:border-white/12 text-emerald-700 dark:text-emerald-300 flex items-center justify-center cursor-pointer disabled:opacity-50"
+                    className="w-9 h-9 rounded-full bg-white/85 dark:bg-[#1C1C1E]/85 border border-black/[0.06] dark:border-white/[0.08] text-[var(--ios-accent)] flex items-center justify-center cursor-pointer disabled:opacity-50"
                   >
                     <RefreshCw className={`w-3.5 h-3.5 ${isRefreshingAll ? 'animate-spin' : ''}`} />
                   </button>
@@ -2175,25 +2175,23 @@ export const SettingsView: React.FC<SettingsViewProps> = ({
 
       {/* ==================== TABLET & DESKTOP (>= md / >= 768px): Split-Pane Master-Detail ==================== */}
       <div className="hidden md:block space-y-3.5">
-        {/* Tablet & Desktop Top Header */}
-        <div className="flex items-center justify-between gap-3 px-0.5">
+        {/* Sticky Liquid Glass Header */}
+        <div className="sticky top-0 z-30 -mx-5 lg:-mx-8 px-5 lg:px-8 py-2.5 pt-[max(0.75rem,var(--safe-top,env(safe-area-inset-top)))] bg-[#F2F2F7]/80 dark:bg-black/80 backdrop-blur-2xl backdrop-saturate-180 border-b border-black/[0.06] dark:border-white/[0.08] flex items-center justify-between gap-3">
           <div className="flex items-center gap-2.5 min-w-0">
             {onBack && (
               <button
                 type="button"
                 onClick={onBack}
-                className="w-9 h-9 rounded-xl bg-white/88 dark:bg-white/[0.08] border border-neutral-200/75 dark:border-white/12 flex items-center justify-center text-neutral-700 dark:text-neutral-200 shrink-0 active:scale-95 transition-transform cursor-pointer"
+                className="min-h-[36px] px-3 rounded-full bg-white/85 dark:bg-[#1C1C1E]/85 border border-black/[0.06] dark:border-white/[0.08] flex items-center justify-center gap-1 text-xs font-bold text-[var(--ios-accent)] shrink-0 active:scale-[0.98] transition-transform cursor-pointer"
                 aria-label={t.backButton}
               >
-                <ArrowLeft className={`w-4 h-4 ${isRtl ? 'rotate-180' : ''}`} />
+                <BackChevron className="w-4 h-4" strokeWidth={2} />
+                <span>{t.backButton}</span>
               </button>
             )}
             <h1 className="text-lg lg:text-xl font-black text-neutral-900 dark:text-neutral-50 tracking-tight truncate">
-              {t.settingsTitle}
+              {activeSectionMeta.label}
             </h1>
-            <span className="text-xs font-semibold text-neutral-400 dark:text-neutral-500 truncate">
-              / {activeSectionMeta.label}
-            </span>
           </div>
 
           {onRefreshAll && !settings.offlineMode && (
@@ -2201,7 +2199,7 @@ export const SettingsView: React.FC<SettingsViewProps> = ({
               type="button"
               onClick={onRefreshAll}
               disabled={isRefreshingAll}
-              className="h-9 px-3 rounded-xl bg-white/88 dark:bg-white/[0.08] border border-neutral-200/75 dark:border-white/12 text-emerald-700 dark:text-emerald-300 inline-flex items-center gap-1.5 text-xs font-bold shrink-0 active:scale-95 transition-transform cursor-pointer disabled:opacity-50"
+              className="h-9 px-3.5 rounded-full bg-white/85 dark:bg-[#1C1C1E]/85 border border-black/[0.06] dark:border-white/[0.08] text-[var(--ios-accent)] inline-flex items-center gap-1.5 text-xs font-bold shrink-0 active:scale-[0.98] transition-transform cursor-pointer disabled:opacity-50"
             >
               <RefreshCw className={`w-3.5 h-3.5 ${isRefreshingAll ? 'animate-spin' : ''}`} />
               <span className="whitespace-nowrap">{ui.refreshLabel}</span>
@@ -2211,8 +2209,8 @@ export const SettingsView: React.FC<SettingsViewProps> = ({
 
         <div className="grid grid-cols-12 gap-4 lg:gap-5 items-start">
           {/* Sticky Master Sidebar */}
-          <div className="col-span-4 xl:col-span-3 space-y-3 sticky top-3">
-            <div className={`${cardSurfaceClass} overflow-hidden divide-y divide-neutral-100 dark:divide-white/8`}>
+          <div className="col-span-4 xl:col-span-3 space-y-3 sticky top-16">
+            <div className={`${cardSurfaceClass} overflow-hidden divide-y divide-black/[0.06] dark:divide-white/[0.08]`}>
               {sections.map((sec) => {
                 const Icon = sec.icon;
                 const isActive = activeSection === sec.id;
@@ -2226,7 +2224,7 @@ export const SettingsView: React.FC<SettingsViewProps> = ({
                     }}
                     className={`w-full px-3.5 py-2.5 min-h-[52px] flex items-center justify-between gap-2.5 text-start transition-colors cursor-pointer ${
                       isActive
-                        ? 'bg-neutral-900 dark:bg-white text-white dark:text-neutral-900'
+                        ? 'bg-[var(--ios-accent)] text-white'
                         : 'text-neutral-800 dark:text-neutral-200 hover:bg-neutral-50/80 dark:hover:bg-white/[0.05]'
                     }`}
                   >
@@ -2234,7 +2232,7 @@ export const SettingsView: React.FC<SettingsViewProps> = ({
                       <div
                         className={`w-7 h-7 rounded-lg flex items-center justify-center shrink-0 ${
                           isActive
-                            ? 'bg-white/15 dark:bg-neutral-900/12 text-current'
+                            ? 'bg-white/20 text-white'
                             : sec.iconBgClass
                         }`}
                       >
@@ -2252,7 +2250,7 @@ export const SettingsView: React.FC<SettingsViewProps> = ({
                       <span
                         className={`text-[11px] font-mono tabular-nums truncate max-w-[90px] ${
                           isActive
-                            ? 'text-white/75 dark:text-neutral-600'
+                            ? 'text-white/80'
                             : 'text-neutral-400 dark:text-neutral-500'
                         }`}
                       >

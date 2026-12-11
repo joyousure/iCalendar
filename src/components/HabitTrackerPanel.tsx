@@ -232,7 +232,7 @@ export const HabitTrackerPanel: React.FC<HabitTrackerPanelProps> = ({
   return (
     <div className="space-y-4">
       {/* Top Bar: Date Switcher & Progress */}
-      <div className="rounded-3xl bg-white/95 dark:bg-neutral-900/95 [.amoled-mode_&]:bg-neutral-950 border border-neutral-200/80 dark:border-white/10 p-4 flex flex-wrap items-center justify-between gap-3">
+      <div className="rounded-3xl bg-white dark:bg-[#1C1C1E] [.amoled-mode_&]:bg-neutral-950 border border-black/[0.06] dark:border-white/[0.08] p-4 flex flex-wrap items-center justify-between gap-3">
         <div className="flex items-center gap-2.5 flex-wrap">
           <div className="inline-flex items-center rounded-xl border border-neutral-200/80 dark:border-white/10 bg-neutral-50/70 dark:bg-white/5 p-0.5">
             <button
@@ -285,8 +285,8 @@ export const HabitTrackerPanel: React.FC<HabitTrackerPanelProps> = ({
             onClick={() => setShowArchived((s) => !s)}
             className={`min-h-[38px] px-3 rounded-xl border text-xs font-semibold cursor-pointer whitespace-nowrap ${
               showArchived
-                ? 'bg-neutral-900 text-white dark:bg-white dark:text-neutral-900 border-transparent'
-                : 'border-neutral-200/80 dark:border-white/10 text-neutral-600 dark:text-neutral-300 hover:bg-neutral-100 dark:hover:bg-white/10'
+                ? 'bg-[var(--ios-accent)] text-white border-transparent shadow-xs'
+                : 'border-black/[0.08] dark:border-white/[0.08] text-neutral-600 dark:text-neutral-300 hover:bg-neutral-100 dark:hover:bg-white/10'
             }`}
           >
             {showArchived ? (isZh ? '查看进行中' : 'Active') : (isZh ? '已归档' : 'Archived')}
@@ -295,7 +295,7 @@ export const HabitTrackerPanel: React.FC<HabitTrackerPanelProps> = ({
           <button
             type="button"
             onClick={() => handleOpenModal()}
-            className="min-h-[38px] px-3.5 rounded-xl bg-orange-500 hover:bg-orange-600 text-white text-xs font-bold flex items-center gap-1.5 cursor-pointer whitespace-nowrap"
+            className="min-h-[38px] px-3.5 rounded-full bg-[var(--ios-accent)] hover:opacity-95 text-white text-xs font-bold flex items-center gap-1.5 cursor-pointer whitespace-nowrap shadow-xs active:scale-[0.98] transition-all"
           >
             <Plus className="w-4 h-4" />
             <span>{tt.habitAdd}</span>
@@ -326,7 +326,7 @@ export const HabitTrackerPanel: React.FC<HabitTrackerPanelProps> = ({
               return (
                 <div
                   key={slot}
-                  className="rounded-3xl bg-white/95 dark:bg-neutral-900/95 [.amoled-mode_&]:bg-neutral-950 border border-neutral-200/80 dark:border-white/10 p-4 space-y-2.5"
+                  className="rounded-3xl bg-white dark:bg-[#1C1C1E] [.amoled-mode_&]:bg-neutral-950 border border-black/[0.06] dark:border-white/[0.08] p-4 space-y-2.5"
                 >
                   <div className="flex items-center justify-between px-1">
                     <h3 className="text-xs font-bold uppercase tracking-wider text-neutral-500 dark:text-neutral-400">
@@ -454,7 +454,7 @@ export const HabitTrackerPanel: React.FC<HabitTrackerPanelProps> = ({
 
         {/* Right: Habit Inspector + Monthly Calendar Grid */}
         {selectedHabit && selectedStats && (
-          <div className="lg:col-span-5 rounded-3xl bg-white/95 dark:bg-neutral-900/95 [.amoled-mode_&]:bg-neutral-950 border border-neutral-200/80 dark:border-white/10 p-4 sm:p-5 space-y-4">
+          <div className="lg:col-span-5 rounded-3xl bg-white dark:bg-[#1C1C1E] [.amoled-mode_&]:bg-neutral-950 border border-black/[0.06] dark:border-white/[0.08] p-4 sm:p-5 space-y-4">
             <div className="flex items-start justify-between gap-3">
               <div className="flex items-center gap-3 min-w-0">
                 <div
@@ -665,7 +665,7 @@ export const HabitTrackerPanel: React.FC<HabitTrackerPanelProps> = ({
                   })
                 }
                 placeholder={isZh ? '写一句今天的感受或完成心得...' : 'Add a reflection note...'}
-                className="w-full rounded-xl border border-neutral-200/80 dark:border-white/10 bg-neutral-50/70 dark:bg-white/5 px-3 py-2 text-xs text-neutral-800 dark:text-neutral-200 focus:outline-none focus:border-orange-500"
+                className="w-full rounded-xl border border-black/[0.08] dark:border-white/[0.08] bg-[#F2F2F7] dark:bg-[#2C2C2E] px-3 py-2 text-base sm:text-xs text-neutral-800 dark:text-neutral-200 focus:outline-none focus:border-[var(--ios-accent)]"
               />
             </div>
           </div>
@@ -682,7 +682,7 @@ export const HabitTrackerPanel: React.FC<HabitTrackerPanelProps> = ({
         >
           <form
             onSubmit={handleSaveHabitModal}
-            className="w-full max-w-md rounded-3xl bg-white dark:bg-neutral-900 [.amoled-mode_&]:bg-neutral-950 border border-neutral-200/80 dark:border-white/10 shadow-2xl p-5 space-y-4"
+            className="w-full max-w-md rounded-3xl bg-white dark:bg-[#1C1C1E] [.amoled-mode_&]:bg-neutral-950 border border-black/[0.08] dark:border-white/[0.08] shadow-2xl p-5 space-y-4"
           >
             <div className="flex items-center justify-between">
               <h3 className="text-base font-extrabold text-neutral-900 dark:text-neutral-100">
@@ -704,7 +704,7 @@ export const HabitTrackerPanel: React.FC<HabitTrackerPanelProps> = ({
                 value={formName}
                 onChange={(e) => setFormName(e.target.value)}
                 placeholder={isZh ? '习惯名称（如：早起冥想15分钟）' : 'Habit name...'}
-                className="w-full rounded-xl border border-neutral-200/80 dark:border-white/10 bg-neutral-50/60 dark:bg-white/5 px-3.5 py-2.5 text-sm font-semibold focus:outline-none focus:border-orange-500"
+                className="w-full rounded-xl border border-black/[0.08] dark:border-white/[0.08] bg-[#F2F2F7] dark:bg-[#2C2C2E] px-3.5 py-2.5 text-base sm:text-sm font-semibold focus:outline-none focus:border-[var(--ios-accent)]"
               />
 
               <div>
@@ -787,7 +787,7 @@ export const HabitTrackerPanel: React.FC<HabitTrackerPanelProps> = ({
                       max={999}
                       value={formTarget}
                       onChange={(e) => setFormTarget(Math.max(1, Number(e.target.value) || 1))}
-                      className="mt-1 w-full rounded-xl border border-neutral-200/80 dark:border-white/10 bg-neutral-50 dark:bg-white/5 px-2.5 py-1.5 text-xs tabular-nums"
+                      className="mt-1 w-full rounded-xl border border-black/[0.08] dark:border-white/[0.08] bg-[#F2F2F7] dark:bg-[#2C2C2E] px-2.5 py-1.5 text-base sm:text-xs tabular-nums"
                     />
                   </label>
                   <label className="block">
@@ -799,7 +799,7 @@ export const HabitTrackerPanel: React.FC<HabitTrackerPanelProps> = ({
                       value={formUnit}
                       onChange={(e) => setFormUnit(e.target.value)}
                       placeholder={isZh ? '杯 / 分钟 / 页' : 'cups / min'}
-                      className="mt-1 w-full rounded-xl border border-neutral-200/80 dark:border-white/10 bg-neutral-50 dark:bg-white/5 px-2.5 py-1.5 text-xs"
+                      className="mt-1 w-full rounded-xl border border-black/[0.08] dark:border-white/[0.08] bg-[#F2F2F7] dark:bg-[#2C2C2E] px-2.5 py-1.5 text-base sm:text-xs"
                     />
                   </label>
                 </div>
@@ -839,7 +839,7 @@ export const HabitTrackerPanel: React.FC<HabitTrackerPanelProps> = ({
                 value={formQuote}
                 onChange={(e) => setFormQuote(e.target.value)}
                 placeholder={isZh ? '激励短语（可选）' : 'Motivational note (optional)'}
-                className="w-full rounded-xl border border-neutral-200/80 dark:border-white/10 bg-neutral-50/60 dark:bg-white/5 px-3 py-2 text-xs focus:outline-none focus:border-orange-500"
+                className="w-full rounded-xl border border-black/[0.08] dark:border-white/[0.08] bg-[#F2F2F7] dark:bg-[#2C2C2E] px-3 py-2 text-base sm:text-xs focus:outline-none focus:border-[var(--ios-accent)]"
               />
             </div>
 
@@ -847,13 +847,13 @@ export const HabitTrackerPanel: React.FC<HabitTrackerPanelProps> = ({
               <button
                 type="button"
                 onClick={() => setIsModalOpen(false)}
-                className="px-4 py-2 rounded-xl border border-neutral-200/80 dark:border-white/10 text-xs font-semibold cursor-pointer"
+                className="min-h-[40px] px-4 py-2 rounded-full border border-black/[0.08] dark:border-white/[0.08] text-xs font-semibold cursor-pointer"
               >
                 {isZh ? '取消' : 'Cancel'}
               </button>
               <button
                 type="submit"
-                className="px-5 py-2 rounded-xl bg-orange-500 hover:bg-orange-600 text-white text-xs font-bold cursor-pointer"
+                className="min-h-[40px] px-5 py-2 rounded-full bg-[var(--ios-accent)] hover:opacity-95 text-white text-xs font-bold cursor-pointer active:scale-[0.98] transition-all"
               >
                 {isZh ? '保存习惯' : 'Save Habit'}
               </button>

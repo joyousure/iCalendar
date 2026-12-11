@@ -27,7 +27,6 @@ import { useSearchHistory } from '../utils/searchHistory';
 import { SearchHistoryBar } from './SearchHistoryBar';
 import {
   X,
-  MapPin,
   Search,
   RefreshCw,
   Wind,
@@ -43,6 +42,7 @@ import {
   Thermometer,
   Star,
   WifiOff,
+  Navigation,
 } from 'lucide-react';
 
 type ViewportLayoutMode = 'phone-portrait' | 'phone-landscape' | 'tablet';
@@ -890,15 +890,15 @@ function formatMidnightNextDayLabel(isoTime: string | undefined, fallbackDateStr
 
 const SpecularGlassCard: React.FC<{
   className?: string;
-  glassClass: string;
+  glassClass?: string;
   children: React.ReactNode;
-}> = ({ className = '', glassClass, children }) => (
+}> = ({ className = '', children }) => (
   <div
-    className={`relative overflow-hidden rounded-[24px] backdrop-blur-2xl border shadow-[0_8px_32px_rgba(0,0,0,0.14)] ${glassClass} ${className}`}
+    className={`relative overflow-hidden rounded-2xl bg-white/[0.12] backdrop-blur-2xl backdrop-saturate-180 border border-white/18 shadow-[0_8px_28px_rgba(0,0,0,0.12)] ${className}`}
   >
     <div
       aria-hidden="true"
-      className="pointer-events-none absolute inset-0 rounded-[inherit] bg-gradient-to-b from-white/[0.07] via-white/[0.015] to-transparent"
+      className="pointer-events-none absolute inset-0 rounded-[inherit] bg-gradient-to-b from-white/[0.08] via-white/[0.01] to-transparent"
     />
     <div className="relative z-10 h-full">{children}</div>
   </div>
@@ -932,6 +932,7 @@ export const WeatherModal: React.FC<WeatherModalProps> = ({
   const [selectedHourIdx, setSelectedHourIdx] = useState<number>(0);
   const [expandedDayDate, setExpandedDayDate] = useState<string | null>(null);
   const [isHeaderCollapsed, setIsHeaderCollapsed] = useState(false);
+  const [isGpsLocation, setIsGpsLocation] = useState(false);
   const [viewportMode, setViewportMode] = useState<ViewportLayoutMode>(() => computeViewportMode());
   const [isAppDark, setIsAppDark] = useState<boolean>(() =>
     typeof document !== 'undefined' ? document.documentElement.classList.contains('dark') : false
@@ -1007,6 +1008,7 @@ export const WeatherModal: React.FC<WeatherModalProps> = ({
   const handleAutoLocate = useCallback(async () => {
     try {
       const detected = await detectCurrentLocation(language);
+      setIsGpsLocation(true);
       onUpdateLocation(detected);
       window.dispatchEvent(new CustomEvent('location-updated', { detail: detected }));
       loadWeather(detected, true);
@@ -1055,6 +1057,7 @@ export const WeatherModal: React.FC<WeatherModalProps> = ({
   const handleSelectCity = (city: WeatherLocation) => {
     const clean = searchQuery.trim();
     weatherSearchHistory.recordQuery(clean.length >= 2 ? clean : city.name);
+    setIsGpsLocation(false);
     onUpdateLocation(city);
     window.dispatchEvent(new CustomEvent('location-updated', { detail: city }));
     setExpandedDayDate(null);
@@ -1358,7 +1361,17 @@ export const WeatherModal: React.FC<WeatherModalProps> = ({
   const pressureDotY = 56 - 42 * Math.sin(pressureRad);
 
   const windFormatted = fmtWindSpeed(normCurrent?.windSpeed ?? 0);
-  const cityDisplayLabel = `${location.admin1 ? `${location.admin1} · ` : ''}${location.name}`;
+
+  const myLocationBadgeText =
+    language === 'zh-CN'
+      ? '我的位置'
+      : language === 'zh-TW'
+      ? '我的位置'
+      : language === 'ja'
+      ? '現在地'
+      : language === 'ko'
+      ? '나의 위치'
+      : 'My Location';
 
   // Reusable Section Renderers (Mounted ONCE per render without DOM duplication)
   const renderHeroSection = (compactLandscape: boolean) => {
@@ -1368,42 +1381,37 @@ export const WeatherModal: React.FC<WeatherModalProps> = ({
       return (
         <div className="flex items-center justify-between gap-4 px-1 py-0.5">
           <div className="min-w-0 space-y-0.5">
-            <div className="flex items-center gap-2 text-xs text-white/85">
+            <button
+              type="button"
+              onClick={() => loadWeather(location, true)}
+              disabled={isLoading}
+              className="inline-flex items-center gap-1 text-[12px] font-medium text-white/85 hover:text-white transition-colors cursor-pointer tabular-nums"
+              title={ui.toolRefreshLive}
+            >
+              {isGpsLocation && <Navigation className="w-3 h-3 fill-current shrink-0" />}
+              <span>
+                {isGpsLocation ? myLocationBadgeText : `${wCopy.localLabel} ${locationClockStr}`}
+              </span>
+              {isOfflineSnapshot && (
+                <span className="inline-flex items-center gap-1 text-amber-200/90 ms-1">
+                  · <WifiOff className="w-3 h-3" />
+                </span>
+              )}
+              <RefreshCw className={`w-3 h-3 ms-0.5 opacity-75 ${isLoading ? 'animate-spin' : ''}`} />
+            </button>
+            <div>
               <button
                 type="button"
                 onClick={() => setIsSearchingCity((v) => !v)}
-                className="inline-flex items-center gap-1.5 font-semibold text-white hover:text-white/90 transition-colors cursor-pointer min-w-0"
+                className="text-[28px] leading-tight font-semibold tracking-tight text-white hover:text-white/90 transition-colors cursor-pointer truncate max-w-full text-start"
               >
-                <MapPin className="w-3.5 h-3.5 shrink-0 text-white/90" />
-                <span className="truncate">{cityDisplayLabel}</span>
+                {location.name}
               </button>
-              <span aria-hidden="true" className="text-white/40">·</span>
-              <button
-                type="button"
-                onClick={() => loadWeather(location, true)}
-                disabled={isLoading}
-                className="inline-flex items-center gap-1 font-mono tabular-nums text-white/80 hover:text-white transition-colors cursor-pointer disabled:opacity-60"
-                title={ui.toolRefreshLive}
-              >
-                <span>
-                  {wCopy.localLabel} {locationClockStr}
-                </span>
-                <RefreshCw className={`w-3 h-3 ${isLoading ? 'animate-spin' : ''}`} />
-              </button>
-              {isOfflineSnapshot && (
-                <>
-                  <span aria-hidden="true" className="text-white/40">·</span>
-                  <span className="inline-flex items-center gap-1 text-[11px] text-amber-200/90">
-                    <WifiOff className="w-3 h-3" />
-                    <span>{wCopy.offlineSnapshot}</span>
-                  </span>
-                </>
-              )}
             </div>
           </div>
 
           <div className="flex items-center gap-4 shrink-0">
-            <div className="inline-flex items-start font-extralight text-5xl tracking-tight tabular-nums leading-none">
+            <div className="inline-flex items-start font-extralight text-[56px] tracking-tight tabular-nums leading-none">
               <span>{fmtTemp(normCurrent.temp)}</span>
               <span className="-mr-2">°</span>
             </div>
@@ -1412,17 +1420,13 @@ export const WeatherModal: React.FC<WeatherModalProps> = ({
                 <PixelWeatherIllustration code={normCurrent.weatherCode} isDay={isDayNow} size="sm" />
                 <span>{normCurrent.weatherText}</span>
               </div>
-              <div className="text-[11px] font-medium text-white/80 tabular-nums">
+              <div className="text-[12px] font-medium text-white/80 tabular-nums">
                 {todayForecast && (
                   <span>
                     {wCopy.highShort} {fmtTemp(todayForecast.maxTemp)}° / {wCopy.lowShort}{' '}
                     {fmtTemp(todayForecast.minTemp)}°
                   </span>
                 )}
-                <span className="mx-1.5 opacity-50" aria-hidden="true">·</span>
-                <span>
-                  {ui.weatherFeelsLike} {fmtTemp(normCurrent.feelsLike)}°
-                </span>
               </div>
             </div>
           </div>
@@ -1431,55 +1435,50 @@ export const WeatherModal: React.FC<WeatherModalProps> = ({
     }
 
     return (
-      <div className="flex flex-col items-center text-center pt-1 pb-2 space-y-1.5">
-        <div className="flex flex-wrap items-center justify-center gap-x-2 gap-y-1 text-xs text-white/85">
-          <button
-            type="button"
-            onClick={() => setIsSearchingCity((v) => !v)}
-            className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-white/[0.10] hover:bg-white/[0.18] border border-white/15 border-t-white/25 transition-colors font-semibold text-white cursor-pointer min-w-0 max-w-full"
-            title={ui.weatherSearchPlaceholder}
-          >
-            <MapPin className="w-3.5 h-3.5 shrink-0 text-white/90" />
-            <span className="truncate">{cityDisplayLabel}</span>
-            <Search className="w-3 h-3 shrink-0 text-white/75" />
-          </button>
-          <span aria-hidden="true" className="text-white/40">·</span>
-          <button
-            type="button"
-            onClick={() => loadWeather(location, true)}
-            disabled={isLoading}
-            className="inline-flex items-center gap-1.5 py-1 px-1.5 rounded-lg hover:bg-white/10 font-mono tabular-nums text-white/85 hover:text-white transition-colors cursor-pointer disabled:opacity-60"
-            title={ui.toolRefreshLive}
-          >
-            <span>
-              {wCopy.localLabel} {locationClockStr}
-            </span>
-            <RefreshCw className={`w-3 h-3 ${isLoading ? 'animate-spin' : ''}`} />
-          </button>
+      <div className="flex flex-col items-center text-center pt-1 pb-2 space-y-1">
+        {/* Single 12px Location Badge */}
+        <button
+          type="button"
+          onClick={() => loadWeather(location, true)}
+          disabled={isLoading}
+          className="inline-flex items-center gap-1 text-[12px] font-semibold tracking-wide text-white/85 hover:text-white transition-colors cursor-pointer tabular-nums"
+          title={ui.toolRefreshLive}
+        >
+          {isGpsLocation && <Navigation className="w-3 h-3 fill-current shrink-0" />}
+          <span>
+            {isGpsLocation ? myLocationBadgeText : `${wCopy.localLabel} ${locationClockStr}`}
+          </span>
           {isOfflineSnapshot && (
-            <>
-              <span aria-hidden="true" className="text-white/40">·</span>
-              <span className="inline-flex items-center gap-1 text-[11px] text-amber-200/90 font-medium">
-                <WifiOff className="w-3 h-3" />
-                <span>{wCopy.offlineSnapshot}</span>
-              </span>
-            </>
+            <span className="inline-flex items-center gap-1 text-amber-200/90 ms-1">
+              · <WifiOff className="w-3 h-3" /> {wCopy.offlineSnapshot}
+            </span>
           )}
-        </div>
+          <RefreshCw className={`w-3 h-3 ms-0.5 opacity-75 ${isLoading ? 'animate-spin' : ''}`} />
+        </button>
 
-        {/* Optical Centered Ultra-Light Temperature (`font-extralight text-7xl tabular-nums` + `-mr-3` on `°`) */}
-        <div className="pt-1 pb-0.5 flex flex-col items-center">
-          <div className="inline-flex items-start justify-center font-extralight text-7xl tablet-up:text-[5.5rem] tracking-tight tabular-nums leading-none drop-shadow-sm select-text">
+        {/* 30px City Name */}
+        <button
+          type="button"
+          onClick={() => setIsSearchingCity((v) => !v)}
+          className="text-[30px] leading-tight font-medium tracking-tight text-white hover:text-white/90 transition-colors cursor-pointer truncate max-w-full px-4"
+          title={ui.weatherSearchPlaceholder}
+        >
+          {location.name}
+        </button>
+
+        {/* 76px Ultralight Temperature */}
+        <div className="py-0.5 flex flex-col items-center">
+          <div className="inline-flex items-start justify-center font-extralight text-[76px] tracking-tighter tabular-nums leading-none drop-shadow-sm select-text">
             <span>{fmtTemp(normCurrent.temp)}</span>
             <span className="-mr-3">°</span>
           </div>
 
-          <div className="mt-2 flex items-center justify-center gap-1.5 text-base sm:text-lg font-medium text-white">
+          <div className="mt-1.5 flex items-center justify-center gap-1.5 text-[16px] font-medium text-white/95">
             <PixelWeatherIllustration code={normCurrent.weatherCode} isDay={isDayNow} size="sm" />
             <span>{normCurrent.weatherText}</span>
           </div>
 
-          <div className="mt-1 text-xs sm:text-[13px] font-medium text-white/80 tabular-nums flex flex-wrap items-center justify-center gap-x-2">
+          <div className="mt-0.5 text-[13px] font-medium text-white/85 tabular-nums flex flex-wrap items-center justify-center gap-x-2">
             {todayForecast && (
               <span>
                 {wCopy.highShort} {fmtTemp(todayForecast.maxTemp)}° / {wCopy.lowShort}{' '}
@@ -2156,7 +2155,7 @@ export const WeatherModal: React.FC<WeatherModalProps> = ({
 
   return (
     <div
-      className="fixed inset-0 z-50 flex items-center justify-center tablet-up:p-4 bg-black/65 dark:bg-black/80 backdrop-blur-md select-none animate-modal-backdrop font-sans"
+      className="fixed inset-0 z-50 flex items-center justify-center bg-black/70 select-none animate-modal-backdrop font-sans"
       onClick={(e) => {
         if (e.target === e.currentTarget) onClose();
       }}
@@ -2166,7 +2165,7 @@ export const WeatherModal: React.FC<WeatherModalProps> = ({
         role="dialog"
         aria-modal="true"
         aria-label={`${location.name} ${ui.weatherBtnTooltip}`}
-        className={`econ-modal-cq relative w-full h-[100dvh] rounded-none border-0 tablet-up:h-auto tablet-up:max-h-[calc(100dvh-2rem-env(safe-area-inset-top)-env(safe-area-inset-bottom))] tablet-up:max-w-6xl flex flex-col tablet-up:rounded-[32px] bg-gradient-to-b ${modalGradientClass} text-white shadow-2xl tablet-up:border tablet-up:border-white/20 overflow-hidden animate-modal-sheet pt-[env(safe-area-inset-top)] pb-[env(safe-area-inset-bottom)] tablet-up:pt-0 tablet-up:pb-0`}
+        className={`econ-modal-cq relative w-full h-[100dvh] rounded-none border-0 flex flex-col bg-gradient-to-b ${modalGradientClass} text-white overflow-hidden animate-modal-sheet pt-[env(safe-area-inset-top)] pb-[env(safe-area-inset-bottom)]`}
       >
         {/* Dynamic Sky Atmospheric Backdrop (Zero big yellow moon sticker) */}
         <svg
@@ -2200,11 +2199,11 @@ export const WeatherModal: React.FC<WeatherModalProps> = ({
           )}
         </svg>
 
-        {/* Sticky Top Header Bar (`°C | °F` Segmented Capsule + Unique `X` Close + Collapsing Summary > 80px) */}
+        {/* Sticky Collapsing Liquid Glass Top Header Bar */}
         <div
-          className={`relative z-30 pl-[max(1rem,env(safe-area-inset-left))] pr-[max(1rem,env(safe-area-inset-right))] py-2.5 phone-land:py-1.5 flex items-center justify-between gap-2 shrink-0 transition-all duration-200 ${
+          className={`relative z-30 pl-[max(1rem,env(safe-area-inset-left))] pr-[max(1rem,env(safe-area-inset-right))] py-2.5 phone-land:py-1.5 flex items-center justify-between gap-2 shrink-0 transition-all duration-300 ease-[cubic-bezier(0.32,0.72,0,1)] ${
             isHeaderCollapsed
-              ? 'bg-black/25 backdrop-blur-2xl border-b border-white/15 shadow-sm'
+              ? 'bg-black/30 backdrop-blur-2xl backdrop-saturate-180 border-b border-white/15 shadow-sm'
               : 'bg-transparent border-b border-transparent'
           }`}
         >
@@ -2213,55 +2212,45 @@ export const WeatherModal: React.FC<WeatherModalProps> = ({
             <button
               type="button"
               onClick={() => setIsSearchingCity((v) => !v)}
-              className="min-h-[40px] min-w-[40px] px-2.5 rounded-full bg-white/[0.12] hover:bg-white/[0.20] border border-white/15 border-t-white/25 active:scale-95 flex items-center justify-center gap-1.5 transition-all cursor-pointer shrink-0"
+              className="min-h-[40px] min-w-[40px] px-2.5 rounded-full bg-white/[0.12] hover:bg-white/[0.20] border border-white/15 border-t-white/25 active:scale-[0.98] flex items-center justify-center gap-1.5 transition-all cursor-pointer shrink-0"
               aria-label={wCopy.searchToggleLabel}
               title={ui.weatherSearchPlaceholder}
             >
-              <Search className="w-4 h-4 text-white/90" />
+              <Search className="w-4 h-4 text-white/90" strokeWidth={1.75} />
               <span className="hidden sm:inline text-xs font-semibold truncate max-w-[110px]">
                 {location.name}
               </span>
-            </button>
-
-            <button
-              type="button"
-              onClick={() => loadWeather(location, true)}
-              disabled={isLoading}
-              className={`min-h-[40px] px-2.5 rounded-full bg-white/[0.08] hover:bg-white/[0.16] border border-white/10 active:scale-95 items-center gap-1.5 text-xs font-mono tabular-nums text-white/90 transition-all cursor-pointer shrink-0 disabled:opacity-60 ${
-                isHeaderCollapsed ? 'hidden sm:inline-flex' : 'inline-flex'
-              }`}
-              title={ui.toolRefreshLive}
-              aria-label={ui.toolRefreshLive}
-            >
-              <span>
-                {wCopy.localLabel} {locationClockStr}
-              </span>
-              <RefreshCw className={`w-3.5 h-3.5 ${isLoading ? 'animate-spin' : ''}`} />
             </button>
           </div>
 
           {/* Center Sticky Collapsing Title (> 80px scrollTop) */}
           <div
-            className={`flex-1 min-w-0 flex justify-center transition-all duration-200 ${
+            className={`flex-1 min-w-0 flex justify-center transition-all duration-300 ease-[cubic-bezier(0.32,0.72,0,1)] ${
               isHeaderCollapsed && normCurrent
                 ? 'opacity-100 translate-y-0'
                 : 'opacity-0 -translate-y-1 pointer-events-none'
             }`}
           >
             {normCurrent && (
-              <div className="px-3 py-1 rounded-full bg-white/[0.12] border border-white/15 border-t-white/25 backdrop-blur-xl text-xs sm:text-sm font-medium tabular-nums truncate max-w-full">
-                {cityDisplayLabel} · {fmtTemp(normCurrent.temp)}° {normCurrent.weatherText}
+              <div className="px-3.5 py-1 rounded-full bg-white/[0.12] border border-white/18 backdrop-blur-xl text-xs sm:text-sm font-medium tabular-nums truncate max-w-full">
+                {location.name} · {fmtTemp(normCurrent.temp)}° {normCurrent.weatherText}
               </div>
             )}
           </div>
 
-          {/* Fixed Right Controls: Strictly ONLY `[°C | °F]` Segmented Capsule + `X` Close */}
+          {/* Fixed Right Controls: Animated `[°C | °F]` Segmented Capsule + `X` Close */}
           <div className="flex items-center gap-2 shrink-0">
             <div
               role="group"
               aria-label="Temperature Unit"
-              className="inline-flex items-center p-0.5 rounded-full bg-white/[0.12] border border-white/15 border-t-white/25 backdrop-blur-xl"
+              className="relative inline-grid grid-cols-2 p-0.5 rounded-full bg-white/[0.14] border border-white/18 backdrop-blur-xl"
             >
+              <span
+                aria-hidden="true"
+                className={`pointer-events-none absolute top-0.5 bottom-0.5 w-[calc(50%-2px)] rounded-full bg-white shadow-xs transition-transform duration-300 ease-[cubic-bezier(0.32,0.72,0,1)] ${
+                  tempUnit === 'F' ? 'translate-x-[calc(100%+2px)] rtl:-translate-x-[calc(100%+2px)]' : 'translate-x-0.5 rtl:-translate-x-0.5'
+                }`}
+              />
               {(['C', 'F'] as const).map((unit) => {
                 const active = tempUnit === unit;
                 return (
@@ -2270,10 +2259,8 @@ export const WeatherModal: React.FC<WeatherModalProps> = ({
                     type="button"
                     onClick={() => handleUnitChange(unit)}
                     aria-pressed={active}
-                    className={`min-h-[34px] px-2.5 rounded-full text-xs font-bold tabular-nums transition-all cursor-pointer ${
-                      active
-                        ? 'bg-white text-slate-900 shadow-xs'
-                        : 'text-white/80 hover:text-white'
+                    className={`relative z-10 min-h-[34px] px-3 rounded-full text-xs font-bold tabular-nums transition-colors duration-200 cursor-pointer ${
+                      active ? 'text-slate-900' : 'text-white/85 hover:text-white'
                     }`}
                   >
                     °{unit}
@@ -2286,11 +2273,11 @@ export const WeatherModal: React.FC<WeatherModalProps> = ({
               type="button"
               data-back={isSearchingCity ? undefined : 'true'}
               onClick={onClose}
-              className="min-h-[40px] min-w-[40px] w-10 h-10 rounded-full bg-white/[0.14] hover:bg-white/[0.24] border border-white/15 border-t-white/25 active:scale-95 flex items-center justify-center transition-all cursor-pointer shrink-0"
+              className="min-h-[40px] min-w-[40px] w-10 h-10 rounded-full bg-white/[0.14] hover:bg-white/[0.24] border border-white/15 border-t-white/25 active:scale-[0.98] flex items-center justify-center transition-all cursor-pointer shrink-0"
               aria-label="关闭"
               title="关闭"
             >
-              <X className="w-5 h-5" />
+              <X className="w-5 h-5" strokeWidth={1.75} />
             </button>
           </div>
         </div>
@@ -2319,7 +2306,7 @@ export const WeatherModal: React.FC<WeatherModalProps> = ({
                     }}
                     placeholder={ui.weatherSearchPlaceholder}
                     autoFocus
-                    className="flex-1 bg-transparent text-xs sm:text-sm text-white placeholder-white/55 focus:outline-none min-w-0"
+                    className="flex-1 bg-transparent text-base sm:text-sm text-white placeholder-white/55 focus:outline-none min-w-0"
                   />
                   {searchQuery && (
                     <button
@@ -2457,7 +2444,7 @@ export const WeatherModal: React.FC<WeatherModalProps> = ({
         <div
           ref={scrollContainerRef}
           onScroll={handleScroll}
-          className="relative z-10 flex-1 overflow-y-auto overscroll-contain pl-[max(1rem,env(safe-area-inset-left))] pr-[max(1rem,env(safe-area-inset-right))] pb-24"
+          className="relative z-10 flex-1 overflow-y-auto overscroll-contain pl-[max(1rem,env(safe-area-inset-left))] pr-[max(1rem,env(safe-area-inset-right))] pb-[calc(env(safe-area-inset-bottom)+80px)]"
         >
           <div className="max-w-6xl mx-auto pt-1 space-y-4">
             {isLoading && !normalizedData ? (

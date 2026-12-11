@@ -412,7 +412,7 @@ export const Header: React.FC<HeaderProps> = ({
   };
 
   return (
-    <header className="sticky top-0 z-30 pt-[var(--safe-top,env(safe-area-inset-top))] bg-[#FAFBF8]/95 dark:bg-neutral-900/95 backdrop-blur-2xl border-b border-neutral-200/60 dark:border-neutral-800/80 transition-colors select-none">
+    <header className="sticky top-0 z-30 pt-[var(--safe-top,env(safe-area-inset-top))] bg-white/80 dark:bg-[#1C1C1E]/80 backdrop-blur-2xl backdrop-saturate-180 border-b border-black/10 dark:border-white/15 shadow-[inset_0_1px_0_rgba(255,255,255,0.75)] dark:shadow-[inset_0_1px_0_rgba(255,255,255,0.16)] transition-colors select-none">
       <div className="flex items-center justify-between gap-1.5 sm:gap-3 px-2.5 sm:px-5 h-12 sm:h-14 [@media(orientation:landscape)_and_(max-height:500px)]:h-10 max-w-7xl mx-auto w-full flex-nowrap">
         {/* 1. Left: Contextual System Back + Interactive Month/View Selector */}
         <div className="relative flex items-center gap-0.5 shrink-0 min-w-0" ref={viewMenuRef}>
@@ -422,7 +422,7 @@ export const Header: React.FC<HeaderProps> = ({
               onClick={onSystemBack}
               aria-label={t.backButton}
               title={t.backButton}
-              className="min-w-[38px] min-h-[38px] sm:min-w-[40px] sm:min-h-[40px] -ms-1 flex items-center justify-center rounded-xl hover:bg-neutral-100/90 dark:hover:bg-neutral-800/90 text-neutral-700 dark:text-neutral-200 transition-all active:scale-95 cursor-pointer shrink-0 animate-fade-in"
+              className="min-w-[38px] min-h-[38px] sm:min-w-[40px] sm:min-h-[40px] -ms-1 flex items-center justify-center rounded-xl hover:bg-black/[0.05] dark:hover:bg-white/[0.08] text-neutral-700 dark:text-neutral-200 transition-all active:scale-95 cursor-pointer shrink-0 animate-fade-in"
             >
               <ChevronLeft className={`w-4 h-4 sm:w-[18px] sm:h-[18px] stroke-[2.4] ${isRtl ? 'rotate-180' : ''}`} />
             </button>
@@ -430,11 +430,11 @@ export const Header: React.FC<HeaderProps> = ({
           <button
             type="button"
             onClick={() => setIsViewMenuOpen((prev) => !prev)}
-            className="flex items-center gap-1 min-h-[38px] sm:min-h-[40px] py-1 px-1.5 -ms-0.5 rounded-xl hover:bg-neutral-100/80 dark:hover:bg-neutral-800/80 transition-colors cursor-pointer whitespace-nowrap min-w-0 shrink"
+            className="flex items-center gap-1 min-h-[38px] sm:min-h-[40px] py-1 px-1.5 -ms-0.5 rounded-xl hover:bg-black/[0.05] dark:hover:bg-white/[0.08] transition-colors cursor-pointer whitespace-nowrap min-w-0 shrink"
             aria-expanded={isViewMenuOpen}
             aria-label={getDisplayTitle()}
           >
-            <h1 className="text-[15px] sm:text-xl font-medium tracking-tight text-neutral-900 dark:text-neutral-50 whitespace-nowrap truncate max-w-[138px] xs:max-w-[168px] sm:max-w-none leading-none">
+            <h1 className="text-[15px] sm:text-xl font-semibold tracking-tight text-neutral-900 dark:text-[#F5F5F7] whitespace-nowrap truncate max-w-[138px] xs:max-w-[168px] sm:max-w-none leading-none">
               {getDisplayTitle()}
             </h1>
             <span
@@ -446,8 +446,8 @@ export const Header: React.FC<HeaderProps> = ({
           </button>
 
           {isViewMenuOpen && (
-            <div className="absolute start-0 top-full mt-1.5 w-44 rounded-2xl bg-white/95 dark:bg-neutral-900/95 backdrop-blur-2xl border border-neutral-200/90 dark:border-neutral-800 shadow-xl p-1.5 z-50 animate-fade-in">
-              <div className="grid grid-cols-2 gap-1 pb-1.5 mb-1.5 border-b border-neutral-100 dark:border-neutral-800">
+            <div className="absolute start-0 top-full mt-1.5 w-44 rounded-2xl bg-white/92 dark:bg-[#1C1C1E]/92 backdrop-blur-2xl border border-black/10 dark:border-white/15 shadow-[0_14px_36px_rgba(0,0,0,0.16),inset_0_1px_0_rgba(255,255,255,0.75)] dark:shadow-[0_16px_40px_rgba(0,0,0,0.55),inset_0_1px_0_rgba(255,255,255,0.16)] p-1.5 z-50 animate-fade-in">
+              <div className="grid grid-cols-2 gap-1 pb-1.5 mb-1.5 border-b border-black/[0.06] dark:border-white/[0.08]">
                 {(
                   [
                     { id: 'month' as ViewMode, label: t.viewMonth },
@@ -467,8 +467,8 @@ export const Header: React.FC<HeaderProps> = ({
                       }}
                       className={`px-2.5 py-1.5 rounded-xl text-xs font-bold transition-colors cursor-pointer whitespace-nowrap ${
                         active
-                          ? 'bg-emerald-600 text-white shadow-2xs'
-                          : 'text-neutral-700 dark:text-neutral-300 hover:bg-neutral-100 dark:hover:bg-neutral-800'
+                          ? 'bg-[var(--ios-accent)] text-white shadow-2xs'
+                          : 'text-neutral-700 dark:text-neutral-300 hover:bg-black/[0.05] dark:hover:bg-white/[0.08]'
                       }`}
                     >
                       {item.label}
@@ -484,7 +484,7 @@ export const Header: React.FC<HeaderProps> = ({
                     onToday();
                     setIsViewMenuOpen(false);
                   }}
-                  className="w-full flex items-center justify-center gap-1.5 px-3 py-1.5 rounded-xl bg-neutral-100 dark:bg-neutral-800 hover:bg-emerald-50 dark:hover:bg-emerald-950/40 text-xs font-bold text-neutral-800 dark:text-neutral-200 hover:text-emerald-700 dark:hover:text-emerald-400 transition-colors cursor-pointer"
+                  className="w-full flex items-center justify-center gap-1.5 px-3 py-1.5 rounded-xl bg-black/[0.04] dark:bg-white/[0.08] hover:bg-[var(--ios-accent-soft)] text-xs font-bold text-[var(--ios-accent)] dark:text-[#64D2FF] transition-colors cursor-pointer"
                 >
                   <CalendarIcon className="w-3.5 h-3.5" />
                   <span>{t.today}</span>

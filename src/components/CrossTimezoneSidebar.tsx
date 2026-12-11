@@ -519,13 +519,13 @@ export const CrossTimezoneSidebar: React.FC<CrossTimezoneSidebarProps> = ({
 
   const hasTimezoneMismatch = isCalendarActive && Boolean(validTargetTz && mismatchInfo);
 
-  // Auto-dismiss cross-timezone floating bar after 1 minute (60,000 ms)
+  // Auto-dismiss cross-timezone floating bar after 30 seconds
   useEffect(() => {
     if (!hasTimezoneMismatch) return;
     setIsAutoDismissed(false);
     const timer = window.setTimeout(() => {
       setIsAutoDismissed(true);
-    }, 60000);
+    }, 30000);
     return () => window.clearTimeout(timer);
   }, [hasTimezoneMismatch, location.name, validTargetTz]);
 
@@ -586,14 +586,16 @@ export const CrossTimezoneSidebar: React.FC<CrossTimezoneSidebarProps> = ({
     return (
       <div
         className={`fixed ${
-          isRtl ? 'right-2 sm:right-3' : 'left-2 sm:left-3'
-        } top-[max(56px,calc(env(safe-area-inset-top)+52px))] sm:top-[max(70px,calc(env(safe-area-inset-top)+62px))] z-30 animate-fade-in`}
+          isRtl
+            ? 'right-2 sm:right-3 [@media(orientation:landscape)_and_(max-height:500px)]:right-[88px]'
+            : 'left-2 sm:left-3 [@media(orientation:landscape)_and_(max-height:500px)]:left-[88px]'
+        } top-[max(56px,calc(env(safe-area-inset-top)+52px))] sm:top-[max(70px,calc(env(safe-area-inset-top)+62px))] [@media(orientation:landscape)_and_(max-height:500px)]:top-[max(46px,calc(env(safe-area-inset-top)+44px))] z-30 animate-fade-in`}
       >
         <button
           type="button"
           onClick={() => setIsCollapsed(false)}
           title={titleWithSuffix}
-          className="group flex items-center gap-1.5 ps-2 pe-1.5 py-1.5 rounded-xl bg-white/90 dark:bg-neutral-900/90 [.amoled-mode_&]:bg-neutral-950/92 backdrop-blur-2xl border border-white/80 dark:border-white/15 shadow-[0_8px_24px_rgba(0,0,0,0.13)] hover:border-blue-400/60 transition-all active:scale-95 cursor-pointer"
+          className="group flex items-center gap-1.5 ps-2 pe-1.5 py-1.5 rounded-2xl bg-white/82 dark:bg-[#1C1C1E]/84 backdrop-blur-2xl backdrop-saturate-180 border border-black/10 dark:border-white/15 shadow-[0_8px_24px_rgba(0,0,0,0.12),inset_0_1px_0_rgba(255,255,255,0.75)] dark:shadow-[0_10px_28px_rgba(0,0,0,0.45),inset_0_1px_0_rgba(255,255,255,0.16)] hover:border-[var(--ios-accent)]/50 transition-all active:scale-95 cursor-pointer"
         >
           <span className={`w-5 h-5 rounded-lg flex items-center justify-center shrink-0 ${isRemoteDaytime ? 'bg-amber-500/15 text-amber-500' : 'bg-indigo-500/15 text-indigo-400'}`}>
             {isRemoteDaytime ? <Sun className="w-3 h-3" /> : <Moon className="w-3 h-3" />}
@@ -607,9 +609,9 @@ export const CrossTimezoneSidebar: React.FC<CrossTimezoneSidebarProps> = ({
             </div>
           </div>
           {isRtl ? (
-            <ChevronLeft className="w-3 h-3 text-neutral-400 group-hover:text-blue-500 transition-colors" />
+            <ChevronLeft className="w-3 h-3 text-neutral-400 group-hover:text-[var(--ios-accent)] transition-colors" />
           ) : (
-            <ChevronRight className="w-3 h-3 text-neutral-400 group-hover:text-blue-500 transition-colors" />
+            <ChevronRight className="w-3 h-3 text-neutral-400 group-hover:text-[var(--ios-accent)] transition-colors" />
           )}
         </button>
       </div>
@@ -620,8 +622,10 @@ export const CrossTimezoneSidebar: React.FC<CrossTimezoneSidebarProps> = ({
     <aside
       aria-label={titleWithSuffix}
       className={`fixed ${
-        isRtl ? 'right-2 sm:right-3' : 'left-2 sm:left-3'
-      } top-[max(56px,calc(env(safe-area-inset-top)+52px))] sm:top-[max(70px,calc(env(safe-area-inset-top)+62px))] z-30 w-[184px] sm:w-[202px] rounded-2xl bg-white/90 dark:bg-neutral-900/90 [.amoled-mode_&]:bg-neutral-950/94 backdrop-blur-2xl border border-white/85 dark:border-white/12 shadow-[0_12px_30px_rgba(0,0,0,0.14)] p-2 sm:p-2.5 space-y-1.5 select-none animate-fade-in`}
+        isRtl
+          ? 'right-2 sm:right-3 [@media(orientation:landscape)_and_(max-height:500px)]:right-[88px]'
+          : 'left-2 sm:left-3 [@media(orientation:landscape)_and_(max-height:500px)]:left-[88px]'
+      } top-[max(56px,calc(env(safe-area-inset-top)+52px))] sm:top-[max(70px,calc(env(safe-area-inset-top)+62px))] [@media(orientation:landscape)_and_(max-height:500px)]:top-[max(46px,calc(env(safe-area-inset-top)+44px))] z-30 w-[184px] sm:w-[202px] rounded-2xl bg-white/82 dark:bg-[#1C1C1E]/86 backdrop-blur-2xl backdrop-saturate-180 border border-black/10 dark:border-white/15 shadow-[0_12px_30px_rgba(0,0,0,0.14),inset_0_1px_0_rgba(255,255,255,0.75)] dark:shadow-[0_14px_34px_rgba(0,0,0,0.52),inset_0_1px_0_rgba(255,255,255,0.16)] p-2 sm:p-2.5 space-y-1.5 select-none animate-fade-in`}
     >
       {/* Top Bar: Location Title + World Clock Shortcut + Collapse */}
       <div className="flex items-center justify-between gap-1">

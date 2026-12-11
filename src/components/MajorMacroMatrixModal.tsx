@@ -1,6 +1,6 @@
 import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
-import { ArrowUpRight, RefreshCw, X } from 'lucide-react';
+import { ChevronRight, RefreshCw, X } from 'lucide-react';
 import { Language } from '../types/calendar';
 import {
   DEFAULT_MACRO_INDICATORS,
@@ -153,6 +153,7 @@ export const MajorMacroMatrixModal: React.FC<MajorMacroMatrixModalProps> = ({
   const [matrixSubLoanIndicator, setMatrixSubLoanIndicator] = useState<MacroIndicator | null>(null);
   const [matrixComparisonMode, setMatrixComparisonMode] = useState<MacroComparisonMode | null>(null);
   const lastTapRef = useRef<{ rowId: string; ts: number }>({ rowId: '', ts: 0 });
+  const tableScrollRef = useRef<HTMLDivElement | null>(null);
 
   const dataset = useMemo<MajorMacroMatrixDataset>(
     () => buildMajorMacroMatrixForSpan(matrixSpan, idbRecords, liveTrailingDataset),
@@ -277,6 +278,17 @@ export const MajorMacroMatrixModal: React.FC<MajorMacroMatrixModalProps> = ({
     analysisBundle || matrixHouseholdOpen || matrixSubLoanIndicator || matrixComparisonMode
   );
 
+  // Default scroll horizontally to the rightmost latest month when opening or switching span
+  useEffect(() => {
+    if (!open) return;
+    const raf = window.requestAnimationFrame(() => {
+      const el = tableScrollRef.current;
+      if (!el) return;
+      el.scrollLeft = isRtl ? -el.scrollWidth : el.scrollWidth;
+    });
+    return () => window.cancelAnimationFrame(raf);
+  }, [open, matrixSpan, isRtl, dataset.columns.length]);
+
   if (!open) return null;
 
   const highlightIdx = dataset.highlightColIndex;
@@ -317,8 +329,8 @@ export const MajorMacroMatrixModal: React.FC<MajorMacroMatrixModalProps> = ({
       aria-label={titleText}
       className={
         embedded
-          ? 'econ-modal-cq flex-1 h-full w-full min-h-0 flex flex-col overflow-hidden [@media(max-height:600px)]:overflow-y-auto [@media(max-height:600px)]:pb-28 gap-1 sm:gap-1.5'
-          : 'econ-modal-cq my-auto w-full max-w-6xl 2xl:max-w-7xl max-h-[calc(100dvh-2.4rem-env(safe-area-inset-top)-env(safe-area-inset-bottom))] sm:max-h-[min(860px,calc(100dvh-3.2rem-env(safe-area-inset-top)-env(safe-area-inset-bottom)))] [@media(max-height:600px)]:max-h-[calc(100dvh-1.3rem-env(safe-area-inset-top)-env(safe-area-inset-bottom))] flex flex-col overflow-hidden [@media(max-height:600px)]:overflow-y-auto [@media(max-height:600px)]:pb-8 rounded-[22px] bg-white/95 dark:bg-neutral-900/95 [.amoled-mode_&]:bg-black backdrop-blur-2xl border border-neutral-200/85 dark:border-neutral-800 [.amoled-mode_&]:border-white/15 shadow-2xl p-2 sm:p-3.5 lg:p-4 [@media(max-height:600px)]:p-2 gap-1 sm:gap-1.5 animate-modal-sheet'
+          ? 'econ-modal-cq flex-1 h-full w-full min-h-0 flex flex-col overflow-hidden [@media(max-height:600px)]:overflow-y-auto [@media(max-height:600px)]:pb-28 gap-2 sm:gap-2.5'
+          : 'econ-modal-cq my-auto w-full max-w-6xl 2xl:max-w-7xl max-h-[calc(100dvh-2.4rem-env(safe-area-inset-top)-env(safe-area-inset-bottom))] sm:max-h-[min(860px,calc(100dvh-3.2rem-env(safe-area-inset-top)-env(safe-area-inset-bottom)))] [@media(max-height:600px)]:max-h-[calc(100dvh-1.3rem-env(safe-area-inset-top)-env(safe-area-inset-bottom))] flex flex-col overflow-hidden [@media(max-height:600px)]:overflow-y-auto [@media(max-height:600px)]:pb-8 rounded-2xl bg-[#F2F2F7]/95 dark:bg-[#1C1C1E]/95 [.amoled-mode_&]:bg-black backdrop-blur-2xl backdrop-saturate-180 border border-black/[0.06] dark:border-white/[0.08] shadow-2xl p-2.5 sm:p-3.5 lg:p-4 [@media(max-height:600px)]:p-2.5 gap-2 sm:gap-2.5 animate-modal-sheet'
       }
     >
       {/* Top Compact Header Band */}
@@ -335,13 +347,13 @@ export const MajorMacroMatrixModal: React.FC<MajorMacroMatrixModalProps> = ({
                 setSelectedColIdx(null);
               }}
               aria-label={isZh ? '切换统计年份视图' : 'Select Matrix Year'}
-              className="text-[10px] sm:text-[11px] font-semibold text-indigo-600 dark:text-indigo-400 bg-indigo-50/85 dark:bg-indigo-950/50 border border-indigo-200/80 dark:border-indigo-800/70 rounded-md px-1.5 py-[1px] shrink-0 cursor-pointer focus:outline-none focus:ring-1 focus:ring-indigo-500"
+              className="text-base sm:text-xs font-semibold text-[var(--ios-accent)] bg-[var(--ios-accent-soft)] border border-[var(--ios-accent-ring)] rounded-lg px-2 py-0.5 shrink-0 cursor-pointer focus:outline-none focus:ring-1 focus:ring-[var(--ios-accent)]"
             >
               {MACRO_MATRIX_SPANS.map((opt) => (
                 <option
                   key={opt.value}
                   value={opt.value}
-                  className="bg-white dark:bg-neutral-900 text-neutral-900 dark:text-neutral-100"
+                  className="bg-white dark:bg-[#1C1C1E] text-neutral-900 dark:text-neutral-100"
                 >
                   {isZh ? opt.labelZh : opt.labelEn}
                 </option>
@@ -374,7 +386,7 @@ export const MajorMacroMatrixModal: React.FC<MajorMacroMatrixModalProps> = ({
             disabled={isSyncing}
             title={isZh ? '实时同步最新官方数据' : 'Sync Live Macro Data'}
             aria-label={isZh ? '实时同步最新官方数据' : 'Sync Live Macro Data'}
-            className="w-8 h-8 [@media(max-height:600px)]:w-7 [@media(max-height:600px)]:h-7 rounded-xl flex items-center justify-center text-indigo-600 dark:text-indigo-400 hover:bg-indigo-500/10 transition-colors cursor-pointer"
+            className="w-8 h-8 [@media(max-height:600px)]:w-7 [@media(max-height:600px)]:h-7 rounded-full flex items-center justify-center text-[var(--ios-accent)] hover:bg-[var(--ios-accent-soft)] active:scale-[0.98] transition-all cursor-pointer"
           >
             <RefreshCw className={`w-3.5 h-3.5 ${isSyncing ? 'animate-spin' : ''}`} />
           </button>
@@ -383,7 +395,7 @@ export const MajorMacroMatrixModal: React.FC<MajorMacroMatrixModalProps> = ({
             onClick={onClose}
             data-back={!hasInnerModalOpen ? 'true' : undefined}
             aria-label="关闭"
-            className="w-8 h-8 [@media(max-height:600px)]:w-7 [@media(max-height:600px)]:h-7 rounded-xl flex items-center justify-center text-neutral-500 dark:text-neutral-400 hover:text-neutral-950 dark:hover:text-white hover:bg-black/5 dark:hover:bg-white/10 transition-colors cursor-pointer"
+            className="w-8 h-8 [@media(max-height:600px)]:w-7 [@media(max-height:600px)]:h-7 rounded-full flex items-center justify-center text-neutral-500 dark:text-neutral-400 hover:text-neutral-950 dark:hover:text-white hover:bg-black/5 dark:hover:bg-white/10 active:scale-[0.98] transition-all cursor-pointer"
           >
             <X className="w-4 h-4" />
           </button>
@@ -391,22 +403,24 @@ export const MajorMacroMatrixModal: React.FC<MajorMacroMatrixModalProps> = ({
       </div>
 
       {/* Height-Adaptive Single-Viewport Matrix Table */}
-      <div className="econ-matrix-cq flex-1 min-h-0 overflow-auto [@media(max-height:600px)]:flex-none [@media(max-height:600px)]:overflow-x-auto [@media(max-height:600px)]:overflow-y-visible touch-pan-x touch-pan-y overscroll-contain rounded-xl border border-neutral-200/80 dark:border-neutral-800 [.amoled-mode_&]:border-white/12 bg-neutral-50/75 dark:bg-neutral-950/60 [.amoled-mode_&]:bg-black pb-2.5 sm:pb-3 [@media(max-height:600px)]:pb-1">
-        <table className="econ-matrix-table w-full min-w-[488px] sm:min-w-0 border-separate">
-          <thead className="sticky top-0 z-20 bg-neutral-100/95 dark:bg-neutral-900/95 [.amoled-mode_&]:bg-black backdrop-blur-md">
+      <div
+        ref={tableScrollRef}
+        className="econ-matrix-cq relative flex-1 min-h-0 overflow-auto [@media(max-height:600px)]:flex-none [@media(max-height:600px)]:overflow-x-auto [@media(max-height:600px)]:overflow-y-visible touch-pan-x touch-pan-y overscroll-contain rounded-2xl border border-black/[0.06] dark:border-white/[0.08] bg-white dark:bg-[#1C1C1E] pb-2.5 sm:pb-3 [@media(max-height:600px)]:pb-1 shadow-2xs"
+      >
+        <table className="econ-matrix-table w-full min-w-[460px] sm:min-w-0 border-separate border-spacing-y-0.5">
+          <thead className="sticky top-0 z-20 bg-[#F2F2F7]/95 dark:bg-[#2C2C2E]/95 [.amoled-mode_&]:bg-black/95 backdrop-blur-md">
             {/* Row 1: Year Grouping */}
             <tr>
               <th
-                colSpan={2}
-                className="econ-matrix-head-cell sticky start-0 z-30 bg-neutral-100/95 dark:bg-neutral-900/95 [.amoled-mode_&]:bg-black px-1.5 text-start font-semibold text-neutral-500 dark:text-neutral-400"
+                className="econ-matrix-head-cell sticky start-0 z-30 bg-[#F2F2F7]/95 dark:bg-[#2C2C2E]/95 [.amoled-mode_&]:bg-black/95 px-2 text-start font-semibold text-neutral-500 dark:text-neutral-400 shadow-[1px_0_0_rgba(0,0,0,0.06)] dark:shadow-[1px_0_0_rgba(255,255,255,0.08)]"
               >
-                {isZh ? '板块 · 核心指标' : 'Sector · Indicator'}
+                {isZh ? '核心指标' : 'Indicator'}
               </th>
               {dataset.yearGroups.map((yg) => (
                 <th
                   key={yg.year}
                   colSpan={yg.colSpan}
-                  className="econ-matrix-head-cell px-0.5 text-center font-bold text-neutral-700 dark:text-neutral-200 border-b border-neutral-300/70 dark:border-neutral-700"
+                  className="econ-matrix-head-cell px-0.5 text-center font-bold text-neutral-700 dark:text-neutral-200 border-b border-black/[0.06] dark:border-white/[0.08]"
                 >
                   {yg.year}
                 </th>
@@ -418,10 +432,7 @@ export const MajorMacroMatrixModal: React.FC<MajorMacroMatrixModalProps> = ({
 
             {/* Row 2: Trailing 1-Year Month Headers */}
             <tr>
-              <th className="econ-matrix-head-cell econ-matrix-sticky-1 sticky start-0 z-30 bg-neutral-100/95 dark:bg-neutral-900/95 [.amoled-mode_&]:bg-black px-1 text-start font-medium text-neutral-500 dark:text-neutral-400">
-                {isZh ? '口径' : 'Type'}
-              </th>
-              <th className="econ-matrix-head-cell econ-matrix-sticky-2 sticky z-30 bg-neutral-100/95 dark:bg-neutral-900/95 [.amoled-mode_&]:bg-black px-1.5 text-start font-medium text-neutral-500 dark:text-neutral-400">
+              <th className="econ-matrix-head-cell sticky start-0 z-30 bg-[#F2F2F7]/95 dark:bg-[#2C2C2E]/95 [.amoled-mode_&]:bg-black/95 px-2 text-start font-medium text-neutral-500 dark:text-neutral-400 shadow-[1px_0_0_rgba(0,0,0,0.06)] dark:shadow-[1px_0_0_rgba(255,255,255,0.08)]">
                 {isZh ? '指标名称' : 'Metric'}
               </th>
               {dataset.columns.map((col, colIdx) => {
@@ -448,157 +459,152 @@ export const MajorMacroMatrixModal: React.FC<MajorMacroMatrixModalProps> = ({
           <tbody>
             {dataset.groups.map((group, grpIdx) => {
               const isLastGroup = grpIdx === dataset.groups.length - 1;
-              return group.rows.map((row, rowIdx) => {
-                const bins = computeRowBinIndices(row);
-                const isFirstInGroup = rowIdx === 0;
-                const isLastRowOverall = isLastGroup && rowIdx === group.rows.length - 1;
-                const isRowSelected = selectedRowId === row.id;
-                const momDeltaVal = row.momDelta;
-                const hasMom = momDeltaVal !== null && Number.isFinite(momDeltaVal);
-                const momUp = hasMom && momDeltaVal > 0;
-                const momAbs = hasMom ? Math.abs(momDeltaVal).toFixed(row.decimals) : '';
-
-                return (
-                  <tr
-                    key={row.id}
-                    onClick={() => handleRowClick(row.id)}
-                    onDoubleClick={() => openDetailForRow(row.id)}
-                    className={`cursor-pointer transition-colors ${
-                      isRowSelected
-                        ? 'bg-indigo-500/10 dark:bg-indigo-500/15'
-                        : 'hover:bg-neutral-200/40 dark:hover:bg-white/[0.04]'
-                    }`}
-                  >
-                    {/* Grouped Left Sector Badge */}
-                    {isFirstInGroup && (
-                      <td
-                        rowSpan={group.rows.length}
-                        className={`econ-matrix-cell econ-matrix-sticky-1 sticky start-0 z-10 bg-white dark:bg-neutral-900 [.amoled-mode_&]:bg-black ps-1 pe-0.5 align-middle border-s-[3px] ${
-                          grpIdx > 0
-                            ? 'border-t border-t-neutral-200/85 dark:border-t-neutral-800'
-                            : ''
-                        }`}
-                        style={{ borderInlineStartColor: group.accentHex }}
-                      >
-                        <div className="flex flex-col gap-[1px]">
-                          <span
-                            className="econ-matrix-group-title font-extrabold whitespace-nowrap"
-                            style={{ color: group.accentHex }}
-                          >
-                            {group.title}
-                          </span>
-                          <span
-                            className={`econ-matrix-group-cadence font-medium text-neutral-400 dark:text-neutral-500 whitespace-nowrap ${
-                              group.rows.length === 1 ? 'econ-matrix-group-cadence-single' : ''
-                            }`}
-                          >
-                            {group.cadence}
-                          </span>
-                        </div>
-                      </td>
-                    )}
-
-                    {/* Sticky Indicator Name */}
+              return (
+                <React.Fragment key={group.title}>
+                  {/* Full-Width Sector Subheader Row (replaces rowSpan for crisp sticky alignment) */}
+                  <tr>
                     <td
-                      className={`econ-matrix-cell econ-matrix-sticky-2 sticky z-10 bg-white dark:bg-neutral-900 [.amoled-mode_&]:bg-black px-1.5 text-neutral-900 dark:text-neutral-100 font-semibold whitespace-nowrap ${
-                        isFirstInGroup && grpIdx > 0
-                          ? 'border-t border-neutral-200/85 dark:border-neutral-800'
-                          : ''
-                      } ${isRowSelected ? 'text-indigo-700 dark:text-indigo-300 font-bold' : ''}`}
-                    >
-                      <span className="block truncate">{row.name}</span>
-                    </td>
-
-                    {/* 12 Monthly Heatmap Value Cells */}
-                    {row.values.map((val, colIdx) => {
-                      const binIdx = bins[colIdx];
-                      const isPublishedCell =
-                        val !== null && Number.isFinite(val) && binIdx !== null;
-                      const bin = isPublishedCell ? palette[binIdx] || palette[4] : null;
-                      const isHighlighted = colIdx === highlightIdx;
-                      const isCellSelected = isRowSelected && selectedColIdx === colIdx;
-                      return (
-                        <td
-                          key={`${row.id}-${colIdx}`}
-                          onClick={(e) => {
-                            e.stopPropagation();
-                            handleRowClick(row.id, colIdx);
-                          }}
-                          onDoubleClick={(e) => {
-                            e.stopPropagation();
-                            openDetailForRow(row.id);
-                          }}
-                          className={`econ-matrix-cell text-center font-mono font-semibold tabular-nums px-0.5 whitespace-nowrap ${
-                            isHighlighted
-                              ? `border-x-2 border-rose-500/80 ${
-                                  isLastRowOverall ? 'border-b-2 rounded-b' : ''
-                                }`
-                              : 'rounded-[3px]'
-                          } ${
-                            isCellSelected
-                              ? 'ring-1.5 ring-neutral-950 dark:ring-white relative z-[1]'
-                              : ''
-                          }`}
-                          style={
-                            bin
-                              ? {
-                                  backgroundColor: bin.bg,
-                                  color: bin.text,
-                                }
-                              : undefined
-                          }
-                        >
-                          {isPublishedCell ? formatMatrixCell(val, row) : ''}
-                        </td>
-                      );
-                    })}
-
-                    {/* MoM Delta & 1-Year High/Low Tag */}
-                    <td
-                      className={`econ-matrix-cell px-1 sm:px-1.5 whitespace-nowrap ${
-                        isFirstInGroup && grpIdx > 0
-                          ? 'border-t border-neutral-200/85 dark:border-t-neutral-800'
-                          : ''
+                      className={`sticky start-0 z-10 bg-[#F2F2F7]/90 dark:bg-[#2C2C2E]/90 [.amoled-mode_&]:bg-[#1C1C1E] px-2 py-1 border-s-[3px] shadow-[1px_0_0_rgba(0,0,0,0.06)] dark:shadow-[1px_0_0_rgba(255,255,255,0.08)] ${
+                        grpIdx > 0 ? 'border-t border-black/[0.06] dark:border-white/[0.08]' : ''
                       }`}
+                      style={{ borderInlineStartColor: group.accentHex }}
                     >
-                      <div className="flex items-center justify-between gap-1 font-mono font-bold tabular-nums">
-                        {hasMom ? (
-                          <span
-                            className={
-                              momUp
-                                ? 'text-rose-600 dark:text-rose-400'
-                                : 'text-emerald-600 dark:text-emerald-400'
-                            }
-                          >
-                            {momUp ? '▲' : '▼'}
-                            {momAbs}
-                          </span>
-                        ) : (
-                          <span className="text-neutral-400 dark:text-neutral-500">--</span>
-                        )}
-                        {row.badge === 'low' && (
-                          <span className="px-1 py-[0.5px] rounded-[3px] bg-[#1673B1] text-white text-[8px] sm:text-[9px] font-sans font-bold leading-none">
-                            新低
-                          </span>
-                        )}
-                        {row.badge === 'high' && (
-                          <span className="px-1 py-[0.5px] rounded-[3px] bg-[#D64548] text-white text-[8px] sm:text-[9px] font-sans font-bold leading-none">
-                            新高
-                          </span>
-                        )}
+                      <div className="flex items-center gap-1.5 whitespace-nowrap">
+                        <span
+                          className="econ-matrix-group-title font-extrabold"
+                          style={{ color: group.accentHex }}
+                        >
+                          {group.title}
+                        </span>
+                        <span className="econ-matrix-group-cadence font-medium text-neutral-400 dark:text-neutral-500">
+                          · {group.cadence}
+                        </span>
                       </div>
                     </td>
+                    <td
+                      colSpan={dataset.columns.length + 1}
+                      className={`bg-[#F2F2F7]/70 dark:bg-[#2C2C2E]/55 [.amoled-mode_&]:bg-[#1C1C1E]/70 px-2 py-1 ${
+                        grpIdx > 0 ? 'border-t border-black/[0.06] dark:border-white/[0.08]' : ''
+                      }`}
+                    />
                   </tr>
-                );
-              });
+
+                  {group.rows.map((row, rowIdx) => {
+                    const bins = computeRowBinIndices(row);
+                    const isLastRowOverall = isLastGroup && rowIdx === group.rows.length - 1;
+                    const isRowSelected = selectedRowId === row.id;
+                    const momDeltaVal = row.momDelta;
+                    const hasMom = momDeltaVal !== null && Number.isFinite(momDeltaVal);
+                    const momUp = hasMom && momDeltaVal > 0;
+                    const momAbs = hasMom ? Math.abs(momDeltaVal).toFixed(row.decimals) : '';
+
+                    return (
+                      <tr
+                        key={row.id}
+                        onClick={() => handleRowClick(row.id)}
+                        onDoubleClick={() => openDetailForRow(row.id)}
+                        className={`cursor-pointer transition-colors ${
+                          isRowSelected
+                            ? 'bg-[var(--ios-accent-soft)]'
+                            : 'hover:bg-black/[0.025] dark:hover:bg-white/[0.04]'
+                        }`}
+                      >
+                        {/* Sticky Indicator Name */}
+                        <td
+                          className={`econ-matrix-cell sticky start-0 z-10 bg-white dark:bg-[#1C1C1E] [.amoled-mode_&]:bg-black px-2 text-neutral-900 dark:text-neutral-100 font-semibold whitespace-nowrap border-s-[3px] shadow-[1px_0_0_rgba(0,0,0,0.06)] dark:shadow-[1px_0_0_rgba(255,255,255,0.08)] ${
+                            isRowSelected ? 'text-[var(--ios-accent)] font-bold' : ''
+                          }`}
+                          style={{ borderInlineStartColor: group.accentHex }}
+                        >
+                          <span className="block truncate">{row.name}</span>
+                        </td>
+
+                        {/* Monthly Heatmap Value Cells */}
+                        {row.values.map((val, colIdx) => {
+                          const binIdx = bins[colIdx];
+                          const isPublishedCell =
+                            val !== null && Number.isFinite(val) && binIdx !== null;
+                          const bin = isPublishedCell ? palette[binIdx] || palette[4] : null;
+                          const isHighlighted = colIdx === highlightIdx;
+                          const isCellSelected = isRowSelected && selectedColIdx === colIdx;
+                          return (
+                            <td
+                              key={`${row.id}-${colIdx}`}
+                              onClick={(e) => {
+                                e.stopPropagation();
+                                handleRowClick(row.id, colIdx);
+                              }}
+                              onDoubleClick={(e) => {
+                                e.stopPropagation();
+                                openDetailForRow(row.id);
+                              }}
+                              className={`econ-matrix-cell text-center font-mono font-semibold tabular-nums px-0.5 whitespace-nowrap ${
+                                isHighlighted
+                                  ? `border-x-2 border-rose-500/80 ${
+                                      isLastRowOverall ? 'border-b-2 rounded-b' : ''
+                                    }`
+                                  : 'rounded-[3px]'
+                              } ${
+                                isCellSelected
+                                  ? 'ring-1.5 ring-neutral-950 dark:ring-white relative z-[1]'
+                                  : ''
+                              }`}
+                              style={
+                                bin
+                                  ? {
+                                      backgroundColor: bin.bg,
+                                      color: bin.text,
+                                    }
+                                  : undefined
+                              }
+                            >
+                              {isPublishedCell ? formatMatrixCell(val, row) : ''}
+                            </td>
+                          );
+                        })}
+
+                        {/* MoM Delta & 1-Year High/Low Tag */}
+                        <td className="econ-matrix-cell px-1 sm:px-1.5 whitespace-nowrap">
+                          <div className="flex items-center justify-between gap-1 font-mono font-bold tabular-nums">
+                            {hasMom ? (
+                              <span
+                                className={
+                                  momUp
+                                    ? 'text-rose-600 dark:text-rose-400'
+                                    : 'text-emerald-600 dark:text-emerald-400'
+                                }
+                              >
+                                {momUp ? '▲' : '▼'}
+                                {momAbs}
+                              </span>
+                            ) : (
+                              <span className="text-neutral-400 dark:text-neutral-500">--</span>
+                            )}
+                            {row.badge === 'low' && (
+                              <span className="px-1 py-[0.5px] rounded-[3px] bg-[#1673B1] text-white text-[8px] sm:text-[9px] font-sans font-bold leading-none">
+                                新低
+                              </span>
+                            )}
+                            {row.badge === 'high' && (
+                              <span className="px-1 py-[0.5px] rounded-[3px] bg-[#D64548] text-white text-[8px] sm:text-[9px] font-sans font-bold leading-none">
+                                新高
+                              </span>
+                            )}
+                          </div>
+                        </td>
+                      </tr>
+                    );
+                  })}
+                </React.Fragment>
+              );
             })}
           </tbody>
         </table>
       </div>
 
-      {/* Fixed-Height In-Place Analytical Evaluation Bar + Single-Line Color Ramp Legend */}
-      <div className="shrink-0 space-y-0.5 sm:space-y-1">
-        <div className="rounded-xl bg-neutral-100/90 dark:bg-neutral-800/80 [.amoled-mode_&]:bg-neutral-900 border border-neutral-200/80 dark:border-neutral-700/70 px-2 py-1 sm:px-2.5 sm:py-1.5 [@media(max-height:560px)]:py-0.5 flex flex-wrap sm:flex-nowrap items-center justify-between gap-1.5 sm:gap-2 text-[10px] sm:text-[11px] [@media(max-height:560px)]:text-[9.5px]">
+      {/* Standalone Analytical Summary Card Below Matrix Table */}
+      <div className="shrink-0 space-y-1.5">
+        <div className="rounded-2xl bg-white dark:bg-[#1C1C1E] [.amoled-mode_&]:bg-[#1C1C1E] border border-black/[0.06] dark:border-white/[0.08] px-3 py-2 [@media(max-height:560px)]:py-1 flex flex-wrap sm:flex-nowrap items-center justify-between gap-2 text-[10.5px] sm:text-xs [@media(max-height:560px)]:text-[10px] shadow-2xs">
           {selectedContext ? (
             <>
               <div className="min-w-0 flex-1 flex flex-wrap items-center gap-x-2 gap-y-0.5 leading-snug">
@@ -611,7 +617,7 @@ export const MajorMacroMatrixModal: React.FC<MajorMacroMatrixModalProps> = ({
                 {selectedColIdx !== null &&
                   selectedContext.row.values[selectedColIdx] !== null &&
                   selectedContext.row.values[selectedColIdx] !== undefined && (
-                    <span className="font-mono tabular-nums font-bold text-indigo-600 dark:text-indigo-400 shrink-0">
+                    <span className="font-mono tabular-nums font-bold text-[var(--ios-accent)] shrink-0">
                       {dataset.columns[selectedColIdx]}:{' '}
                       {formatMatrixCell(selectedContext.row.values[selectedColIdx], selectedContext.row)}
                     </span>
@@ -630,14 +636,14 @@ export const MajorMacroMatrixModal: React.FC<MajorMacroMatrixModalProps> = ({
                   {selectedContext.evalData.commentary}
                 </span>
               </div>
-              <div className="flex items-center gap-1 shrink-0">
+              <div className="flex items-center gap-1.5 shrink-0">
                 <button
                   type="button"
                   onClick={() => openDetailForRow(selectedContext.row.id)}
-                  className="px-2 py-1 rounded-lg bg-indigo-600 hover:bg-indigo-700 text-white text-[10px] font-bold inline-flex items-center gap-0.5 shrink-0 cursor-pointer transition-colors"
+                  className="px-2.5 py-1 rounded-full bg-[var(--ios-accent)] text-white text-[10.5px] font-bold inline-flex items-center gap-0.5 shrink-0 cursor-pointer active:scale-[0.98] transition-all"
                 >
                   <span>{isZh ? '分析详情' : 'Analyze'}</span>
-                  <ArrowUpRight className="w-3 h-3 shrink-0" />
+                  <ChevronRight className="w-3 h-3 shrink-0" strokeWidth={1.75} />
                 </button>
                 <button
                   type="button"
@@ -645,7 +651,7 @@ export const MajorMacroMatrixModal: React.FC<MajorMacroMatrixModalProps> = ({
                     setSelectedRowId(null);
                     setSelectedColIdx(null);
                   }}
-                  className="px-2 py-1 rounded-lg bg-white dark:bg-neutral-700 text-neutral-700 dark:text-neutral-200 text-[10px] font-semibold border border-neutral-200 dark:border-neutral-600 shrink-0 cursor-pointer"
+                  className="px-2.5 py-1 rounded-full bg-[#F2F2F7] dark:bg-[#2C2C2E] text-neutral-700 dark:text-neutral-200 text-[10.5px] font-semibold border border-black/[0.06] dark:border-white/[0.08] shrink-0 cursor-pointer active:scale-[0.98]"
                 >
                   {isZh ? '总评' : 'All'}
                 </button>

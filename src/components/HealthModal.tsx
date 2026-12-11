@@ -694,10 +694,10 @@ export const HealthModal: React.FC<HealthModalProps> = ({
       <div
         dir={isRtl ? 'rtl' : 'ltr'}
         onClick={(e) => e.stopPropagation()}
-        className="w-full sm:max-w-2xl h-[92dvh] max-h-[calc(100dvh-env(safe-area-inset-top)-8px)] sm:h-auto sm:max-h-[90vh] flex flex-col bg-[#F2F2F7] dark:bg-neutral-950 [.amoled-mode_&]:bg-black rounded-t-3xl sm:rounded-3xl border border-black/10 dark:border-white/12 shadow-2xl overflow-hidden animate-modal-content"
+        className="w-full sm:max-w-2xl h-[92dvh] max-h-[calc(100dvh-env(safe-area-inset-top)-8px)] sm:h-auto sm:max-h-[90vh] flex flex-col bg-[#F2F2F7] dark:bg-black rounded-t-3xl sm:rounded-2xl border border-black/[0.08] dark:border-white/[0.08] shadow-2xl overflow-hidden animate-modal-sheet"
       >
-        {/* Apple Health Header */}
-        <div className="shrink-0 px-4 sm:px-5 py-3.5 bg-white/95 dark:bg-neutral-900/95 [.amoled-mode_&]:bg-black border-b border-black/[0.06] dark:border-white/10 flex items-center justify-between gap-2">
+        {/* Apple Health Liquid Glass Header */}
+        <div className="shrink-0 px-4 sm:px-5 py-3.5 bg-white/80 dark:bg-[#1C1C1E]/85 backdrop-blur-2xl backdrop-saturate-180 border-b border-black/[0.06] dark:border-white/[0.08] flex items-center justify-between gap-2">
           <div className="flex items-center gap-2.5">
             <div className="w-9 h-9 rounded-2xl bg-gradient-to-br from-rose-500 to-pink-600 text-white flex items-center justify-center shadow-md shadow-rose-500/25">
               <Heart className="w-5 h-5 fill-white" />
@@ -746,9 +746,11 @@ export const HealthModal: React.FC<HealthModalProps> = ({
             </button>
             <button
               type="button"
+              data-back="true"
               onClick={onClose}
               className="p-2 rounded-full text-neutral-500 hover:text-neutral-900 dark:text-neutral-400 dark:hover:text-white hover:bg-black/5 dark:hover:bg-white/10 cursor-pointer"
-              aria-label={hl.close}
+              aria-label="关闭"
+              title={hl.close}
             >
               <X className="w-5 h-5" />
             </button>
@@ -767,9 +769,9 @@ export const HealthModal: React.FC<HealthModalProps> = ({
           </div>
         )}
 
-        {/* 3-Tab Switcher (Market-unified rounded-full segmented bar) */}
-        <div className="shrink-0 px-4 sm:px-5 py-2 bg-white/75 dark:bg-neutral-900/60 [.amoled-mode_&]:bg-black border-b border-black/[0.05] dark:border-white/10">
-          <div className="grid grid-cols-3 gap-1 p-1 rounded-full bg-neutral-100/95 dark:bg-white/[0.08] border border-neutral-200/75 dark:border-white/10 w-full">
+        {/* 3-Tab Switcher (Apple HIG rounded-full segmented bar) */}
+        <div className="shrink-0 px-4 sm:px-5 py-2 bg-white/75 dark:bg-[#1C1C1E]/75 backdrop-blur-xl border-b border-black/[0.05] dark:border-white/[0.08]">
+          <div className="grid grid-cols-3 gap-1 p-1 rounded-full bg-[#F2F2F7] dark:bg-[#2C2C2E] border border-black/[0.06] dark:border-white/[0.08] w-full">
             {[
               { id: 'summary' as const, label: hl.tabSummary },
               { id: 'vitals' as const, label: hl.tabVitals },
@@ -781,7 +783,7 @@ export const HealthModal: React.FC<HealthModalProps> = ({
                 onClick={() => setActiveTab(t.id)}
                 className={`flex items-center justify-center py-1.5 px-2 rounded-full text-xs transition-all cursor-pointer min-w-0 ${
                   activeTab === t.id
-                    ? 'bg-white dark:bg-neutral-800 text-neutral-950 dark:text-white font-bold shadow-sm'
+                    ? 'bg-white dark:bg-[#3A3A3C] text-neutral-950 dark:text-white font-bold shadow-sm'
                     : 'text-neutral-600 dark:text-neutral-400 hover:text-neutral-900 dark:hover:text-neutral-100 font-semibold'
                 }`}
               >
@@ -792,7 +794,7 @@ export const HealthModal: React.FC<HealthModalProps> = ({
         </div>
 
         {/* Scrollable Content */}
-        <div className="flex-1 overflow-y-auto px-4 sm:px-5 py-4 space-y-3.5">
+        <div className="flex-1 overflow-y-auto px-4 sm:px-5 py-4 pb-[calc(env(safe-area-inset-bottom)+24px)] space-y-3.5">
           {activeTab === 'summary' && (
             <>
               {/* Sensor Quick Bar */}
@@ -820,7 +822,7 @@ export const HealthModal: React.FC<HealthModalProps> = ({
               )}
 
               {/* Apple Fitness Triple Activity Rings Card */}
-              <div className="rounded-2xl bg-white dark:bg-neutral-900 [.amoled-mode_&]:bg-neutral-950 p-4 border border-black/[0.05] dark:border-white/10 shadow-xs">
+              <div className="rounded-2xl bg-white dark:bg-[#1C1C1E] p-4 border border-black/[0.06] dark:border-white/[0.08] shadow-xs">
                 <div className="flex items-center gap-4">
                   {/* Concentric 3 Rings */}
                   <div className="relative w-28 h-28 shrink-0">
@@ -837,6 +839,7 @@ export const HealthModal: React.FC<HealthModalProps> = ({
                         strokeLinecap="round"
                         strokeDasharray={2 * Math.PI * 50}
                         strokeDashoffset={2 * Math.PI * 50 * (1 - moveProgress)}
+                        style={{ filter: 'drop-shadow(0 0 4px rgba(244,63,94,0.35))' }}
                         className="transition-all duration-500"
                       />
                       {/* Middle Exercise Ring (Green) */}
@@ -851,6 +854,7 @@ export const HealthModal: React.FC<HealthModalProps> = ({
                         strokeLinecap="round"
                         strokeDasharray={2 * Math.PI * 37}
                         strokeDashoffset={2 * Math.PI * 37 * (1 - exerciseProgress)}
+                        style={{ filter: 'drop-shadow(0 0 4px rgba(34,197,94,0.35))' }}
                         className="transition-all duration-500"
                       />
                       {/* Inner Steps Ring (Orange/Cyan) */}
@@ -865,12 +869,13 @@ export const HealthModal: React.FC<HealthModalProps> = ({
                         strokeLinecap="round"
                         strokeDasharray={2 * Math.PI * 24}
                         strokeDashoffset={2 * Math.PI * 24 * (1 - stepProgress)}
+                        style={{ filter: 'drop-shadow(0 0 4px rgba(249,115,22,0.35))' }}
                         className="transition-all duration-500"
                       />
                     </svg>
                   </div>
 
-                  <div className="flex-1 min-w-0 space-y-2">
+                  <div className="flex-1 min-w-0 space-y-2 tabular-nums">
                     <div className="flex items-center justify-between text-xs">
                       <span className="font-bold text-rose-500 flex items-center gap-1">
                         <Flame className="w-3.5 h-3.5" /> {hl.moveLabel}
@@ -896,7 +901,7 @@ export const HealthModal: React.FC<HealthModalProps> = ({
                       </span>
                     </div>
 
-                    <div className="flex flex-wrap gap-1.5 pt-1">
+                    <div className="grid grid-cols-3 gap-1.5 pt-1">
                       {[500, 1500, 3000].map((inc) => (
                         <button
                           key={inc}
@@ -905,7 +910,7 @@ export const HealthModal: React.FC<HealthModalProps> = ({
                             triggerHaptic('selection', hapticsEnabled);
                             updateToday((d) => ({ ...d, steps: d.steps + inc }));
                           }}
-                          className="px-2.5 py-1 rounded-lg text-[11px] font-semibold bg-orange-500/10 hover:bg-orange-500/20 text-orange-600 dark:text-orange-400"
+                          className="px-2 py-1.5 rounded-lg text-[11px] font-semibold bg-orange-500/10 hover:bg-orange-500/20 text-orange-600 dark:text-orange-400 whitespace-nowrap cursor-pointer active:scale-[0.98] transition-transform"
                         >
                           +{inc} {hl.stepUnit}
                         </button>
@@ -916,7 +921,7 @@ export const HealthModal: React.FC<HealthModalProps> = ({
               </div>
 
               {/* Live Workout Timer Card */}
-              <div className="rounded-2xl bg-white dark:bg-neutral-900 [.amoled-mode_&]:bg-neutral-950 p-4 border border-black/[0.05] dark:border-white/10 shadow-xs space-y-3">
+              <div className="rounded-2xl bg-white dark:bg-[#1C1C1E] p-4 border border-black/[0.06] dark:border-white/[0.08] shadow-xs space-y-3">
                 <div className="flex items-center justify-between">
                   <div className="flex items-center gap-2 text-emerald-500 font-bold text-sm">
                     <Activity className="w-4 h-4" />
@@ -966,7 +971,7 @@ export const HealthModal: React.FC<HealthModalProps> = ({
                     <button
                       type="button"
                       onClick={finishWorkout}
-                      className="px-4 py-2 rounded-xl bg-neutral-900 dark:bg-white text-white dark:text-neutral-950 text-xs font-bold"
+                      className="px-4 py-2 rounded-full bg-[var(--ios-accent)] hover:opacity-90 text-white text-xs font-bold cursor-pointer active:scale-[0.98] transition-all"
                     >
                       {hl.finishSaveWorkout}
                     </button>
@@ -974,9 +979,9 @@ export const HealthModal: React.FC<HealthModalProps> = ({
                 </div>
 
                 {todayData.workouts.length > 0 && (
-                  <div className="pt-2 border-t border-black/[0.06] dark:border-white/10 space-y-1">
+                  <div className="pt-2 border-t border-black/[0.06] dark:border-white/[0.08] space-y-1">
                     {todayData.workouts.slice(0, 3).map((w) => (
-                      <div key={w.id} className="flex items-center justify-between text-xs text-neutral-600 dark:text-neutral-300">
+                      <div key={w.id} className="flex items-center justify-between text-xs text-neutral-600 dark:text-neutral-300 tabular-nums">
                         <span>{localizeWorkoutName(w.type, settings.language)} · {w.time}</span>
                         <span className="font-semibold text-emerald-600 dark:text-emerald-400">
                           {w.minutes}{hl.minUnit} · {w.kcal}{hl.kcalUnit}
@@ -989,7 +994,7 @@ export const HealthModal: React.FC<HealthModalProps> = ({
 
               {/* Hydration & Guided Box Breathing */}
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
-                <div className="rounded-2xl bg-white dark:bg-neutral-900 [.amoled-mode_&]:bg-neutral-950 p-4 border border-black/[0.05] dark:border-white/10 shadow-xs space-y-2.5">
+                <div className="rounded-2xl bg-white dark:bg-[#1C1C1E] p-4 border border-black/[0.06] dark:border-white/[0.08] shadow-xs space-y-2.5">
                   <div className="flex items-center justify-between">
                     <div className="flex items-center gap-1.5 text-sky-500 font-bold text-sm">
                       <Droplets className="w-4 h-4 fill-sky-500" />
@@ -1045,7 +1050,7 @@ export const HealthModal: React.FC<HealthModalProps> = ({
                 </div>
 
                 {/* Guided 4-4-4-4 Box Breathing */}
-                <div className="rounded-2xl bg-white dark:bg-neutral-900 [.amoled-mode_&]:bg-neutral-950 p-4 border border-black/[0.05] dark:border-white/10 shadow-xs space-y-2.5">
+                <div className="rounded-2xl bg-white dark:bg-[#1C1C1E] p-4 border border-black/[0.06] dark:border-white/[0.08] shadow-xs space-y-2.5">
                   <div className="flex items-center justify-between">
                     <div className="flex items-center gap-1.5 text-teal-500 font-bold text-sm">
                       <Brain className="w-4 h-4" />
@@ -1107,7 +1112,7 @@ export const HealthModal: React.FC<HealthModalProps> = ({
           {activeTab === 'vitals' && (
             <>
               {/* Heart Rate Card */}
-              <div className="rounded-2xl bg-white dark:bg-neutral-900 [.amoled-mode_&]:bg-neutral-950 p-4 border border-black/[0.05] dark:border-white/10 shadow-xs space-y-3">
+              <div className="rounded-2xl bg-white dark:bg-[#1C1C1E] p-4 border border-black/[0.06] dark:border-white/[0.08] shadow-xs space-y-3">
                 <div className="flex items-center justify-between">
                   <div className="flex items-center gap-1.5 text-rose-500 font-bold text-sm">
                     <Heart className="w-4 h-4 fill-rose-500" />
@@ -1174,12 +1179,12 @@ export const HealthModal: React.FC<HealthModalProps> = ({
                         value={manualBpm}
                         onChange={(e) => setManualBpm(e.target.value)}
                         placeholder={hl.hrInputPlaceholder}
-                        className="flex-1 px-2.5 py-1.5 text-xs rounded-lg bg-neutral-100 dark:bg-neutral-800 text-neutral-900 dark:text-white focus:outline-none"
+                        className="flex-1 px-2.5 py-1.5 text-base sm:text-xs tabular-nums rounded-lg bg-[#F2F2F7] dark:bg-[#2C2C2E] border border-black/[0.06] dark:border-white/[0.08] text-neutral-900 dark:text-white focus:outline-none"
                       />
                       <button
                         type="button"
                         onClick={() => saveHeartRate(Number(manualBpm), 'manual')}
-                        className="px-3 py-1.5 rounded-lg bg-neutral-900 dark:bg-white text-white dark:text-neutral-900 text-xs font-bold"
+                        className="px-3 py-1.5 rounded-lg bg-[var(--ios-accent)] hover:opacity-90 text-white text-xs font-bold cursor-pointer active:scale-[0.98] transition-all"
                       >
                         {hl.addBtn}
                       </button>
@@ -1188,11 +1193,11 @@ export const HealthModal: React.FC<HealthModalProps> = ({
                 )}
 
                 {todayData.heartRates.length > 1 && (
-                  <div className="flex flex-wrap gap-1.5 pt-1">
+                  <div className="flex flex-wrap gap-1.5 pt-1 tabular-nums">
                     {todayData.heartRates.slice(0, 6).map((hr, i) => (
                       <span
                         key={i}
-                        className="px-2 py-1 rounded-lg bg-neutral-100 dark:bg-neutral-800 text-[11px] font-semibold text-neutral-700 dark:text-neutral-300"
+                        className="px-2 py-1 rounded-lg bg-[#F2F2F7] dark:bg-[#2C2C2E] text-[11px] font-semibold text-neutral-700 dark:text-neutral-300"
                       >
                         {hr.time} · {hr.bpm} BPM
                       </span>
@@ -1202,12 +1207,12 @@ export const HealthModal: React.FC<HealthModalProps> = ({
               </div>
 
               {/* Blood Oxygen & Blood Pressure */}
-              <div className="rounded-2xl bg-white dark:bg-neutral-900 [.amoled-mode_&]:bg-neutral-950 p-4 border border-black/[0.05] dark:border-white/10 shadow-xs space-y-3">
+              <div className="rounded-2xl bg-white dark:bg-[#1C1C1E] p-4 border border-black/[0.06] dark:border-white/[0.08] shadow-xs space-y-3">
                 <h4 className="text-sm font-bold text-neutral-900 dark:text-white">
                   {hl.spo2BpTitle}
                 </h4>
-                <div className="grid grid-cols-2 gap-3 text-xs">
-                  <div className="rounded-xl bg-neutral-100/80 dark:bg-neutral-800/70 p-3 space-y-2">
+                <div className="grid grid-cols-2 gap-3 text-xs tabular-nums">
+                  <div className="rounded-xl bg-[#F2F2F7] dark:bg-[#2C2C2E] border border-black/[0.06] dark:border-white/[0.08] p-3 space-y-2">
                     <div className="flex items-center justify-between">
                       <span className="text-neutral-500">{hl.spo2Label}</span>
                       <span className="font-extrabold text-sky-600 dark:text-sky-400">
@@ -1221,21 +1226,21 @@ export const HealthModal: React.FC<HealthModalProps> = ({
                         max={100}
                         value={spo2Input}
                         onChange={(e) => setSpo2Input(e.target.value)}
-                        className="w-full px-2 py-1 rounded-lg bg-white dark:bg-neutral-900 font-semibold"
+                        className="w-full px-2 py-1 rounded-lg bg-white dark:bg-[#1C1C1E] border border-black/[0.06] dark:border-white/[0.08] text-base sm:text-xs font-semibold tabular-nums"
                       />
                       <button
                         type="button"
                         onClick={() =>
                           updateToday((d) => ({ ...d, spo2: Number(spo2Input) || 98 }))
                         }
-                        className="px-2.5 py-1 rounded-lg bg-sky-500 text-white font-bold shrink-0"
+                        className="px-2.5 py-1 rounded-lg bg-sky-500 text-white font-bold shrink-0 cursor-pointer"
                       >
                         {hl.saveShort}
                       </button>
                     </div>
                   </div>
 
-                  <div className="rounded-xl bg-neutral-100/80 dark:bg-neutral-800/70 p-3 space-y-2">
+                  <div className="rounded-xl bg-[#F2F2F7] dark:bg-[#2C2C2E] border border-black/[0.06] dark:border-white/[0.08] p-3 space-y-2">
                     <div className="flex items-center justify-between">
                       <span className="text-neutral-500">{hl.bpLabel}</span>
                       <span className="font-extrabold text-rose-600 dark:text-rose-400">
@@ -1249,13 +1254,13 @@ export const HealthModal: React.FC<HealthModalProps> = ({
                         type="number"
                         value={bpSysInput}
                         onChange={(e) => setBpSysInput(e.target.value)}
-                        className="w-full px-1.5 py-1 rounded-lg bg-white dark:bg-neutral-900 font-semibold text-center"
+                        className="w-full px-1.5 py-1 rounded-lg bg-white dark:bg-[#1C1C1E] border border-black/[0.06] dark:border-white/[0.08] text-base sm:text-xs font-semibold text-center tabular-nums"
                       />
                       <input
                         type="number"
                         value={bpDiaInput}
                         onChange={(e) => setBpDiaInput(e.target.value)}
-                        className="w-full px-1.5 py-1 rounded-lg bg-white dark:bg-neutral-900 font-semibold text-center"
+                        className="w-full px-1.5 py-1 rounded-lg bg-white dark:bg-[#1C1C1E] border border-black/[0.06] dark:border-white/[0.08] text-base sm:text-xs font-semibold text-center tabular-nums"
                       />
                       <button
                         type="button"
@@ -1266,7 +1271,7 @@ export const HealthModal: React.FC<HealthModalProps> = ({
                             bpDia: Number(bpDiaInput) || 80,
                           }))
                         }
-                        className="px-2 py-1 rounded-lg bg-rose-500 text-white font-bold shrink-0"
+                        className="px-2 py-1 rounded-lg bg-rose-500 text-white font-bold shrink-0 cursor-pointer"
                       >
                         {hl.saveShort}
                       </button>
@@ -1276,7 +1281,7 @@ export const HealthModal: React.FC<HealthModalProps> = ({
               </div>
 
               {/* Sleep Schedule & Quality Breakdown */}
-              <div className="rounded-2xl bg-white dark:bg-neutral-900 [.amoled-mode_&]:bg-neutral-950 p-4 border border-black/[0.05] dark:border-white/10 shadow-xs space-y-3">
+              <div className="rounded-2xl bg-white dark:bg-[#1C1C1E] p-4 border border-black/[0.06] dark:border-white/[0.08] shadow-xs space-y-3">
                 <div className="flex items-center justify-between">
                   <div className="flex items-center gap-1.5 text-indigo-500 font-bold text-sm">
                     <Moon className="w-4 h-4 fill-indigo-500" />
@@ -1287,7 +1292,7 @@ export const HealthModal: React.FC<HealthModalProps> = ({
                   </span>
                 </div>
 
-                <div className="grid grid-cols-2 gap-3 text-xs">
+                <div className="grid grid-cols-2 gap-3 text-xs tabular-nums">
                   <label className="space-y-1">
                     <span className="text-neutral-500">{hl.bedtimeLabel}</span>
                     <input
@@ -1302,7 +1307,7 @@ export const HealthModal: React.FC<HealthModalProps> = ({
                           sleepHours: calcHoursBetween(bed, wake),
                         }));
                       }}
-                      className="w-full px-2.5 py-1.5 rounded-lg bg-neutral-100 dark:bg-neutral-800 font-semibold"
+                      className="w-full px-2.5 py-1.5 rounded-lg bg-[#F2F2F7] dark:bg-[#2C2C2E] border border-black/[0.06] dark:border-white/[0.08] text-base sm:text-xs font-semibold tabular-nums"
                     />
                   </label>
                   <label className="space-y-1">
@@ -1319,7 +1324,7 @@ export const HealthModal: React.FC<HealthModalProps> = ({
                           sleepHours: calcHoursBetween(bed, wake),
                         }));
                       }}
-                      className="w-full px-2.5 py-1.5 rounded-lg bg-neutral-100 dark:bg-neutral-800 font-semibold"
+                      className="w-full px-2.5 py-1.5 rounded-lg bg-[#F2F2F7] dark:bg-[#2C2C2E] border border-black/[0.06] dark:border-white/[0.08] text-base sm:text-xs font-semibold tabular-nums"
                     />
                   </label>
                 </div>
@@ -1363,7 +1368,7 @@ export const HealthModal: React.FC<HealthModalProps> = ({
               </div>
 
               {/* Body Metrics / BMI */}
-              <div className="rounded-2xl bg-white dark:bg-neutral-900 [.amoled-mode_&]:bg-neutral-950 p-4 border border-black/[0.05] dark:border-white/10 shadow-xs">
+              <div className="rounded-2xl bg-white dark:bg-[#1C1C1E] p-4 border border-black/[0.06] dark:border-white/[0.08] shadow-xs">
                 <div className="flex items-center justify-between mb-2">
                   <div className="flex items-center gap-2 text-purple-500 font-bold text-sm">
                     <Scale className="w-4 h-4" />
@@ -1372,26 +1377,26 @@ export const HealthModal: React.FC<HealthModalProps> = ({
                   <button
                     type="button"
                     onClick={() => setEditingBody((v) => !v)}
-                    className="text-xs font-semibold text-purple-600 dark:text-purple-400"
+                    className="text-xs font-semibold text-purple-600 dark:text-purple-400 cursor-pointer"
                   >
                     {editingBody ? hl.done : hl.editBodyGoals}
                   </button>
                 </div>
 
-                <div className="grid grid-cols-3 gap-2 text-center">
-                  <div className="rounded-xl bg-neutral-100/80 dark:bg-neutral-800/70 p-2.5">
+                <div className="grid grid-cols-3 gap-2 text-center tabular-nums">
+                  <div className="rounded-xl bg-[#F2F2F7] dark:bg-[#2C2C2E] p-2.5">
                     <div className="text-[11px] text-neutral-500">{hl.heightLabel}</div>
                     <div className="text-sm font-extrabold text-neutral-900 dark:text-white mt-0.5">
                       {store.heightCm} cm
                     </div>
                   </div>
-                  <div className="rounded-xl bg-neutral-100/80 dark:bg-neutral-800/70 p-2.5">
+                  <div className="rounded-xl bg-[#F2F2F7] dark:bg-[#2C2C2E] p-2.5">
                     <div className="text-[11px] text-neutral-500">{hl.weightLabel}</div>
                     <div className="text-sm font-extrabold text-neutral-900 dark:text-white mt-0.5">
                       {store.weightKg} kg
                     </div>
                   </div>
-                  <div className="rounded-xl bg-neutral-100/80 dark:bg-neutral-800/70 p-2.5">
+                  <div className="rounded-xl bg-[#F2F2F7] dark:bg-[#2C2C2E] p-2.5">
                     <div className="text-[11px] text-neutral-500">{hl.bmiLabel}</div>
                     <div className={`text-sm font-extrabold mt-0.5 ${bmiLabel.color}`}>
                       {bmiValue} · {bmiLabel.text}
@@ -1400,7 +1405,7 @@ export const HealthModal: React.FC<HealthModalProps> = ({
                 </div>
 
                 {editingBody && (
-                  <div className="grid grid-cols-2 sm:grid-cols-4 gap-2.5 mt-3 pt-3 border-t border-black/[0.06] dark:border-white/10 text-xs">
+                  <div className="grid grid-cols-2 sm:grid-cols-4 gap-2.5 mt-3 pt-3 border-t border-black/[0.06] dark:border-white/[0.08] text-xs tabular-nums">
                     <label className="space-y-1">
                       <span className="text-neutral-500">{hl.heightLabel} (cm)</span>
                       <input
@@ -1409,7 +1414,7 @@ export const HealthModal: React.FC<HealthModalProps> = ({
                         onChange={(e) =>
                           setStore((s) => ({ ...s, heightCm: Number(e.target.value) || 170 }))
                         }
-                        className="w-full px-2 py-1.5 rounded-lg bg-neutral-100 dark:bg-neutral-800 font-semibold"
+                        className="w-full px-2 py-1.5 rounded-lg bg-[#F2F2F7] dark:bg-[#2C2C2E] border border-black/[0.06] dark:border-white/[0.08] text-base sm:text-xs font-semibold tabular-nums"
                       />
                     </label>
                     <label className="space-y-1">
@@ -1421,7 +1426,7 @@ export const HealthModal: React.FC<HealthModalProps> = ({
                         onChange={(e) =>
                           setStore((s) => ({ ...s, weightKg: Number(e.target.value) || 65 }))
                         }
-                        className="w-full px-2 py-1.5 rounded-lg bg-neutral-100 dark:bg-neutral-800 font-semibold"
+                        className="w-full px-2 py-1.5 rounded-lg bg-[#F2F2F7] dark:bg-[#2C2C2E] border border-black/[0.06] dark:border-white/[0.08] text-base sm:text-xs font-semibold tabular-nums"
                       />
                     </label>
                     <label className="space-y-1">
@@ -1433,7 +1438,7 @@ export const HealthModal: React.FC<HealthModalProps> = ({
                         onChange={(e) =>
                           setStore((s) => ({ ...s, stepGoal: Number(e.target.value) || 8000 }))
                         }
-                        className="w-full px-2 py-1.5 rounded-lg bg-neutral-100 dark:bg-neutral-800 font-semibold"
+                        className="w-full px-2 py-1.5 rounded-lg bg-[#F2F2F7] dark:bg-[#2C2C2E] border border-black/[0.06] dark:border-white/[0.08] text-base sm:text-xs font-semibold tabular-nums"
                       />
                     </label>
                     <label className="space-y-1">
@@ -1445,7 +1450,7 @@ export const HealthModal: React.FC<HealthModalProps> = ({
                         onChange={(e) =>
                           setStore((s) => ({ ...s, waterGoalMl: Number(e.target.value) || 2000 }))
                         }
-                        className="w-full px-2 py-1.5 rounded-lg bg-neutral-100 dark:bg-neutral-800 font-semibold"
+                        className="w-full px-2 py-1.5 rounded-lg bg-[#F2F2F7] dark:bg-[#2C2C2E] border border-black/[0.06] dark:border-white/[0.08] text-base sm:text-xs font-semibold tabular-nums"
                       />
                     </label>
                   </div>
@@ -1455,8 +1460,8 @@ export const HealthModal: React.FC<HealthModalProps> = ({
           )}
 
           {activeTab === 'trends' && (
-            <div className="space-y-4">
-              <div className="rounded-2xl bg-white dark:bg-neutral-900 [.amoled-mode_&]:bg-neutral-950 p-4 border border-black/[0.05] dark:border-white/10">
+            <div className="space-y-4 tabular-nums">
+              <div className="rounded-2xl bg-white dark:bg-[#1C1C1E] p-4 border border-black/[0.06] dark:border-white/[0.08]">
                 <h4 className="text-sm font-bold text-neutral-900 dark:text-white mb-3 flex items-center gap-2">
                   <Footprints className="w-4 h-4 text-orange-500" />
                   {hl.trendSteps}
@@ -1482,7 +1487,7 @@ export const HealthModal: React.FC<HealthModalProps> = ({
                 </div>
               </div>
 
-              <div className="rounded-2xl bg-white dark:bg-neutral-900 [.amoled-mode_&]:bg-neutral-950 p-4 border border-black/[0.05] dark:border-white/10">
+              <div className="rounded-2xl bg-white dark:bg-[#1C1C1E] p-4 border border-black/[0.06] dark:border-white/[0.08]">
                 <h4 className="text-sm font-bold text-neutral-900 dark:text-white mb-3 flex items-center gap-2">
                   <Moon className="w-4 h-4 text-indigo-500" />
                   {hl.trendSleep}
@@ -1508,7 +1513,7 @@ export const HealthModal: React.FC<HealthModalProps> = ({
                 </div>
               </div>
 
-              <div className="rounded-2xl bg-white dark:bg-neutral-900 [.amoled-mode_&]:bg-neutral-950 p-4 border border-black/[0.05] dark:border-white/10">
+              <div className="rounded-2xl bg-white dark:bg-[#1C1C1E] p-4 border border-black/[0.06] dark:border-white/[0.08]">
                 <h4 className="text-sm font-bold text-neutral-900 dark:text-white mb-3 flex items-center gap-2">
                   <Droplets className="w-4 h-4 text-sky-500" />
                   {hl.trendWater}

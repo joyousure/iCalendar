@@ -533,15 +533,23 @@ export const SpeedTestPanel: React.FC<SpeedTestPanelProps> = ({
     });
   }, [speedPhase, speedMetrics.download, speedMetrics.ping, comparisonBaseline]);
 
-  // Gauge geometry: enlarged outer scale ring (rLabel = 134) + shortened inner needle (r = 86..118)
-  // Guarantees zero overlap between needle and scale numerals (0..10G) at any angle including 0 Mbps.
+  // Gauge geometry ("全球网测" style inner scale & inner needle + Apple HIG precision):
+  // Outer arc track (rArc = 124), inner ticks (r = 107.5..115.5), inner scale labels (rLabel = 95),
+  // inner hairline ring (rInnerRing = 82), and center-pivoted tapered needle (r = -12..79).
+  // Guarantees zero overlap between needle, inner scale numerals (0..10G), and lower speed readout.
   const cx = 180;
-  const cy = 156;
-  const rArc = 114;
-  const startDeg = 148;
-  const sweepDeg = 244;
+  const cy = 148;
+  const rArc = 124;
+  const rOuterBezel = 134;
+  const rInnerRing = 82;
+  const startDeg = 156;
+  const sweepDeg = 228;
   const circumference = 2 * Math.PI * rArc;
   const arcLength = circumference * (sweepDeg / 360);
+  const outerBezelCirc = 2 * Math.PI * rOuterBezel;
+  const outerBezelLen = outerBezelCirc * (sweepDeg / 360);
+  const innerRingCirc = 2 * Math.PI * rInnerRing;
+  const innerRingLen = innerRingCirc * (sweepDeg / 360);
 
   const rawActiveMbps = isSpeedTesting ? liveGaugeMbps : speedMetrics.download;
   const activeMbps = Math.max(0, Math.min(10000, Number.isFinite(rawActiveMbps) ? rawActiveMbps : 0));
@@ -560,11 +568,17 @@ export const SpeedTestPanel: React.FC<SpeedTestPanelProps> = ({
   const activeDeg = startDeg + gaugeRatio * sweepDeg;
 
   const isUploadGaugeActive = speedPhase === 'upload' && speedMetrics.upload > 0;
+  const isPingGaugeActive = speedPhase === 'ping';
   const phaseColor = isUploadGaugeActive
-    ? '#8b5cf6'
-    : speedPhase === 'ping'
-    ? '#f59e0b'
-    : '#0ea5e9';
+    ? '#AF52DE'
+    : isPingGaugeActive
+    ? '#FF9F0A'
+    : '#007AFF';
+  const activeArcGrad = isUploadGaugeActive
+    ? 'url(#higSpeedUpGrad)'
+    : isPingGaugeActive
+    ? 'url(#higSpeedPingGrad)'
+    : 'url(#higSpeedDownGrad)';
 
   const centerDisplay = formatSpeedDisplay(activeMbps);
   const dlDisplay = formatSpeedDisplay(speedMetrics.download);
@@ -685,7 +699,7 @@ export const SpeedTestPanel: React.FC<SpeedTestPanelProps> = ({
           }}
           aria-label="关闭"
           title="关闭"
-          className="w-9 h-9 rounded-xl bg-neutral-100/90 dark:bg-white/[0.08] hover:bg-neutral-200/80 dark:hover:bg-white/15 border border-neutral-200/70 dark:border-white/12 text-neutral-600 dark:text-neutral-300 hover:text-neutral-950 dark:hover:text-white flex items-center justify-center transition-all active:scale-95 cursor-pointer shrink-0"
+          className="w-10 h-10 rounded-full bg-black/[0.05] dark:bg-white/[0.08] hover:bg-black/[0.09] dark:hover:bg-white/15 border border-black/[0.06] dark:border-white/[0.08] text-neutral-600 dark:text-neutral-300 hover:text-neutral-950 dark:hover:text-white flex items-center justify-center transition-all active:scale-95 cursor-pointer shrink-0"
         >
           <X className="w-4 h-4 stroke-[2.2]" />
         </button>
@@ -693,63 +707,148 @@ export const SpeedTestPanel: React.FC<SpeedTestPanelProps> = ({
 
       {/* 2. 主内容区域：竖屏流式自然滚动 + 横屏/平板 6+6 双列（右侧 sticky top-4） */}
       <div className="flex flex-col md:grid md:grid-cols-12 md:items-start [@media(orientation:landscape)_and_(max-height:600px)]:grid [@media(orientation:landscape)_and_(max-height:600px)]:grid-cols-12 [@media(orientation:landscape)_and_(max-height:600px)]:items-start gap-2.5 sm:gap-3.5">
-        {/* 左栏 6 列：外圈刻度测速表盘 + 压缩边距四宫格指标 */}
+        {/* 左栏 6 列：Apple HIG × 全球网测风格精密仪表盘 + 压缩边距四宫格指标 */}
         <div className="md:col-span-6 [@media(orientation:landscape)_and_(max-height:600px)]:col-span-6 flex flex-col gap-2.5 [@media(orientation:landscape)_and_(max-height:600px)]:gap-1.5">
           <div>
-            <div className="select-none relative flex flex-col items-center justify-center rounded-3xl bg-slate-50/90 dark:bg-white/[0.04] border-[0.5px] border-neutral-200/80 dark:border-white/10 px-3 pt-2 pb-3 [@media(orientation:landscape)_and_(max-height:600px)]:pt-1.5 [@media(orientation:landscape)_and_(max-height:600px)]:pb-2">
-              <div className="relative w-full max-w-[308px] sm:max-w-[322px] [@media(orientation:landscape)_and_(max-height:600px)]:max-w-[206px] aspect-[360/246]">
-                {/* 底层静态刻度环 & 动态进度弧 & 外圈刻度数字 */}
+            <div className="select-none relative overflow-hidden flex flex-col items-center justify-center rounded-3xl bg-white dark:bg-[#1C1C1E] [.amoled-mode_&]:bg-[#141416] border border-black/[0.06] dark:border-white/[0.08] px-3 pt-2 pb-3.5 [@media(orientation:landscape)_and_(max-height:600px)]:pt-1 [@media(orientation:landscape)_and_(max-height:600px)]:pb-2 shadow-[0_2px_14px_rgba(0,0,0,0.03)] dark:shadow-none">
+              <div className="relative w-full max-w-[326px] sm:max-w-[342px] [@media(orientation:landscape)_and_(max-height:600px)]:max-w-[222px] aspect-[360/214]">
+                {/* 外环弧线、内环刻度与刻度字样、以及圆弧内中心轴指针 */}
                 <svg
                   className="pointer-events-none w-full h-full overflow-visible"
-                  viewBox="0 0 360 246"
+                  viewBox="0 0 360 214"
                 >
                   <defs>
                     <linearGradient id="higSpeedDownGrad" x1="0%" y1="100%" x2="100%" y2="0%">
-                      <stop offset="0%" stopColor="#38bdf8" />
-                      <stop offset="55%" stopColor="#0ea5e9" />
-                      <stop offset="100%" stopColor="#2563eb" />
+                      <stop offset="0%" stopColor="#32ADE6" />
+                      <stop offset="52%" stopColor="#007AFF" />
+                      <stop offset="100%" stopColor="#5E5CE6" />
                     </linearGradient>
                     <linearGradient id="higSpeedUpGrad" x1="0%" y1="100%" x2="100%" y2="0%">
-                      <stop offset="0%" stopColor="#818cf8" />
-                      <stop offset="100%" stopColor="#8b5cf6" />
+                      <stop offset="0%" stopColor="#BF5AF2" />
+                      <stop offset="55%" stopColor="#AF52DE" />
+                      <stop offset="100%" stopColor="#5E5CE6" />
                     </linearGradient>
+                    <linearGradient id="higSpeedPingGrad" x1="0%" y1="100%" x2="100%" y2="0%">
+                      <stop offset="0%" stopColor="#FFD60A" />
+                      <stop offset="100%" stopColor="#FF9F0A" />
+                    </linearGradient>
+                    <linearGradient id="higNeedleBladeGrad" x1="0%" y1="50%" x2="100%" y2="50%">
+                      <stop offset="0%" stopColor={phaseColor} stopOpacity="0.28" />
+                      <stop offset="35%" stopColor={phaseColor} stopOpacity="0.88" />
+                      <stop offset="100%" stopColor={phaseColor} stopOpacity="1" />
+                    </linearGradient>
+                    <radialGradient id="higDialAmbientGrad" cx="50%" cy="50%" r="50%">
+                      <stop offset="0%" stopColor={phaseColor} stopOpacity={gaugeRatio > 0 ? '0.11' : '0.035'} />
+                      <stop offset="66%" stopColor={phaseColor} stopOpacity="0.025" />
+                      <stop offset="100%" stopColor={phaseColor} stopOpacity="0" />
+                    </radialGradient>
+                    <filter id="higArcGlow" x="-20%" y="-20%" width="140%" height="140%">
+                      <feGaussianBlur stdDeviation="4.5" />
+                    </filter>
+                    <filter id="higNeedleShadow" x="-30%" y="-30%" width="160%" height="160%">
+                      <feDropShadow dx="0" dy="1.2" stdDeviation="1.6" floodColor="#000000" floodOpacity="0.22" />
+                    </filter>
                   </defs>
 
-                  {/* Base Track */}
+                  {/* 极简表盘中心微弱环境光 */}
+                  <circle cx={cx} cy={cy} r={82} fill="url(#higDialAmbientGrad)" />
+
+                  {/* 外圈细线校准环 */}
+                  <circle
+                    cx={cx}
+                    cy={cy}
+                    r={rOuterBezel}
+                    transform={`rotate(${startDeg} ${cx} ${cy})`}
+                    fill="transparent"
+                    className="stroke-black/[0.06] dark:stroke-white/[0.08]"
+                    strokeWidth="0.85"
+                    strokeDasharray={`${outerBezelLen} ${outerBezelCirc}`}
+                    strokeLinecap="round"
+                  />
+
+                  {/* 凹槽底轨（Base Track + Subtle Recessed Edge） */}
                   <circle
                     cx={cx}
                     cy={cy}
                     r={rArc}
                     transform={`rotate(${startDeg} ${cx} ${cy})`}
                     fill="transparent"
-                    className="stroke-neutral-200/85 dark:stroke-white/[0.08]"
-                    strokeWidth="11"
+                    className="stroke-neutral-200/80 dark:stroke-white/[0.075]"
+                    strokeWidth="10.5"
+                    strokeDasharray={`${arcLength} ${circumference}`}
+                    strokeLinecap="round"
+                  />
+                  <circle
+                    cx={cx}
+                    cy={cy}
+                    r={rArc}
+                    transform={`rotate(${startDeg} ${cx} ${cy})`}
+                    fill="transparent"
+                    className="stroke-black/[0.03] dark:stroke-black/35"
+                    strokeWidth="5"
                     strokeDasharray={`${arcLength} ${circumference}`}
                     strokeLinecap="round"
                   />
 
-                  {/* Active Arc */}
+                  {/* 柔光漫射底层弧（仅在有进度时亮起） */}
+                  {gaugeRatio > 0 && (
+                    <circle
+                      cx={cx}
+                      cy={cy}
+                      r={rArc}
+                      transform={`rotate(${startDeg} ${cx} ${cy})`}
+                      fill="transparent"
+                      stroke={activeArcGrad}
+                      strokeWidth="15"
+                      strokeOpacity="0.24"
+                      strokeDasharray={`${arcLength} ${circumference}`}
+                      strokeDashoffset={dashOffset}
+                      strokeLinecap="round"
+                      filter="url(#higArcGlow)"
+                      className="transition-[stroke-dashoffset] duration-150"
+                    />
+                  )}
+
+                  {/* 主进度弧 */}
                   <circle
                     cx={cx}
                     cy={cy}
                     r={rArc}
                     transform={`rotate(${startDeg} ${cx} ${cy})`}
                     fill="transparent"
-                    stroke={isUploadGaugeActive ? 'url(#higSpeedUpGrad)' : 'url(#higSpeedDownGrad)'}
-                    strokeWidth="11"
+                    stroke={activeArcGrad}
+                    strokeWidth="10"
                     strokeDasharray={`${arcLength} ${circumference}`}
                     strokeDashoffset={dashOffset}
                     strokeLinecap="round"
-                    className="transition-all duration-150"
+                    className="transition-[stroke-dashoffset] duration-150"
                   />
 
-                  {/* Precision Scale Ticks (inner side of arc: r=99..106) */}
+                  {/* 液态玻璃高光中心线 */}
+                  {gaugeRatio > 0 && (
+                    <circle
+                      cx={cx}
+                      cy={cy}
+                      r={rArc}
+                      transform={`rotate(${startDeg} ${cx} ${cy})`}
+                      fill="transparent"
+                      stroke="#FFFFFF"
+                      strokeWidth="1.6"
+                      strokeOpacity="0.34"
+                      strokeDasharray={`${arcLength} ${circumference}`}
+                      strokeDashoffset={dashOffset}
+                      strokeLinecap="round"
+                      className="transition-[stroke-dashoffset] duration-150"
+                    />
+                  )}
+
+                  {/* 内圈精密刻度线（严格位于圆弧内侧 r=107.5..115.5） */}
                   {Array.from({ length: totalTicks + 1 }).map((_, idx) => {
                     const deg = startDeg + (idx / totalTicks) * sweepDeg;
                     const rad = (deg * Math.PI) / 180;
                     const isMajor = idx % 4 === 0;
-                    const rInner = isMajor ? 99 : 102;
-                    const rOuter = 106;
+                    const rInner = isMajor ? 107.5 : 111.5;
+                    const rOuter = 115.5;
                     const x1 = cx + rInner * Math.cos(rad);
                     const y1 = cy + rInner * Math.sin(rad);
                     const x2 = cx + rOuter * Math.cos(rad);
@@ -762,26 +861,28 @@ export const SpeedTestPanel: React.FC<SpeedTestPanelProps> = ({
                         y1={y1}
                         x2={x2}
                         y2={y2}
-                        strokeWidth={isMajor ? 1.8 : 1}
+                        strokeWidth={isMajor ? 1.65 : 0.9}
                         strokeLinecap="round"
                         className={
                           activeTick
                             ? isUploadGaugeActive
-                              ? 'stroke-violet-500 dark:stroke-violet-400 transition-colors duration-150'
-                              : 'stroke-sky-500 dark:stroke-sky-400 transition-colors duration-150'
+                              ? 'stroke-purple-500 dark:stroke-purple-400 transition-colors duration-150'
+                              : isPingGaugeActive
+                              ? 'stroke-amber-500 dark:stroke-amber-400 transition-colors duration-150'
+                              : 'stroke-[#007AFF] dark:stroke-[#0A84FF] transition-colors duration-150'
                             : isMajor
-                            ? 'stroke-neutral-400/75 dark:stroke-neutral-600'
-                            : 'stroke-neutral-300/70 dark:stroke-neutral-700/80'
+                            ? 'stroke-neutral-400/75 dark:stroke-neutral-500/80'
+                            : 'stroke-neutral-300/75 dark:stroke-neutral-700/80'
                         }
                       />
                     );
                   })}
 
-                  {/* Scale Numbers placed cleanly outside the arc on enlarged rLabel = 134 */}
+                  {/* 圆弧内等分刻度数值（0、5、10...10G，参考“全球网测”内圈字样布局 rLabel = 95） */}
                   {SPEED_LABELS.map((label, i) => {
                     const deg = startDeg + (i / (SPEED_LABELS.length - 1)) * sweepDeg;
                     const rad = (deg * Math.PI) / 180;
-                    const rLabel = 134;
+                    const rLabel = 95;
                     const lx = cx + rLabel * Math.cos(rad);
                     const ly = cy + rLabel * Math.sin(rad);
                     const isReached =
@@ -794,11 +895,13 @@ export const SpeedTestPanel: React.FC<SpeedTestPanelProps> = ({
                         fontSize="10"
                         textAnchor="middle"
                         dominantBaseline="central"
-                        className={`font-mono tabular-nums transition-colors duration-150 ${
+                        className={`tabular-nums tracking-tight transition-colors duration-150 ${
                           isReached
                             ? isUploadGaugeActive
-                              ? 'fill-violet-600 dark:fill-violet-300 font-semibold'
-                              : 'fill-sky-600 dark:fill-sky-300 font-semibold'
+                              ? 'fill-purple-600 dark:fill-purple-300 font-semibold'
+                              : isPingGaugeActive
+                              ? 'fill-amber-600 dark:fill-amber-300 font-semibold'
+                              : 'fill-[#007AFF] dark:fill-[#64D2FF] font-semibold'
                             : 'fill-neutral-400 dark:fill-neutral-500 font-medium'
                         }`}
                       >
@@ -806,14 +909,23 @@ export const SpeedTestPanel: React.FC<SpeedTestPanelProps> = ({
                       </text>
                     );
                   })}
-                </svg>
 
-                {/* 上层独立旋转指针层：短距高精度指针严格限定在 r=86..118，永不遮挡外圈刻度数字 */}
-                <svg
-                  className="pointer-events-none absolute inset-0 w-full h-full overflow-visible"
-                  viewBox="0 0 360 246"
-                >
+                  {/* 内圈针域校准细线环（隔离刻度字样与表针尖端） */}
+                  <circle
+                    cx={cx}
+                    cy={cy}
+                    r={rInnerRing}
+                    transform={`rotate(${startDeg} ${cx} ${cy})`}
+                    fill="transparent"
+                    className="stroke-black/[0.045] dark:stroke-white/[0.065]"
+                    strokeWidth="0.8"
+                    strokeDasharray={`${innerRingLen} ${innerRingCirc}`}
+                    strokeLinecap="round"
+                  />
+
+                  {/* 圆弧内旋转指针：参考“全球网测”中心轴锥形表针 + Apple 精密轴帽（尖端 r=79，永不遮挡 r=95 刻度字样） */}
                   <g
+                    filter="url(#higNeedleShadow)"
                     style={{
                       transformBox: 'view-box',
                       transformOrigin: `${cx}px ${cy}px`,
@@ -821,56 +933,69 @@ export const SpeedTestPanel: React.FC<SpeedTestPanelProps> = ({
                       transition: 'transform 160ms cubic-bezier(0.22, 1, 0.36, 1)',
                     }}
                   >
+                    {/* 锥形流线针体 */}
+                    <path
+                      d={`M ${cx - 11} ${cy - 2.6} L ${cx + 78} ${cy - 0.55} Q ${cx + 80} ${cy} ${cx + 78} ${cy + 0.55} L ${cx - 11} ${cy + 2.6} Z`}
+                      fill="url(#higNeedleBladeGrad)"
+                    />
+                    {/* 针体微高光中脊 */}
                     <line
-                      x1={cx + 86}
+                      x1={cx + 5}
                       y1={cy}
-                      x2={cx + 100}
+                      x2={cx + 74}
                       y2={cy}
-                      stroke={phaseColor}
-                      strokeWidth="1.5"
+                      stroke="#FFFFFF"
+                      strokeWidth="0.85"
+                      strokeOpacity="0.48"
                       strokeLinecap="round"
-                      strokeOpacity="0.4"
-                    />
-                    <polygon
-                      points={`${cx + 118},${cy} ${cx + 97},${cy - 3.4} ${cx + 100},${cy} ${cx + 97},${cy + 3.4}`}
-                      fill={phaseColor}
-                    />
-                    <circle
-                      cx={cx + rArc}
-                      cy={cy}
-                      r="4"
-                      className="fill-white dark:fill-neutral-950"
-                      stroke={phaseColor}
-                      strokeWidth="2.1"
                     />
                   </g>
-                </svg>
 
-                {/* 极简弧心：仅居中展示超大等宽主速率与测速进行态微标签（取消“准备就绪”） */}
-                <div className="pointer-events-none absolute inset-0 flex flex-col items-center justify-center pt-5">
-                  <div className="flex items-baseline justify-center gap-1 tabular-nums">
-                    <span className="text-[36px] sm:text-[40px] [@media(orientation:landscape)_and_(max-height:600px)]:text-[26px] font-semibold tracking-tight text-neutral-950 dark:text-white leading-none">
-                      {centerDisplay.val}
-                    </span>
-                    <span className="text-xs font-medium text-neutral-500 dark:text-neutral-400">
-                      {centerDisplay.unit}
-                    </span>
-                  </div>
-                  {stageLabel && (
-                    <div className="text-[11px] font-medium text-neutral-400 dark:text-neutral-500 mt-1.5 tracking-tight">
-                      {stageLabel}
-                    </div>
-                  )}
-                </div>
+                  {/* 中心精密轴帽（静止于旋转轴心之上） */}
+                  <circle
+                    cx={cx}
+                    cy={cy}
+                    r="10"
+                    className="fill-neutral-100/95 dark:fill-[#2C2C2E] stroke-black/[0.08] dark:stroke-white/[0.14]"
+                    strokeWidth="0.9"
+                  />
+                  <circle
+                    cx={cx}
+                    cy={cy}
+                    r="6"
+                    className="fill-white dark:fill-[#1C1C1E]"
+                    stroke={phaseColor}
+                    strokeWidth="2"
+                  />
+                  <circle cx={cx} cy={cy} r="2.1" fill={phaseColor} />
+                </svg>
               </div>
 
-              {/* 紧贴半圆底部开口正中央嵌入紧凑圆角胶囊按钮 */}
-              <div className="relative z-20 -mt-4 sm:-mt-5 [@media(orientation:landscape)_and_(max-height:600px)]:-mt-3.5 flex justify-center">
+              {/* 实时速率展示：调整至紧挨“开始测速”按钮正上方，呼应圆弧开口留白 */}
+              <div className="relative z-10 -mt-6 sm:-mt-7 [@media(orientation:landscape)_and_(max-height:600px)]:-mt-4 mb-2.5 [@media(orientation:landscape)_and_(max-height:600px)]:mb-1.5 flex flex-col items-center text-center pointer-events-none">
+                <div className="flex items-baseline justify-center gap-1 tabular-nums">
+                  <span className="text-[34px] sm:text-[38px] [@media(orientation:landscape)_and_(max-height:600px)]:text-[24px] font-semibold tracking-[-0.03em] text-neutral-950 dark:text-white leading-none">
+                    {centerDisplay.val}
+                  </span>
+                  <span className="text-[12.5px] [@media(orientation:landscape)_and_(max-height:600px)]:text-[11px] font-medium text-neutral-500 dark:text-neutral-400">
+                    {centerDisplay.unit}
+                  </span>
+                </div>
+                {stageLabel && (
+                  <div className="text-[11px] [@media(orientation:landscape)_and_(max-height:600px)]:text-[10px] font-medium text-neutral-400 dark:text-neutral-500 mt-1 tracking-tight tabular-nums">
+                    {stageLabel}
+                    {activeMbps > 0 ? ` · ${(activeMbps / 8).toFixed(1)} MB/s` : ''}
+                  </div>
+                )}
+              </div>
+
+              {/* 紧贴速率下方的 Apple HIG 触控胶囊按钮 */}
+              <div className="relative z-20 flex justify-center">
                 {isSpeedTesting ? (
                   <button
                     type="button"
                     onClick={abortAllSpeedRequests}
-                    className="relative z-20 cursor-pointer active:scale-95 transition-all px-4 py-1.5 [@media(orientation:landscape)_and_(max-height:600px)]:py-1 rounded-full bg-rose-500/12 hover:bg-rose-500/20 border-[0.5px] border-rose-500/25 text-rose-600 dark:text-rose-400 text-xs font-medium inline-flex items-center gap-1.5 whitespace-nowrap shadow-xs backdrop-blur-sm"
+                    className="relative z-20 cursor-pointer active:scale-[0.97] transition-all min-h-[44px] [@media(orientation:landscape)_and_(max-height:600px)]:min-h-[36px] px-5 py-2 [@media(orientation:landscape)_and_(max-height:600px)]:px-4 [@media(orientation:landscape)_and_(max-height:600px)]:py-1.5 rounded-full bg-[#FF3B30]/12 hover:bg-[#FF3B30]/18 dark:bg-[#FF453A]/16 dark:hover:bg-[#FF453A]/24 border border-[#FF3B30]/25 dark:border-[#FF453A]/30 text-[#FF3B30] dark:text-[#FF453A] text-xs font-semibold inline-flex items-center gap-1.5 whitespace-nowrap shadow-xs backdrop-blur-md"
                   >
                     <Square className="w-3 h-3 fill-current" />
                     <span>停止测速</span>
@@ -881,7 +1006,7 @@ export const SpeedTestPanel: React.FC<SpeedTestPanelProps> = ({
                     onClick={() => {
                       void runSpeedTest();
                     }}
-                    className="relative z-20 cursor-pointer active:scale-95 transition-all px-4 py-1.5 [@media(orientation:landscape)_and_(max-height:600px)]:py-1 rounded-full bg-sky-500/12 hover:bg-sky-500/20 dark:bg-sky-400/15 dark:hover:bg-sky-400/25 border-[0.5px] border-sky-500/25 text-sky-600 dark:text-sky-300 text-xs font-medium inline-flex items-center gap-1.5 whitespace-nowrap shadow-xs backdrop-blur-sm"
+                    className="relative z-20 cursor-pointer active:scale-[0.97] transition-all min-h-[44px] [@media(orientation:landscape)_and_(max-height:600px)]:min-h-[36px] px-5 py-2 [@media(orientation:landscape)_and_(max-height:600px)]:px-4 [@media(orientation:landscape)_and_(max-height:600px)]:py-1.5 rounded-full bg-[#007AFF]/10 hover:bg-[#007AFF]/18 dark:bg-[#0A84FF]/16 dark:hover:bg-[#0A84FF]/24 border border-[#007AFF]/22 dark:border-[#0A84FF]/30 text-[#007AFF] dark:text-[#0A84FF] text-xs font-semibold inline-flex items-center gap-1.5 whitespace-nowrap shadow-xs backdrop-blur-md"
                   >
                     <RefreshCw className="w-3 h-3" />
                     <span>重新测速</span>
@@ -892,7 +1017,7 @@ export const SpeedTestPanel: React.FC<SpeedTestPanelProps> = ({
                     onClick={() => {
                       void runSpeedTest();
                     }}
-                    className="relative z-20 cursor-pointer active:scale-95 transition-all px-4 py-1.5 [@media(orientation:landscape)_and_(max-height:600px)]:py-1 rounded-full bg-sky-500 hover:bg-sky-600 dark:bg-sky-500 dark:hover:bg-sky-400 text-white text-xs font-medium inline-flex items-center gap-1.5 whitespace-nowrap shadow-sm"
+                    className="relative z-20 cursor-pointer active:scale-[0.97] transition-all min-h-[44px] [@media(orientation:landscape)_and_(max-height:600px)]:min-h-[36px] px-5 py-2 [@media(orientation:landscape)_and_(max-height:600px)]:px-4 [@media(orientation:landscape)_and_(max-height:600px)]:py-1.5 rounded-full bg-[#007AFF] hover:bg-[#0066D6] dark:bg-[#0A84FF] dark:hover:bg-[#3395FF] text-white text-xs font-semibold inline-flex items-center gap-1.5 whitespace-nowrap shadow-[0_6px_16px_rgba(0,122,255,0.28),inset_0_1px_0_rgba(255,255,255,0.22)]"
                   >
                     <Play className="w-3 h-3 fill-current" />
                     <span>开始测速</span>
@@ -913,10 +1038,10 @@ export const SpeedTestPanel: React.FC<SpeedTestPanelProps> = ({
           <div className="grid grid-cols-2 gap-2 [@media(orientation:landscape)_and_(max-height:600px)]:gap-1.5 shrink-0">
             {/* 下载 */}
             <div
-              className={`p-2.5 sm:p-3 md:py-2.5 [@media(orientation:landscape)_and_(max-height:600px)]:px-2.5 [@media(orientation:landscape)_and_(max-height:600px)]:py-1.5 rounded-2xl bg-slate-50/90 dark:bg-white/[0.04] flex flex-col justify-between transition-colors ${
+              className={`p-2.5 sm:p-3 md:py-2.5 [@media(orientation:landscape)_and_(max-height:600px)]:px-2.5 [@media(orientation:landscape)_and_(max-height:600px)]:py-1.5 rounded-2xl bg-white dark:bg-[#1C1C1E] flex flex-col justify-between transition-colors ${
                 isSpeedTesting && speedPhase === 'download'
                   ? 'border border-sky-500/75 dark:border-sky-400/65 ring-1 ring-sky-500/20'
-                  : 'border-[0.5px] border-neutral-200/80 dark:border-white/10'
+                  : 'border border-black/[0.06] dark:border-white/[0.08]'
               }`}
             >
               <div className="flex items-center justify-between gap-1.5">
@@ -924,7 +1049,7 @@ export const SpeedTestPanel: React.FC<SpeedTestPanelProps> = ({
                   <Download className="w-3.5 h-3.5 text-emerald-600/70 dark:text-emerald-400/70 shrink-0" />
                   <span>下载速率</span>
                 </div>
-                <span className="text-[10px] font-medium px-1.5 py-0.5 rounded bg-neutral-200/55 dark:bg-white/[0.06] text-neutral-500 dark:text-neutral-400 shrink-0">
+                <span className="text-[10px] font-medium px-1.5 py-0.5 rounded bg-[#F2F2F7] dark:bg-[#2C2C2E] text-neutral-500 dark:text-neutral-400 shrink-0">
                   {downloadTag}
                 </span>
               </div>
@@ -941,10 +1066,10 @@ export const SpeedTestPanel: React.FC<SpeedTestPanelProps> = ({
 
             {/* 上传 */}
             <div
-              className={`p-2.5 sm:p-3 md:py-2.5 [@media(orientation:landscape)_and_(max-height:600px)]:px-2.5 [@media(orientation:landscape)_and_(max-height:600px)]:py-1.5 rounded-2xl bg-slate-50/90 dark:bg-white/[0.04] flex flex-col justify-between transition-colors ${
+              className={`p-2.5 sm:p-3 md:py-2.5 [@media(orientation:landscape)_and_(max-height:600px)]:px-2.5 [@media(orientation:landscape)_and_(max-height:600px)]:py-1.5 rounded-2xl bg-white dark:bg-[#1C1C1E] flex flex-col justify-between transition-colors ${
                 isSpeedTesting && speedPhase === 'upload'
                   ? 'border border-violet-500/75 dark:border-violet-400/65 ring-1 ring-violet-500/20'
-                  : 'border-[0.5px] border-neutral-200/80 dark:border-white/10'
+                  : 'border border-black/[0.06] dark:border-white/[0.08]'
               }`}
             >
               <div className="flex items-center justify-between gap-1.5">
@@ -952,7 +1077,7 @@ export const SpeedTestPanel: React.FC<SpeedTestPanelProps> = ({
                   <Upload className="w-3.5 h-3.5 text-indigo-600/70 dark:text-indigo-400/70 shrink-0" />
                   <span>上传速率</span>
                 </div>
-                <span className="text-[10px] font-medium px-1.5 py-0.5 rounded bg-neutral-200/55 dark:bg-white/[0.06] text-neutral-500 dark:text-neutral-400 shrink-0">
+                <span className="text-[10px] font-medium px-1.5 py-0.5 rounded bg-[#F2F2F7] dark:bg-[#2C2C2E] text-neutral-500 dark:text-neutral-400 shrink-0">
                   {uploadTag}
                 </span>
               </div>
@@ -969,7 +1094,7 @@ export const SpeedTestPanel: React.FC<SpeedTestPanelProps> = ({
 
             {/* 网络延迟（<100ms 绿色 / 100-300ms 蓝色 / >300ms 橙红警告） */}
             <div
-              className={`p-2.5 sm:p-3 md:py-2.5 [@media(orientation:landscape)_and_(max-height:600px)]:px-2.5 [@media(orientation:landscape)_and_(max-height:600px)]:py-1.5 rounded-2xl bg-slate-50/90 dark:bg-white/[0.04] flex flex-col justify-between transition-colors ${
+              className={`p-2.5 sm:p-3 md:py-2.5 [@media(orientation:landscape)_and_(max-height:600px)]:px-2.5 [@media(orientation:landscape)_and_(max-height:600px)]:py-1.5 rounded-2xl bg-white dark:bg-[#1C1C1E] flex flex-col justify-between transition-colors ${
                 isSpeedTesting && speedPhase === 'ping'
                   ? 'border border-amber-500/75 dark:border-amber-400/65 ring-1 ring-amber-500/20'
                   : pingStatus.cardBorderClass
@@ -996,13 +1121,13 @@ export const SpeedTestPanel: React.FC<SpeedTestPanelProps> = ({
             </div>
 
             {/* 地理节点 */}
-            <div className="p-2.5 sm:p-3 md:py-2.5 [@media(orientation:landscape)_and_(max-height:600px)]:px-2.5 [@media(orientation:landscape)_and_(max-height:600px)]:py-1.5 rounded-2xl bg-slate-50/90 dark:bg-white/[0.04] border-[0.5px] border-neutral-200/80 dark:border-white/10 flex flex-col justify-between">
+            <div className="p-2.5 sm:p-3 md:py-2.5 [@media(orientation:landscape)_and_(max-height:600px)]:px-2.5 [@media(orientation:landscape)_and_(max-height:600px)]:py-1.5 rounded-2xl bg-white dark:bg-[#1C1C1E] border border-black/[0.06] dark:border-white/[0.08] flex flex-col justify-between">
               <div className="flex items-center justify-between gap-1.5">
                 <div className="flex items-center gap-1.5 text-[11px] font-medium text-neutral-500 dark:text-neutral-400">
                   <MapPin className="w-3.5 h-3.5 text-amber-600/70 dark:text-amber-400/70 shrink-0" />
                   <span>节点位置</span>
                 </div>
-                <span className="text-[10px] font-medium px-1.5 py-0.5 rounded bg-neutral-200/55 dark:bg-white/[0.06] text-neutral-500 dark:text-neutral-400 shrink-0 truncate max-w-[68px]">
+                <span className="text-[10px] font-medium px-1.5 py-0.5 rounded bg-[#F2F2F7] dark:bg-[#2C2C2E] text-neutral-500 dark:text-neutral-400 shrink-0 truncate max-w-[68px]">
                   {netInfo.countryCode || 'IP定位'}
                 </span>
               </div>
@@ -1018,7 +1143,7 @@ export const SpeedTestPanel: React.FC<SpeedTestPanelProps> = ({
 
         {/* 右栏 6 列：横屏滚动时支持 sticky top-4 (top: 16px) 吸顶固定 */}
         <div className="md:col-span-6 md:sticky md:top-4 [@media(orientation:landscape)_and_(max-height:600px)]:col-span-6 [@media(orientation:landscape)_and_(max-height:600px)]:sticky [@media(orientation:landscape)_and_(max-height:600px)]:top-4 flex flex-col">
-          <div className="p-3 [@media(orientation:landscape)_and_(max-height:600px)]:p-2.5 rounded-2xl bg-slate-50/90 dark:bg-white/[0.04] border-[0.5px] border-neutral-200/80 dark:border-white/10 text-[11px] shrink-0">
+          <div className="p-3 [@media(orientation:landscape)_and_(max-height:600px)]:p-2.5 rounded-2xl bg-white dark:bg-[#1C1C1E] border border-black/[0.06] dark:border-white/[0.08] text-[11px] shrink-0">
             {/* 独立诊断行：公网 IP / DNS 出口 / WebRTC 出口 */}
             <div className="space-y-2 [@media(orientation:landscape)_and_(max-height:600px)]:space-y-1.5">
               <div className="flex items-center justify-between gap-2">
@@ -1107,7 +1232,7 @@ export const SpeedTestPanel: React.FC<SpeedTestPanelProps> = ({
                       onClick={() => {
                         void probeNodeIsolated(node.id);
                       }}
-                      className="bg-slate-100/80 dark:bg-white/[0.06] hover:bg-slate-200/70 dark:hover:bg-white/[0.1] rounded-lg px-2.5 py-2 [@media(orientation:landscape)_and_(max-height:600px)]:py-1.5 active:scale-[0.98] transition-transform flex items-center justify-between gap-1.5 cursor-pointer text-left min-w-0"
+                      className="bg-[#F2F2F7] dark:bg-[#2C2C2E] hover:bg-black/[0.06] dark:hover:bg-white/[0.12] rounded-lg px-2.5 py-2 [@media(orientation:landscape)_and_(max-height:600px)]:py-1.5 active:scale-[0.98] transition-transform flex items-center justify-between gap-1.5 cursor-pointer text-left min-w-0"
                       title={`重测 ${node.label}`}
                     >
                       <div className="flex items-center gap-1.5 min-w-0">

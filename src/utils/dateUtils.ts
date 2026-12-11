@@ -289,7 +289,7 @@ export function getHolidaysForYear(year: number, lang: Language): Map<string, st
   map.set(`${year}-05-01`, isZh ? '劳动节' : 'Labor Day');
   map.set(`${year}-06-01`, isZh ? '国际儿童节' : "Children's Day");
   map.set(`${year}-10-01`, isZh ? '国庆节' : 'National Day');
-  map.set(`${year}-12-25`, isZh ? '圣诞节' : 'Christmas Day');
+  map.set(`${year}-12-25`, isZh ? '圣诞节' : 'Xmas');
 
   return map;
 }

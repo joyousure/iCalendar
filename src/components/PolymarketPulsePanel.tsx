@@ -2,7 +2,7 @@ import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import { createPortal } from 'react-dom';
 import {
   Activity,
-  ChevronLeft,
+  ChevronRight,
   Clock,
   Info,
   Search,
@@ -61,7 +61,7 @@ interface UiDictionary {
   loadingText: string;
   disclaimer: string;
   drawerTitle: string;
-  drawerBackLabel: string;
+  drawerCloseLabel: string;
   drawerOutcomesTitle: (n: number) => string;
   drawerDisclaimer: string;
   syncedToast: string;
@@ -106,7 +106,7 @@ const UI_TEXT: Record<PolymarketLangMode, UiDictionary> = {
     disclaimer:
       '只读宏观研究参考 · 数据源自 Polymarket 公开隐含概率（Implied Probability），不构成任何投资或交易建议。',
     drawerTitle: '议题概率全景拆解',
-    drawerBackLabel: '返回',
+    drawerCloseLabel: '关闭',
     drawerOutcomesTitle: (n) => `全部分项隐含概率（${n} 项）`,
     drawerDisclaimer:
       '本页面为纯只读宏观情绪观察终端，仅展示公开市场概率与成交量，不提供任何下单或钱包交互功能。',
@@ -150,7 +150,7 @@ const UI_TEXT: Record<PolymarketLangMode, UiDictionary> = {
     disclaimer:
       '純唯讀宏觀研究參考 · 數據源自 Polymarket 公開隱含機率（Implied Probability），不構成任何投資或交易建議。',
     drawerTitle: '議題機率全景拆解',
-    drawerBackLabel: '返回',
+    drawerCloseLabel: '關閉',
     drawerOutcomesTitle: (n) => `全部分項隱含機率（${n} 項）`,
     drawerDisclaimer:
       '本頁面為純唯讀宏觀情緒觀察終端，僅展示公開市場機率與成交量，不提供任何下單或錢包互動功能。',
@@ -194,7 +194,7 @@ const UI_TEXT: Record<PolymarketLangMode, UiDictionary> = {
     disclaimer:
       'Read-only research reference powered by Polymarket implied probabilities. Not financial or trading advice.',
     drawerTitle: 'Full Outcome Distribution',
-    drawerBackLabel: 'Back',
+    drawerCloseLabel: 'Close',
     drawerOutcomesTitle: (n) => `All Active Outcomes (${n})`,
     drawerDisclaimer:
       'Strictly read-only macro sentiment terminal. No betting, order entry, or wallet connections.',
@@ -602,25 +602,13 @@ export const PolymarketPulsePanel: React.FC<PolymarketPulsePanelProps> = ({
                 ? { transition: 'transform 200ms ease-out' }
                 : undefined
             }
-            className="fixed inset-0 z-30 flex flex-col bg-slate-50 dark:bg-slate-950 touch-pan-y select-none"
+            className="fixed inset-0 z-30 flex flex-col bg-[#F2F2F7] dark:bg-black touch-pan-y select-none"
           >
             {/* Fixed Non-Scrolling Safe-Area Header (`data-back="true"` Exclusively Mounted Here) */}
-            <div className="shrink-0 pt-[env(safe-area-inset-top)] bg-white/90 dark:bg-slate-900/90 backdrop-blur-md border-b border-neutral-200/75 dark:border-white/10">
+            <div className="shrink-0 pt-[env(safe-area-inset-top)] bg-white/85 dark:bg-[#1C1C1E]/88 backdrop-blur-2xl backdrop-saturate-180 border-b border-black/[0.06] dark:border-white/[0.08]">
               <div className="max-w-5xl mx-auto px-3 sm:px-5 py-2.5 sm:py-3 space-y-2.5">
                 <div className="flex items-center justify-between gap-2">
-                  <button
-                    type="button"
-                    data-back="true"
-                    aria-label={copy.drawerBackLabel}
-                    title={copy.drawerBackLabel}
-                    onClick={() => setSelectedEvent(null)}
-                    className="inline-flex items-center gap-1 ps-1.5 pe-2.5 h-8 rounded-xl bg-neutral-100/90 dark:bg-white/[0.08] hover:bg-neutral-200/80 dark:hover:bg-white/15 border border-neutral-200/70 dark:border-white/12 text-neutral-800 dark:text-neutral-100 text-xs font-bold active:scale-95 transition-all cursor-pointer shrink-0"
-                  >
-                    <ChevronLeft className="w-4 h-4 stroke-[2.4]" />
-                    <span>{copy.drawerBackLabel}</span>
-                  </button>
-
-                  <div className="flex flex-wrap items-center justify-end gap-1.5 min-w-0">
+                  <div className="flex flex-wrap items-center justify-start gap-1.5 min-w-0">
                     <span className="px-2 py-0.5 rounded-md bg-blue-500/12 text-blue-700 dark:text-blue-300 text-[10.5px] font-bold">
                       {copy.catLabels[selectedEvent.category]}
                     </span>
@@ -633,6 +621,17 @@ export const PolymarketPulsePanel: React.FC<PolymarketPulsePanelProps> = ({
                       {copy.endLabel} {selectedEvent.endDate}
                     </span>
                   </div>
+
+                  <button
+                    type="button"
+                    data-back="true"
+                    aria-label={copy.drawerCloseLabel}
+                    title={copy.drawerCloseLabel}
+                    onClick={() => setSelectedEvent(null)}
+                    className="w-9 h-9 rounded-full bg-[#F2F2F7] dark:bg-[#2C2C2E] hover:bg-neutral-200/80 dark:hover:bg-white/15 border border-black/[0.06] dark:border-white/[0.08] text-neutral-600 dark:text-neutral-300 hover:text-neutral-950 dark:hover:text-white flex items-center justify-center transition-all active:scale-95 cursor-pointer shrink-0"
+                  >
+                    <X className="w-4 h-4 stroke-[2.2]" />
+                  </button>
                 </div>
 
                 <div className="space-y-1">
@@ -648,7 +647,7 @@ export const PolymarketPulsePanel: React.FC<PolymarketPulsePanelProps> = ({
 
                 {/* Research Volume & Liquidity Summary (Locked single-line tabular-nums) */}
                 <div className="grid grid-cols-3 gap-2">
-                  <div className="rounded-xl bg-slate-100/90 dark:bg-white/[0.05] border border-neutral-200/70 dark:border-white/10 px-2.5 sm:px-3 py-2 min-w-0">
+                  <div className="rounded-2xl bg-[#F2F2F7] dark:bg-[#2C2C2E] border border-black/[0.06] dark:border-white/[0.08] px-2.5 sm:px-3 py-2 min-w-0">
                     <div className="text-[10.5px] font-semibold text-neutral-500 dark:text-neutral-400 truncate">
                       {copy.vol24hLabel}
                     </div>
@@ -656,7 +655,7 @@ export const PolymarketPulsePanel: React.FC<PolymarketPulsePanelProps> = ({
                       {formatPolymarketVolume(selectedEvent.volume24hr, langMode)}
                     </div>
                   </div>
-                  <div className="rounded-xl bg-slate-100/90 dark:bg-white/[0.05] border border-neutral-200/70 dark:border-white/10 px-2.5 sm:px-3 py-2 min-w-0">
+                  <div className="rounded-2xl bg-[#F2F2F7] dark:bg-[#2C2C2E] border border-black/[0.06] dark:border-white/[0.08] px-2.5 sm:px-3 py-2 min-w-0">
                     <div className="text-[10.5px] font-semibold text-neutral-500 dark:text-neutral-400 truncate">
                       {copy.totalVolLabel}
                     </div>
@@ -664,7 +663,7 @@ export const PolymarketPulsePanel: React.FC<PolymarketPulsePanelProps> = ({
                       {formatPolymarketVolume(selectedEvent.totalVolume, langMode)}
                     </div>
                   </div>
-                  <div className="rounded-xl bg-slate-100/90 dark:bg-white/[0.05] border border-neutral-200/70 dark:border-white/10 px-2.5 sm:px-3 py-2 min-w-0">
+                  <div className="rounded-2xl bg-[#F2F2F7] dark:bg-[#2C2C2E] border border-black/[0.06] dark:border-white/[0.08] px-2.5 sm:px-3 py-2 min-w-0">
                     <div className="text-[10.5px] font-semibold text-neutral-500 dark:text-neutral-400 truncate">
                       {copy.liqLabel}
                     </div>
@@ -717,7 +716,7 @@ export const PolymarketPulsePanel: React.FC<PolymarketPulsePanelProps> = ({
                       return (
                         <div
                           key={row.key}
-                          className="rounded-xl bg-white dark:bg-slate-900/90 border border-neutral-200/80 dark:border-white/10 px-3.5 py-3 space-y-2 shadow-2xs"
+                          className="rounded-2xl bg-white dark:bg-[#1C1C1E] border border-black/[0.06] dark:border-white/[0.08] px-3.5 py-3 space-y-2 shadow-2xs"
                         >
                           <div className="flex items-start justify-between gap-2">
                             <span className="flex-1 min-w-0 pr-2 text-xs sm:text-sm font-bold text-neutral-900 dark:text-neutral-100 leading-snug">
@@ -767,7 +766,7 @@ export const PolymarketPulsePanel: React.FC<PolymarketPulsePanelProps> = ({
                       return (
                         <div
                           key={opt.id}
-                          className="rounded-xl bg-white dark:bg-slate-900/90 border border-neutral-200/80 dark:border-white/10 px-3.5 py-3 space-y-2 shadow-2xs"
+                          className="rounded-2xl bg-white dark:bg-[#1C1C1E] border border-black/[0.06] dark:border-white/[0.08] px-3.5 py-3 space-y-2 shadow-2xs"
                         >
                           <div className="flex items-start justify-between gap-2">
                             <div className="flex-1 min-w-0 pr-2">
@@ -829,8 +828,8 @@ export const PolymarketPulsePanel: React.FC<PolymarketPulsePanelProps> = ({
                 )}
 
                 {/* Pure Read-Only Compliance Footer */}
-                <div className="rounded-xl bg-white/85 dark:bg-white/[0.04] border border-neutral-200/75 dark:border-white/10 px-3.5 py-2.5 flex items-start gap-2 text-[11px] text-neutral-500 dark:text-neutral-400 leading-relaxed">
-                  <Info className="w-3.5 h-3.5 text-blue-500 shrink-0 mt-0.5" />
+                <div className="rounded-2xl bg-white dark:bg-[#1C1C1E] border border-black/[0.06] dark:border-white/[0.08] px-3.5 py-2.5 flex items-start gap-2 text-[11px] text-neutral-500 dark:text-neutral-400 leading-relaxed">
+                  <Info className="w-3.5 h-3.5 text-[var(--ios-accent)] shrink-0 mt-0.5" />
                   <span>{copy.drawerDisclaimer}</span>
                 </div>
               </div>
@@ -848,9 +847,9 @@ export const PolymarketPulsePanel: React.FC<PolymarketPulsePanelProps> = ({
     <div className="flex-1 min-h-0 flex flex-col gap-2 overflow-hidden">
       {/* Compact Header Controls: Stacked on Portrait, Single-Row Integrated on >=768px / Short Landscape */}
       <div className="shrink-0 flex flex-col md:flex-row md:items-center md:justify-between [@media(max-height:560px)]:flex-row [@media(max-height:560px)]:items-center [@media(max-height:560px)]:justify-between gap-2">
-        {/* Scrollable Macro Sentiment Category Bar with Soft Right Edge Fade */}
+        {/* Scrollable Macro Sentiment Category Bar with Soft Edge Fade */}
         <div className="relative min-w-0 md:flex-1 [@media(max-height:560px)]:flex-1">
-          <div className="flex items-center gap-1.5 overflow-x-auto no-scrollbar whitespace-nowrap py-0.5 pe-8">
+          <div className="mask-fade-x flex items-center gap-1.5 overflow-x-auto no-scrollbar whitespace-nowrap py-0.5 pe-6">
             {copy.cats.map((cat) => {
               const isActive = !searchQuery.trim() && activeCategory === cat.id;
               return (
@@ -862,10 +861,10 @@ export const PolymarketPulsePanel: React.FC<PolymarketPulsePanelProps> = ({
                     setSearchQuery('');
                     setSelectedEvent(null);
                   }}
-                  className={`px-3 py-1.5 rounded-full text-xs transition-all cursor-pointer shrink-0 border ${
+                  className={`px-3 py-1.5 rounded-full text-xs transition-all cursor-pointer shrink-0 border active:scale-[0.98] ${
                     isActive
-                      ? 'bg-neutral-900 dark:bg-white text-white dark:text-neutral-950 border-neutral-900 dark:border-white font-bold shadow-xs'
-                      : 'bg-neutral-100/90 dark:bg-white/[0.06] text-neutral-600 dark:text-neutral-300 border-neutral-200/75 dark:border-white/10 hover:bg-white dark:hover:bg-white/10 font-medium'
+                      ? 'bg-[var(--ios-accent)] text-white border-transparent font-bold shadow-xs'
+                      : 'bg-white dark:bg-[#1C1C1E] text-neutral-600 dark:text-neutral-300 border-black/[0.06] dark:border-white/[0.08] hover:bg-neutral-50 dark:hover:bg-[#2C2C2E] font-medium'
                   }`}
                 >
                   {cat.label}
@@ -873,10 +872,6 @@ export const PolymarketPulsePanel: React.FC<PolymarketPulsePanelProps> = ({
               );
             })}
           </div>
-          <div
-            aria-hidden="true"
-            className="pointer-events-none absolute inset-y-0 end-0 w-7 bg-gradient-to-l from-white/95 dark:from-neutral-900/95 to-transparent"
-          />
         </div>
 
         {/* Search & Status Strip (Full Placeholder Fit on 360px-412px + Blur on Enter) */}
@@ -895,7 +890,7 @@ export const PolymarketPulsePanel: React.FC<PolymarketPulsePanelProps> = ({
               }}
               placeholder={copy.searchPlaceholder}
               aria-label={copy.searchPlaceholder}
-              className="w-full ps-8 pe-8 py-1.5 rounded-xl bg-neutral-100/90 dark:bg-white/[0.06] border border-neutral-200/75 dark:border-white/10 text-xs text-neutral-900 dark:text-neutral-100 placeholder:text-neutral-400 focus:outline-none focus:ring-2 focus:ring-blue-500/35"
+              className="w-full ps-8 pe-8 py-1.5 rounded-xl bg-white dark:bg-[#1C1C1E] border border-black/[0.06] dark:border-white/[0.08] text-base sm:text-xs text-neutral-900 dark:text-neutral-100 placeholder:text-neutral-400 focus:outline-none focus:ring-2 focus:ring-[var(--ios-accent-ring)]"
             />
             {searchQuery && (
               <button
@@ -937,14 +932,14 @@ export const PolymarketPulsePanel: React.FC<PolymarketPulsePanelProps> = ({
       </div>
 
       {/* Main Scrollable Macro Sentiment Cards (List Position Preserved Under Detail Overlay) */}
-      <div className="flex-1 min-h-0 overflow-y-auto overscroll-contain py-0.5 pb-28 pe-0.5 space-y-3">
+      <div className="flex-1 min-h-0 overflow-y-auto overscroll-contain py-0.5 pb-[calc(env(safe-area-inset-bottom)+80px)] pe-0.5 space-y-3">
         {isInitialLoading && events.length === 0 ? (
           <div className="py-14 flex flex-col items-center justify-center gap-2 text-xs text-neutral-400">
-            <Activity className="w-5 h-5 text-blue-500 animate-pulse" />
+            <Activity className="w-5 h-5 text-[var(--ios-accent)] animate-pulse" />
             <span>{copy.loadingText}</span>
           </div>
         ) : filteredEvents.length === 0 ? (
-          <div className="rounded-2xl bg-neutral-50/90 dark:bg-white/[0.04] border border-neutral-200/75 dark:border-white/10 p-8 text-center space-y-2.5">
+          <div className="rounded-2xl bg-white dark:bg-[#1C1C1E] border border-black/[0.06] dark:border-white/[0.08] p-8 text-center space-y-2.5">
             <div className="text-sm font-bold text-neutral-800 dark:text-neutral-200">
               {copy.emptyTitle}
             </div>
@@ -953,7 +948,7 @@ export const PolymarketPulsePanel: React.FC<PolymarketPulsePanelProps> = ({
               <button
                 type="button"
                 onClick={() => setSearchQuery('')}
-                className="inline-flex items-center gap-1 px-3 py-1.5 rounded-xl bg-neutral-900 dark:bg-white text-white dark:text-neutral-950 text-xs font-bold active:scale-95 transition-transform cursor-pointer"
+                className="inline-flex items-center justify-center gap-1.5 min-h-[44px] px-4 rounded-full bg-[var(--ios-accent)] text-white text-xs font-bold active:scale-[0.98] transition-transform cursor-pointer shadow-xs"
               >
                 <X className="w-3.5 h-3.5" />
                 <span>{copy.clearSearchLabel}</span>
@@ -974,7 +969,7 @@ export const PolymarketPulsePanel: React.FC<PolymarketPulsePanelProps> = ({
                   key={ev.id}
                   type="button"
                   onClick={() => setSelectedEvent(ev)}
-                  className="w-full text-start rounded-2xl bg-white/95 dark:bg-white/[0.05] border border-neutral-200/75 dark:border-white/10 hover:border-blue-400/60 dark:hover:border-blue-400/50 hover:bg-white dark:hover:bg-white/[0.08] transition-all cursor-pointer group p-3.5 sm:p-4 space-y-2.5 shadow-2xs flex flex-col justify-between"
+                  className="ios-list-cv w-full text-start rounded-2xl bg-white dark:bg-[#1C1C1E] border border-black/[0.06] dark:border-white/[0.08] hover:border-[var(--ios-accent-ring)] hover:bg-neutral-50/60 dark:hover:bg-[#2C2C2E]/70 active:scale-[0.98] transition-all cursor-pointer group p-3.5 sm:p-4 space-y-2.5 shadow-2xs flex flex-col justify-between"
                 >
                   <div className="space-y-2.5 w-full">
                     {/* Card Top Meta Row */}
@@ -1082,8 +1077,9 @@ export const PolymarketPulsePanel: React.FC<PolymarketPulsePanelProps> = ({
                         })}
 
                         {ev.options.length > 3 && (
-                          <div className="text-[11px] font-semibold text-blue-600 dark:text-blue-400 pt-0.5">
-                            {copy.moreOptionsCue(ev.options.length)} →
+                          <div className="inline-flex items-center gap-0.5 text-[11px] font-semibold text-[var(--ios-accent)] pt-0.5">
+                            <span>{copy.moreOptionsCue(ev.options.length)}</span>
+                            <ChevronRight className="w-3.5 h-3.5" strokeWidth={1.75} />
                           </div>
                         )}
                       </div>
@@ -1091,7 +1087,7 @@ export const PolymarketPulsePanel: React.FC<PolymarketPulsePanelProps> = ({
                   </div>
 
                   {/* Card Footer Metrics */}
-                  <div className="w-full pt-1.5 border-t border-neutral-100 dark:border-white/[0.06] flex flex-wrap items-center justify-between gap-2 text-[11px] font-mono tabular-nums text-neutral-500 dark:text-neutral-400">
+                  <div className="w-full pt-1.5 border-t border-black/[0.05] dark:border-white/[0.06] flex flex-wrap items-center justify-between gap-2 text-[11px] font-mono tabular-nums text-neutral-500 dark:text-neutral-400">
                     <div className="flex items-center gap-3">
                       <span>
                         {copy.vol24hLabel} {formatPolymarketVolume(ev.volume24hr, langMode)}
@@ -1111,8 +1107,8 @@ export const PolymarketPulsePanel: React.FC<PolymarketPulsePanelProps> = ({
         )}
 
         {/* Read-Only Implied Probability Disclaimer */}
-        <div className="rounded-2xl bg-neutral-100/80 dark:bg-white/[0.04] border border-neutral-200/70 dark:border-white/10 px-3.5 py-2.5 flex items-start gap-2 text-[11px] text-neutral-500 dark:text-neutral-400 leading-relaxed">
-          <Info className="w-3.5 h-3.5 text-blue-500 shrink-0 mt-0.5" />
+        <div className="rounded-2xl bg-white dark:bg-[#1C1C1E] border border-black/[0.06] dark:border-white/[0.08] px-3.5 py-2.5 flex items-start gap-2 text-[11px] text-neutral-500 dark:text-neutral-400 leading-relaxed">
+          <Info className="w-3.5 h-3.5 text-[var(--ios-accent)] shrink-0 mt-0.5" />
           <span>{copy.disclaimer}</span>
         </div>
       </div>

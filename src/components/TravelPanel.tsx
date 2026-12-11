@@ -1681,7 +1681,7 @@ export const TravelPanel: React.FC<TravelPanelProps> = ({
       {topTab === 'intercity' ? (
         <>
           {/* Query Card: Row 1 [Origin ⇄ Dest] (flex-1 min-w-0), Row 2 [Full-Width Date Picker] */}
-          <div className="p-2 rounded-2xl bg-neutral-100/85 dark:bg-neutral-900/90 border border-neutral-200/75 dark:border-neutral-800 space-y-1.5">
+          <div className="p-2.5 rounded-2xl bg-white dark:bg-[#1C1C1E] border border-black/[0.06] dark:border-white/[0.08] shadow-xs space-y-1.5">
             <div className="flex items-center gap-1.5">
               <div className="relative flex-1 min-w-0">
                 <input
@@ -1694,7 +1694,7 @@ export const TravelPanel: React.FC<TravelPanelProps> = ({
                   onBlur={() => setFocusedEndpoint(null)}
                   onKeyDown={handleKeyDownEnterBlur}
                   placeholder={isTw ? '出發站/車次/航班' : isZh ? '出发站/车次/航班' : 'Origin / Code'}
-                  className="w-full min-h-[38px] px-2.5 pr-7 py-1.5 rounded-xl bg-white dark:bg-neutral-950 border border-neutral-200/80 dark:border-neutral-800 text-[12.5px] font-semibold text-neutral-900 dark:text-neutral-100 placeholder:text-neutral-400 focus:outline-none focus:ring-2 focus:ring-sky-500/35"
+                  className="w-full min-h-[38px] px-2.5 pr-7 py-1.5 rounded-xl bg-[#F2F2F7] dark:bg-[#2C2C2E] border border-black/[0.06] dark:border-white/[0.08] text-base sm:text-[12.5px] font-semibold text-neutral-900 dark:text-neutral-100 placeholder:text-neutral-400 focus:outline-none focus:ring-2 focus:ring-sky-500/35"
                 />
                 {originInput && (
                   <button
@@ -1716,7 +1716,7 @@ export const TravelPanel: React.FC<TravelPanelProps> = ({
                 type="button"
                 onClick={handleSwapEndpoints}
                 aria-label={isZh ? '互换起终点' : 'Swap'}
-                className="w-9 h-9 rounded-xl bg-white dark:bg-neutral-950 border border-neutral-200/80 dark:border-neutral-800 text-sky-600 dark:text-sky-400 hover:bg-sky-50 dark:hover:bg-sky-900/20 flex items-center justify-center transition-colors active:scale-95 cursor-pointer shrink-0"
+                className="w-9 h-9 rounded-xl bg-[#F2F2F7] dark:bg-[#2C2C2E] border border-black/[0.06] dark:border-white/[0.08] text-sky-600 dark:text-sky-400 hover:bg-sky-50 dark:hover:bg-sky-900/20 flex items-center justify-center transition-colors active:scale-95 cursor-pointer shrink-0"
               >
                 <ArrowRightLeft
                   className={`w-3.5 h-3.5 transition-transform duration-300 ease-out ${
@@ -1736,7 +1736,7 @@ export const TravelPanel: React.FC<TravelPanelProps> = ({
                   onBlur={() => setFocusedEndpoint(null)}
                   onKeyDown={handleKeyDownEnterBlur}
                   placeholder={isTw ? '到達站/機場/代碼' : isZh ? '到达站/机场/代码' : 'Dest / Code'}
-                  className="w-full min-h-[38px] px-2.5 pr-7 py-1.5 rounded-xl bg-white dark:bg-neutral-950 border border-neutral-200/80 dark:border-neutral-800 text-[12.5px] font-semibold text-neutral-900 dark:text-neutral-100 placeholder:text-neutral-400 focus:outline-none focus:ring-2 focus:ring-sky-500/35"
+                  className="w-full min-h-[38px] px-2.5 pr-7 py-1.5 rounded-xl bg-[#F2F2F7] dark:bg-[#2C2C2E] border border-black/[0.06] dark:border-white/[0.08] text-base sm:text-[12.5px] font-semibold text-neutral-900 dark:text-neutral-100 placeholder:text-neutral-400 focus:outline-none focus:ring-2 focus:ring-sky-500/35"
                 />
                 {destInput && (
                   <button
@@ -1771,14 +1771,14 @@ export const TravelPanel: React.FC<TravelPanelProps> = ({
                     ? '点选快捷填入到达站：'
                     : 'Tap to fill destination:'}
                 </div>
-                <div className="flex items-center gap-1.5 overflow-x-auto scrollbar-none pb-0.5">
+                <div className="flex items-center gap-1.5 overflow-x-auto scrollbar-none mask-fade-x pr-4 pb-0.5">
                   {quickHubCities.map((city) => (
                     <button
                       key={city}
                       type="button"
                       onPointerDown={(e) => e.preventDefault()}
                       onClick={() => handleQuickCityPick(city)}
-                      className="min-h-[32px] px-2.5 py-1 rounded-xl bg-white dark:bg-neutral-800 border border-sky-200/80 dark:border-sky-700/50 text-[11.5px] font-bold text-neutral-800 dark:text-neutral-100 hover:bg-sky-50 dark:hover:bg-sky-900/30 whitespace-nowrap shrink-0 cursor-pointer active:scale-95 transition-transform"
+                      className="min-h-[32px] px-2.5 py-1 rounded-xl bg-[#F2F2F7] dark:bg-[#2C2C2E] border border-sky-200/80 dark:border-sky-700/50 text-[11.5px] font-bold text-neutral-800 dark:text-neutral-100 hover:bg-sky-50 dark:hover:bg-sky-900/30 whitespace-nowrap shrink-0 cursor-pointer active:scale-95 transition-transform"
                     >
                       {city}
                     </button>
@@ -1797,13 +1797,13 @@ export const TravelPanel: React.FC<TravelPanelProps> = ({
                   setTravelDate(nextDate);
                 }}
                 aria-label={isZh ? '出行日期' : 'Travel date'}
-                className="w-full min-h-[38px] px-2.5 py-1.5 rounded-xl bg-white dark:bg-neutral-950 border border-neutral-200/80 dark:border-neutral-800 text-[12px] font-bold font-mono tabular-nums text-neutral-800 dark:text-neutral-200 focus:outline-none focus:ring-2 focus:ring-sky-500/35"
+                className="w-full min-h-[38px] px-2.5 py-1.5 rounded-xl bg-[#F2F2F7] dark:bg-[#2C2C2E] border border-black/[0.06] dark:border-white/[0.08] text-base sm:text-[12px] font-bold font-mono tabular-nums text-neutral-800 dark:text-neutral-200 focus:outline-none focus:ring-2 focus:ring-sky-500/35"
               />
               {travelDate !== safeLocalToday && (
                 <button
                   type="button"
                   onClick={() => setTravelDate(safeLocalToday)}
-                  className="min-h-[38px] px-2.5 rounded-xl bg-white dark:bg-neutral-950 border border-neutral-200/80 dark:border-neutral-800 text-[11px] font-bold text-sky-600 dark:text-sky-400 whitespace-nowrap shrink-0 cursor-pointer active:scale-95"
+                  className="min-h-[38px] px-2.5 rounded-xl bg-[#F2F2F7] dark:bg-[#2C2C2E] border border-black/[0.06] dark:border-white/[0.08] text-[11px] font-bold text-sky-600 dark:text-sky-400 whitespace-nowrap shrink-0 cursor-pointer active:scale-95"
                 >
                   {isZh ? '今天' : 'Today'}
                 </button>
@@ -1821,7 +1821,7 @@ export const TravelPanel: React.FC<TravelPanelProps> = ({
 
           {/* Filter Row 1 (Primary Position): Core Transport Modes + Compact Sort Pills (Zero Clipping) */}
           <div className="flex flex-wrap items-center justify-between gap-1.5">
-            <div className="inline-flex items-center p-0.5 rounded-xl bg-neutral-100 dark:bg-neutral-900 border border-neutral-200/75 dark:border-neutral-800 shrink-0">
+            <div className="inline-flex items-center p-0.5 rounded-xl bg-[#F2F2F7] dark:bg-[#2C2C2E] border border-black/[0.06] dark:border-white/[0.08] shrink-0">
               {(
                 [
                   { id: 'all', label: isZh ? '全部' : 'All' },
@@ -1835,7 +1835,7 @@ export const TravelPanel: React.FC<TravelPanelProps> = ({
                   onClick={() => setCategoryFilter(cat.id)}
                   className={`px-2.5 py-1.5 rounded-[10px] text-[11.5px] font-bold whitespace-nowrap shrink-0 transition-colors cursor-pointer ${
                     categoryFilter === cat.id
-                      ? 'bg-neutral-900 dark:bg-white text-white dark:text-neutral-900 shadow-2xs'
+                      ? 'bg-[var(--ios-accent)] text-white shadow-2xs'
                       : 'text-neutral-600 dark:text-neutral-400 hover:text-neutral-950 dark:hover:text-neutral-100'
                   }`}
                 >
@@ -1860,7 +1860,7 @@ export const TravelPanel: React.FC<TravelPanelProps> = ({
                   className={`px-2 py-1 rounded-lg text-[11px] font-semibold whitespace-nowrap shrink-0 transition-colors cursor-pointer ${
                     sortOption === s.id
                       ? 'bg-emerald-600 text-white'
-                      : 'bg-neutral-100 dark:bg-neutral-900 text-neutral-600 dark:text-neutral-400 hover:text-neutral-900 dark:hover:text-neutral-100'
+                      : 'bg-[#F2F2F7] dark:bg-[#2C2C2E] text-neutral-600 dark:text-neutral-400 hover:text-neutral-900 dark:hover:text-neutral-100'
                   }`}
                 >
                   {s.label}
@@ -1869,95 +1869,83 @@ export const TravelPanel: React.FC<TravelPanelProps> = ({
             </div>
           </div>
 
-          {/* Filter Row 2: Popular Corridors Horizontal Strip with Soft Right Fade Hint */}
-          <div className="relative">
-            <div className="flex items-center gap-1.5 overflow-x-auto scrollbar-none pr-8 py-0.5">
-              {corridorChips.map((chip) => {
-                const active =
-                  chip.id === 'all-routes'
-                    ? !originInput.trim() && !destInput.trim()
-                    : originInput.trim() === chip.origin && destInput.trim() === chip.dest;
-                return (
-                  <button
-                    key={chip.id}
-                    type="button"
-                    onClick={() => handleApplyRoutePair(chip.origin, chip.dest)}
-                    className={`px-2.5 py-1 rounded-xl text-[11px] font-bold whitespace-nowrap transition-colors cursor-pointer border shrink-0 ${
-                      active
-                        ? 'bg-sky-600 text-white border-sky-600'
-                        : 'bg-white dark:bg-neutral-900 border-neutral-200/80 dark:border-neutral-800 text-neutral-700 dark:text-neutral-300 hover:border-sky-400/50'
-                    }`}
-                  >
-                    {chip.label}
-                  </button>
-                );
-              })}
-            </div>
-            <div
-              aria-hidden="true"
-              className="pointer-events-none absolute inset-y-0 right-0 w-7 bg-gradient-to-l from-white/95 dark:from-neutral-900/95 to-transparent"
-            />
+          {/* Filter Row 2: Popular Corridors Horizontal Strip with Soft Edge Fade */}
+          <div className="flex items-center gap-1.5 overflow-x-auto scrollbar-none mask-fade-x pr-6 py-0.5">
+            {corridorChips.map((chip) => {
+              const active =
+                chip.id === 'all-routes'
+                  ? !originInput.trim() && !destInput.trim()
+                  : originInput.trim() === chip.origin && destInput.trim() === chip.dest;
+              return (
+                <button
+                  key={chip.id}
+                  type="button"
+                  onClick={() => handleApplyRoutePair(chip.origin, chip.dest)}
+                  className={`px-2.5 py-1 rounded-xl text-[11px] font-bold whitespace-nowrap transition-colors cursor-pointer border shrink-0 ${
+                    active
+                      ? 'bg-sky-600 text-white border-sky-600'
+                      : 'bg-white dark:bg-[#1C1C1E] border-black/[0.06] dark:border-white/[0.08] text-neutral-700 dark:text-neutral-300 hover:border-sky-400/50'
+                  }`}
+                >
+                  {chip.label}
+                </button>
+              );
+            })}
           </div>
 
           {/* Saved & Recent Route Quick Capsules */}
           {(savedRoutes.length > 0 || recentRoutes.length > 0) && (
-            <div className="relative">
-              <div className="flex items-center gap-1.5 overflow-x-auto scrollbar-none pr-8 py-0.5">
-                {savedRoutes.map((sr) => {
-                  const active = activeRoutePairId === sr.id;
+            <div className="flex items-center gap-1.5 overflow-x-auto scrollbar-none mask-fade-x pr-6 py-0.5">
+              {savedRoutes.map((sr) => {
+                const active = activeRoutePairId === sr.id;
+                return (
+                  <button
+                    key={`saved-${sr.id}`}
+                    type="button"
+                    onClick={() => handleApplyRoutePair(sr.origin, sr.dest)}
+                    className={`inline-flex items-center gap-1 px-2.5 py-1 rounded-xl text-[11px] font-bold whitespace-nowrap border shrink-0 transition-colors cursor-pointer ${
+                      active
+                        ? 'bg-amber-500/15 border-amber-400/60 text-amber-700 dark:text-amber-300'
+                        : 'bg-amber-500/[0.06] border-amber-400/25 text-neutral-700 dark:text-neutral-200 hover:border-amber-400/50'
+                    }`}
+                  >
+                    <Star className="w-3 h-3 text-amber-500 fill-current shrink-0" />
+                    <span>
+                      {sr.origin} → {sr.dest}
+                    </span>
+                  </button>
+                );
+              })}
+              {recentRoutes
+                .filter((rr) => !savedRoutes.some((sr) => sr.id === rr.id))
+                .slice(0, 4)
+                .map((rr) => {
+                  const active = activeRoutePairId === rr.id;
                   return (
                     <button
-                      key={`saved-${sr.id}`}
+                      key={`recent-${rr.id}`}
                       type="button"
-                      onClick={() => handleApplyRoutePair(sr.origin, sr.dest)}
-                      className={`inline-flex items-center gap-1 px-2.5 py-1 rounded-xl text-[11px] font-bold whitespace-nowrap border shrink-0 transition-colors cursor-pointer ${
+                      onClick={() => handleApplyRoutePair(rr.origin, rr.dest)}
+                      className={`inline-flex items-center gap-1 px-2.5 py-1 rounded-xl text-[11px] font-semibold whitespace-nowrap border shrink-0 transition-colors cursor-pointer ${
                         active
-                          ? 'bg-amber-500/15 border-amber-400/60 text-amber-700 dark:text-amber-300'
-                          : 'bg-amber-500/[0.06] border-amber-400/25 text-neutral-700 dark:text-neutral-200 hover:border-amber-400/50'
+                          ? 'bg-sky-500/12 border-sky-400/50 text-sky-700 dark:text-sky-300'
+                          : 'bg-white dark:bg-[#1C1C1E] border-black/[0.06] dark:border-white/[0.08] text-neutral-600 dark:text-neutral-300'
                       }`}
                     >
-                      <Star className="w-3 h-3 text-amber-500 fill-current shrink-0" />
+                      <History className="w-3 h-3 text-neutral-400 shrink-0" />
                       <span>
-                        {sr.origin} → {sr.dest}
+                        {rr.origin} → {rr.dest}
                       </span>
                     </button>
                   );
                 })}
-                {recentRoutes
-                  .filter((rr) => !savedRoutes.some((sr) => sr.id === rr.id))
-                  .slice(0, 4)
-                  .map((rr) => {
-                    const active = activeRoutePairId === rr.id;
-                    return (
-                      <button
-                        key={`recent-${rr.id}`}
-                        type="button"
-                        onClick={() => handleApplyRoutePair(rr.origin, rr.dest)}
-                        className={`inline-flex items-center gap-1 px-2.5 py-1 rounded-xl text-[11px] font-semibold whitespace-nowrap border shrink-0 transition-colors cursor-pointer ${
-                          active
-                            ? 'bg-sky-500/12 border-sky-400/50 text-sky-700 dark:text-sky-300'
-                            : 'bg-neutral-50 dark:bg-neutral-900 border-neutral-200/75 dark:border-neutral-800 text-neutral-600 dark:text-neutral-300'
-                        }`}
-                      >
-                        <History className="w-3 h-3 text-neutral-400 shrink-0" />
-                        <span>
-                          {rr.origin} → {rr.dest}
-                        </span>
-                      </button>
-                    );
-                  })}
-              </div>
-              <div
-                aria-hidden="true"
-                className="pointer-events-none absolute inset-y-0 right-0 w-6 bg-gradient-to-l from-white/95 dark:from-neutral-900/95 to-transparent"
-              />
             </div>
           )}
         </>
       ) : (
         /* Hub Transit Controls */
         <>
-          <div className="p-2 rounded-2xl bg-neutral-100/85 dark:bg-neutral-900/90 border border-neutral-200/75 dark:border-neutral-800 space-y-1.5">
+          <div className="p-2.5 rounded-2xl bg-white dark:bg-[#1C1C1E] border border-black/[0.06] dark:border-white/[0.08] shadow-xs space-y-1.5">
             <div className="relative w-full">
               <Search className="w-3.5 h-3.5 text-neutral-400 absolute left-2.5 top-1/2 -translate-y-1/2 pointer-events-none" />
               <input
@@ -1972,7 +1960,7 @@ export const TravelPanel: React.FC<TravelPanelProps> = ({
                     ? '搜索城市/机场/高铁站 (如 PKX / 虹桥 / 东京)'
                     : 'Filter city or hub'
                 }
-                className="w-full min-h-[38px] pl-8 pr-7 py-1.5 rounded-xl bg-white dark:bg-neutral-950 border border-neutral-200/80 dark:border-neutral-800 text-[12.5px] font-semibold text-neutral-900 dark:text-neutral-100 placeholder:text-neutral-400 focus:outline-none focus:ring-2 focus:ring-emerald-500/35"
+                className="w-full min-h-[38px] pl-8 pr-7 py-1.5 rounded-xl bg-[#F2F2F7] dark:bg-[#2C2C2E] border border-black/[0.06] dark:border-white/[0.08] text-base sm:text-[12.5px] font-semibold text-neutral-900 dark:text-neutral-100 placeholder:text-neutral-400 focus:outline-none focus:ring-2 focus:ring-emerald-500/35"
               />
               {transitQuery && (
                 <button
@@ -1991,48 +1979,42 @@ export const TravelPanel: React.FC<TravelPanelProps> = ({
               value={travelDate}
               onChange={(e) => setTravelDate(sanitizeValidYmdDate(e.target.value, safeLocalToday))}
               aria-label={isZh ? '出行日期' : 'Travel date'}
-              className="w-full min-h-[38px] px-2.5 py-1.5 rounded-xl bg-white dark:bg-neutral-950 border border-neutral-200/80 dark:border-neutral-800 text-[12px] font-bold font-mono tabular-nums text-neutral-800 dark:text-neutral-200"
+              className="w-full min-h-[38px] px-2.5 py-1.5 rounded-xl bg-[#F2F2F7] dark:bg-[#2C2C2E] border border-black/[0.06] dark:border-white/[0.08] text-base sm:text-[12px] font-bold font-mono tabular-nums text-neutral-800 dark:text-neutral-200"
             />
           </div>
 
-          <div className="relative">
-            <div className="flex items-center gap-1.5 overflow-x-auto scrollbar-none pr-8 pb-0.5 [@media(orientation:landscape)_and_(min-width:560px)]:flex-wrap md:flex-wrap">
-              {(
-                [
-                  {
-                    id: 'all',
-                    label: isTw
-                      ? `全部樞紐 (${hubRoutes.length})`
-                      : isZh
-                      ? `全部枢纽 (${hubRoutes.length})`
-                      : `All Hubs (${hubRoutes.length})`,
-                  },
-                  {
-                    id: 'municipality_capital',
-                    label: isTw ? '省會與主要城市' : isZh ? '直辖市/省会及核心枢纽' : 'Mainland Capitals',
-                  },
-                  { id: 'hk_mo_tw', label: isZh ? '港澳台' : 'HK/MO/TW' },
-                  { id: 'intl_hub', label: isTw ? '國際機場' : isZh ? '国际枢纽' : 'International' },
-                ] as const
-              ).map((rg) => (
-                <button
-                  key={rg.id}
-                  type="button"
-                  onClick={() => setTransitRegionFilter(rg.id)}
-                  className={`px-2.5 py-1 rounded-xl text-[11px] font-bold whitespace-nowrap transition-colors cursor-pointer shrink-0 tabular-nums ${
-                    transitRegionFilter === rg.id
-                      ? 'bg-emerald-600 text-white'
-                      : 'bg-neutral-100 dark:bg-neutral-900 text-neutral-600 dark:text-neutral-400'
-                  }`}
-                >
-                  {rg.label}
-                </button>
-              ))}
-            </div>
-            <div
-              aria-hidden="true"
-              className="pointer-events-none absolute inset-y-0 right-0 w-7 bg-gradient-to-l from-white/95 dark:from-neutral-900/95 to-transparent [@media(orientation:landscape)_and_(min-width:560px)]:hidden md:hidden"
-            />
+          <div className="flex items-center gap-1.5 overflow-x-auto scrollbar-none mask-fade-x pr-4 pb-0.5 [@media(orientation:landscape)_and_(min-width:560px)]:flex-wrap [@media(orientation:landscape)_and_(min-width:560px)]:[mask-image:none] md:flex-wrap md:[mask-image:none]">
+            {(
+              [
+                {
+                  id: 'all',
+                  label: isTw
+                    ? `全部樞紐 (${hubRoutes.length})`
+                    : isZh
+                    ? `全部枢纽 (${hubRoutes.length})`
+                    : `All Hubs (${hubRoutes.length})`,
+                },
+                {
+                  id: 'municipality_capital',
+                  label: isTw ? '省會與主要城市' : isZh ? '直辖市/省会及核心枢纽' : 'Mainland Capitals',
+                },
+                { id: 'hk_mo_tw', label: isZh ? '港澳台' : 'HK/MO/TW' },
+                { id: 'intl_hub', label: isTw ? '國際機場' : isZh ? '国际枢纽' : 'International' },
+              ] as const
+            ).map((rg) => (
+              <button
+                key={rg.id}
+                type="button"
+                onClick={() => setTransitRegionFilter(rg.id)}
+                className={`px-2.5 py-1 rounded-xl text-[11px] font-bold whitespace-nowrap transition-colors cursor-pointer shrink-0 tabular-nums ${
+                  transitRegionFilter === rg.id
+                    ? 'bg-emerald-600 text-white'
+                    : 'bg-[#F2F2F7] dark:bg-[#2C2C2E] text-neutral-600 dark:text-neutral-400'
+                }`}
+              >
+                {rg.label}
+              </button>
+            ))}
           </div>
         </>
       )}
@@ -2052,9 +2034,9 @@ export const TravelPanel: React.FC<TravelPanelProps> = ({
         portalDarkClass ? 'dark' : ''
       } fixed inset-0 z-[60] bg-black/55 backdrop-blur-xs flex items-end md:items-center justify-center md:p-4 animate-fade-in`}
     >
-      <div className="w-full md:max-w-lg max-h-[90dvh] flex flex-col overflow-hidden rounded-t-3xl md:rounded-2xl bg-white dark:bg-neutral-900 border border-neutral-200 dark:border-neutral-800 shadow-2xl">
+      <div className="w-full md:max-w-lg max-h-[90dvh] flex flex-col overflow-hidden rounded-t-3xl md:rounded-2xl bg-white/95 dark:bg-[#1C1C1E]/95 backdrop-blur-2xl backdrop-saturate-180 border border-black/[0.06] dark:border-white/[0.12] shadow-2xl">
         {/* Sticky Modal Header */}
-        <div className="shrink-0 flex items-center justify-between gap-2 px-4 sm:px-5 py-3.5 border-b border-neutral-100 dark:border-neutral-800">
+        <div className="shrink-0 flex items-center justify-between gap-2 px-4 sm:px-5 py-3.5 border-b border-black/[0.06] dark:border-white/[0.08]">
           <div className="flex items-center gap-2 min-w-0">
             <Sparkles className="w-4 h-4 text-sky-500 shrink-0" />
             <h3 className="text-sm font-black text-neutral-900 dark:text-neutral-100 truncate">
@@ -2066,7 +2048,7 @@ export const TravelPanel: React.FC<TravelPanelProps> = ({
             data-back="true"
             aria-label="关闭"
             onClick={() => setIsCustomModalOpen(false)}
-            className="w-8 h-8 rounded-xl bg-neutral-100 dark:bg-neutral-800 text-neutral-600 dark:text-neutral-300 flex items-center justify-center cursor-pointer shrink-0"
+            className="w-8 h-8 rounded-full bg-[#F2F2F7] dark:bg-[#2C2C2E] text-neutral-600 dark:text-neutral-300 flex items-center justify-center cursor-pointer shrink-0"
           >
             <X className="w-4 h-4" />
           </button>
@@ -2087,14 +2069,14 @@ export const TravelPanel: React.FC<TravelPanelProps> = ({
                   ? '粘贴 12306 购票短信或航司通知（如：12月10日G1次 北京南站07:00开，11:28到上海虹桥站）...'
                   : 'Paste 12306 or airline confirmation SMS to auto-fill...'
               }
-              className="w-full rounded-xl bg-white dark:bg-neutral-950 border border-neutral-200/80 dark:border-neutral-800 p-2 text-xs text-neutral-900 dark:text-neutral-100 placeholder:text-neutral-400 focus:outline-none focus:ring-2 focus:ring-sky-500/35"
+              className="w-full rounded-xl bg-white dark:bg-[#1C1C1E] border border-black/[0.06] dark:border-white/[0.08] p-2 text-base sm:text-xs text-neutral-900 dark:text-neutral-100 placeholder:text-neutral-400 focus:outline-none focus:ring-2 focus:ring-sky-500/35"
             />
             <div className="flex justify-end">
               <button
                 type="button"
                 onClick={handleParseSms}
                 disabled={!smsRawText.trim()}
-                className="px-3 py-1.5 rounded-xl bg-sky-600 hover:bg-sky-700 disabled:opacity-45 text-white text-xs font-bold cursor-pointer"
+                className="px-3 py-1.5 rounded-full bg-sky-600 hover:bg-sky-700 disabled:opacity-45 text-white text-xs font-bold cursor-pointer"
               >
                 {isTw ? '智慧識別填入' : isZh ? '智能识别填充' : 'Auto-Parse SMS'}
               </button>
@@ -2110,7 +2092,7 @@ export const TravelPanel: React.FC<TravelPanelProps> = ({
                 className={`flex-1 py-2 rounded-xl font-bold flex items-center justify-center gap-1.5 border cursor-pointer ${
                   customMode === 'train'
                     ? 'bg-sky-600 text-white border-sky-600'
-                    : 'bg-neutral-50 dark:bg-neutral-800 border-neutral-200 dark:border-neutral-700 text-neutral-600 dark:text-neutral-300'
+                    : 'bg-[#F2F2F7] dark:bg-[#2C2C2E] border-black/[0.06] dark:border-white/[0.08] text-neutral-600 dark:text-neutral-300'
                 }`}
               >
                 <Train className="w-3.5 h-3.5" />
@@ -2122,7 +2104,7 @@ export const TravelPanel: React.FC<TravelPanelProps> = ({
                 className={`flex-1 py-2 rounded-xl font-bold flex items-center justify-center gap-1.5 border cursor-pointer ${
                   customMode === 'flight'
                     ? 'bg-indigo-600 text-white border-indigo-600'
-                    : 'bg-neutral-50 dark:bg-neutral-800 border-neutral-200 dark:border-neutral-700 text-neutral-600 dark:text-neutral-300'
+                    : 'bg-[#F2F2F7] dark:bg-[#2C2C2E] border-black/[0.06] dark:border-white/[0.08] text-neutral-600 dark:text-neutral-300'
                 }`}
               >
                 <Plane className="w-3.5 h-3.5" />
@@ -2137,13 +2119,13 @@ export const TravelPanel: React.FC<TravelPanelProps> = ({
                 onChange={(e) => setCustomCode(e.target.value)}
                 onKeyDown={handleKeyDownEnterBlur}
                 placeholder={customMode === 'flight' ? '航班号 (如 CA1501)' : '车次号 (如 G101)'}
-                className="px-3 py-2 rounded-xl bg-neutral-50 dark:bg-neutral-950 border border-neutral-200 dark:border-neutral-800 font-bold uppercase tabular-nums text-neutral-900 dark:text-neutral-100"
+                className="px-3 py-2 rounded-xl bg-[#F2F2F7] dark:bg-[#2C2C2E] border border-black/[0.06] dark:border-white/[0.08] text-base sm:text-xs font-bold uppercase tabular-nums text-neutral-900 dark:text-neutral-100"
               />
               <input
                 type="date"
                 value={customDate}
                 onChange={(e) => setCustomDate(sanitizeValidYmdDate(e.target.value, travelDate))}
-                className="px-3 py-2 rounded-xl bg-neutral-50 dark:bg-neutral-950 border border-neutral-200 dark:border-neutral-800 font-mono font-bold tabular-nums text-neutral-900 dark:text-neutral-100"
+                className="px-3 py-2 rounded-xl bg-[#F2F2F7] dark:bg-[#2C2C2E] border border-black/[0.06] dark:border-white/[0.08] text-base sm:text-xs font-mono font-bold tabular-nums text-neutral-900 dark:text-neutral-100"
               />
             </div>
 
@@ -2154,7 +2136,7 @@ export const TravelPanel: React.FC<TravelPanelProps> = ({
                 onChange={(e) => setCustomFrom(e.target.value)}
                 onKeyDown={handleKeyDownEnterBlur}
                 placeholder={travelPro.customTripFromPh}
-                className="px-3 py-2 rounded-xl bg-neutral-50 dark:bg-neutral-950 border border-neutral-200 dark:border-neutral-800 font-semibold text-neutral-900 dark:text-neutral-100"
+                className="px-3 py-2 rounded-xl bg-[#F2F2F7] dark:bg-[#2C2C2E] border border-black/[0.06] dark:border-white/[0.08] text-base sm:text-xs font-semibold text-neutral-900 dark:text-neutral-100"
               />
               <input
                 type="text"
@@ -2162,21 +2144,21 @@ export const TravelPanel: React.FC<TravelPanelProps> = ({
                 onChange={(e) => setCustomTo(e.target.value)}
                 onKeyDown={handleKeyDownEnterBlur}
                 placeholder={travelPro.customTripToPh}
-                className="px-3 py-2 rounded-xl bg-neutral-50 dark:bg-neutral-950 border border-neutral-200 dark:border-neutral-800 font-semibold text-neutral-900 dark:text-neutral-100"
+                className="px-3 py-2 rounded-xl bg-[#F2F2F7] dark:bg-[#2C2C2E] border border-black/[0.06] dark:border-white/[0.08] text-base sm:text-xs font-semibold text-neutral-900 dark:text-neutral-100"
               />
             </div>
 
             <div className="grid grid-cols-2 gap-2">
-              <label className="flex items-center justify-between px-3 py-2 rounded-xl bg-neutral-50 dark:bg-neutral-950 border border-neutral-200 dark:border-neutral-800">
+              <label className="flex items-center justify-between px-3 py-2 rounded-xl bg-[#F2F2F7] dark:bg-[#2C2C2E] border border-black/[0.06] dark:border-white/[0.08]">
                 <span className="text-neutral-400">{isZh ? '出发' : 'Depart'}</span>
                 <input
                   type="time"
                   value={customDepart}
                   onChange={(e) => setCustomDepart(e.target.value)}
-                  className="font-mono font-bold tabular-nums bg-transparent text-neutral-900 dark:text-neutral-100"
+                  className="text-base sm:text-xs font-mono font-bold tabular-nums bg-transparent text-neutral-900 dark:text-neutral-100"
                 />
               </label>
-              <label className="flex items-center justify-between px-3 py-2 rounded-xl bg-neutral-50 dark:bg-neutral-950 border border-neutral-200 dark:border-neutral-800">
+              <label className="flex items-center justify-between px-3 py-2 rounded-xl bg-[#F2F2F7] dark:bg-[#2C2C2E] border border-black/[0.06] dark:border-white/[0.08]">
                 <span className="text-neutral-400 flex items-center gap-1">
                   <span>{isZh ? '到达' : 'Arrive'}</span>
                   {customIsCrossNight && (
@@ -2189,7 +2171,7 @@ export const TravelPanel: React.FC<TravelPanelProps> = ({
                   type="time"
                   value={customArrive}
                   onChange={(e) => setCustomArrive(e.target.value)}
-                  className="font-mono font-bold tabular-nums bg-transparent text-neutral-900 dark:text-neutral-100"
+                  className="text-base sm:text-xs font-mono font-bold tabular-nums bg-transparent text-neutral-900 dark:text-neutral-100"
                 />
               </label>
             </div>
@@ -2216,7 +2198,7 @@ export const TravelPanel: React.FC<TravelPanelProps> = ({
               onChange={(e) => setCustomNote(e.target.value)}
               onKeyDown={handleKeyDownEnterBlur}
               placeholder={isZh ? '座位/航站楼/检票口备注（可选）' : 'Seat / Terminal / Gate note (optional)'}
-              className="w-full px-3 py-2 rounded-xl bg-neutral-50 dark:bg-neutral-950 border border-neutral-200 dark:border-neutral-800 text-neutral-900 dark:text-neutral-100"
+              className="w-full px-3 py-2 rounded-xl bg-[#F2F2F7] dark:bg-[#2C2C2E] border border-black/[0.06] dark:border-white/[0.08] text-base sm:text-xs text-neutral-900 dark:text-neutral-100"
             />
 
             <div className="text-[11px] text-neutral-500 dark:text-neutral-400 tabular-nums">
@@ -2240,11 +2222,11 @@ export const TravelPanel: React.FC<TravelPanelProps> = ({
         </div>
 
         {/* Sticky Modal Footer (always visible above mobile soft keyboard) */}
-        <div className="shrink-0 px-4 sm:px-5 pt-2.5 pb-[calc(1rem+env(safe-area-inset-bottom))] border-t border-neutral-100 dark:border-neutral-800 bg-white dark:bg-neutral-900 flex items-center justify-end gap-2">
+        <div className="shrink-0 px-4 sm:px-5 pt-2.5 pb-[calc(1rem+env(safe-area-inset-bottom))] border-t border-black/[0.06] dark:border-white/[0.08] bg-white/95 dark:bg-[#1C1C1E]/95 backdrop-blur-2xl backdrop-saturate-180 flex items-center justify-end gap-2">
           <button
             type="button"
             onClick={() => setIsCustomModalOpen(false)}
-            className="min-h-[40px] px-4 py-2 rounded-xl bg-neutral-100 dark:bg-neutral-800 text-xs font-bold text-neutral-700 dark:text-neutral-200 cursor-pointer"
+            className="min-h-[44px] px-4 py-2 rounded-full bg-[#F2F2F7] dark:bg-[#2C2C2E] text-xs font-bold text-neutral-700 dark:text-neutral-200 cursor-pointer"
           >
             {isZh ? '取消' : 'Cancel'}
           </button>
@@ -2252,7 +2234,7 @@ export const TravelPanel: React.FC<TravelPanelProps> = ({
             type="button"
             disabled={!customFrom.trim() || !customTo.trim() || !customTimesValid}
             onClick={() => void handleSubmitCustomTrip()}
-            className="min-h-[40px] px-4 py-2 rounded-xl bg-sky-600 hover:bg-sky-700 disabled:opacity-45 text-white text-xs font-bold cursor-pointer"
+            className="min-h-[44px] px-5 py-2 rounded-full bg-[var(--ios-accent)] hover:brightness-110 disabled:opacity-45 text-white text-xs font-bold cursor-pointer active:scale-[0.98]"
           >
             {travelPro.customTripAddBtn}
           </button>
@@ -2274,9 +2256,9 @@ export const TravelPanel: React.FC<TravelPanelProps> = ({
         portalDarkClass ? 'dark' : ''
       } fixed inset-0 z-[60] bg-black/55 backdrop-blur-xs flex items-end md:items-center justify-center md:p-4 animate-fade-in`}
     >
-      <div className="w-full md:max-w-lg max-h-[90dvh] flex flex-col overflow-hidden rounded-t-3xl md:rounded-2xl bg-white dark:bg-neutral-900 border border-neutral-200 dark:border-neutral-800 shadow-2xl">
+      <div className="w-full md:max-w-lg max-h-[90dvh] flex flex-col overflow-hidden rounded-t-3xl md:rounded-2xl bg-white/95 dark:bg-[#1C1C1E]/95 backdrop-blur-2xl backdrop-saturate-180 border border-black/[0.06] dark:border-white/[0.12] shadow-2xl">
         {/* Sticky Header */}
-        <div className="shrink-0 flex items-center justify-between gap-2 px-4 sm:px-5 py-3.5 border-b border-neutral-100 dark:border-neutral-800">
+        <div className="shrink-0 flex items-center justify-between gap-2 px-4 sm:px-5 py-3.5 border-b border-black/[0.06] dark:border-white/[0.08]">
           <div className="flex items-center gap-2 min-w-0">
             <Bookmark className="w-4 h-4 text-amber-500 shrink-0" />
             <h3 className="text-sm font-black text-neutral-900 dark:text-neutral-100 truncate">
@@ -2285,10 +2267,10 @@ export const TravelPanel: React.FC<TravelPanelProps> = ({
           </div>
           <button
             type="button"
-            data-back="true"
+            data-back={!isCustomModalOpen ? 'true' : undefined}
             aria-label="关闭"
             onClick={() => setIsSavedRoutesModalOpen(false)}
-            className="w-8 h-8 rounded-xl bg-neutral-100 dark:bg-neutral-800 text-neutral-600 dark:text-neutral-300 flex items-center justify-center cursor-pointer shrink-0"
+            className="w-8 h-8 rounded-full bg-[#F2F2F7] dark:bg-[#2C2C2E] text-neutral-600 dark:text-neutral-300 flex items-center justify-center cursor-pointer shrink-0"
           >
             <X className="w-4 h-4" />
           </button>
@@ -2412,11 +2394,11 @@ export const TravelPanel: React.FC<TravelPanelProps> = ({
         </div>
 
         {/* Sticky Footer */}
-        <div className="shrink-0 px-4 sm:px-5 pt-2.5 pb-[calc(1rem+env(safe-area-inset-bottom))] border-t border-neutral-100 dark:border-neutral-800 bg-white dark:bg-neutral-900 flex items-center justify-end">
+        <div className="shrink-0 px-4 sm:px-5 pt-2.5 pb-[calc(1rem+env(safe-area-inset-bottom))] border-t border-black/[0.06] dark:border-white/[0.08] bg-white/95 dark:bg-[#1C1C1E]/95 backdrop-blur-2xl backdrop-saturate-180 flex items-center justify-end">
           <button
             type="button"
             onClick={() => setIsSavedRoutesModalOpen(false)}
-            className="min-h-[40px] px-4 py-2 rounded-xl bg-neutral-900 dark:bg-white text-white dark:text-neutral-900 text-xs font-bold cursor-pointer"
+            className="min-h-[44px] px-5 py-2 rounded-full bg-[var(--ios-accent)] text-white text-xs font-bold cursor-pointer active:scale-[0.98]"
           >
             {isZh ? '完成' : 'Done'}
           </button>
@@ -2428,7 +2410,7 @@ export const TravelPanel: React.FC<TravelPanelProps> = ({
   return (
     <div className="h-full max-h-[100dvh] flex flex-col max-w-7xl mx-auto w-full min-h-0 overflow-hidden">
       {/* Row 1: Compact Single-Line Header + Dual-Tab Switcher + Actions */}
-      <div className="flex items-center justify-between gap-2 pb-2 border-b border-neutral-200/80 dark:border-neutral-800 shrink-0">
+      <div className="flex items-center justify-between gap-2 pb-2 border-b border-black/[0.06] dark:border-white/[0.08] shrink-0">
         <div className="flex items-center gap-2 min-w-0">
           <div className="w-8 h-8 rounded-xl bg-sky-500/12 text-sky-600 dark:text-sky-400 flex items-center justify-center shrink-0">
             <Train className="w-4 h-4" />
@@ -2436,7 +2418,7 @@ export const TravelPanel: React.FC<TravelPanelProps> = ({
           <div className="min-w-0">
             <div className="flex items-center gap-2 flex-wrap">
               <h2 className="text-[15px] font-black text-neutral-900 dark:text-neutral-100 truncate">
-                {isTw ? '交通出行' : isZh ? '交通出行' : 'Travel Hub'}
+                {isTw ? '交通出行' : isZh ? '交通出行' : 'Transit'}
               </h2>
               <span className={`inline-flex items-center gap-1 text-[10.5px] font-semibold tabular-nums truncate ${syncStatusUi.textClass}`}>
                 <span className={`w-1.5 h-1.5 rounded-full shrink-0 ${syncStatusUi.dotClass}`} />
@@ -2447,13 +2429,13 @@ export const TravelPanel: React.FC<TravelPanelProps> = ({
         </div>
 
         {/* Dual-Tab Segmented Control (>= sm) */}
-        <div className="hidden sm:flex items-center p-0.5 rounded-xl bg-neutral-100 dark:bg-neutral-900 border border-neutral-200/75 dark:border-neutral-800 shrink-0">
+        <div className="hidden sm:flex items-center p-0.5 rounded-xl bg-[#F2F2F7] dark:bg-[#2C2C2E] border border-black/[0.06] dark:border-white/[0.08] shrink-0">
           <button
             type="button"
             onClick={() => setTopTab('intercity')}
             className={`px-3 py-1.5 rounded-[10px] text-xs font-bold whitespace-nowrap transition-all cursor-pointer ${
               topTab === 'intercity'
-                ? 'bg-white dark:bg-neutral-800 text-neutral-950 dark:text-white shadow-2xs'
+                ? 'bg-white dark:bg-[#1C1C1E] text-neutral-950 dark:text-white shadow-2xs'
                 : 'text-neutral-500 dark:text-neutral-400'
             }`}
           >
@@ -2464,7 +2446,7 @@ export const TravelPanel: React.FC<TravelPanelProps> = ({
             onClick={() => setTopTab('transit')}
             className={`px-3 py-1.5 rounded-[10px] text-xs font-bold whitespace-nowrap tabular-nums transition-all cursor-pointer ${
               topTab === 'transit'
-                ? 'bg-white dark:bg-neutral-800 text-neutral-950 dark:text-white shadow-2xs'
+                ? 'bg-white dark:bg-[#1C1C1E] text-neutral-950 dark:text-white shadow-2xs'
                 : 'text-neutral-500 dark:text-neutral-400'
             }`}
           >
@@ -2498,7 +2480,7 @@ export const TravelPanel: React.FC<TravelPanelProps> = ({
             className={`w-9 h-9 rounded-xl border flex items-center justify-center transition-colors cursor-pointer ${
               isCurrentRouteSaved || (activeRoutePairId === null && showFavsOnly)
                 ? 'bg-amber-500/15 border-amber-400/50 text-amber-500'
-                : 'bg-white dark:bg-neutral-900 border-neutral-200/80 dark:border-neutral-800 text-neutral-500 dark:text-neutral-400'
+                : 'bg-white dark:bg-[#1C1C1E] border-black/[0.06] dark:border-white/[0.08] text-neutral-500 dark:text-neutral-400'
             }`}
           >
             <Star
@@ -2516,7 +2498,7 @@ export const TravelPanel: React.FC<TravelPanelProps> = ({
             className={`relative w-9 h-9 rounded-xl border flex items-center justify-center transition-colors cursor-pointer ${
               showFavsOnly
                 ? 'bg-amber-500/15 border-amber-400/50 text-amber-600 dark:text-amber-400'
-                : 'bg-white dark:bg-neutral-900 border-neutral-200/80 dark:border-neutral-800 text-neutral-500 dark:text-neutral-400'
+                : 'bg-white dark:bg-[#1C1C1E] border-black/[0.06] dark:border-white/[0.08] text-neutral-500 dark:text-neutral-400'
             }`}
           >
             <Bookmark className="w-4 h-4" />
@@ -2547,7 +2529,7 @@ export const TravelPanel: React.FC<TravelPanelProps> = ({
             }}
             disabled={isQuerySyncing}
             aria-label={isZh ? '刷新班次' : 'Refresh'}
-            className="w-9 h-9 rounded-xl bg-white dark:bg-neutral-900 border border-neutral-200/80 dark:border-neutral-800 text-neutral-600 dark:text-neutral-300 flex items-center justify-center transition-colors cursor-pointer disabled:opacity-50"
+            className="w-9 h-9 rounded-xl bg-white dark:bg-[#1C1C1E] border border-black/[0.06] dark:border-white/[0.08] text-neutral-600 dark:text-neutral-300 flex items-center justify-center transition-colors cursor-pointer disabled:opacity-50"
           >
             <RefreshCw className={`w-4 h-4 ${isQuerySyncing ? 'animate-spin text-sky-500' : ''}`} />
           </button>
@@ -2558,7 +2540,7 @@ export const TravelPanel: React.FC<TravelPanelProps> = ({
             aria-label="关闭"
             title={isZh ? '关闭' : 'Close'}
             onClick={onClose}
-            className="w-9 h-9 rounded-xl bg-neutral-100/90 dark:bg-white/[0.08] hover:bg-neutral-200/80 dark:hover:bg-white/15 border border-neutral-200/70 dark:border-white/12 text-neutral-600 dark:text-neutral-300 flex items-center justify-center transition-all active:scale-95 cursor-pointer"
+            className="w-9 h-9 rounded-full bg-[#F2F2F7] dark:bg-[#2C2C2E] hover:bg-neutral-200/80 dark:hover:bg-white/15 border border-black/[0.06] dark:border-white/[0.08] text-neutral-600 dark:text-neutral-300 flex items-center justify-center transition-all active:scale-95 cursor-pointer"
           >
             <X className="w-4 h-4 stroke-[2.2]" />
           </button>
@@ -2566,13 +2548,13 @@ export const TravelPanel: React.FC<TravelPanelProps> = ({
       </div>
 
       {/* Ultra-narrow mobile dual-tab switcher (< 640px) */}
-      <div className="sm:hidden flex items-center p-0.5 mt-1.5 rounded-xl bg-neutral-100 dark:bg-neutral-900 border border-neutral-200/75 dark:border-neutral-800 shrink-0">
+      <div className="sm:hidden flex items-center p-0.5 mt-1.5 rounded-xl bg-[#F2F2F7] dark:bg-[#2C2C2E] border border-black/[0.06] dark:border-white/[0.08] shrink-0">
         <button
           type="button"
           onClick={() => setTopTab('intercity')}
           className={`flex-1 py-1.5 rounded-[10px] text-xs font-bold whitespace-nowrap transition-all cursor-pointer ${
             topTab === 'intercity'
-              ? 'bg-white dark:bg-neutral-800 text-neutral-950 dark:text-white shadow-2xs'
+              ? 'bg-white dark:bg-[#1C1C1E] text-neutral-950 dark:text-white shadow-2xs'
               : 'text-neutral-500 dark:text-neutral-400'
           }`}
         >
@@ -2583,7 +2565,7 @@ export const TravelPanel: React.FC<TravelPanelProps> = ({
           onClick={() => setTopTab('transit')}
           className={`flex-1 py-1.5 rounded-[10px] text-xs font-bold whitespace-nowrap tabular-nums transition-all cursor-pointer ${
             topTab === 'transit'
-              ? 'bg-white dark:bg-neutral-800 text-neutral-950 dark:text-white shadow-2xs'
+              ? 'bg-white dark:bg-[#1C1C1E] text-neutral-950 dark:text-white shadow-2xs'
               : 'text-neutral-500 dark:text-neutral-400'
           }`}
         >
@@ -2602,7 +2584,7 @@ export const TravelPanel: React.FC<TravelPanelProps> = ({
           {renderControlsBlock()}
 
           {/* Split-Screen Info Card (Tablet / Landscape / Desktop only) */}
-          <div className="hidden [@media(orientation:landscape)_and_(min-width:560px)]:block md:block p-3 rounded-2xl bg-white dark:bg-neutral-900 border border-neutral-200/80 dark:border-neutral-800 space-y-1.5">
+          <div className="hidden [@media(orientation:landscape)_and_(min-width:560px)]:block md:block p-3 rounded-2xl bg-white dark:bg-[#1C1C1E] border border-black/[0.06] dark:border-white/[0.08] shadow-xs space-y-1.5">
             <div className="flex items-center justify-between text-[11px] font-bold text-neutral-700 dark:text-neutral-200">
               <span>{topTab === 'intercity' ? (isZh ? '当前匹配班次' : 'Matches') : (isZh ? '枢纽接驳方案' : 'Hub Transfers')}</span>
               <span className="font-mono tabular-nums text-sky-600 dark:text-sky-400">
@@ -2628,7 +2610,7 @@ export const TravelPanel: React.FC<TravelPanelProps> = ({
         >
           {topTab === 'intercity' ? (
             unifiedItems.length === 0 ? (
-              <div className="p-6 rounded-2xl bg-white dark:bg-neutral-900 border border-neutral-200/80 dark:border-neutral-800 text-center space-y-3">
+              <div className="p-6 rounded-2xl bg-white dark:bg-[#1C1C1E] border border-black/[0.06] dark:border-white/[0.08] shadow-xs text-center space-y-3">
                 <p className="text-sm font-bold text-neutral-700 dark:text-neutral-200">
                   {isTw ? '暫無符合條件的班次' : isZh ? '暂无符合筛选条件的班次' : 'No matching schedules'}
                 </p>
@@ -2734,7 +2716,7 @@ export const TravelPanel: React.FC<TravelPanelProps> = ({
                       ref={(el) => {
                         cardRefsMap.current[cardKey] = el;
                       }}
-                      className="rounded-2xl bg-white dark:bg-neutral-900 border border-neutral-200/85 dark:border-neutral-800 p-3.5 flex flex-col gap-2.5 shadow-2xs"
+                      className="rounded-2xl bg-white dark:bg-[#1C1C1E] border border-black/[0.06] dark:border-white/[0.08] p-3.5 flex flex-col gap-2.5 shadow-2xs ios-list-cv"
                     >
                       {/* Top Header Line: Mode Tag + Code + Meta + Price + Star */}
                       <div className="flex items-center justify-between gap-2">
@@ -2998,7 +2980,7 @@ export const TravelPanel: React.FC<TravelPanelProps> = ({
                               <div className="text-[10.5px] font-bold text-neutral-400 tracking-wider">
                                 {travelPro.stopsTitle}
                               </div>
-                              <div className="flex items-center gap-1.5 overflow-x-auto scrollbar-none py-0.5">
+                              <div className="flex items-center gap-1.5 overflow-x-auto scrollbar-none mask-fade-x pr-4 py-0.5">
                                 {item.train.stops.map((st, idx) => (
                                   <div
                                     key={`${st.station}-${idx}`}
@@ -3075,7 +3057,7 @@ export const TravelPanel: React.FC<TravelPanelProps> = ({
             )
           ) : /* Tab 2: Hub Transfers (动态真实数量) */
           filteredTransitList.length === 0 ? (
-            <div className="p-6 rounded-2xl bg-white dark:bg-neutral-900 border border-neutral-200/80 dark:border-neutral-800 text-center text-xs text-neutral-500">
+            <div className="p-6 rounded-2xl bg-white dark:bg-[#1C1C1E] border border-black/[0.06] dark:border-white/[0.08] text-center text-xs text-neutral-500">
               {isZh ? '未找到匹配的枢纽接驳方案' : 'No matching transfers'}
             </div>
           ) : (
@@ -3088,7 +3070,7 @@ export const TravelPanel: React.FC<TravelPanelProps> = ({
                 return (
                   <div
                     key={`${tr.id}::${travelDate}`}
-                    className="rounded-2xl bg-white dark:bg-neutral-900 border border-neutral-200/85 dark:border-neutral-800 p-3.5 flex flex-col justify-between gap-2.5"
+                    className="rounded-2xl bg-white dark:bg-[#1C1C1E] border border-black/[0.06] dark:border-white/[0.08] p-3.5 flex flex-col justify-between gap-2.5 shadow-2xs ios-list-cv"
                   >
                     <div className="space-y-1">
                       <div className="flex items-start justify-between gap-2">

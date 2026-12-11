@@ -19,7 +19,7 @@ import {
   X,
   Calendar,
   Plus,
-  ArrowRight,
+  ChevronRight,
   CloudSun,
   Flame,
   StickyNote,
@@ -117,7 +117,7 @@ export const DateScheduleModal: React.FC<DateScheduleModalProps> = ({
         if (e.target === e.currentTarget) onClose();
       }}
     >
-      <div className="w-full max-w-xl max-h-[calc(100dvh-1.5rem-env(safe-area-inset-top)-env(safe-area-inset-bottom))] overflow-y-auto rounded-3xl bg-white dark:bg-neutral-900 border border-neutral-200 dark:border-neutral-800 shadow-2xl p-6 space-y-5 animate-modal-sheet" role="dialog" aria-modal="true">
+      <div className="w-full max-w-xl max-h-[calc(100dvh-1.5rem-env(safe-area-inset-top)-env(safe-area-inset-bottom))] overflow-y-auto rounded-3xl bg-white dark:bg-[#1C1C1E] border border-black/[0.08] dark:border-white/[0.12] shadow-2xl p-5 sm:p-6 space-y-5 animate-modal-sheet" role="dialog" aria-modal="true">
         {/* Header */}
         <div className="flex items-center justify-between border-b border-neutral-200/80 dark:border-neutral-800 pb-3">
           <div className="flex items-center gap-2.5">
@@ -355,17 +355,17 @@ export const DateScheduleModal: React.FC<DateScheduleModalProps> = ({
         )}
 
         {/* Footer Actions */}
-        <div className="flex items-center justify-between pt-2 border-t border-neutral-200/80 dark:border-neutral-800">
+        <div className="flex items-center justify-between pt-2 border-t border-black/[0.06] dark:border-white/[0.08]">
           <button
             type="button"
             onClick={() => {
               onClose();
               onNavigateToDayView(targetDate);
             }}
-            className="flex items-center gap-1.5 text-xs font-bold text-neutral-600 dark:text-neutral-300 hover:text-blue-500"
+            className="flex items-center gap-1 text-xs font-bold text-neutral-600 dark:text-neutral-300 hover:text-[var(--ios-accent)] cursor-pointer"
           >
             <span>{t.jumpToDayView}</span>
-            <ArrowRight className="w-3.5 h-3.5 rtl:rotate-180" />
+            <ChevronRight className="w-3.5 h-3.5 stroke-[1.75] rtl:rotate-180" />
           </button>
 
           <button
@@ -374,9 +374,9 @@ export const DateScheduleModal: React.FC<DateScheduleModalProps> = ({
               onClose();
               onCreateEventOnDate(dateStr);
             }}
-            className="flex items-center gap-1.5 px-4 py-2 rounded-2xl bg-blue-600 text-white text-xs font-bold shadow-md active:scale-95 transition-all"
+            className="flex items-center gap-1.5 px-5 h-11 rounded-full bg-[var(--ios-accent)] text-white text-xs font-bold shadow-[inset_0_1px_0_rgba(255,255,255,0.22)] active:scale-[0.98] transition-all cursor-pointer"
           >
-            <Plus className="w-4 h-4" />
+            <Plus className="w-4 h-4 stroke-[1.75]" />
             <span>{t.createEventForDate}</span>
           </button>
         </div>

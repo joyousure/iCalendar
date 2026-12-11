@@ -39,8 +39,8 @@ export const YearView: React.FC<YearViewProps> = ({
   );
 
   return (
-    <div className="flex-1 overflow-y-auto select-none p-4 sm:p-6 max-w-7xl mx-auto w-full pb-32">
-      <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-4">
+    <div className="flex-1 overflow-y-auto select-none px-3 sm:px-5 pt-2.5 sm:pt-4 max-w-7xl mx-auto w-full pb-[calc(env(safe-area-inset-bottom)+88px)] bg-[#F2F2F7] dark:bg-black">
+      <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-3.5">
         {months.map((m) => {
           const grid = generateMonthGrid(year, m, settings.firstDayOfWeek);
           const monthName = new Date(year, m, 1).toLocaleDateString(localeCode, { month: 'long' });
@@ -58,17 +58,17 @@ export const YearView: React.FC<YearViewProps> = ({
             <div
               key={m}
               onClick={() => onNavigateToMonth(year, m)}
-              className="p-3.5 rounded-3xl bg-white/80 dark:bg-neutral-900/80 backdrop-blur-2xl border border-neutral-200/80 dark:border-neutral-800 shadow-xl cursor-pointer hover:border-blue-400/50 transition-all group"
+              className="p-3.5 rounded-2xl bg-white dark:bg-[#1C1C1E] border border-black/[0.06] dark:border-white/[0.08] cursor-pointer hover:border-[var(--ios-accent)]/40 transition-all active:scale-[0.98] group"
             >
-              <div className="flex items-center justify-between text-sm font-black text-neutral-900 dark:text-neutral-100 mb-2">
+              <div className="flex items-center justify-between text-sm font-black text-neutral-900 dark:text-[#F5F5F7] mb-2">
                 <span>{monthName}</span>
-                <span className="text-[10px] font-normal text-neutral-500 dark:text-neutral-400 flex items-center gap-1 bg-neutral-100 dark:bg-neutral-800 px-2 py-0.5 rounded-full">
+                <span className="text-[10px] font-normal tabular-nums text-neutral-500 dark:text-neutral-400 flex items-center gap-1 bg-[#F2F2F7] dark:bg-[#2C2C2E] px-2 py-0.5 rounded-full">
                   <span>{seasonInfo.icon}</span>
                   <span>{seasonInfo.temp}</span>
                 </span>
               </div>
 
-              <div className="grid grid-cols-7 gap-1 text-center text-[10px]">
+              <div className="grid grid-cols-7 gap-1 text-center text-[10px] tabular-nums">
                 {grid.map((cell) => {
                   const isCur = cell.isCurrentMonth;
                   const isToday = cell.dateString === todayStr;
@@ -83,15 +83,15 @@ export const YearView: React.FC<YearViewProps> = ({
                       }}
                       className={`h-6 flex flex-col items-center justify-center rounded-lg ${
                         isToday
-                          ? 'bg-blue-600 text-white font-bold'
+                          ? 'bg-[var(--ios-accent)] text-white font-bold'
                           : isCur
-                          ? 'text-neutral-800 dark:text-neutral-200 hover:bg-neutral-100 dark:hover:bg-neutral-800'
+                          ? 'text-neutral-800 dark:text-neutral-200 hover:bg-[#F2F2F7] dark:hover:bg-[#2C2C2E]'
                           : 'text-neutral-300 dark:text-neutral-700'
                       }`}
                     >
                       <span>{cell.date.getDate()}</span>
                       {hasEvt && isCur && !isToday && (
-                        <div className="w-1 h-1 rounded-full bg-blue-500 -mt-0.5" />
+                        <div className="w-1 h-1 rounded-full bg-[var(--ios-accent)] -mt-0.5" />
                       )}
                     </div>
                   );

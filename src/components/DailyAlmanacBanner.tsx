@@ -52,7 +52,7 @@ export const DailyAlmanacBanner: React.FC<DailyAlmanacBannerProps> = ({
   };
 
   return (
-    <div className="relative w-full overflow-hidden rounded-3xl border border-neutral-200/80 dark:border-neutral-800 shadow-xl select-none transition-all duration-300">
+    <div className="relative w-full overflow-hidden rounded-2xl bg-white dark:bg-[#1C1C1E] border border-black/[0.06] dark:border-white/[0.08] select-none transition-all duration-300">
       {/* Background illustration with harmonious blending and gradient mask */}
       {settings.bgImagePosition !== 'none' && (
         <div

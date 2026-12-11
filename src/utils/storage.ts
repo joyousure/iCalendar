@@ -44,6 +44,7 @@ export function writeStorageJson(key: string, value: unknown): boolean {
 export const DEFAULT_ACCENT_COLOR = '#F57C00';
 
 export const ACCENT_PALETTES = [
+  { name: 'System Blue', color: '#007AFF', bgClass: 'bg-[#007AFF]' },
   { name: 'Warm Orange', color: '#F57C00', bgClass: 'bg-orange-500' },
   { name: 'Emerald Green', color: '#059669', bgClass: 'bg-emerald-600' },
   { name: 'Ocean Blue', color: '#2563EB', bgClass: 'bg-blue-600' },

@@ -64,9 +64,9 @@ export const WeekView: React.FC<WeekViewProps> = ({
     firstDayIso.year !== lastDayIso.year || firstDayIso.week !== lastDayIso.week;
 
   return (
-    <div className="flex-1 flex flex-col h-full overflow-y-auto select-none p-3 sm:p-5 max-w-7xl mx-auto w-full pb-32 space-y-3">
+    <div className="flex-1 flex flex-col h-full overflow-y-auto select-none px-3 sm:px-5 pt-2.5 sm:pt-4 max-w-7xl mx-auto w-full pb-[calc(env(safe-area-inset-bottom)+88px)] space-y-3 bg-[#F2F2F7] dark:bg-black">
       {settings.showWeekNumbers !== false && (
-        <div className="flex items-center justify-between px-3.5 py-2 rounded-2xl bg-white/80 dark:bg-neutral-900/80 border border-neutral-200/80 dark:border-neutral-800 text-xs">
+        <div className="flex items-center justify-between px-3.5 py-2 rounded-2xl bg-white dark:bg-[#1C1C1E] border border-black/[0.06] dark:border-white/[0.08] text-xs">
           <div className="flex items-center gap-2 font-mono tabular-nums text-neutral-700 dark:text-neutral-200 font-bold">
             <span className="text-[11px] uppercase tracking-wider text-neutral-400 dark:text-neutral-500 font-sans font-semibold">
               ISO 8601
@@ -87,7 +87,7 @@ export const WeekView: React.FC<WeekViewProps> = ({
       )}
 
       {/* 7 Columns for the week */}
-      <div className="grid grid-cols-1 sm:grid-cols-7 gap-2.5 flex-1 min-h-[480px]">
+      <div className="grid grid-cols-1 sm:grid-cols-7 gap-2.5 flex-1 min-h-[420px]">
         {weekDays.map((dayDate, idx) => {
           const dateStr = toDateString(dayDate);
           const isToday = dateStr === todayStr;
@@ -100,22 +100,22 @@ export const WeekView: React.FC<WeekViewProps> = ({
             <div
               key={dateStr}
               onClick={() => onDateClick(dateStr)}
-              className={`flex flex-col rounded-3xl p-3 border min-w-0 transition-all cursor-pointer ${
+              className={`flex flex-col rounded-2xl p-3 border min-w-0 transition-all cursor-pointer active:scale-[0.99] ${
                 isToday
-                  ? 'bg-blue-50/60 dark:bg-blue-950/20 border-blue-300 dark:border-blue-800 shadow-md ring-1 ring-blue-400'
-                  : 'bg-white/80 dark:bg-neutral-900/80 border-neutral-200/80 dark:border-neutral-800 shadow-2xs hover:border-neutral-300 dark:hover:border-neutral-700'
+                  ? 'bg-[var(--ios-accent-soft)] border-[var(--ios-accent)]/40 ring-1 ring-[var(--ios-accent)]/35'
+                  : 'bg-white dark:bg-[#1C1C1E] border-black/[0.06] dark:border-white/[0.08] hover:border-black/15 dark:hover:border-white/15'
               }`}
             >
               {/* Header */}
-              <div className="flex items-center justify-between border-b border-neutral-200/60 dark:border-neutral-800/60 pb-2">
+              <div className="flex items-center justify-between border-b border-black/[0.05] dark:border-white/[0.08] pb-2">
                 <div>
                   <div className="text-xs font-bold text-neutral-500 dark:text-neutral-400">
                     {weekdayNames[idx]}
                   </div>
                   <div className="flex items-center gap-1.5 mt-0.5">
                     <span
-                      className={`text-lg font-extrabold ${
-                        isToday ? 'text-blue-600 dark:text-blue-400 font-black' : 'text-neutral-900 dark:text-neutral-100'
+                      className={`text-lg font-extrabold tabular-nums ${
+                        isToday ? 'text-[var(--ios-accent)] dark:text-[#64D2FF] font-black' : 'text-neutral-900 dark:text-[#F5F5F7]'
                       }`}
                     >
                       {dayDate.getDate()}
@@ -131,7 +131,7 @@ export const WeekView: React.FC<WeekViewProps> = ({
                 <div className="flex items-center gap-1.5">
                   {settings.showWeekNumbers !== false && (spansMultipleIsoWeeks ? dayDate.getDay() === 1 || idx === 0 : idx === 0) && (
                     <span
-                      className="text-[9px] font-mono tabular-nums px-1.5 py-0.5 rounded bg-neutral-100 dark:bg-neutral-800 text-neutral-500 dark:text-neutral-400 border border-neutral-200/70 dark:border-neutral-700/70"
+                      className="text-[9px] font-mono tabular-nums px-1.5 py-0.5 rounded bg-[#F2F2F7] dark:bg-[#2C2C2E] text-neutral-500 dark:text-neutral-400 border border-black/[0.05] dark:border-white/[0.08]"
                       title={`${formatISOWeekCode(getISOWeekInfo(dayDate))} (ISO 8601)`}
                     >
                       W{String(getISOWeekInfo(dayDate).week).padStart(2, '0')}
@@ -172,7 +172,7 @@ export const WeekView: React.FC<WeekViewProps> = ({
                       }}
                     >
                       {!evt.isAllDay && evt.startTime && (
-                        <div className="text-[9px] font-mono opacity-75">{evt.startTime}</div>
+                        <div className="text-[9px] font-mono tabular-nums opacity-75">{evt.startTime}</div>
                       )}
                       <div className="truncate">{evt.title}</div>
                     </div>
@@ -187,9 +187,9 @@ export const WeekView: React.FC<WeekViewProps> = ({
                   e.stopPropagation();
                   onCreateEventAt(dateStr);
                 }}
-                className="mt-auto pt-1 flex items-center justify-center gap-1 text-[11px] font-bold text-neutral-400 hover:text-blue-500 transition-colors"
+                className="mt-auto pt-1 flex items-center justify-center gap-1 text-[11px] font-bold text-neutral-400 hover:text-[var(--ios-accent)] dark:hover:text-[#64D2FF] transition-colors cursor-pointer"
               >
-                <Plus className="w-3.5 h-3.5" />
+                <Plus className="w-3.5 h-3.5 stroke-[1.75]" />
                 <span>{t.add}</span>
               </button>
             </div>

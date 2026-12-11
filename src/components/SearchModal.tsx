@@ -30,6 +30,7 @@ import {
   Gavel,
   BookOpen,
   ArrowUpRight,
+  ChevronRight,
 } from 'lucide-react';
 
 interface SearchModalProps {
@@ -605,7 +606,7 @@ export const SearchModal: React.FC<SearchModalProps> = ({
       }}
     >
       <div
-        className="w-full max-w-2xl rounded-3xl bg-white/90 dark:bg-neutral-900/90 backdrop-blur-2xl border border-white/80 dark:border-white/15 shadow-2xl p-4 sm:p-5 space-y-3 max-h-[calc(100dvh-3.25rem-env(safe-area-inset-top)-env(safe-area-inset-bottom))] flex flex-col animate-modal-sheet"
+        className="w-full max-w-2xl rounded-3xl bg-white dark:bg-[#1C1C1E] border border-black/[0.08] dark:border-white/[0.12] shadow-2xl p-4 sm:p-5 space-y-3 max-h-[calc(100dvh-3.25rem-env(safe-area-inset-top)-env(safe-area-inset-bottom))] flex flex-col animate-modal-sheet"
         role="dialog"
         aria-modal="true"
       >
@@ -617,7 +618,7 @@ export const SearchModal: React.FC<SearchModalProps> = ({
           }}
           className="relative"
         >
-          <Search className="w-4 h-4 text-blue-500 absolute start-3.5 top-1/2 -translate-y-1/2 pointer-events-none" />
+          <Search className="w-4 h-4 text-[var(--ios-accent)] absolute start-3.5 top-1/2 -translate-y-1/2 pointer-events-none stroke-[1.75]" />
           <input
             type="text"
             autoFocus
@@ -625,7 +626,7 @@ export const SearchModal: React.FC<SearchModalProps> = ({
             onChange={(e) => setQuery(e.target.value)}
             onBlur={() => commitHistoryIfValid(query)}
             placeholder={fl.searchAllPlaceholder || t.searchPlaceholder}
-            className="w-full ps-10 pe-20 py-3 rounded-2xl bg-white/80 dark:bg-white/[0.06] border border-neutral-200/80 dark:border-white/12 text-sm font-semibold text-neutral-900 dark:text-neutral-100 focus:outline-none focus:ring-2 focus:ring-blue-500"
+            className="w-full ps-10 pe-20 py-3 rounded-2xl bg-[#F2F2F7] dark:bg-[#2C2C2E] border border-transparent dark:border-white/[0.08] text-base sm:text-sm font-semibold text-neutral-900 dark:text-[#F5F5F7] focus:outline-none focus:ring-2 focus:ring-[var(--ios-accent)]"
           />
           {query ? (
             <button
@@ -729,8 +730,8 @@ export const SearchModal: React.FC<SearchModalProps> = ({
                 onClick={() => setSelectedCatId('all')}
                 className={`px-3 py-1 rounded-xl font-bold transition-all shrink-0 cursor-pointer ${
                   selectedCatId === 'all'
-                    ? 'bg-neutral-900 dark:bg-white text-white dark:text-neutral-900'
-                    : 'bg-white/70 dark:bg-white/[0.06] text-neutral-600 dark:text-neutral-400 border border-neutral-200/60 dark:border-white/10'
+                    ? 'bg-[var(--ios-accent)] text-white shadow-xs'
+                    : 'bg-[#F2F2F7] dark:bg-[#2C2C2E] text-neutral-600 dark:text-neutral-400 border border-black/[0.06] dark:border-white/[0.08]'
                 }`}
               >
                 {t.allCategories}
@@ -809,19 +810,19 @@ export const SearchModal: React.FC<SearchModalProps> = ({
             </div>
 
             {datePreset === 'custom' && (
-              <div className="flex items-center gap-2 text-xs p-2 rounded-2xl bg-white/60 dark:bg-white/[0.04] border border-neutral-200/70 dark:border-white/10">
+              <div className="flex items-center gap-2 text-xs p-2 rounded-2xl bg-[#F2F2F7] dark:bg-[#2C2C2E] border border-transparent dark:border-white/[0.08]">
                 <input
                   type="date"
                   value={customFromDate}
                   onChange={(e) => setCustomFromDate(e.target.value)}
-                  className="flex-1 px-2.5 py-1 rounded-xl bg-white/85 dark:bg-neutral-800 border border-neutral-200/80 dark:border-white/12 font-mono text-xs"
+                  className="flex-1 px-2.5 py-1.5 rounded-xl bg-white dark:bg-[#1C1C1E] border border-black/[0.06] dark:border-white/[0.1] font-mono tabular-nums text-base sm:text-xs"
                 />
-                <span className="text-neutral-400 font-bold">→</span>
+                <ChevronRight className="w-4 h-4 text-neutral-400 shrink-0 stroke-[1.75]" />
                 <input
                   type="date"
                   value={customToDate}
                   onChange={(e) => setCustomToDate(e.target.value)}
-                  className="flex-1 px-2.5 py-1 rounded-xl bg-white/85 dark:bg-neutral-800 border border-neutral-200/80 dark:border-white/12 font-mono text-xs"
+                  className="flex-1 px-2.5 py-1.5 rounded-xl bg-white dark:bg-[#1C1C1E] border border-black/[0.06] dark:border-white/[0.1] font-mono tabular-nums text-base sm:text-xs"
                 />
               </div>
             )}

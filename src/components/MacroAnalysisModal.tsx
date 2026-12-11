@@ -1,6 +1,6 @@
 import React, { useState, useEffect, useMemo, useRef } from 'react';
 import { createPortal } from 'react-dom';
-import { X, RefreshCw, ArrowUp, ArrowDown, ArrowUpRight, Info } from 'lucide-react';
+import { X, RefreshCw, ArrowUp, ArrowDown, ChevronRight, Info } from 'lucide-react';
 import { Language } from '../types/calendar';
 import {
   MacroIndicator,
@@ -459,7 +459,7 @@ export const MacroAnalysisModal: React.FC<MacroAnalysisModalProps> = ({
         role="dialog"
         aria-modal="true"
         aria-label={indicator.officialName}
-        className="econ-modal-cq my-auto w-full max-w-xl sm:max-w-2xl lg:max-w-4xl xl:max-w-5xl [@media(max-height:560px)]:max-w-5xl max-h-[calc(100dvh-2.4rem-env(safe-area-inset-top)-env(safe-area-inset-bottom))] sm:max-h-[min(860px,calc(100dvh-3.2rem-env(safe-area-inset-top)-env(safe-area-inset-bottom)))] [@media(max-height:560px)]:max-h-[calc(100dvh-1.3rem-env(safe-area-inset-top)-env(safe-area-inset-bottom))] flex flex-col overflow-hidden rounded-[22px] bg-white/95 dark:bg-neutral-900/95 [.amoled-mode_&]:bg-black backdrop-blur-2xl border border-neutral-200/90 dark:border-neutral-800 [.amoled-mode_&]:border-white/15 shadow-2xl p-2.5 sm:p-3.5 lg:p-4 [@media(max-height:560px)]:p-2 gap-1.5 sm:gap-2 [@media(max-height:560px)]:gap-1.5 animate-modal-sheet"
+        className="econ-modal-cq my-auto w-full max-w-xl sm:max-w-2xl lg:max-w-4xl xl:max-w-5xl [@media(max-height:560px)]:max-w-5xl max-h-[calc(100dvh-2.4rem-env(safe-area-inset-top)-env(safe-area-inset-bottom))] sm:max-h-[min(860px,calc(100dvh-3.2rem-env(safe-area-inset-top)-env(safe-area-inset-bottom)))] [@media(max-height:560px)]:max-h-[calc(100dvh-1.3rem-env(safe-area-inset-top)-env(safe-area-inset-bottom))] flex flex-col overflow-hidden rounded-2xl bg-[#F2F2F7]/95 dark:bg-[#1C1C1E]/95 [.amoled-mode_&]:bg-black backdrop-blur-2xl backdrop-saturate-180 border border-black/[0.06] dark:border-white/[0.08] shadow-2xl p-2.5 sm:p-3.5 lg:p-4 [@media(max-height:560px)]:p-2 gap-1.5 sm:gap-2 [@media(max-height:560px)]:gap-1.5 animate-modal-sheet"
       >
         {/* Top Title Header */}
         <div className="shrink-0 flex items-center justify-between gap-2">
@@ -479,7 +479,7 @@ export const MacroAnalysisModal: React.FC<MacroAnalysisModalProps> = ({
               type="button"
               onClick={() => void handleSyncLive()}
               disabled={isLoading}
-              className="w-8 h-8 sm:w-9 sm:h-9 [@media(max-height:560px)]:w-8 [@media(max-height:560px)]:h-8 rounded-xl flex items-center justify-center text-neutral-500 hover:text-neutral-900 dark:hover:text-neutral-100 hover:bg-neutral-100 dark:hover:bg-neutral-800 transition-colors cursor-pointer"
+              className="w-8 h-8 sm:w-9 sm:h-9 [@media(max-height:560px)]:w-8 [@media(max-height:560px)]:h-8 rounded-full flex items-center justify-center text-neutral-500 hover:text-neutral-900 dark:hover:text-neutral-100 hover:bg-black/[0.05] dark:hover:bg-white/[0.08] transition-colors cursor-pointer"
               title={ui.toolRefreshLive}
               aria-label={ui.toolRefreshLive}
             >
@@ -488,8 +488,17 @@ export const MacroAnalysisModal: React.FC<MacroAnalysisModalProps> = ({
             <button
               type="button"
               onClick={onClose}
-              className="w-8 h-8 sm:w-9 sm:h-9 [@media(max-height:560px)]:w-8 [@media(max-height:560px)]:h-8 rounded-xl flex items-center justify-center text-neutral-500 hover:text-neutral-900 dark:hover:text-neutral-100 hover:bg-neutral-100 dark:hover:bg-neutral-800 transition-colors cursor-pointer"
-              aria-label="Close"
+              data-back={
+                !suspendBackLayer &&
+                !showMonthlyChange &&
+                !showConsumptionExp &&
+                !showRetailContrib &&
+                !showMajorBondYields
+                  ? 'true'
+                  : undefined
+              }
+              className="w-8 h-8 sm:w-9 sm:h-9 [@media(max-height:560px)]:w-8 [@media(max-height:560px)]:h-8 rounded-full flex items-center justify-center text-neutral-500 hover:text-neutral-900 dark:hover:text-neutral-100 hover:bg-black/[0.05] dark:hover:bg-white/[0.08] transition-colors cursor-pointer"
+              aria-label="关闭"
             >
               <X className="w-4 h-4" />
             </button>
@@ -497,7 +506,7 @@ export const MacroAnalysisModal: React.FC<MacroAnalysisModalProps> = ({
         </div>
 
         {/* Main Compact Card Container (Single-Column Portrait / Container-Query Split Panel) */}
-        <div className="econ-split-panel flex-1 min-h-0 rounded-2xl bg-neutral-100/85 dark:bg-neutral-800/75 [.amoled-mode_&]:bg-neutral-950 border border-neutral-200/75 dark:border-neutral-700/70 [.amoled-mode_&]:border-white/12 p-2 sm:p-3 lg:p-3.5 [@media(max-height:560px)]:p-2 flex flex-col justify-between gap-1.5 sm:gap-2 [@media(max-height:560px)]:grid [@media(max-height:560px)]:grid-cols-12 [@media(max-height:560px)]:gap-2.5 [@media(max-height:560px)]:items-stretch overflow-y-auto overscroll-contain">
+        <div className="econ-split-panel flex-1 min-h-0 rounded-2xl bg-white dark:bg-[#2C2C2E] [.amoled-mode_&]:bg-[#1C1C1E] border border-black/[0.06] dark:border-white/[0.08] p-2 sm:p-3 lg:p-3.5 [@media(max-height:560px)]:p-2 flex flex-col justify-between gap-1.5 sm:gap-2 [@media(max-height:560px)]:grid [@media(max-height:560px)]:grid-cols-12 [@media(max-height:560px)]:gap-2.5 [@media(max-height:560px)]:items-stretch overflow-y-auto overscroll-contain">
           {/* Left Pane: Hero Readout + Timeframe Switcher + Chart */}
           <div className="econ-split-main min-w-0 flex-1 min-h-0 flex flex-col justify-between gap-1.5 [@media(max-height:560px)]:col-span-7">
             {/* Hero Value + Period Delta + Release Date */}
@@ -565,14 +574,14 @@ export const MacroAnalysisModal: React.FC<MacroAnalysisModalProps> = ({
               )}
 
               {showDisclaimer && (
-                <p className="text-[10px] text-neutral-500 dark:text-neutral-400 bg-white/80 dark:bg-neutral-900/80 [.amoled-mode_&]:bg-neutral-900 rounded-xl px-2.5 py-1 border border-neutral-200/70 dark:border-neutral-800">
+                <p className="text-[11px] text-neutral-500 dark:text-neutral-400 bg-[#F2F2F7] dark:bg-[#1C1C1E] [.amoled-mode_&]:bg-black rounded-xl px-2.5 py-1.5 border border-black/[0.06] dark:border-white/[0.08]">
                   {ui.gfDisclaimerText}
                 </p>
               )}
             </div>
 
             {/* Timeframe Selector Row */}
-            <div className="grid grid-cols-5 gap-1 p-1 rounded-xl bg-neutral-200/75 dark:bg-white/[0.08] [.amoled-mode_&]:bg-neutral-900 border border-neutral-200/75 dark:border-white/10 w-full">
+            <div className="grid grid-cols-5 gap-1 p-1 rounded-xl bg-[#F2F2F7] dark:bg-[#1C1C1E] [.amoled-mode_&]:bg-black border border-black/[0.06] dark:border-white/[0.08] w-full">
               {MACRO_TIMEFRAMES.map((tf) => {
                 const isActive = timeframe === tf;
                 return (
@@ -583,9 +592,9 @@ export const MacroAnalysisModal: React.FC<MacroAnalysisModalProps> = ({
                       setTimeframe(tf);
                       setHoverIdx(null);
                     }}
-                    className={`px-1 sm:px-2 py-1.5 sm:py-1.5 [@media(max-height:560px)]:py-1 rounded-lg text-[10px] sm:text-[11px] font-semibold whitespace-nowrap text-center truncate transition-colors cursor-pointer ${
+                    className={`px-1 sm:px-2 py-1.5 sm:py-1.5 [@media(max-height:560px)]:py-1 rounded-lg text-[11px] font-semibold whitespace-nowrap text-center truncate transition-colors cursor-pointer ${
                       isActive
-                        ? 'bg-white dark:bg-neutral-800 text-neutral-950 dark:text-white font-bold shadow-sm'
+                        ? 'bg-[var(--ios-accent)] text-white font-bold shadow-xs'
                         : 'text-neutral-600 dark:text-neutral-400 hover:text-neutral-900 dark:hover:text-white'
                     }`}
                   >
@@ -705,7 +714,7 @@ export const MacroAnalysisModal: React.FC<MacroAnalysisModalProps> = ({
                         <text
                           x={x2018 + 3}
                           y={PAD_T + 10}
-                          className="fill-neutral-500 dark:fill-neutral-400 text-[9px] font-mono tabular-nums"
+                          className="fill-neutral-500 dark:fill-neutral-400 text-[10px] font-mono tabular-nums"
                         >
                           2018+
                         </text>
@@ -735,7 +744,7 @@ export const MacroAnalysisModal: React.FC<MacroAnalysisModalProps> = ({
                       cy={mapY(points[lastIdx].value)}
                       r="4"
                       fill={strokeColor}
-                      className="stroke-white dark:stroke-neutral-900"
+                      className="stroke-white dark:stroke-[#2C2C2E]"
                       strokeWidth="1.5"
                     />
                   )}
@@ -889,7 +898,7 @@ export const MacroAnalysisModal: React.FC<MacroAnalysisModalProps> = ({
                       ? '官方与民间口径对比'
                       : 'Official vs Private PMI Comparison'}
                   </span>
-                  <ArrowUpRight className="w-3.5 h-3.5 shrink-0" />
+                  <ChevronRight className="w-3.5 h-3.5 shrink-0" strokeWidth={1.75} />
                 </button>
               </div>
             )}
@@ -913,7 +922,7 @@ export const MacroAnalysisModal: React.FC<MacroAnalysisModalProps> = ({
                         ? 'PPI与CPI同比'
                         : 'PPI vs CPI YoY'}
                     </span>
-                    <ArrowUpRight className="w-3.5 h-3.5 shrink-0" />
+                    <ChevronRight className="w-3.5 h-3.5 shrink-0" strokeWidth={1.75} />
                   </button>
                 )}
                 <button
@@ -928,7 +937,7 @@ export const MacroAnalysisModal: React.FC<MacroAnalysisModalProps> = ({
                       ? '人均消费支出分项名义增速'
                       : 'Per Capita Spending YoY'}
                   </span>
-                  <ArrowUpRight className="w-3.5 h-3.5 shrink-0" />
+                  <ChevronRight className="w-3.5 h-3.5 shrink-0" strokeWidth={1.75} />
                 </button>
               </div>
             )}
@@ -947,7 +956,7 @@ export const MacroAnalysisModal: React.FC<MacroAnalysisModalProps> = ({
                       ? 'PPI与CPI同比'
                       : 'PPI vs CPI YoY Trend'}
                   </span>
-                  <ArrowUpRight className="w-3.5 h-3.5 shrink-0" />
+                  <ChevronRight className="w-3.5 h-3.5 shrink-0" strokeWidth={1.75} />
                 </button>
               </div>
             )}
@@ -971,7 +980,7 @@ export const MacroAnalysisModal: React.FC<MacroAnalysisModalProps> = ({
                         ? '工业增加值与社零月度同比'
                         : 'Output vs Retail YoY'}
                     </span>
-                    <ArrowUpRight className="w-3.5 h-3.5 shrink-0" />
+                    <ChevronRight className="w-3.5 h-3.5 shrink-0" strokeWidth={1.75} />
                   </button>
                 )}
                 <button
@@ -986,7 +995,7 @@ export const MacroAnalysisModal: React.FC<MacroAnalysisModalProps> = ({
                       ? '同比拉动拆分图'
                       : 'YoY Contribution Split'}
                   </span>
-                  <ArrowUpRight className="w-3.5 h-3.5 shrink-0" />
+                  <ChevronRight className="w-3.5 h-3.5 shrink-0" strokeWidth={1.75} />
                 </button>
               </div>
             )}
@@ -1010,7 +1019,7 @@ export const MacroAnalysisModal: React.FC<MacroAnalysisModalProps> = ({
                         ? '各部门规模'
                         : 'Sector Breakdown'}
                     </span>
-                    <ArrowUpRight className="w-3.5 h-3.5 shrink-0" />
+                    <ChevronRight className="w-3.5 h-3.5 shrink-0" strokeWidth={1.75} />
                   </button>
                 )}
                 {onOpenHouseholdLoans && (
@@ -1026,7 +1035,7 @@ export const MacroAnalysisModal: React.FC<MacroAnalysisModalProps> = ({
                         ? '住户贷款'
                         : 'Household Loans'}
                     </span>
-                    <ArrowUpRight className="w-3.5 h-3.5 shrink-0" />
+                    <ChevronRight className="w-3.5 h-3.5 shrink-0" strokeWidth={1.75} />
                   </button>
                 )}
               </div>
@@ -1051,7 +1060,7 @@ export const MacroAnalysisModal: React.FC<MacroAnalysisModalProps> = ({
                         ? '中美10年期收益率'
                         : 'CN vs US 10Y Yields'}
                     </span>
-                    <ArrowUpRight className="w-3.5 h-3.5 shrink-0" />
+                    <ChevronRight className="w-3.5 h-3.5 shrink-0" strokeWidth={1.75} />
                   </button>
                 )}
                 <button
@@ -1066,7 +1075,7 @@ export const MacroAnalysisModal: React.FC<MacroAnalysisModalProps> = ({
                       ? '主要经济体10年期国债收益率'
                       : 'Major 10Y Bond Yields'}
                   </span>
-                  <ArrowUpRight className="w-3.5 h-3.5 shrink-0" />
+                  <ChevronRight className="w-3.5 h-3.5 shrink-0" strokeWidth={1.75} />
                 </button>
               </div>
             )}
@@ -1085,7 +1094,7 @@ export const MacroAnalysisModal: React.FC<MacroAnalysisModalProps> = ({
                       ? '当月变动'
                       : 'Monthly Change'}
                   </span>
-                  <ArrowUpRight className="w-3.5 h-3.5 shrink-0" />
+                  <ChevronRight className="w-3.5 h-3.5 shrink-0" strokeWidth={1.75} />
                 </button>
               </div>
             )}
@@ -1108,7 +1117,7 @@ export const MacroAnalysisModal: React.FC<MacroAnalysisModalProps> = ({
                   key={peer.rowId}
                   type="button"
                   onClick={() => onSelectSibling(peer.rowId)}
-                  className="inline-flex items-center gap-1 text-indigo-600 dark:text-indigo-400 hover:text-indigo-700 dark:hover:text-indigo-300 font-semibold font-mono tabular-nums underline decoration-indigo-400/60 underline-offset-2 whitespace-nowrap shrink-0 cursor-pointer transition-colors"
+                  className="inline-flex items-center gap-1 text-[var(--ios-accent)] hover:opacity-80 font-semibold font-mono tabular-nums underline decoration-[var(--ios-accent)]/50 underline-offset-2 whitespace-nowrap shrink-0 cursor-pointer transition-opacity"
                 >
                   <span className="font-sans">{peer.name}</span>
                   <span>{peer.formattedVal}</span>

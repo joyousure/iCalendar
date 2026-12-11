@@ -38,7 +38,9 @@ import {
   CloudLightning,
   AlertTriangle,
   Flame,
-  ArrowRight,
+  ChevronRight,
+  ChevronDown,
+  ChevronUp,
   Calendar as CalendarIcon,
   BellRing,
   Gift,
@@ -108,7 +110,6 @@ export const MonthView: React.FC<MonthViewProps> = ({
   const localeCode = getLocaleCode(settings.language);
   const isChinese = isChineseLocale(settings.language);
   const hapticsEnabled = settings.enableHaptics !== false;
-  const accentColor = settings.accentColor || '#689F38';
 
   const touchStartX = React.useRef<number | null>(null);
   const touchStartY = React.useRef<number | null>(null);
@@ -231,23 +232,20 @@ export const MonthView: React.FC<MonthViewProps> = ({
     [year, month, settings.firstDayOfWeek]
   );
 
-  // Compute the 7 days of the week containing `currentDate`
-  const weekDays = useMemo(() => {
-    const dayOfWeek = currentDate.getDay();
-    const diff = (dayOfWeek - settings.firstDayOfWeek + 7) % 7;
-    const startOfWeek = new Date(year, month, currentDate.getDate() - diff);
-    return Array.from({ length: 7 }, (_, i) => {
-      const d = new Date(startOfWeek);
-      d.setDate(startOfWeek.getDate() + i);
-      return {
-        date: d,
-        dateString: toDateString(d),
-        isCurrentMonth: d.getMonth() === month,
-      };
-    });
-  }, [currentDate, year, month, settings.firstDayOfWeek]);
+  const monthRows = useMemo(() => {
+    const rows: typeof monthGrid[] = [];
+    for (let i = 0; i < monthGrid.length; i += 7) {
+      rows.push(monthGrid.slice(i, i + 7));
+    }
+    return rows;
+  }, [monthGrid]);
 
-  const displayCells = isMonthExpanded ? monthGrid : weekDays;
+  const activeWeekRowIdx = useMemo(() => {
+    const found = monthRows.findIndex((row) =>
+      row.some((cell) => cell.dateString === selectedDateStr)
+    );
+    return found >= 0 ? found : 0;
+  }, [monthRows, selectedDateStr]);
 
   const weekdayNames = getWeekdayNames(settings.language, settings.firstDayOfWeek);
   const compactWeekdayNames = useMemo(
@@ -612,10 +610,10 @@ export const MonthView: React.FC<MonthViewProps> = ({
     <div
       ref={scrollContainerRef}
       onScroll={handleContainerScroll}
-      className="flex-1 flex flex-col h-full overflow-y-auto relative select-none pb-32 bg-[#F2F2F7] dark:bg-black transition-colors"
+      className="flex-1 flex flex-col h-full overflow-y-auto relative select-none pb-[calc(env(safe-area-inset-bottom)+88px)] bg-[#F2F2F7] dark:bg-black transition-colors"
     >
-      <div className="max-w-7xl mx-auto w-full px-2.5 sm:px-5 pt-2 sm:pt-3 space-y-3">
-        {/* ==================== SECTION 1: WEEK STRIP / SWIPE-DOWN MONTH GRID ==================== */}
+      <div className="max-w-7xl mx-auto w-full px-3 sm:px-5 pt-2.5 sm:pt-3.5 space-y-3">
+        {/* ==================== SECTION 1: WEEK STRIP / SMOOTH CSS GRID EXPAND MONTH ==================== */}
         <section
           onTouchStart={handleGridTouchStart}
           onTouchMove={handleGridTouchMove}
@@ -623,10 +621,10 @@ export const MonthView: React.FC<MonthViewProps> = ({
           onPointerDown={handleCalendarPointerDown}
           onPointerMove={handleCalendarPointerMove}
           onPointerUp={handleCalendarPointerUp}
-          className="rounded-3xl bg-white/85 dark:bg-white/[0.06] backdrop-blur-2xl border border-white/85 dark:border-white/12 shadow-2xs overflow-hidden touch-pan-y"
+          className="rounded-2xl bg-white dark:bg-[#1C1C1E] border border-black/[0.06] dark:border-white/[0.08] overflow-hidden touch-pan-y"
         >
           {/* Weekday Headers */}
-          <div className="grid grid-cols-7 text-center pt-2.5 pb-1.5 px-1 sm:px-2 border-b border-neutral-100/90 dark:border-neutral-800/70">
+          <div className="grid grid-cols-7 text-center pt-2.5 pb-1.5 px-1 sm:px-2 border-b border-black/[0.05] dark:border-white/[0.08]">
             {compactWeekdayNames.map((name, idx) => {
               const isWeekend =
                 settings.firstDayOfWeek === 1 ? idx >= 5 : idx === 0 || idx === 6;
@@ -645,11 +643,9 @@ export const MonthView: React.FC<MonthViewProps> = ({
             })}
           </div>
 
-          {/* 7-Day Week Strip or Full 5/6-Row Month Grid with Swipe Parallax */}
+          {/* Smooth CSS Grid Accordion Rows: active week stays anchored, other weeks glide 0fr <-> 1fr */}
           <div
-            className={`grid grid-cols-7 px-1 sm:px-2 py-2 gap-y-1.5 ${
-              isMonthExpanded ? 'gap-x-0.5 sm:gap-x-1' : 'gap-x-0.5 sm:gap-x-1.5'
-            } ${
+            className={`px-1 sm:px-2 pt-1.5 pb-1 ${
               monthTransitionDir === 'next'
                 ? 'animate-month-next'
                 : monthTransitionDir === 'prev'
@@ -657,15 +653,19 @@ export const MonthView: React.FC<MonthViewProps> = ({
                 : ''
             }`}
           >
-            {displayCells.map((cell, idx) => {
-              const dateStr = cell.dateString;
-              const isSelected = dateStr === selectedDateStr;
-              const isToday = dateStr === todayStr;
-              const isTapped = tappedDateStr === dateStr;
-              const colIdx = idx % 7;
-              const rowIdx = Math.floor(idx / 7);
-              const cellParallaxX = swipeDragX !== 0 ? swipeDragX * (0.65 + colIdx * 0.08) : 0;
-              const cellParallaxY = scrollParallaxY > 0 ? -Math.min(5, scrollParallaxY * (0.25 + rowIdx * 0.12)) : 0;
+            {monthRows.map((row, rowIdx) => {
+              const isActiveRow = rowIdx === activeWeekRowIdx;
+              const isRowVisible = isMonthExpanded || isActiveRow;
+
+              const renderRowCells = () =>
+                row.map((cell, colIdx) => {
+                  const dateStr = cell.dateString;
+                  const isSelected = dateStr === selectedDateStr;
+                  const isToday = dateStr === todayStr;
+                  const isTapped = tappedDateStr === dateStr;
+                  const cellParallaxX = swipeDragX !== 0 ? swipeDragX * (0.65 + colIdx * 0.08) : 0;
+                  const cellParallaxY =
+                    scrollParallaxY > 0 ? -Math.min(5, scrollParallaxY * (0.25 + rowIdx * 0.12)) : 0;
 
               const dayEvents = sortEventsForDay(getEventsForDate(events, dateStr)).filter(
                 (e) => !e.isInTrash && !e.isCompleted
@@ -796,10 +796,9 @@ export const MonthView: React.FC<MonthViewProps> = ({
                         isTapped ? 'animate-cell-tap' : ''
                       }`}
                       style={{
-                        backgroundColor: isToday ? accentColor : '#689F38',
-                        boxShadow: isToday
-                          ? `0 10px 22px -2px ${accentColor}66, 0 4px 10px -2px rgba(0, 0, 0, 0.18), 0 0 0 3px ${accentColor}38`
-                          : '0 10px 22px -2px rgba(104, 159, 56, 0.45), 0 4px 10px -2px rgba(0, 0, 0, 0.14)',
+                        backgroundColor: 'var(--ios-accent)',
+                        boxShadow:
+                          '0 8px 18px -2px var(--ios-accent-ring), 0 3px 8px -2px rgba(0, 0, 0, 0.16)',
                       }}
                     >
                       <span className="text-[15px] sm:text-base font-bold font-mono tabular-nums leading-none">
@@ -820,18 +819,18 @@ export const MonthView: React.FC<MonthViewProps> = ({
                           style={
                             isToday
                               ? {
-                                  color: accentColor,
-                                  borderColor: `${accentColor}AA`,
-                                  boxShadow: `0 0 0 3px ${accentColor}26, 0 0 14px ${accentColor}48`,
+                                  color: 'var(--ios-accent)',
+                                  borderColor: 'var(--ios-accent)',
+                                  boxShadow: '0 0 0 3px var(--ios-accent-soft)',
                                 }
                               : undefined
                           }
                           className={`text-base sm:text-lg font-semibold font-mono tabular-nums leading-none transition-all ${
                             isToday
-                              ? 'w-8 h-8 sm:w-9 sm:h-9 rounded-full border-2 flex items-center justify-center font-black bg-white/85 dark:bg-neutral-900/80'
+                              ? 'w-8 h-8 sm:w-9 sm:h-9 rounded-full border-2 flex items-center justify-center font-black bg-white dark:bg-[#2C2C2E]'
                               : isStatutoryOff
                               ? 'text-amber-700 dark:text-amber-300 font-bold'
-                              : 'text-neutral-900 dark:text-neutral-100'
+                              : 'text-neutral-900 dark:text-[#F5F5F7]'
                           }`}
                         >
                           {cell.date.getDate()}
@@ -1008,14 +1007,48 @@ export const MonthView: React.FC<MonthViewProps> = ({
                   )}
                 </button>
               );
+            });
+
+              return (
+                <div
+                  key={`week_row_${rowIdx}`}
+                  className={`grid transition-[grid-template-rows,opacity] duration-[320ms] ease-[cubic-bezier(0.32,0.72,0,1)] ${
+                    isRowVisible ? 'grid-rows-[1fr] opacity-100' : 'grid-rows-[0fr] opacity-0 pointer-events-none'
+                  }`}
+                >
+                  <div className="overflow-hidden">
+                    <div className="grid grid-cols-7 gap-x-0.5 sm:gap-x-1.5 py-0.5">
+                      {renderRowCells()}
+                    </div>
+                  </div>
+                </div>
+              );
             })}
           </div>
+
+          {/* Smooth Expand / Collapse Handle */}
+          <button
+            type="button"
+            onClick={() => {
+              triggerHaptic('selection', hapticsEnabled);
+              setIsMonthExpanded((v) => !v);
+            }}
+            aria-label={isMonthExpanded ? '收起月历' : '展开月历'}
+            className="w-full py-1.5 flex items-center justify-center gap-1 text-neutral-400 hover:text-neutral-600 dark:hover:text-neutral-300 transition-colors cursor-pointer border-t border-black/[0.04] dark:border-white/[0.06]"
+          >
+            <span className="w-8 h-1 rounded-full bg-neutral-300/80 dark:bg-white/20" />
+            {isMonthExpanded ? (
+              <ChevronUp className="w-3.5 h-3.5 stroke-[1.75]" />
+            ) : (
+              <ChevronDown className="w-3.5 h-3.5 stroke-[1.75]" />
+            )}
+          </button>
         </section>
 
         {/* ==================== SECTION 2: RESPONSIVE BENTO DASHBOARD (3 CORE CARDS) ==================== */}
         <div className="grid grid-cols-1 lg:grid-cols-12 gap-3 items-stretch">
           {/* CARD 1: Almanac, Zodiac, Live Weather Trend & Bilingual Quote */}
-          <section className="lg:col-span-7 rounded-3xl bg-white/85 dark:bg-white/[0.06] backdrop-blur-2xl border border-white/85 dark:border-white/12 shadow-2xs p-3.5 sm:p-5 flex flex-col justify-between gap-3">
+          <section className="lg:col-span-7 rounded-2xl bg-white dark:bg-[#1C1C1E] border border-black/[0.06] dark:border-white/[0.08] p-3.5 sm:p-5 flex flex-col justify-between gap-3">
             {/* Top Header Split: Left Zodiac + Lunar / Right Live Weather Trend & Advisory */}
             <div className="flex items-start justify-between gap-2.5 sm:gap-3">
               <div
@@ -1202,7 +1235,7 @@ export const MonthView: React.FC<MonthViewProps> = ({
           {/* RIGHT STACK ON DESKTOP / MIDDLE + BOTTOM ON MOBILE */}
           <div className="lg:col-span-5 flex flex-col gap-3 justify-between">
             {/* CARD 2: Nearest Pending To-Do Card (Clean bordered card, no schedule date header when empty) */}
-            <section className="rounded-3xl bg-white/85 dark:bg-white/[0.06] backdrop-blur-2xl border border-neutral-200/85 dark:border-white/12 shadow-2xs p-4">
+            <section className="rounded-2xl bg-white dark:bg-[#1C1C1E] border border-black/[0.06] dark:border-white/[0.08] p-4">
               {todoSection.tasks.length === 0 ? (
                 <div className="flex flex-col gap-2.5">
                   <div className="flex items-center justify-between gap-2 text-xs text-neutral-500 dark:text-neutral-400">
@@ -1210,31 +1243,32 @@ export const MonthView: React.FC<MonthViewProps> = ({
                     <button
                       type="button"
                       onClick={() => onCreateEventOnDate(selectedDateStr)}
-                      className="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-full bg-emerald-500/12 hover:bg-emerald-500/20 text-emerald-700 dark:text-emerald-300 text-[11px] font-bold transition-colors cursor-pointer shrink-0"
+                      className="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-full bg-[var(--ios-accent-soft)] text-[var(--ios-accent)] dark:text-[#64D2FF] text-[11px] font-bold transition-transform active:scale-[0.98] cursor-pointer shrink-0"
                     >
-                      <Plus className="w-3 h-3" />
+                      <Plus className="w-3 h-3 stroke-[1.75]" />
                       <span>{t.add}</span>
                     </button>
                   </div>
                   {onOpenAgenda && (
-                    <div className="flex justify-end border-t border-neutral-100/90 dark:border-white/10 pt-2">
+                    <div className="flex justify-end border-t border-black/[0.05] dark:border-white/[0.08] pt-2">
                       <button
                         type="button"
                         onClick={onOpenAgenda}
-                        className="text-[11px] font-bold text-[#689F38] dark:text-emerald-400 hover:underline cursor-pointer shrink-0"
+                        className="inline-flex items-center gap-0.5 text-[11px] font-bold text-[var(--ios-accent)] dark:text-[#64D2FF] hover:underline cursor-pointer shrink-0"
                       >
-                        {ui.viewAllTodos}
+                        <span>{ui.viewAllTodos.replace(/\s*[→>]+$/g, '')}</span>
+                        <ChevronRight className="w-3.5 h-3.5 stroke-[1.75] rtl:rotate-180" />
                       </button>
                     </div>
                   )}
                 </div>
               ) : (
                 <>
-                  <div className="flex items-center justify-between gap-2 pb-2.5 border-b border-neutral-100/90 dark:border-white/10">
+                  <div className="flex items-center justify-between gap-2 pb-2.5 border-b border-black/[0.05] dark:border-white/[0.08]">
                     <div className="flex items-center gap-2 min-w-0">
                       <span
                         className="w-2 h-2 rounded-full shrink-0"
-                        style={{ backgroundColor: accentColor }}
+                        style={{ backgroundColor: 'var(--ios-accent)' }}
                       />
                       <span className="text-xs font-extrabold text-neutral-700 dark:text-neutral-200 truncate">
                         {todoSection.relativeLabel}
@@ -1244,9 +1278,9 @@ export const MonthView: React.FC<MonthViewProps> = ({
                     <button
                       type="button"
                       onClick={() => onCreateEventOnDate(todoSection.targetDateStr)}
-                      className="inline-flex items-center gap-1 px-2.5 py-1 rounded-full bg-emerald-500/12 hover:bg-emerald-500/20 text-emerald-700 dark:text-emerald-300 text-[11px] font-bold transition-colors cursor-pointer shrink-0"
+                      className="inline-flex items-center gap-1 px-2.5 py-1 rounded-full bg-[var(--ios-accent-soft)] text-[var(--ios-accent)] dark:text-[#64D2FF] text-[11px] font-bold transition-transform active:scale-[0.98] cursor-pointer shrink-0"
                     >
-                      <Plus className="w-3 h-3" />
+                      <Plus className="w-3 h-3 stroke-[1.75]" />
                       <span>{t.add}</span>
                     </button>
                   </div>
@@ -1264,7 +1298,7 @@ export const MonthView: React.FC<MonthViewProps> = ({
                       <div
                         key={`todo_${evt.id}`}
                         onClick={() => onSelectEvent(evt)}
-                        className={`group flex items-center justify-between gap-2 px-2.5 py-1.5 rounded-2xl bg-neutral-100/75 dark:bg-white/[0.05] hover:bg-neutral-200/75 dark:hover:bg-white/[0.1] transition-all duration-200 cursor-pointer ${
+                        className={`group flex items-center justify-between gap-2 px-2.5 py-1.5 rounded-xl bg-[#F2F2F7] dark:bg-[#2C2C2E] border border-transparent dark:border-white/[0.08] hover:brightness-98 dark:hover:brightness-110 transition-all duration-150 active:scale-[0.98] cursor-pointer ${
                           isCompleting ? 'opacity-0 scale-[0.97]' : ''
                         }`}
                       >
@@ -1317,9 +1351,10 @@ export const MonthView: React.FC<MonthViewProps> = ({
                     <button
                       type="button"
                       onClick={onOpenAgenda}
-                      className="w-full pt-1 text-right text-[11px] font-bold text-[#689F38] dark:text-emerald-400 hover:underline cursor-pointer"
+                      className="w-full pt-1 flex items-center justify-end gap-0.5 text-[11px] font-bold text-[var(--ios-accent)] dark:text-[#64D2FF] hover:underline cursor-pointer"
                     >
-                      {ui.viewAllTodos}
+                      <span>{ui.viewAllTodos.replace(/\s*[→>]+$/g, '')}</span>
+                      <ChevronRight className="w-3.5 h-3.5 stroke-[1.75] rtl:rotate-180" />
                     </button>
                   )}
                   </div>
@@ -1328,7 +1363,7 @@ export const MonthView: React.FC<MonthViewProps> = ({
             </section>
 
             {/* CARD 3: 最近的倒数日 (Mirrors Todo Card empty state when user has no countdowns) */}
-            <section className="rounded-3xl bg-white/85 dark:bg-white/[0.06] backdrop-blur-2xl border border-neutral-200/85 dark:border-white/12 shadow-2xs p-4 flex-1 flex flex-col justify-between">
+            <section className="rounded-2xl bg-white dark:bg-[#1C1C1E] border border-black/[0.06] dark:border-white/[0.08] p-4 flex-1 flex flex-col justify-between">
               {upcomingCountdowns.length === 0 ? (
                 <div className="flex flex-col gap-2.5">
                   <div className="flex items-center justify-between gap-2 text-xs text-neutral-500 dark:text-neutral-400">
@@ -1337,21 +1372,22 @@ export const MonthView: React.FC<MonthViewProps> = ({
                       <button
                         type="button"
                         onClick={onOpenCountdowns}
-                        className="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-full bg-emerald-500/12 hover:bg-emerald-500/20 text-emerald-700 dark:text-emerald-300 text-[11px] font-bold transition-colors cursor-pointer shrink-0"
+                        className="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-full bg-[var(--ios-accent-soft)] text-[var(--ios-accent)] dark:text-[#64D2FF] text-[11px] font-bold transition-transform active:scale-[0.98] cursor-pointer shrink-0"
                       >
-                        <Plus className="w-3 h-3" />
+                        <Plus className="w-3 h-3 stroke-[1.75]" />
                         <span>{t.add}</span>
                       </button>
                     )}
                   </div>
                   {onOpenCountdowns && (
-                    <div className="flex justify-end border-t border-neutral-100/90 dark:border-white/10 pt-2">
+                    <div className="flex justify-end border-t border-black/[0.05] dark:border-white/[0.08] pt-2">
                       <button
                         type="button"
                         onClick={onOpenCountdowns}
-                        className="text-[11px] font-bold text-[#689F38] dark:text-emerald-400 hover:underline cursor-pointer shrink-0"
+                        className="inline-flex items-center gap-0.5 text-[11px] font-bold text-[var(--ios-accent)] dark:text-[#64D2FF] hover:underline cursor-pointer shrink-0"
                       >
-                        {isChinese ? '查看全部倒数日 →' : `${t.countdownsTitle} →`}
+                        <span>{isChinese ? '查看全部倒数日' : t.countdownsTitle}</span>
+                        <ChevronRight className="w-3.5 h-3.5 stroke-[1.75] rtl:rotate-180" />
                       </button>
                     </div>
                   )}
@@ -1362,7 +1398,7 @@ export const MonthView: React.FC<MonthViewProps> = ({
                     <button
                       type="button"
                       onClick={() => onOpenCountdowns?.()}
-                      className="text-xs font-extrabold text-[#558B2F] dark:text-emerald-400 hover:underline cursor-pointer flex items-center gap-1"
+                      className="text-xs font-extrabold text-[var(--ios-accent)] dark:text-[#64D2FF] hover:underline cursor-pointer flex items-center gap-1"
                     >
                       <span>{ui.recentCountdownsTitle}</span>
                     </button>
@@ -1371,8 +1407,8 @@ export const MonthView: React.FC<MonthViewProps> = ({
                       onClick={() => onOpenCountdowns?.()}
                       className="text-[11px] text-neutral-400 hover:text-neutral-700 dark:hover:text-neutral-200 flex items-center gap-0.5 cursor-pointer"
                     >
-                      <CalendarIcon className="w-3 h-3" />
-                      <ArrowRight className="w-3 h-3" />
+                      <CalendarIcon className="w-3.5 h-3.5 stroke-[1.75]" />
+                      <ChevronRight className="w-3.5 h-3.5 stroke-[1.75] rtl:rotate-180" />
                     </button>
                   </div>
 

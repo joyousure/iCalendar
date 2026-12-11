@@ -1,6 +1,6 @@
 import React, { useEffect, useMemo, useState } from 'react';
 import { createPortal } from 'react-dom';
-import { Info, X } from 'lucide-react';
+import { ChevronRight, Info, X } from 'lucide-react';
 import { Language } from '../types/calendar';
 import {
   MajorMacroDetailAnalysis,
@@ -290,7 +290,7 @@ export const MajorMacroDetailModal: React.FC<MajorMacroDetailModalProps> = ({
         role="dialog"
         aria-modal="true"
         aria-label={`${group.title} ${row.name}`}
-        className="econ-modal-cq my-auto w-full max-w-3xl [@media(max-height:560px)]:max-w-5xl max-h-[calc(100dvh-2.4rem-env(safe-area-inset-top)-env(safe-area-inset-bottom))] sm:max-h-[min(860px,calc(100dvh-3.2rem-env(safe-area-inset-top)-env(safe-area-inset-bottom)))] [@media(max-height:560px)]:max-h-[calc(100dvh-1.3rem-env(safe-area-inset-top)-env(safe-area-inset-bottom))] flex flex-col overflow-hidden rounded-[22px] bg-white/95 dark:bg-neutral-900/95 [.amoled-mode_&]:bg-black backdrop-blur-2xl border border-neutral-200/90 dark:border-neutral-800 [.amoled-mode_&]:border-white/15 shadow-2xl p-2.5 sm:p-4 [@media(max-height:560px)]:p-2.5 gap-1.5 sm:gap-2 animate-modal-sheet"
+        className="econ-modal-cq my-auto w-full max-w-3xl [@media(max-height:560px)]:max-w-5xl max-h-[calc(100dvh-2.4rem-env(safe-area-inset-top)-env(safe-area-inset-bottom))] sm:max-h-[min(860px,calc(100dvh-3.2rem-env(safe-area-inset-top)-env(safe-area-inset-bottom)))] [@media(max-height:560px)]:max-h-[calc(100dvh-1.3rem-env(safe-area-inset-top)-env(safe-area-inset-bottom))] flex flex-col overflow-hidden rounded-2xl bg-[#F2F2F7]/95 dark:bg-[#1C1C1E]/95 [.amoled-mode_&]:bg-black backdrop-blur-2xl backdrop-saturate-180 border border-black/[0.06] dark:border-white/[0.08] shadow-2xl p-2.5 sm:p-4 [@media(max-height:560px)]:p-2.5 gap-1.5 sm:gap-2 animate-modal-sheet"
       >
         {/* Top Bar: Indicator Title + Scope Switcher + X Close Button */}
         <div className="shrink-0 flex flex-wrap items-center justify-between gap-x-2 gap-y-1.5">
@@ -309,7 +309,7 @@ export const MajorMacroDetailModal: React.FC<MajorMacroDetailModalProps> = ({
           </div>
 
           <div className="flex items-center gap-1.5 shrink-0">
-            <div className="flex items-center rounded-lg bg-neutral-100 dark:bg-neutral-800 [.amoled-mode_&]:bg-neutral-950 p-0.5 border border-neutral-200/70 dark:border-neutral-700/60">
+            <div className="flex items-center rounded-xl bg-white dark:bg-[#2C2C2E] [.amoled-mode_&]:bg-[#1C1C1E] p-0.5 border border-black/[0.06] dark:border-white/[0.08]">
               {(
                 [
                   { id: 'trailing12', zh: '近1年', en: '1Y' },
@@ -324,9 +324,9 @@ export const MajorMacroDetailModal: React.FC<MajorMacroDetailModalProps> = ({
                     setScopeMode(tab.id);
                     setHoveredPeriodKey(null);
                   }}
-                  className={`px-2 py-1 rounded-md text-[10.5px] font-semibold transition-colors cursor-pointer whitespace-nowrap ${
+                  className={`px-2 py-1 rounded-lg text-[10.5px] font-semibold transition-colors cursor-pointer whitespace-nowrap ${
                     scopeMode === tab.id
-                      ? 'bg-white dark:bg-neutral-700 text-neutral-900 dark:text-white shadow-2xs'
+                      ? 'bg-[var(--ios-accent)] text-white shadow-2xs'
                       : 'text-neutral-500 dark:text-neutral-400 hover:text-neutral-800 dark:hover:text-neutral-200'
                   }`}
                 >
@@ -338,8 +338,9 @@ export const MajorMacroDetailModal: React.FC<MajorMacroDetailModalProps> = ({
             <button
               type="button"
               onClick={onCloseAll}
-              className="w-8 h-8 rounded-full flex items-center justify-center text-neutral-500 hover:text-neutral-900 dark:hover:text-neutral-100 hover:bg-neutral-100 dark:hover:bg-neutral-800 transition-colors cursor-pointer shrink-0"
-              aria-label="Close"
+              data-back="true"
+              className="w-8 h-8 rounded-full flex items-center justify-center text-neutral-500 hover:text-neutral-900 dark:hover:text-neutral-100 hover:bg-black/[0.05] dark:hover:bg-white/[0.08] transition-colors cursor-pointer shrink-0"
+              aria-label="关闭"
             >
               <X className="w-4 h-4" />
             </button>
@@ -347,8 +348,8 @@ export const MajorMacroDetailModal: React.FC<MajorMacroDetailModalProps> = ({
         </div>
 
         {/* Top Month Selector Band (Year + 12 Months) */}
-        <div className="shrink-0 flex flex-col gap-1 rounded-xl bg-neutral-100/80 dark:bg-neutral-800/60 [.amoled-mode_&]:bg-neutral-950 border border-neutral-200/80 dark:border-neutral-800 px-2 py-1.5">
-          <div className="flex items-center gap-1 overflow-x-auto no-scrollbar">
+        <div className="shrink-0 flex flex-col gap-1 rounded-xl bg-white dark:bg-[#2C2C2E] [.amoled-mode_&]:bg-[#1C1C1E] border border-black/[0.06] dark:border-white/[0.08] px-2 py-1.5">
+          <div className="flex items-center gap-1 overflow-x-auto no-scrollbar mask-fade-x">
             <span className="text-[10px] font-semibold text-neutral-500 dark:text-neutral-400 shrink-0 me-1">
               {isZh ? '年份' : 'Year'}
             </span>
@@ -359,10 +360,10 @@ export const MajorMacroDetailModal: React.FC<MajorMacroDetailModalProps> = ({
                   key={yr}
                   type="button"
                   onClick={() => handleSelectYear(yr)}
-                  className={`px-2 py-0.5 rounded-md text-[10.5px] font-mono tabular-nums font-semibold transition-colors cursor-pointer shrink-0 ${
+                  className={`px-2 py-0.5 rounded-lg text-[10.5px] font-mono tabular-nums font-semibold transition-colors cursor-pointer shrink-0 ${
                     isActive
-                      ? 'bg-neutral-900 text-white dark:bg-white dark:text-neutral-900'
-                      : 'text-neutral-600 dark:text-neutral-300 hover:bg-white/70 dark:hover:bg-neutral-700/70'
+                      ? 'bg-[var(--ios-accent)] text-white shadow-2xs'
+                      : 'text-neutral-600 dark:text-neutral-300 hover:bg-black/[0.04] dark:hover:bg-white/[0.08]'
                   }`}
                 >
                   {yr}
@@ -371,7 +372,7 @@ export const MajorMacroDetailModal: React.FC<MajorMacroDetailModalProps> = ({
             })}
           </div>
 
-          <div className="flex items-center gap-1 overflow-x-auto no-scrollbar">
+          <div className="flex items-center gap-1 overflow-x-auto no-scrollbar mask-fade-x">
             <span className="text-[10px] font-semibold text-neutral-500 dark:text-neutral-400 shrink-0 me-1">
               {isZh ? '月份' : 'Month'}
             </span>
@@ -390,17 +391,17 @@ export const MajorMacroDetailModal: React.FC<MajorMacroDetailModalProps> = ({
                       ? `${formatPeriodDisplay(pt.periodKey, isZh, pt.isMergedJanFeb)}`
                       : pt.unpublishedReasonZh || (isZh ? '未公布' : 'Unpublished')
                   }
-                  className={`px-2 py-0.5 rounded-md text-[10.5px] font-mono tabular-nums font-semibold transition-colors cursor-pointer shrink-0 flex items-center gap-0.5 ${
+                  className={`px-2 py-0.5 rounded-lg text-[10.5px] font-mono tabular-nums font-semibold transition-colors cursor-pointer shrink-0 flex items-center gap-0.5 ${
                     isSelected
-                      ? 'bg-indigo-600 text-white dark:bg-indigo-500'
+                      ? 'bg-[var(--ios-accent)] text-white shadow-2xs'
                       : pt.published
-                      ? 'text-neutral-700 dark:text-neutral-200 hover:bg-white/80 dark:hover:bg-neutral-700/70'
-                      : 'text-neutral-400 dark:text-neutral-500 bg-neutral-200/50 dark:bg-neutral-800/80'
+                      ? 'text-neutral-700 dark:text-neutral-200 hover:bg-black/[0.04] dark:hover:bg-white/[0.08]'
+                      : 'text-neutral-400 dark:text-neutral-500 bg-[#F2F2F7] dark:bg-[#1C1C1E]'
                   }`}
                 >
                   <span>{isZh ? pt.labelZh : pt.labelEn}</span>
                   {!pt.published && (
-                    <span className="text-[8.5px] opacity-80">
+                    <span className="text-[9px] opacity-80">
                       ({isZh ? '未' : 'N/A'})
                     </span>
                   )}
@@ -435,7 +436,7 @@ export const MajorMacroDetailModal: React.FC<MajorMacroDetailModalProps> = ({
           </div>
 
           {showDisclaimer && (
-            <p className="text-[10px] text-neutral-500 dark:text-neutral-400 bg-neutral-100/80 dark:bg-neutral-800/70 [.amoled-mode_&]:bg-neutral-900 rounded-xl px-2.5 py-1 border border-neutral-200/70 dark:border-neutral-800">
+            <p className="text-[11px] text-neutral-500 dark:text-neutral-400 bg-white dark:bg-[#2C2C2E] [.amoled-mode_&]:bg-[#1C1C1E] rounded-xl px-2.5 py-1.5 border border-black/[0.06] dark:border-white/[0.08]">
               {isTw
                 ? '宏觀數據來源於官方公開統計發布，僅供參考，不構成任何投資建議。'
                 : isZh
@@ -446,7 +447,7 @@ export const MajorMacroDetailModal: React.FC<MajorMacroDetailModalProps> = ({
         </div>
 
         {/* Main Dynamic Chart Area + Auto-Computed Callout Box (标注框) */}
-        <div className="flex-1 min-h-0 rounded-2xl bg-neutral-50/90 dark:bg-neutral-800/70 [.amoled-mode_&]:bg-neutral-950 border border-neutral-200/80 dark:border-neutral-700/70 [.amoled-mode_&]:border-white/12 p-2 sm:p-3 flex flex-col justify-between overflow-y-auto overscroll-contain">
+        <div className="flex-1 min-h-0 rounded-2xl bg-white dark:bg-[#2C2C2E] [.amoled-mode_&]:bg-[#1C1C1E] border border-black/[0.06] dark:border-white/[0.08] p-2 sm:p-3 flex flex-col justify-between overflow-y-auto overscroll-contain">
           <div className="econ-chart-cq flex-1 min-h-[160px] flex items-center justify-center">
             {publishedPts.length === 0 ? (
               <div className="text-xs font-medium text-neutral-500 dark:text-neutral-400 py-8">
@@ -670,7 +671,7 @@ export const MajorMacroDetailModal: React.FC<MajorMacroDetailModalProps> = ({
                     width={calloutW}
                     height={calloutH}
                     rx="6"
-                    className="fill-white/95 dark:fill-neutral-900/95 [.amoled-mode_&]:fill-neutral-950"
+                    className="fill-white/95 dark:fill-[#1C1C1E]/95 [.amoled-mode_&]:fill-black"
                     stroke={group.accentHex}
                     strokeWidth="1.2"
                   />
@@ -694,16 +695,16 @@ export const MajorMacroDetailModal: React.FC<MajorMacroDetailModalProps> = ({
         {/* Bottom Auto-Computed Key Stats + Same-Sector Peer Comparison */}
         <div className="shrink-0 flex flex-col gap-1.5">
           <div className="grid grid-cols-2 sm:grid-cols-4 gap-1.5 text-[10.5px] sm:text-xs">
-            <div className="rounded-xl bg-neutral-100/90 dark:bg-neutral-800/75 [.amoled-mode_&]:bg-neutral-950 border border-neutral-200/75 dark:border-neutral-800 px-2 py-1.5">
-              <div className="text-[9.5px] text-neutral-500 dark:text-neutral-400 truncate">
+            <div className="rounded-xl bg-white dark:bg-[#2C2C2E] [.amoled-mode_&]:bg-[#1C1C1E] border border-black/[0.06] dark:border-white/[0.08] px-2 py-1.5">
+              <div className="text-[10px] text-neutral-500 dark:text-neutral-400 truncate">
                 {isZh ? '当期读数' : 'Reading'}
               </div>
               <div className="font-mono font-bold tabular-nums text-neutral-900 dark:text-neutral-50">
                 {highlightedPt ? formatRowValue(highlightedPt.value, row, true) : '--'}
               </div>
             </div>
-            <div className="rounded-xl bg-neutral-100/90 dark:bg-neutral-800/75 [.amoled-mode_&]:bg-neutral-950 border border-neutral-200/75 dark:border-neutral-800 px-2 py-1.5">
-              <div className="text-[9.5px] text-neutral-500 dark:text-neutral-400 truncate">
+            <div className="rounded-xl bg-white dark:bg-[#2C2C2E] [.amoled-mode_&]:bg-[#1C1C1E] border border-black/[0.06] dark:border-white/[0.08] px-2 py-1.5">
+              <div className="text-[10px] text-neutral-500 dark:text-neutral-400 truncate">
                 {isZh ? '较上期' : 'MoM'}
               </div>
               <div
@@ -720,16 +721,16 @@ export const MajorMacroDetailModal: React.FC<MajorMacroDetailModalProps> = ({
                   : '--'}
               </div>
             </div>
-            <div className="rounded-xl bg-neutral-100/90 dark:bg-neutral-800/75 [.amoled-mode_&]:bg-neutral-950 border border-neutral-200/75 dark:border-neutral-800 px-2 py-1.5">
-              <div className="text-[9.5px] text-neutral-500 dark:text-neutral-400 truncate">
+            <div className="rounded-xl bg-white dark:bg-[#2C2C2E] [.amoled-mode_&]:bg-[#1C1C1E] border border-black/[0.06] dark:border-white/[0.08] px-2 py-1.5">
+              <div className="text-[10px] text-neutral-500 dark:text-neutral-400 truncate">
                 {isZh ? '区间均值' : 'Period Avg'}
               </div>
               <div className="font-mono font-bold tabular-nums text-neutral-900 dark:text-neutral-50">
                 {analysis.meanValue !== null ? formatRowValue(analysis.meanValue, row, true) : '--'}
               </div>
             </div>
-            <div className="rounded-xl bg-neutral-100/90 dark:bg-neutral-800/75 [.amoled-mode_&]:bg-neutral-950 border border-neutral-200/75 dark:border-neutral-800 px-2 py-1.5">
-              <div className="text-[9.5px] text-neutral-500 dark:text-neutral-400 truncate">
+            <div className="rounded-xl bg-white dark:bg-[#2C2C2E] [.amoled-mode_&]:bg-[#1C1C1E] border border-black/[0.06] dark:border-white/[0.08] px-2 py-1.5">
+              <div className="text-[10px] text-neutral-500 dark:text-neutral-400 truncate">
                 {isZh ? '区间最高/低' : 'High / Low'}
               </div>
               <div className="font-mono font-bold tabular-nums text-neutral-900 dark:text-neutral-50 truncate">
@@ -780,8 +781,8 @@ export const MajorMacroDetailModal: React.FC<MajorMacroDetailModalProps> = ({
             ];
 
             return (
-              <div className="flex items-center gap-1.5 overflow-x-auto no-scrollbar text-[10px] sm:text-[10.5px]">
-                <span className="text-[9.5px] font-semibold text-neutral-400 dark:text-neutral-500 shrink-0">
+              <div className="flex items-center gap-1.5 overflow-x-auto no-scrollbar mask-fade-x text-[10px] sm:text-[10.5px]">
+                <span className="text-[10px] font-semibold text-neutral-400 dark:text-neutral-500 shrink-0">
                   {isZh ? (group.rows.length > 1 ? '同板块直达' : '关联指标') : 'Related'}
                 </span>
                 {peerItems.map((peer) => {
@@ -806,16 +807,16 @@ export const MajorMacroDetailModal: React.FC<MajorMacroDetailModalProps> = ({
                           ? `点击切换至「${peer.name}」分析弹窗`
                           : `Open ${peer.name} analysis`
                       }
-                      className={`px-2 py-0.5 rounded-md font-mono tabular-nums shrink-0 border transition-all inline-flex items-center gap-1 ${
+                      className={`px-2 py-0.5 rounded-lg font-mono tabular-nums shrink-0 border transition-all inline-flex items-center gap-1 ${
                         isCurrent
-                          ? 'border-indigo-500/40 bg-indigo-500/10 text-indigo-700 dark:text-indigo-300 font-bold cursor-default'
-                          : 'border-neutral-200/80 dark:border-neutral-700/70 bg-neutral-50 dark:bg-neutral-800/60 text-blue-700 dark:text-blue-300 hover:border-blue-500/50 hover:bg-blue-500/10 hover:text-blue-800 dark:hover:text-blue-200 underline decoration-dotted underline-offset-2 cursor-pointer active:scale-95'
+                          ? 'border-[var(--ios-accent)]/35 bg-[var(--ios-accent-soft)] text-[var(--ios-accent)] font-bold cursor-default'
+                          : 'border-black/[0.06] dark:border-white/[0.08] bg-white dark:bg-[#2C2C2E] text-[var(--ios-accent)] hover:border-[var(--ios-accent)]/40 cursor-pointer active:scale-95'
                       }`}
                     >
                       <span>
                         {peer.name} {valText}
                       </span>
-                      {!isCurrent && <span className="text-[9px] opacity-75">↗</span>}
+                      {!isCurrent && <ChevronRight className="w-3 h-3 shrink-0" strokeWidth={1.75} />}
                     </button>
                   );
                 })}
@@ -824,9 +825,10 @@ export const MajorMacroDetailModal: React.FC<MajorMacroDetailModalProps> = ({
                     key={peer.id}
                     type="button"
                     onClick={() => onSelectRow?.(peer.id)}
-                    className="px-2 py-0.5 rounded-md text-neutral-400 dark:text-neutral-500 border border-dashed border-neutral-300/70 dark:border-neutral-700 hover:border-blue-400 hover:text-blue-600 dark:hover:text-blue-300 underline decoration-dotted underline-offset-2 shrink-0 cursor-pointer transition-colors"
+                    className="px-2 py-0.5 rounded-lg text-neutral-400 dark:text-neutral-500 border border-dashed border-neutral-300/70 dark:border-neutral-700 hover:border-[var(--ios-accent)] hover:text-[var(--ios-accent)] shrink-0 cursor-pointer transition-colors inline-flex items-center gap-0.5"
                   >
-                    {peer.name} ({isZh ? '当月未公布' : 'N/A'}) ↗
+                    <span>{peer.name} ({isZh ? '当月未公布' : 'N/A'})</span>
+                    <ChevronRight className="w-3 h-3 shrink-0" strokeWidth={1.75} />
                   </button>
                 ))}
               </div>

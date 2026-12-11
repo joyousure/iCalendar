@@ -1418,42 +1418,42 @@ export const MetalArbitrageTerminal: React.FC<MetalArbitrageTerminalProps> = ({
     () =>
       d
         ? {
-            root: 'bg-[#090D14] text-slate-100',
+            root: 'bg-black text-slate-100',
             stickyBar:
-              'bg-[#0D131D]/95 border-slate-800/90 text-slate-100 backdrop-blur-md',
-            surface: 'bg-[#111824] border-slate-800/90',
-            surfaceSubtle: 'bg-[#161F2E] border-slate-700/65',
-            card: 'bg-[#111824] border-slate-800/90 hover:border-amber-500/45',
-            textMuted: 'text-slate-400',
-            textSoft: 'text-slate-300',
+              'bg-[#1C1C1E]/88 border-white/[0.08] text-slate-100 backdrop-blur-2xl backdrop-saturate-180',
+            surface: 'bg-[#1C1C1E] border-white/[0.08]',
+            surfaceSubtle: 'bg-[#2C2C2E] border-white/[0.08]',
+            card: 'bg-[#1C1C1E] border-white/[0.08] hover:border-amber-500/45',
+            textMuted: 'text-neutral-400',
+            textSoft: 'text-neutral-200',
             input:
-              'bg-[#0A0E16] border-slate-700/80 text-slate-100 focus:border-amber-400',
+              'bg-[#2C2C2E] border-white/[0.1] text-slate-100 focus:border-amber-400',
             controlNeutral:
-              'bg-slate-800/90 text-slate-200 border-slate-700/80 hover:bg-slate-800',
-            sheetBg: 'bg-[#101723] border-slate-800 text-slate-100',
-            divider: 'border-slate-800/85',
-            deadbandFill: 'bg-slate-700/45 border-slate-600/50',
+              'bg-[#2C2C2E] text-slate-200 border-white/[0.08] hover:bg-[#3A3A3C]',
+            sheetBg: 'bg-[#1C1C1E] border-white/[0.1] text-slate-100',
+            divider: 'border-white/[0.08]',
+            deadbandFill: 'bg-neutral-700/45 border-neutral-600/50',
             zeroLine: 'bg-amber-400',
-            bridgeLine: 'bg-slate-400/75',
+            bridgeLine: 'bg-neutral-400/75',
           }
         : {
-            root: 'bg-slate-50 text-slate-900',
+            root: 'bg-[#F2F2F7] text-slate-900',
             stickyBar:
-              'bg-white/95 border-slate-200/90 text-slate-900 backdrop-blur-md',
-            surface: 'bg-white border-slate-200/90 shadow-2xs',
-            surfaceSubtle: 'bg-slate-100/85 border-slate-200/90',
-            card: 'bg-white border-slate-200/90 hover:border-amber-500/60 shadow-2xs',
-            textMuted: 'text-slate-500',
-            textSoft: 'text-slate-700',
+              'bg-white/85 border-black/[0.06] text-slate-900 backdrop-blur-2xl backdrop-saturate-180',
+            surface: 'bg-white border-black/[0.06] shadow-2xs',
+            surfaceSubtle: 'bg-[#F2F2F7] border-black/[0.06]',
+            card: 'bg-white border-black/[0.06] hover:border-amber-500/60 shadow-2xs',
+            textMuted: 'text-neutral-500',
+            textSoft: 'text-neutral-700',
             input:
-              'bg-slate-50 border-slate-300 text-slate-900 focus:border-amber-500',
+              'bg-[#F2F2F7] border-black/[0.08] text-slate-900 focus:border-amber-500',
             controlNeutral:
-              'bg-slate-100 text-slate-700 border-slate-200 hover:bg-slate-200/70',
-            sheetBg: 'bg-white border-slate-200 text-slate-900',
-            divider: 'border-slate-200/85',
-            deadbandFill: 'bg-slate-200/85 border-slate-300/75',
+              'bg-[#F2F2F7] text-slate-700 border-black/[0.08] hover:bg-black/[0.06]',
+            sheetBg: 'bg-white border-black/[0.08] text-slate-900',
+            divider: 'border-black/[0.06]',
+            deadbandFill: 'bg-neutral-200/85 border-neutral-300/75',
             zeroLine: 'bg-amber-600',
-            bridgeLine: 'bg-slate-500/75',
+            bridgeLine: 'bg-neutral-500/75',
           },
     [d]
   );
@@ -1461,7 +1461,7 @@ export const MetalArbitrageTerminal: React.FC<MetalArbitrageTerminalProps> = ({
   return (
     <div
       className={`w-full rounded-2xl border overflow-hidden transition-colors ${theme.root} ${
-        d ? 'border-slate-800/90' : 'border-slate-200/90'
+        d ? 'border-white/[0.08]' : 'border-black/[0.06]'
       }`}
       style={{
         fontVariantNumeric: 'tabular-nums',
@@ -1471,7 +1471,7 @@ export const MetalArbitrageTerminal: React.FC<MetalArbitrageTerminalProps> = ({
     >
       {/* 1. 顶部吸顶雷达 (Sticky Global Radar) */}
       <div className={`sticky top-0 z-20 border-b px-3 py-2 ${theme.stickyBar}`}>
-        <div className="flex items-center justify-between gap-2">
+        <div className="flex flex-wrap items-center justify-between gap-2">
           <div className="flex items-center gap-1.5 min-w-0">
             <span className="text-amber-500 shrink-0">{SVG_ICONS.radar}</span>
             <span className="text-[12px] font-extrabold tracking-tight truncate">
@@ -1664,7 +1664,7 @@ export const MetalArbitrageTerminal: React.FC<MetalArbitrageTerminalProps> = ({
                   onChange={(val) =>
                     setState((prev) => ({ ...prev, spotFx: val }))
                   }
-                  className={`w-full px-2 py-1.5 rounded-lg border text-xs font-extrabold tabular-nums focus:outline-none ${theme.input}`}
+                  className={`w-full px-2 py-1.5 rounded-lg border text-base sm:text-xs font-extrabold tabular-nums focus:outline-none ${theme.input}`}
                 />
               </div>
               <div>
@@ -1698,7 +1698,7 @@ export const MetalArbitrageTerminal: React.FC<MetalArbitrageTerminalProps> = ({
                       dteDays: Math.min(180, Math.max(1, Math.round(val))),
                     }))
                   }
-                  className={`w-full px-2 py-1.5 rounded-lg border text-xs font-extrabold tabular-nums focus:outline-none ${theme.input}`}
+                  className={`w-full px-2 py-1.5 rounded-lg border text-base sm:text-xs font-extrabold tabular-nums focus:outline-none ${theme.input}`}
                 />
               </div>
             </div>
@@ -1717,7 +1717,7 @@ export const MetalArbitrageTerminal: React.FC<MetalArbitrageTerminalProps> = ({
                   onChange={(pct) =>
                     setState((prev) => ({ ...prev, usdRate: pct / 100 }))
                   }
-                  className={`w-full px-2 py-1.5 rounded-lg border text-xs font-extrabold tabular-nums focus:outline-none ${theme.input}`}
+                  className={`w-full px-2 py-1.5 rounded-lg border text-base sm:text-xs font-extrabold tabular-nums focus:outline-none ${theme.input}`}
                 />
               </div>
               <div>
@@ -1733,7 +1733,7 @@ export const MetalArbitrageTerminal: React.FC<MetalArbitrageTerminalProps> = ({
                   onChange={(pct) =>
                     setState((prev) => ({ ...prev, cnyRate: pct / 100 }))
                   }
-                  className={`w-full px-2 py-1.5 rounded-lg border text-xs font-extrabold tabular-nums focus:outline-none ${theme.input}`}
+                  className={`w-full px-2 py-1.5 rounded-lg border text-base sm:text-xs font-extrabold tabular-nums focus:outline-none ${theme.input}`}
                 />
               </div>
               <div>
@@ -1752,7 +1752,7 @@ export const MetalArbitrageTerminal: React.FC<MetalArbitrageTerminalProps> = ({
                       carryDays: Math.min(365, Math.max(0, Math.round(val))),
                     }))
                   }
-                  className={`w-full px-2 py-1.5 rounded-lg border text-xs font-extrabold tabular-nums focus:outline-none ${theme.input}`}
+                  className={`w-full px-2 py-1.5 rounded-lg border text-base sm:text-xs font-extrabold tabular-nums focus:outline-none ${theme.input}`}
                 />
               </div>
             </div>
@@ -1913,7 +1913,7 @@ export const MetalArbitrageTerminal: React.FC<MetalArbitrageTerminalProps> = ({
                 {/* Dual-Dot Track */}
                 <div
                   className={`relative flex-1 h-5 rounded-md overflow-hidden ${
-                    d ? 'bg-slate-900/95' : 'bg-slate-100'
+                    d ? 'bg-[#2C2C2E]' : 'bg-[#E5E5EA]'
                   }`}
                 >
                   {/* 专属灰底死区 */}
@@ -1937,7 +1937,7 @@ export const MetalArbitrageTerminal: React.FC<MetalArbitrageTerminalProps> = ({
                   <div
                     title={`现货溢价 ${fmtSignedPct(m.spotPremiumPct)}`}
                     className={`absolute top-1/2 -translate-y-1/2 -translate-x-1/2 w-2.5 h-2.5 rounded-full border-2 ${spotRingColor} ${
-                      d ? 'bg-[#090D14]' : 'bg-white'
+                      d ? 'bg-[#1C1C1E]' : 'bg-white'
                     }`}
                     style={{ left: `${spotPos}%` }}
                   />
@@ -1964,7 +1964,7 @@ export const MetalArbitrageTerminal: React.FC<MetalArbitrageTerminalProps> = ({
       </div>
 
       {/* 4. 底部 8 大金属四维精算卡片流 */}
-      <div className="p-3 pb-24 space-y-2.5">
+      <div className="p-3 pb-[calc(env(safe-area-inset-bottom)+80px)] space-y-2.5">
         <div className="space-y-0.5">
           <div className="flex items-center justify-between gap-2">
             <span className="text-[12.5px] font-extrabold tracking-tight truncate min-w-0">
@@ -2008,7 +2008,7 @@ export const MetalArbitrageTerminal: React.FC<MetalArbitrageTerminalProps> = ({
                   lastTriggerTargetRef.current = e.currentTarget;
                   setSelectedCode(m.config.code);
                 }}
-                className={`w-full text-left rounded-xl border p-3 transition-all cursor-pointer active:scale-[0.99] ${theme.card}`}
+                className={`ios-list-cv w-full text-left rounded-2xl border p-3 transition-all cursor-pointer active:scale-[0.98] ${theme.card}`}
               >
                 {/* 头部：名称 + 静态锚/税制说明 + 套利状态 */}
                 <div className="flex items-start justify-between gap-2">
@@ -2256,7 +2256,7 @@ export const MetalArbitrageTerminal: React.FC<MetalArbitrageTerminalProps> = ({
                       onChange={(v) =>
                         updateMetalField(selectedMetrics.config.code, 'domFutPrice', v)
                       }
-                      className={`w-full px-2.5 py-1.5 rounded-xl border text-xs font-extrabold tabular-nums focus:outline-none ${theme.input}`}
+                      className={`w-full px-2.5 py-1.5 rounded-xl border text-base sm:text-xs font-extrabold tabular-nums focus:outline-none ${theme.input}`}
                     />
                   </div>
 
@@ -2271,7 +2271,7 @@ export const MetalArbitrageTerminal: React.FC<MetalArbitrageTerminalProps> = ({
                       onChange={(v) =>
                         updateMetalField(selectedMetrics.config.code, 'domSpotPrice', v)
                       }
-                      className={`w-full px-2.5 py-1.5 rounded-xl border text-xs font-extrabold tabular-nums focus:outline-none ${theme.input}`}
+                      className={`w-full px-2.5 py-1.5 rounded-xl border text-base sm:text-xs font-extrabold tabular-nums focus:outline-none ${theme.input}`}
                     />
                   </div>
 
@@ -2286,7 +2286,7 @@ export const MetalArbitrageTerminal: React.FC<MetalArbitrageTerminalProps> = ({
                       onChange={(v) =>
                         updateMetalField(selectedMetrics.config.code, 'mainPrice', v)
                       }
-                      className={`w-full px-2.5 py-1.5 rounded-xl border text-xs font-extrabold tabular-nums focus:outline-none ${theme.input}`}
+                      className={`w-full px-2.5 py-1.5 rounded-xl border text-base sm:text-xs font-extrabold tabular-nums focus:outline-none ${theme.input}`}
                     />
                   </div>
 
@@ -2335,7 +2335,7 @@ export const MetalArbitrageTerminal: React.FC<MetalArbitrageTerminalProps> = ({
                               (centsPerLb / 100) * LB_TO_MT
                             )
                           }
-                          className={`w-full px-2.5 py-1.5 rounded-xl border text-xs font-extrabold tabular-nums focus:outline-none ${theme.input}`}
+                          className={`w-full px-2.5 py-1.5 rounded-xl border text-base sm:text-xs font-extrabold tabular-nums focus:outline-none ${theme.input}`}
                         />
                       ) : (
                         <DecimalNumberInput
@@ -2345,7 +2345,7 @@ export const MetalArbitrageTerminal: React.FC<MetalArbitrageTerminalProps> = ({
                           onChange={(v) =>
                             updateMetalField(selectedMetrics.config.code, 'subPrice', v)
                           }
-                          className={`w-full px-2.5 py-1.5 rounded-xl border text-xs font-extrabold tabular-nums focus:outline-none ${theme.input}`}
+                          className={`w-full px-2.5 py-1.5 rounded-xl border text-base sm:text-xs font-extrabold tabular-nums focus:outline-none ${theme.input}`}
                         />
                       )}
                     </div>
@@ -2364,7 +2364,7 @@ export const MetalArbitrageTerminal: React.FC<MetalArbitrageTerminalProps> = ({
                         onChange={(v) =>
                           updateMetalField(selectedMetrics.config.code, 'lmeCash3M', v)
                         }
-                        className={`w-full px-2.5 py-1.5 rounded-xl border text-xs font-extrabold tabular-nums focus:outline-none ${theme.input}`}
+                        className={`w-full px-2.5 py-1.5 rounded-xl border text-base sm:text-xs font-extrabold tabular-nums focus:outline-none ${theme.input}`}
                       />
                     </div>
                   )}
@@ -2383,7 +2383,7 @@ export const MetalArbitrageTerminal: React.FC<MetalArbitrageTerminalProps> = ({
                       onChange={(v) =>
                         updateMetalField(selectedMetrics.config.code, 'cifPremium', v)
                       }
-                      className={`w-full px-2.5 py-1.5 rounded-xl border text-xs font-extrabold tabular-nums focus:outline-none ${theme.input}`}
+                      className={`w-full px-2.5 py-1.5 rounded-xl border text-base sm:text-xs font-extrabold tabular-nums focus:outline-none ${theme.input}`}
                     />
                   </div>
 
@@ -2401,7 +2401,7 @@ export const MetalArbitrageTerminal: React.FC<MetalArbitrageTerminalProps> = ({
                         onChange={(v) =>
                           updateMetalField(selectedMetrics.config.code, 'brandSwapUsd', v)
                         }
-                        className={`w-full px-2.5 py-1.5 rounded-xl border text-xs font-extrabold tabular-nums focus:outline-none ${theme.input}`}
+                        className={`w-full px-2.5 py-1.5 rounded-xl border text-base sm:text-xs font-extrabold tabular-nums focus:outline-none ${theme.input}`}
                       />
                     </div>
                   )}
@@ -2421,7 +2421,7 @@ export const MetalArbitrageTerminal: React.FC<MetalArbitrageTerminalProps> = ({
                         onChange={(v) =>
                           updateMetalField('CU', 'lmeCash3M', v)
                         }
-                        className={`w-full px-2.5 py-1.5 rounded-xl border text-xs font-extrabold tabular-nums focus:outline-none ${theme.input}`}
+                        className={`w-full px-2.5 py-1.5 rounded-xl border text-base sm:text-xs font-extrabold tabular-nums focus:outline-none ${theme.input}`}
                       />
                     </div>
                   )}
@@ -2452,7 +2452,7 @@ export const MetalArbitrageTerminal: React.FC<MetalArbitrageTerminalProps> = ({
                       minVal={0}
                       maxVal={10000}
                       onChange={(v) => setHedgeDomLots(v)}
-                      className={`w-full px-2.5 py-1.5 rounded-xl border text-xs font-extrabold tabular-nums focus:outline-none ${theme.input}`}
+                      className={`w-full px-2.5 py-1.5 rounded-xl border text-base sm:text-xs font-extrabold tabular-nums focus:outline-none ${theme.input}`}
                     />
                   </div>
 
@@ -2467,7 +2467,7 @@ export const MetalArbitrageTerminal: React.FC<MetalArbitrageTerminalProps> = ({
                       minVal={1}
                       maxVal={100}
                       onChange={(v) => setDomMarginRatePct(v)}
-                      className={`w-full px-2.5 py-1.5 rounded-xl border text-xs font-extrabold tabular-nums focus:outline-none ${theme.input}`}
+                      className={`w-full px-2.5 py-1.5 rounded-xl border text-base sm:text-xs font-extrabold tabular-nums focus:outline-none ${theme.input}`}
                     />
                   </div>
                 </div>

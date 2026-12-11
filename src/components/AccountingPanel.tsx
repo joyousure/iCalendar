@@ -893,9 +893,9 @@ export const AccountingPanel: React.FC<AccountingPanelProps> = ({
   const hasModalOverlay = isDrawerOpen || isBudgetSheetOpen;
 
   const summaryCard = (
-    <div className="p-3.5 sm:p-4 rounded-2xl bg-neutral-100/90 dark:bg-neutral-800/85 border border-neutral-200/80 dark:border-neutral-700/80 shadow-xs space-y-3 shrink-0">
+    <div className="p-3.5 sm:p-4 rounded-2xl bg-white dark:bg-[#1C1C1E] border border-black/[0.06] dark:border-white/[0.08] shadow-xs space-y-3 shrink-0">
       {/* Top Bar: Month Switcher + Clickable Budget Capsule */}
-      <div className="flex items-center justify-between gap-2 pb-2.5 border-b border-neutral-200/80 dark:border-neutral-700/80">
+      <div className="flex items-center justify-between gap-2 pb-2.5 border-b border-black/[0.06] dark:border-white/[0.08]">
         <div className="flex items-center gap-1 min-w-0">
           <button
             type="button"
@@ -904,7 +904,7 @@ export const AccountingPanel: React.FC<AccountingPanelProps> = ({
               setSelectedMonth(shiftMonthKey(base, -1));
             }}
             aria-label="上一月"
-            className="w-7 h-7 rounded-lg bg-white/80 dark:bg-neutral-700/80 border border-neutral-200/80 dark:border-neutral-600/80 text-neutral-600 dark:text-neutral-300 flex items-center justify-center hover:bg-white dark:hover:bg-neutral-700 cursor-pointer shrink-0 active:scale-95 transition-transform"
+            className="w-7 h-7 rounded-lg bg-[#F2F2F7] dark:bg-[#2C2C2E] border border-black/[0.06] dark:border-white/[0.08] text-neutral-600 dark:text-neutral-300 flex items-center justify-center hover:bg-neutral-200/70 dark:hover:bg-white/15 cursor-pointer shrink-0 active:scale-95 transition-transform"
           >
             <ChevronLeft className="w-3.5 h-3.5" />
           </button>
@@ -912,7 +912,7 @@ export const AccountingPanel: React.FC<AccountingPanelProps> = ({
             value={selectedMonth}
             onChange={(e) => setSelectedMonth(e.target.value)}
             aria-label="选择月份"
-            className="px-2 py-1 rounded-lg bg-white/90 dark:bg-neutral-700/90 border border-neutral-200/80 dark:border-neutral-600/80 text-xs font-mono font-bold tabular-nums text-neutral-900 dark:text-neutral-100 cursor-pointer"
+            className="px-2 py-1 rounded-lg bg-[#F2F2F7] dark:bg-[#2C2C2E] border border-black/[0.06] dark:border-white/[0.08] text-base sm:text-xs font-mono font-bold tabular-nums text-neutral-900 dark:text-neutral-100 cursor-pointer"
           >
             <option value="ALL">全部月份</option>
             {availableMonths.map((m) => (
@@ -928,7 +928,7 @@ export const AccountingPanel: React.FC<AccountingPanelProps> = ({
               setSelectedMonth(shiftMonthKey(base, 1));
             }}
             aria-label="下一月"
-            className="w-7 h-7 rounded-lg bg-white/80 dark:bg-neutral-700/80 border border-neutral-200/80 dark:border-neutral-600/80 text-neutral-600 dark:text-neutral-300 flex items-center justify-center hover:bg-white dark:hover:bg-neutral-700 cursor-pointer shrink-0 active:scale-95 transition-transform"
+            className="w-7 h-7 rounded-lg bg-[#F2F2F7] dark:bg-[#2C2C2E] border border-black/[0.06] dark:border-white/[0.08] text-neutral-600 dark:text-neutral-300 flex items-center justify-center hover:bg-neutral-200/70 dark:hover:bg-white/15 cursor-pointer shrink-0 active:scale-95 transition-transform"
           >
             <ChevronRight className="w-3.5 h-3.5" />
           </button>
@@ -937,7 +937,7 @@ export const AccountingPanel: React.FC<AccountingPanelProps> = ({
         <button
           type="button"
           onClick={openBudgetSheet}
-          className="px-2.5 py-1 rounded-full bg-white/90 dark:bg-neutral-700/90 hover:bg-white dark:hover:bg-neutral-700 border border-neutral-200/80 dark:border-neutral-600/80 text-[11px] font-mono font-semibold tabular-nums text-neutral-700 dark:text-neutral-200 flex items-center gap-1.5 cursor-pointer shrink-0 active:scale-95 transition-all"
+          className="px-2.5 py-1 rounded-full bg-[#F2F2F7] dark:bg-[#2C2C2E] hover:bg-neutral-200/70 dark:hover:bg-white/15 border border-black/[0.06] dark:border-white/[0.08] text-[11px] font-mono font-semibold tabular-nums text-neutral-700 dark:text-neutral-200 flex items-center gap-1.5 cursor-pointer shrink-0 active:scale-95 transition-all"
         >
           <span className="text-neutral-500 dark:text-neutral-400">月预算</span>
           <span className="font-bold text-neutral-900 dark:text-white">
@@ -1071,18 +1071,18 @@ export const AccountingPanel: React.FC<AccountingPanelProps> = ({
   let donutOffsetAccum = 0;
 
   const categoryAnalyticsCard = (
-    <div className="p-3.5 sm:p-4 rounded-2xl bg-neutral-50/90 dark:bg-neutral-800/60 border border-neutral-200/70 dark:border-neutral-700/70 space-y-3">
+    <div className="p-3.5 sm:p-4 rounded-2xl bg-white dark:bg-[#1C1C1E] border border-black/[0.06] dark:border-white/[0.08] shadow-xs space-y-3">
       <div className="flex items-center justify-between gap-2">
         <span className="text-xs font-bold text-neutral-800 dark:text-neutral-100">
           分类占比分析
         </span>
-        <div className="grid grid-cols-2 gap-0.5 p-0.5 rounded-full bg-neutral-200/70 dark:bg-neutral-700/70 text-[11px]">
+        <div className="grid grid-cols-2 gap-0.5 p-0.5 rounded-full bg-[#F2F2F7] dark:bg-[#2C2C2E] text-[11px]">
           <button
             type="button"
             onClick={() => setAnalyticsType('expense')}
             className={`px-2.5 py-0.5 rounded-full font-semibold cursor-pointer transition-all ${
               analyticsType === 'expense'
-                ? 'bg-white dark:bg-neutral-900 text-rose-600 dark:text-rose-400 shadow-2xs'
+                ? 'bg-white dark:bg-[#1C1C1E] text-rose-600 dark:text-rose-400 shadow-2xs'
                 : 'text-neutral-600 dark:text-neutral-300'
             }`}
           >
@@ -1093,7 +1093,7 @@ export const AccountingPanel: React.FC<AccountingPanelProps> = ({
             onClick={() => setAnalyticsType('income')}
             className={`px-2.5 py-0.5 rounded-full font-semibold cursor-pointer transition-all ${
               analyticsType === 'income'
-                ? 'bg-white dark:bg-neutral-900 text-emerald-600 dark:text-emerald-400 shadow-2xs'
+                ? 'bg-white dark:bg-[#1C1C1E] text-emerald-600 dark:text-emerald-400 shadow-2xs'
                 : 'text-neutral-600 dark:text-neutral-300'
             }`}
           >
@@ -1190,7 +1190,7 @@ export const AccountingPanel: React.FC<AccountingPanelProps> = ({
 
   // Account Spending Comparison (Explicit Credit Card Highlight)
   const accountComparisonCard = (
-    <div className="p-3.5 sm:p-4 rounded-2xl bg-neutral-50/90 dark:bg-neutral-800/60 border border-neutral-200/70 dark:border-neutral-700/70 space-y-2.5">
+    <div className="p-3.5 sm:p-4 rounded-2xl bg-white dark:bg-[#1C1C1E] border border-black/[0.06] dark:border-white/[0.08] shadow-xs space-y-2.5">
       <div className="flex items-center justify-between gap-2">
         <span className="text-xs font-bold text-neutral-800 dark:text-neutral-100">
           多账户消费对比
@@ -1213,7 +1213,7 @@ export const AccountingPanel: React.FC<AccountingPanelProps> = ({
               className={`p-2.5 rounded-xl border transition-colors ${
                 acc.isCreditCard
                   ? 'bg-amber-500/[0.06] dark:bg-amber-400/[0.08] border-amber-400/40 dark:border-amber-500/30'
-                  : 'bg-white/85 dark:bg-neutral-800/80 border-neutral-200/60 dark:border-white/10'
+                  : 'bg-[#F2F2F7]/70 dark:bg-[#2C2C2E]/80 border-black/[0.06] dark:border-white/[0.08]'
               }`}
             >
               <div className="flex items-center justify-between gap-2 text-xs">
@@ -1261,7 +1261,7 @@ export const AccountingPanel: React.FC<AccountingPanelProps> = ({
 
   // 6-Month Income / Expense / Balance Trend Chart (SVG)
   const sixMonthTrendCard = (
-    <div className="p-3.5 sm:p-4 rounded-2xl bg-neutral-50/90 dark:bg-neutral-800/60 border border-neutral-200/70 dark:border-neutral-700/70 space-y-2.5">
+    <div className="p-3.5 sm:p-4 rounded-2xl bg-white dark:bg-[#1C1C1E] border border-black/[0.06] dark:border-white/[0.08] shadow-xs space-y-2.5">
       <div className="flex items-center justify-between gap-2">
         <span className="text-xs font-bold text-neutral-800 dark:text-neutral-100">
           近 6 个月收支与结余趋势
@@ -1385,7 +1385,7 @@ export const AccountingPanel: React.FC<AccountingPanelProps> = ({
             if (clean.length >= 2) searchHistory.recordQuery(clean);
           }}
           placeholder="搜索分类、账户或备注"
-          className="w-full ps-8 pe-8 py-2 rounded-xl bg-neutral-100/90 dark:bg-neutral-800/80 border border-neutral-200/70 dark:border-white/10 text-xs text-neutral-900 dark:text-neutral-100 focus:outline-none focus:border-emerald-500"
+          className="w-full ps-8 pe-8 py-2 rounded-xl bg-[#F2F2F7] dark:bg-[#2C2C2E] border border-black/[0.06] dark:border-white/[0.08] text-base sm:text-xs text-neutral-900 dark:text-neutral-100 focus:outline-none focus:border-emerald-500"
         />
         {searchQuery && (
           <button
@@ -1412,7 +1412,7 @@ export const AccountingPanel: React.FC<AccountingPanelProps> = ({
       />
 
       {/* Single-Row Horizontally Scrollable Filter Chips */}
-      <div className="flex items-center gap-1.5 overflow-x-auto flex-nowrap no-scrollbar py-0.5 shrink-0">
+      <div className="flex items-center gap-1.5 overflow-x-auto flex-nowrap no-scrollbar mask-fade-x pr-4 py-0.5 shrink-0">
         {filterChips.map((chip) => {
           const active = filterChip === chip.id;
           return (
@@ -1420,10 +1420,10 @@ export const AccountingPanel: React.FC<AccountingPanelProps> = ({
               key={chip.id}
               type="button"
               onClick={() => setFilterChip(chip.id)}
-              className={`px-3 py-1.5 rounded-full text-[11px] whitespace-nowrap shrink-0 border transition-all cursor-pointer ${
+              className={`px-3 py-1.5 rounded-full text-[11px] whitespace-nowrap shrink-0 border transition-all cursor-pointer active:scale-[0.98] ${
                 active
-                  ? 'bg-neutral-900 dark:bg-white text-white dark:text-neutral-900 border-transparent font-bold shadow-2xs'
-                  : 'bg-neutral-100/90 dark:bg-neutral-800/80 text-neutral-600 dark:text-neutral-300 border-neutral-200/70 dark:border-white/10 font-medium hover:bg-neutral-200/70 dark:hover:bg-neutral-700/70'
+                  ? 'bg-[var(--ios-accent)] text-white border-transparent font-bold shadow-2xs'
+                  : 'bg-[#F2F2F7] dark:bg-[#2C2C2E] text-neutral-600 dark:text-neutral-300 border-black/[0.06] dark:border-white/[0.08] font-medium hover:bg-neutral-200/70 dark:hover:bg-white/15'
               }`}
             >
               {chip.label}
@@ -1434,10 +1434,10 @@ export const AccountingPanel: React.FC<AccountingPanelProps> = ({
 
       {/* Daily Grouped Ledger Rows (Zero Horizontal Swipe-to-Delete!) */}
       {dailyGroups.length === 0 ? (
-        <div className="p-8 rounded-2xl bg-neutral-50/80 dark:bg-neutral-800/40 border border-dashed border-neutral-200 dark:border-neutral-700 text-center space-y-2">
+        <div className="p-8 rounded-2xl bg-white dark:bg-[#1C1C1E] border border-dashed border-black/[0.1] dark:border-white/[0.12] text-center space-y-2">
           <Wallet className="w-7 h-7 text-neutral-300 dark:text-neutral-600 mx-auto" />
           <div className="text-xs font-semibold text-neutral-500 dark:text-neutral-400">
-            {records.length === 0 ? '暂无记账记录，点击底部「+ 记一笔」开始记账' : '当前筛选暂无匹配的流水明细'}
+            {records.length === 0 ? '暂无记账记录，点击右下角「+」开始记账' : '当前筛选暂无匹配的流水明细'}
           </div>
         </div>
       ) : (
@@ -1445,10 +1445,10 @@ export const AccountingPanel: React.FC<AccountingPanelProps> = ({
           {dailyGroups.map((group) => (
             <div
               key={group.date}
-              className="rounded-2xl bg-white/85 dark:bg-neutral-800/70 border border-neutral-200/70 dark:border-neutral-700/70 overflow-hidden"
+              className="rounded-2xl bg-white dark:bg-[#1C1C1E] border border-black/[0.06] dark:border-white/[0.08] overflow-hidden shadow-xs ios-list-cv"
             >
               {/* Daily Group Header */}
-              <div className="px-3.5 py-2 bg-neutral-100/75 dark:bg-neutral-900/50 border-b border-neutral-200/60 dark:border-neutral-700/60 flex items-center justify-between gap-2 text-[11px] font-mono tabular-nums">
+              <div className="px-3.5 py-2 bg-[#F2F2F7]/80 dark:bg-[#2C2C2E]/70 border-b border-black/[0.06] dark:border-white/[0.08] flex items-center justify-between gap-2 text-[11px] font-mono tabular-nums">
                 <span className="font-bold text-neutral-700 dark:text-neutral-200 truncate">
                   {formatLedgerDateHeader(group.date, settings.language)}
                 </span>
@@ -1536,11 +1536,11 @@ export const AccountingPanel: React.FC<AccountingPanelProps> = ({
                   className="fixed inset-0 z-30"
                   onClick={() => setIsExportMenuOpen(false)}
                 />
-                <div className="absolute start-0 top-full mt-1.5 z-40 w-52 rounded-2xl bg-white/95 dark:bg-neutral-900/95 backdrop-blur-2xl border border-neutral-200/80 dark:border-white/15 shadow-xl p-1.5 space-y-1">
+                <div className="absolute start-0 top-full mt-1.5 z-40 w-52 rounded-2xl bg-white/95 dark:bg-[#1C1C1E]/95 backdrop-blur-2xl backdrop-saturate-180 border border-black/[0.06] dark:border-white/[0.12] shadow-xl p-1.5 space-y-1">
                   <button
                     type="button"
                     onClick={() => void handleCopyStatementToClipboard()}
-                    className="w-full px-3 py-2 rounded-xl text-start text-xs font-semibold text-neutral-800 dark:text-neutral-100 hover:bg-neutral-100 dark:hover:bg-white/10 flex items-center gap-2 cursor-pointer"
+                    className="w-full px-3 py-2 rounded-xl text-start text-xs font-semibold text-neutral-800 dark:text-neutral-100 hover:bg-[#F2F2F7] dark:hover:bg-white/10 flex items-center gap-2 cursor-pointer"
                   >
                     <Copy className="w-3.5 h-3.5 text-emerald-500 shrink-0" />
                     <span>一键复制对账单（剪贴板）</span>
@@ -1548,7 +1548,7 @@ export const AccountingPanel: React.FC<AccountingPanelProps> = ({
                   <button
                     type="button"
                     onClick={handleExportSafeCsv}
-                    className="w-full px-3 py-2 rounded-xl text-start text-xs font-semibold text-neutral-800 dark:text-neutral-100 hover:bg-neutral-100 dark:hover:bg-white/10 flex items-center gap-2 cursor-pointer"
+                    className="w-full px-3 py-2 rounded-xl text-start text-xs font-semibold text-neutral-800 dark:text-neutral-100 hover:bg-[#F2F2F7] dark:hover:bg-white/10 flex items-center gap-2 cursor-pointer"
                   >
                     <Download className="w-3.5 h-3.5 text-blue-500 shrink-0" />
                     <span>导出文件 (.csv)</span>
@@ -1566,7 +1566,7 @@ export const AccountingPanel: React.FC<AccountingPanelProps> = ({
           onClick={onClose}
           aria-label="关闭"
           title="关闭"
-          className="w-9 h-9 rounded-xl bg-neutral-100/90 dark:bg-white/[0.08] hover:bg-neutral-200/80 dark:hover:bg-white/15 border border-neutral-200/70 dark:border-white/12 text-neutral-600 dark:text-neutral-300 hover:text-neutral-950 dark:hover:text-white flex items-center justify-center transition-all active:scale-95 cursor-pointer shrink-0"
+          className="w-9 h-9 rounded-full bg-[#F2F2F7] dark:bg-[#2C2C2E] hover:bg-neutral-200/80 dark:hover:bg-white/15 border border-black/[0.06] dark:border-white/[0.08] text-neutral-600 dark:text-neutral-300 hover:text-neutral-950 dark:hover:text-white flex items-center justify-center transition-all active:scale-95 cursor-pointer shrink-0"
         >
           <X className="w-4 h-4 stroke-[2.2]" />
         </button>
@@ -1578,13 +1578,13 @@ export const AccountingPanel: React.FC<AccountingPanelProps> = ({
         {summaryCard}
 
         {/* Panel Switcher */}
-        <div className="grid grid-cols-2 gap-1 p-1 rounded-full bg-neutral-100/95 dark:bg-white/[0.08] border border-neutral-200/75 dark:border-white/10 w-full shrink-0">
+        <div className="grid grid-cols-2 gap-1 p-1 rounded-full bg-[#F2F2F7] dark:bg-[#2C2C2E] border border-black/[0.06] dark:border-white/[0.08] w-full shrink-0">
           <button
             type="button"
             onClick={() => setSubPanel('records')}
             className={`flex items-center justify-center gap-1.5 py-1.5 px-2 rounded-full text-xs transition-all cursor-pointer ${
               subPanel === 'records'
-                ? 'bg-white dark:bg-neutral-800 text-neutral-950 dark:text-white font-bold shadow-sm'
+                ? 'bg-white dark:bg-[#1C1C1E] text-neutral-950 dark:text-white font-bold shadow-sm'
                 : 'text-neutral-600 dark:text-neutral-400 font-semibold'
             }`}
           >
@@ -1596,7 +1596,7 @@ export const AccountingPanel: React.FC<AccountingPanelProps> = ({
             onClick={() => setSubPanel('analytics')}
             className={`flex items-center justify-center gap-1.5 py-1.5 px-2 rounded-full text-xs transition-all cursor-pointer ${
               subPanel === 'analytics'
-                ? 'bg-white dark:bg-neutral-800 text-neutral-950 dark:text-white font-bold shadow-sm'
+                ? 'bg-white dark:bg-[#1C1C1E] text-neutral-950 dark:text-white font-bold shadow-sm'
                 : 'text-neutral-600 dark:text-neutral-400 font-semibold'
             }`}
           >
@@ -1627,13 +1627,13 @@ export const AccountingPanel: React.FC<AccountingPanelProps> = ({
 
         {/* Right Column: Switcher + Ledger or Category Donut */}
         <div className="col-span-7 min-h-0 flex flex-col gap-2.5 overflow-hidden">
-          <div className="grid grid-cols-2 gap-1 p-1 rounded-full bg-neutral-100/95 dark:bg-white/[0.08] border border-neutral-200/75 dark:border-white/10 w-full shrink-0">
+          <div className="grid grid-cols-2 gap-1 p-1 rounded-full bg-[#F2F2F7] dark:bg-[#2C2C2E] border border-black/[0.06] dark:border-white/[0.08] w-full shrink-0">
             <button
               type="button"
               onClick={() => setSubPanel('records')}
               className={`flex items-center justify-center gap-1.5 py-1.5 px-2 rounded-full text-xs transition-all cursor-pointer ${
                 subPanel === 'records'
-                  ? 'bg-white dark:bg-neutral-800 text-neutral-950 dark:text-white font-bold shadow-sm'
+                  ? 'bg-white dark:bg-[#1C1C1E] text-neutral-950 dark:text-white font-bold shadow-sm'
                   : 'text-neutral-600 dark:text-neutral-400 font-semibold'
               }`}
             >
@@ -1645,7 +1645,7 @@ export const AccountingPanel: React.FC<AccountingPanelProps> = ({
               onClick={() => setSubPanel('analytics')}
               className={`flex items-center justify-center gap-1.5 py-1.5 px-2 rounded-full text-xs transition-all cursor-pointer ${
                 subPanel === 'analytics'
-                  ? 'bg-white dark:bg-neutral-800 text-neutral-950 dark:text-white font-bold shadow-sm'
+                  ? 'bg-white dark:bg-[#1C1C1E] text-neutral-950 dark:text-white font-bold shadow-sm'
                   : 'text-neutral-600 dark:text-neutral-400 font-semibold'
               }`}
             >
@@ -1673,7 +1673,7 @@ export const AccountingPanel: React.FC<AccountingPanelProps> = ({
         <div
           role="status"
           aria-live="polite"
-          className="absolute bottom-16 left-1/2 -translate-x-1/2 z-30 w-[min(92%,380px)] px-3.5 py-2.5 rounded-2xl bg-neutral-900/92 dark:bg-neutral-100/95 text-white dark:text-neutral-900 backdrop-blur-xl shadow-xl border border-white/15 dark:border-black/10 flex items-center justify-between gap-2 animate-fade-in"
+          className="absolute bottom-16 left-1/2 -translate-x-1/2 z-30 w-[min(92%,380px)] px-3.5 py-2.5 rounded-2xl bg-neutral-900/92 dark:bg-[#2C2C2E]/95 text-white backdrop-blur-2xl backdrop-saturate-180 shadow-xl border border-white/15 flex items-center justify-between gap-2 animate-fade-in"
         >
           <span className="text-xs font-semibold truncate">
             已删除 {undoDelete.record.category} {formatCents(undoDelete.record.amountCents)}
@@ -1689,14 +1689,15 @@ export const AccountingPanel: React.FC<AccountingPanelProps> = ({
         </div>
       )}
 
-      {/* Centered Bottom Floating Pill CTA: + 记一笔 */}
+      {/* Bottom-Right Floating '+' CTA */}
       <button
         type="button"
         onClick={openAddDrawer}
-        className="absolute bottom-3 left-1/2 -translate-x-1/2 z-20 px-6 py-2.5 rounded-full bg-neutral-900 dark:bg-white text-white dark:text-neutral-900 text-xs sm:text-sm font-bold shadow-[0_10px_28px_rgba(0,0,0,0.22)] hover:shadow-[0_14px_32px_rgba(0,0,0,0.28)] flex items-center gap-1.5 cursor-pointer active:scale-95 transition-all"
+        aria-label="记一笔"
+        title="记一笔"
+        className="absolute bottom-3 end-3 z-20 min-w-[44px] min-h-[44px] w-11 h-11 rounded-full bg-[var(--ios-accent)] hover:opacity-95 text-white shadow-lg flex items-center justify-center active:scale-95 transition-all cursor-pointer"
       >
-        <Plus className="w-4 h-4 stroke-[2.5]" />
-        <span>记一笔</span>
+        <Plus className="w-5 h-5 stroke-[2.5]" />
       </button>
 
       {/* ========================================================= */}
@@ -1717,7 +1718,7 @@ export const AccountingPanel: React.FC<AccountingPanelProps> = ({
                 ? { transform: `translateY(${drawerDragOffsetY}px)` }
                 : undefined
             }
-            className="w-full sm:max-w-lg rounded-t-3xl sm:rounded-3xl bg-white dark:bg-neutral-900 border-t sm:border border-neutral-200/80 dark:border-white/12 shadow-2xl max-h-[90dvh] flex flex-col overflow-hidden transition-transform duration-150"
+            className="w-full sm:max-w-lg rounded-t-3xl sm:rounded-3xl bg-white/95 dark:bg-[#1C1C1E]/95 backdrop-blur-2xl backdrop-saturate-180 border-t sm:border border-black/[0.06] dark:border-white/[0.12] shadow-2xl max-h-[90dvh] flex flex-col overflow-hidden transition-transform duration-150"
           >
             {/* Exclusive Swipe-to-Close Grab Handle Bar */}
             <div
@@ -1730,7 +1731,7 @@ export const AccountingPanel: React.FC<AccountingPanelProps> = ({
             </div>
 
             {/* Drawer Header */}
-            <div className="px-4 pb-2.5 flex items-center justify-between gap-2 border-b border-neutral-100 dark:border-white/10 shrink-0">
+            <div className="px-4 pb-2.5 flex items-center justify-between gap-2 border-b border-black/[0.06] dark:border-white/[0.08] shrink-0">
               <div className="flex items-center gap-2">
                 <h3 className="text-sm font-black text-neutral-900 dark:text-white">
                   {editingRecordId ? '编辑账单' : '记一笔'}
@@ -1754,8 +1755,8 @@ export const AccountingPanel: React.FC<AccountingPanelProps> = ({
                 type="button"
                 data-back="true"
                 onClick={closeDrawer}
-                aria-label="关闭抽屉"
-                className="w-8 h-8 rounded-xl bg-neutral-100 dark:bg-white/10 text-neutral-600 dark:text-neutral-300 flex items-center justify-center cursor-pointer active:scale-95"
+                aria-label="关闭"
+                className="w-8 h-8 rounded-full bg-[#F2F2F7] dark:bg-[#2C2C2E] text-neutral-600 dark:text-neutral-300 flex items-center justify-center cursor-pointer active:scale-95"
               >
                 <X className="w-4 h-4" />
               </button>
@@ -1765,7 +1766,7 @@ export const AccountingPanel: React.FC<AccountingPanelProps> = ({
             <div className="flex-1 min-h-0 overflow-y-auto overscroll-contain p-4 space-y-4">
               {/* Optional Smart SMS / WeChat / Alipay Paste Panel */}
               {showSmartPaste && (
-                <div className="p-3 rounded-2xl bg-neutral-100/90 dark:bg-neutral-800/80 border border-neutral-200/80 dark:border-white/10 space-y-2">
+                <div className="p-3 rounded-2xl bg-[#F2F2F7] dark:bg-[#2C2C2E] border border-black/[0.06] dark:border-white/[0.08] space-y-2">
                   <div className="text-[11px] font-semibold text-neutral-600 dark:text-neutral-300">
                     粘贴银行短信、微信或支付宝账单通知（自动排除尾号与余额干扰）：
                   </div>
@@ -1774,7 +1775,7 @@ export const AccountingPanel: React.FC<AccountingPanelProps> = ({
                     value={smartPasteText}
                     onChange={(e) => setSmartPasteText(e.target.value)}
                     placeholder="例如：您尾号8821的招商银行信用卡12月6日消费人民币128.50元，商户：星巴克，可用余额38420.00元"
-                    className="w-full px-3 py-2 rounded-xl bg-white dark:bg-neutral-900 border border-neutral-200 dark:border-neutral-700 text-xs text-neutral-900 dark:text-neutral-100 focus:outline-none focus:border-emerald-500 resize-none"
+                    className="w-full px-3 py-2 rounded-xl bg-white dark:bg-[#1C1C1E] border border-black/[0.06] dark:border-white/[0.08] text-base sm:text-xs text-neutral-900 dark:text-neutral-100 focus:outline-none focus:border-emerald-500 resize-none"
                   />
                   <div className="flex items-center justify-end gap-2">
                     <button
@@ -1796,13 +1797,13 @@ export const AccountingPanel: React.FC<AccountingPanelProps> = ({
               )}
 
               {/* Segmented Control: 支出 / 收入 */}
-              <div className="grid grid-cols-2 gap-1 p-1 rounded-full bg-neutral-100 dark:bg-white/[0.08] border border-neutral-200/70 dark:border-white/10">
+              <div className="grid grid-cols-2 gap-1 p-1 rounded-full bg-[#F2F2F7] dark:bg-[#2C2C2E] border border-black/[0.06] dark:border-white/[0.08]">
                 <button
                   type="button"
                   onClick={() => setDraftType('expense')}
                   className={`py-2 rounded-full text-xs font-bold transition-all cursor-pointer ${
                     draftType === 'expense'
-                      ? 'bg-white dark:bg-neutral-800 text-rose-600 dark:text-rose-400 shadow-xs'
+                      ? 'bg-white dark:bg-[#1C1C1E] text-rose-600 dark:text-rose-400 shadow-xs'
                       : 'text-neutral-500 dark:text-neutral-400'
                   }`}
                 >
@@ -1821,7 +1822,7 @@ export const AccountingPanel: React.FC<AccountingPanelProps> = ({
                   }}
                   className={`py-2 rounded-full text-xs font-bold transition-all cursor-pointer ${
                     draftType === 'income'
-                      ? 'bg-white dark:bg-neutral-800 text-emerald-600 dark:text-emerald-400 shadow-xs'
+                      ? 'bg-white dark:bg-[#1C1C1E] text-emerald-600 dark:text-emerald-400 shadow-xs'
                       : 'text-neutral-500 dark:text-neutral-400'
                   }`}
                 >
@@ -1831,7 +1832,7 @@ export const AccountingPanel: React.FC<AccountingPanelProps> = ({
 
               {/* Large Amount Input + Date Picker */}
               <div className="grid grid-cols-1 sm:grid-cols-12 gap-2.5 items-center">
-                <div className="sm:col-span-7 flex items-baseline gap-1.5 px-3.5 py-2.5 rounded-2xl bg-neutral-100/85 dark:bg-neutral-800/80 border border-neutral-200/80 dark:border-white/10 focus-within:border-emerald-500">
+                <div className="sm:col-span-7 flex items-baseline gap-1.5 px-3.5 py-2.5 rounded-2xl bg-[#F2F2F7] dark:bg-[#2C2C2E] border border-black/[0.06] dark:border-white/[0.08] focus-within:border-emerald-500">
                   <span className="text-xl font-black font-mono text-neutral-500 dark:text-neutral-400">
                     ¥
                   </span>
@@ -1857,7 +1858,7 @@ export const AccountingPanel: React.FC<AccountingPanelProps> = ({
                     value={draftDate}
                     onChange={(e) => setDraftDate(e.target.value)}
                     aria-label="记账日期"
-                    className="w-full px-3 py-3 rounded-2xl bg-neutral-100/85 dark:bg-neutral-800/80 border border-neutral-200/80 dark:border-white/10 text-xs font-mono font-bold tabular-nums text-neutral-800 dark:text-neutral-100 focus:outline-none focus:border-emerald-500"
+                    className="w-full px-3 py-3 rounded-2xl bg-[#F2F2F7] dark:bg-[#2C2C2E] border border-black/[0.06] dark:border-white/[0.08] text-base sm:text-xs font-mono font-bold tabular-nums text-neutral-800 dark:text-neutral-100 focus:outline-none focus:border-emerald-500"
                   />
                 </div>
               </div>
@@ -1908,10 +1909,10 @@ export const AccountingPanel: React.FC<AccountingPanelProps> = ({
                         key={acc}
                         type="button"
                         onClick={() => setDraftAccount(acc)}
-                        className={`px-3 py-1.5 rounded-full text-[11px] font-semibold border flex items-center gap-1 cursor-pointer transition-all ${
+                        className={`px-3 py-1.5 rounded-full text-[11px] font-semibold border flex items-center gap-1 cursor-pointer transition-all active:scale-[0.98] ${
                           active
-                            ? 'bg-neutral-900 dark:bg-white text-white dark:text-neutral-900 border-transparent font-bold'
-                            : 'bg-neutral-100 dark:bg-neutral-800 text-neutral-600 dark:text-neutral-300 border-neutral-200/70 dark:border-white/10'
+                            ? 'bg-[var(--ios-accent)] text-white border-transparent font-bold'
+                            : 'bg-[#F2F2F7] dark:bg-[#2C2C2E] text-neutral-600 dark:text-neutral-300 border-black/[0.06] dark:border-white/[0.08]'
                         }`}
                       >
                         <AccountMiniIcon account={acc} className="w-3 h-3" />
@@ -1937,18 +1938,18 @@ export const AccountingPanel: React.FC<AccountingPanelProps> = ({
                     }
                   }}
                   placeholder="输入商户或用途备注（选填）"
-                  className="w-full px-3.5 py-2.5 rounded-2xl bg-neutral-100/85 dark:bg-neutral-800/80 border border-neutral-200/80 dark:border-white/10 text-xs text-neutral-900 dark:text-neutral-100 focus:outline-none focus:border-emerald-500"
+                  className="w-full px-3.5 py-2.5 rounded-2xl bg-[#F2F2F7] dark:bg-[#2C2C2E] border border-black/[0.06] dark:border-white/[0.08] text-base sm:text-xs text-neutral-900 dark:text-neutral-100 focus:outline-none focus:border-emerald-500"
                 />
               </div>
             </div>
 
             {/* Sticky Bottom Sheet Action Footer */}
-            <div className="px-4 py-3 pb-[max(0.9rem,env(safe-area-inset-bottom))] border-t border-neutral-100 dark:border-white/10 bg-white/95 dark:bg-neutral-900/95 flex items-center gap-2.5 shrink-0">
+            <div className="px-4 py-3 pb-[max(0.9rem,env(safe-area-inset-bottom))] border-t border-black/[0.06] dark:border-white/[0.08] bg-white/95 dark:bg-[#1C1C1E]/95 backdrop-blur-2xl backdrop-saturate-180 flex items-center gap-2.5 shrink-0">
               {editingRecordId && (
                 <button
                   type="button"
                   onClick={handleDeleteFromDrawer}
-                  className="px-4 py-2.5 rounded-2xl bg-rose-500/12 hover:bg-rose-500/20 text-rose-600 dark:text-rose-400 text-xs font-bold flex items-center gap-1.5 cursor-pointer active:scale-95 transition-all shrink-0"
+                  className="min-h-[44px] px-4 py-2.5 rounded-full bg-rose-500/12 hover:bg-rose-500/20 text-rose-600 dark:text-rose-400 text-xs font-bold flex items-center gap-1.5 cursor-pointer active:scale-95 transition-all shrink-0"
                 >
                   <Trash2 className="w-4 h-4" />
                   <span>删除</span>
@@ -1957,7 +1958,7 @@ export const AccountingPanel: React.FC<AccountingPanelProps> = ({
               <button
                 type="button"
                 onClick={handleSaveRecord}
-                className="flex-1 py-3 rounded-2xl bg-neutral-900 dark:bg-white text-white dark:text-neutral-900 text-xs sm:text-sm font-bold flex items-center justify-center gap-1.5 cursor-pointer active:scale-[0.98] transition-all shadow-md"
+                className="flex-1 min-h-[44px] py-3 rounded-full bg-[var(--ios-accent)] text-white text-xs sm:text-sm font-bold flex items-center justify-center gap-1.5 cursor-pointer active:scale-[0.98] transition-all shadow-md"
               >
                 <Check className="w-4 h-4" />
                 <span>{editingRecordId ? '保存修改' : '确认记账'}</span>
@@ -1980,7 +1981,7 @@ export const AccountingPanel: React.FC<AccountingPanelProps> = ({
         >
           <div
             onClick={(e) => e.stopPropagation()}
-            className="w-full sm:max-w-md rounded-t-3xl sm:rounded-3xl bg-white dark:bg-neutral-900 border-t sm:border border-neutral-200/80 dark:border-white/12 shadow-2xl p-4 pb-[max(1.1rem,env(safe-area-inset-bottom))] space-y-4"
+            className="w-full sm:max-w-md rounded-t-3xl sm:rounded-3xl bg-white/95 dark:bg-[#1C1C1E]/95 backdrop-blur-2xl backdrop-saturate-180 border-t sm:border border-black/[0.06] dark:border-white/[0.12] shadow-2xl p-4 pb-[max(1.1rem,env(safe-area-inset-bottom))] space-y-4"
           >
             <div className="flex items-center justify-between gap-2">
               <div>
@@ -1995,16 +1996,16 @@ export const AccountingPanel: React.FC<AccountingPanelProps> = ({
               </div>
               <button
                 type="button"
-                data-back="true"
+                data-back={!isDrawerOpen ? 'true' : undefined}
                 onClick={() => setIsBudgetSheetOpen(false)}
-                aria-label="关闭预算设置"
-                className="w-8 h-8 rounded-xl bg-neutral-100 dark:bg-white/10 text-neutral-600 dark:text-neutral-300 flex items-center justify-center cursor-pointer"
+                aria-label="关闭"
+                className="w-8 h-8 rounded-full bg-[#F2F2F7] dark:bg-[#2C2C2E] text-neutral-600 dark:text-neutral-300 flex items-center justify-center cursor-pointer active:scale-95"
               >
                 <X className="w-4 h-4" />
               </button>
             </div>
 
-            <div className="flex items-baseline gap-2 px-4 py-3 rounded-2xl bg-neutral-100 dark:bg-neutral-800 border border-neutral-200/80 dark:border-white/10 focus-within:border-emerald-500">
+            <div className="flex items-baseline gap-2 px-4 py-3 rounded-2xl bg-[#F2F2F7] dark:bg-[#2C2C2E] border border-black/[0.06] dark:border-white/[0.08] focus-within:border-emerald-500">
               <span className="text-lg font-black font-mono text-neutral-500">¥</span>
               <input
                 type="text"
@@ -2027,7 +2028,7 @@ export const AccountingPanel: React.FC<AccountingPanelProps> = ({
                   key={preset}
                   type="button"
                   onClick={() => setBudgetInputStr(String(preset))}
-                  className="px-3 py-1.5 rounded-full bg-neutral-100 dark:bg-neutral-800 hover:bg-neutral-200/80 dark:hover:bg-neutral-700 text-[11px] font-mono font-semibold text-neutral-700 dark:text-neutral-200 cursor-pointer"
+                  className="px-3 py-1.5 rounded-full bg-[#F2F2F7] dark:bg-[#2C2C2E] hover:bg-neutral-200/80 dark:hover:bg-white/15 text-[11px] font-mono font-semibold text-neutral-700 dark:text-neutral-200 cursor-pointer"
                 >
                   {preset === 0 ? '未设预算 (¥0)' : `¥${preset.toLocaleString('en-US')}`}
                 </button>
@@ -2039,7 +2040,7 @@ export const AccountingPanel: React.FC<AccountingPanelProps> = ({
                 <button
                   type="button"
                   onClick={() => saveBudgetForCurrentMonthOnly()}
-                  className="py-2.5 px-3 rounded-2xl bg-neutral-100 dark:bg-neutral-800 hover:bg-neutral-200/80 dark:hover:bg-neutral-700 text-neutral-900 dark:text-white text-xs font-bold cursor-pointer"
+                  className="min-h-[44px] py-2.5 px-3 rounded-full bg-[#F2F2F7] dark:bg-[#2C2C2E] hover:bg-neutral-200/80 dark:hover:bg-white/15 text-neutral-900 dark:text-white text-xs font-bold cursor-pointer active:scale-[0.98]"
                 >
                   仅调整本月预算
                 </button>
@@ -2047,7 +2048,7 @@ export const AccountingPanel: React.FC<AccountingPanelProps> = ({
               <button
                 type="button"
                 onClick={() => saveBudgetAsDefault()}
-                className={`py-2.5 px-3 rounded-2xl bg-neutral-900 dark:bg-white text-white dark:text-neutral-900 text-xs font-bold cursor-pointer ${
+                className={`min-h-[44px] py-2.5 px-3 rounded-full bg-[var(--ios-accent)] text-white text-xs font-bold cursor-pointer active:scale-[0.98] ${
                   selectedMonth === 'ALL' ? 'sm:col-span-2' : ''
                 }`}
               >

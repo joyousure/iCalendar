@@ -1238,18 +1238,18 @@ export const WorldClockModal: React.FC<WorldClockModalProps> = ({
       dir={isRtl ? 'rtl' : 'ltr'}
       onTouchStart={handleTouchStart}
       onTouchEnd={handleTouchEnd}
-      className="fixed inset-0 z-50 flex flex-col pt-[env(safe-area-inset-top)] pb-[env(safe-area-inset-bottom)] bg-[#F5F6F8] dark:bg-neutral-950 [.amoled-mode_&]:bg-black text-neutral-900 dark:text-white select-none overflow-hidden animate-modal-sheet font-sans transition-colors"
+      className="fixed inset-0 z-50 flex flex-col pt-[env(safe-area-inset-top)] pb-[env(safe-area-inset-bottom)] bg-[#F2F2F7] dark:bg-black text-neutral-900 dark:text-white select-none overflow-hidden animate-modal-sheet font-sans transition-colors"
     >
       {/* Subtle Theme-Adaptive Ambient Background Glow */}
       <div className="pointer-events-none fixed inset-0 overflow-hidden">
-        <div className="absolute -top-36 left-1/2 -translate-x-1/2 w-[480px] h-[260px] rounded-full bg-sky-400/14 dark:bg-blue-600/10 [.amoled-mode_&]:bg-blue-500/[0.06] blur-[120px]" />
-        <div className="absolute bottom-0 right-1/4 w-[340px] h-[220px] rounded-full bg-orange-300/14 dark:bg-indigo-500/8 [.amoled-mode_&]:bg-indigo-500/[0.05] blur-[110px]" />
+        <div className="absolute -top-36 left-1/2 -translate-x-1/2 w-[480px] h-[260px] rounded-full bg-sky-400/12 dark:bg-blue-600/8 blur-[120px]" />
+        <div className="absolute bottom-0 right-1/4 w-[340px] h-[220px] rounded-full bg-orange-300/12 dark:bg-indigo-500/8 blur-[110px]" />
       </div>
 
       {/* Scrollable Main Area */}
-      <div className="flex-1 overflow-y-auto overscroll-contain relative px-3.5 sm:px-6 pt-3 sm:pt-5 pb-[max(1.5rem,env(safe-area-inset-bottom))] max-w-5xl mx-auto w-full z-10 space-y-3.5 sm:space-y-4">
+      <div className="flex-1 overflow-y-auto overscroll-contain relative px-3.5 sm:px-6 pt-3 sm:pt-5 pb-[calc(env(safe-area-inset-bottom)+80px)] max-w-5xl mx-auto w-full z-10 space-y-3.5 sm:space-y-4">
         {/* ==================== HERO PRECISION CLOCK CARD ==================== */}
-        <div className="rounded-[24px] bg-white/92 dark:bg-white/[0.04] [.amoled-mode_&]:bg-neutral-950/95 backdrop-blur-2xl border border-neutral-200/85 dark:border-white/12 [.amoled-mode_&]:border-white/[0.09] overflow-hidden shadow-[0_14px_38px_rgba(15,23,42,0.06)] dark:shadow-2xl relative z-10">
+        <div className="rounded-2xl bg-white dark:bg-[#1C1C1E] border border-black/[0.06] dark:border-white/[0.08] overflow-hidden shadow-xs dark:shadow-none relative z-10">
           <button
             type="button"
             data-back={isSearchModalOpen ? undefined : 'true'}
@@ -1350,7 +1350,7 @@ export const WorldClockModal: React.FC<WorldClockModalProps> = ({
           </div>
 
           {/* Location + Time Sync Calibration Strip */}
-          <div className="bg-neutral-100/80 dark:bg-slate-800/55 [.amoled-mode_&]:bg-white/[0.03] border-t border-neutral-200/75 dark:border-white/10 px-3.5 sm:px-4 py-2.5 flex items-center justify-between gap-2 flex-wrap sm:flex-nowrap">
+          <div className="bg-[#F2F2F7]/85 dark:bg-[#2C2C2E] border-t border-black/[0.06] dark:border-white/[0.08] px-3.5 sm:px-4 py-2.5 flex items-center justify-between gap-2 flex-wrap sm:flex-nowrap">
             <button
               type="button"
               onClick={() => detectLiveDeviceLocation(true)}
@@ -1358,13 +1358,13 @@ export const WorldClockModal: React.FC<WorldClockModalProps> = ({
               className="flex items-center gap-2 min-w-0 flex-1 text-start group cursor-pointer disabled:opacity-75"
               title={ui.wcCalibrateBtn}
             >
-              <div className="w-7 h-7 sm:w-8 sm:h-8 rounded-full bg-blue-500/10 dark:bg-blue-500/15 border border-blue-500/25 dark:border-blue-400/30 flex items-center justify-center shrink-0">
-                <MapPin className="w-3.5 h-3.5 sm:w-4 sm:h-4 text-blue-600 dark:text-blue-400" />
+              <div className="w-7 h-7 sm:w-8 sm:h-8 rounded-full bg-[var(--ios-accent-soft)] border border-[var(--ios-accent)]/25 flex items-center justify-center shrink-0">
+                <MapPin className="w-3.5 h-3.5 sm:w-4 sm:h-4 text-[var(--ios-accent)]" strokeWidth={1.75} />
               </div>
-              <span className="text-xs sm:text-sm font-semibold text-neutral-800 dark:text-neutral-100 group-hover:text-blue-600 dark:group-hover:text-blue-300 transition-colors truncate">
+              <span className="text-xs sm:text-sm font-semibold text-neutral-800 dark:text-neutral-100 group-hover:text-[var(--ios-accent)] transition-colors truncate">
                 {selectedCityName}
               </span>
-              <span className="text-[11px] font-mono tabular-nums text-neutral-400 dark:text-neutral-500 shrink-0">
+              <span className="text-[11px] font-mono tabular-nums text-neutral-400 dark:text-neutral-400 shrink-0">
                 {activeHeroSnap.utcLabel}
               </span>
             </button>
@@ -1409,7 +1409,7 @@ export const WorldClockModal: React.FC<WorldClockModalProps> = ({
         </div>
 
         {/* ==================== GLOBAL CORE HUBS GRID ==================== */}
-        <div className="rounded-[24px] bg-white/92 dark:bg-white/[0.04] [.amoled-mode_&]:bg-neutral-950/95 backdrop-blur-2xl border border-neutral-200/85 dark:border-white/10 [.amoled-mode_&]:border-white/[0.08] shadow-[0_10px_30px_rgba(15,23,42,0.04)] dark:shadow-none p-3.5 sm:p-4 space-y-3">
+        <div className="rounded-2xl bg-white dark:bg-[#1C1C1E] border border-black/[0.06] dark:border-white/[0.08] shadow-xs dark:shadow-none p-3.5 sm:p-4 space-y-3">
           {/* Toolbar Row: Title + Compact Search Q Button + Rotate Unpinned Batch */}
           <div className="flex items-center justify-between gap-2 px-0.5">
             <div className="flex items-center gap-2 min-w-0">
@@ -1430,7 +1430,7 @@ export const WorldClockModal: React.FC<WorldClockModalProps> = ({
                 onClick={() => setIsSearchModalOpen(true)}
                 aria-label="搜索全球城市或机场三字码"
                 title="搜索全球城市、英文名或机场三字码 (Q)"
-                className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-neutral-100/95 dark:bg-white/[0.08] hover:bg-neutral-200/80 dark:hover:bg-white/[0.15] border border-neutral-200/85 dark:border-white/12 text-[11.5px] font-semibold text-neutral-700 dark:text-neutral-200 transition-all active:scale-95 cursor-pointer whitespace-nowrap shrink-0"
+                className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-[#F2F2F7] dark:bg-[#2C2C2E] hover:bg-neutral-200/80 dark:hover:bg-[#3A3A3C] border border-black/[0.06] dark:border-white/[0.08] text-[11.5px] font-semibold text-neutral-700 dark:text-neutral-200 transition-all active:scale-[0.98] cursor-pointer whitespace-nowrap shrink-0"
               >
                 <Search className="w-3.5 h-3.5 stroke-[1.75]" />
                 <span>检索城市</span>
@@ -1440,7 +1440,7 @@ export const WorldClockModal: React.FC<WorldClockModalProps> = ({
                 <button
                   type="button"
                   onClick={handleRotateUnpinnedBatch}
-                  className="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-full text-[11.5px] font-semibold text-blue-600 dark:text-blue-400 hover:bg-blue-500/10 transition-colors cursor-pointer shrink-0 whitespace-nowrap active:scale-95"
+                  className="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-full text-[11.5px] font-semibold text-[var(--ios-accent)] hover:bg-[var(--ios-accent-soft)] transition-colors cursor-pointer shrink-0 whitespace-nowrap active:scale-[0.98]"
                 >
                   <RefreshCw className="w-3 h-3 stroke-[1.75]" />
                   <span>{ui.wcNextBatch}</span>
@@ -1477,8 +1477,8 @@ export const WorldClockModal: React.FC<WorldClockModalProps> = ({
 
               // Restrained Day (06:00–17:59) vs Night (18:00–05:59) Surface Micro-Contrast
               const dayNightSurfaceClass = snap.isDaytime
-                ? 'bg-white/95 hover:bg-white dark:bg-white/[0.08] dark:hover:bg-white/[0.11] [.amoled-mode_&]:bg-white/[0.06] border-neutral-200/80 dark:border-white/[0.14] shadow-[0_2px_10px_rgba(15,23,42,0.03)]'
-                : 'bg-slate-100/85 hover:bg-slate-100 dark:bg-white/[0.025] dark:hover:bg-white/[0.045] [.amoled-mode_&]:bg-neutral-950/90 border-slate-200/85 dark:border-white/[0.07]';
+                ? 'bg-[#F9F9FB] hover:bg-neutral-100 dark:bg-[#2C2C2E] dark:hover:bg-[#363638] border-black/[0.06] dark:border-white/[0.08]'
+                : 'bg-[#ECEEF2] hover:bg-[#E4E7EC] dark:bg-[#161618] dark:hover:bg-[#1E1E20] border-black/[0.06] dark:border-white/[0.06]';
 
               return (
                 <div
@@ -1496,9 +1496,9 @@ export const WorldClockModal: React.FC<WorldClockModalProps> = ({
                       setSelectedCity(c);
                     }
                   }}
-                  className={`group text-start px-3 py-3 rounded-2xl cursor-pointer transition-all border flex flex-col justify-between gap-2.5 ${dayNightSurfaceClass} ${
+                  className={`group text-start px-3 py-3 rounded-2xl cursor-pointer transition-all active:scale-[0.98] border flex flex-col justify-between gap-2.5 ${dayNightSurfaceClass} ${
                     isCur
-                      ? 'ring-[1.5px] ring-blue-500/70 dark:ring-blue-400/75 border-blue-500/60 dark:border-blue-400/65'
+                      ? 'ring-[1.5px] ring-[var(--ios-accent)] border-[var(--ios-accent)]'
                       : ''
                   }`}
                 >
@@ -1592,26 +1592,26 @@ export const WorldClockModal: React.FC<WorldClockModalProps> = ({
           </div>
         </div>
 
-        {/* ==================== MATERIAL YOU 24H TIME-SCRUBBING CAPSULE DOCK ==================== */}
+        {/* ==================== TIME-SCRUBBING CAPSULE DOCK ==================== */}
         <div
           onTouchStart={(e) => e.stopPropagation()}
           onTouchEnd={(e) => e.stopPropagation()}
-          className="rounded-[28px] bg-white/90 dark:bg-white/[0.06] [.amoled-mode_&]:bg-neutral-950/95 backdrop-blur-2xl border border-neutral-200/85 dark:border-white/[0.12] px-3.5 sm:px-5 py-2.5 shadow-[0_8px_24px_rgba(15,23,42,0.06)] dark:shadow-none flex items-center gap-3 flex-wrap sm:flex-nowrap"
+          className="rounded-2xl bg-white dark:bg-[#1C1C1E] border border-black/[0.06] dark:border-white/[0.08] px-3.5 sm:px-5 py-2.5 shadow-xs dark:shadow-none flex items-center gap-3 flex-wrap sm:flex-nowrap"
         >
           {/* Left Readout: Live Atom Sync OR Projected Future Local Time */}
           <div className="flex items-center gap-2 min-w-0 shrink-0">
             <Clock
-              strokeWidth={1.5}
+              strokeWidth={1.75}
               className={`w-4 h-4 shrink-0 ${
                 scrubHours > 0
-                  ? 'text-blue-600 dark:text-blue-400'
+                  ? 'text-[var(--ios-accent)]'
                   : 'text-neutral-500 dark:text-neutral-400'
               }`}
             />
             <span
               className={`text-xs sm:text-[13px] font-semibold tabular-nums whitespace-nowrap ${
                 scrubHours > 0
-                  ? 'text-blue-700 dark:text-blue-300'
+                  ? 'text-[var(--ios-accent)]'
                   : 'text-neutral-700 dark:text-neutral-200'
               }`}
             >
@@ -1624,11 +1624,11 @@ export const WorldClockModal: React.FC<WorldClockModalProps> = ({
             className="relative flex-1 min-w-[160px] min-h-[40px] flex items-center select-none"
             style={{ touchAction: 'pan-x' }}
           >
-            {/* Visual Material You Capsule Track */}
-            <div className="w-full h-7 rounded-full bg-neutral-200/75 dark:bg-white/[0.1] border border-neutral-300/60 dark:border-white/[0.1] p-1 relative flex items-center overflow-hidden pointer-events-none">
+            {/* Visual Capsule Track */}
+            <div className="w-full h-7 rounded-full bg-[#F2F2F7] dark:bg-[#2C2C2E] border border-black/[0.06] dark:border-white/[0.08] p-1 relative flex items-center overflow-hidden pointer-events-none">
               {/* Active Fill */}
               <div
-                className="h-full rounded-full bg-gradient-to-r from-sky-500 to-blue-600 dark:from-sky-400 dark:to-blue-500 transition-[width] duration-75 flex items-center justify-end pe-1.5"
+                className="h-full rounded-full bg-[var(--ios-accent)] transition-[width] duration-75 flex items-center justify-end pe-1.5"
                 style={{
                   width: `${Math.max(12, Math.round((scrubHours / 24) * 100))}%`,
                 }}
@@ -1664,7 +1664,7 @@ export const WorldClockModal: React.FC<WorldClockModalProps> = ({
             <button
               type="button"
               onClick={() => setScrubHours(0)}
-              className="inline-flex items-center gap-1.5 px-3.5 py-2 min-h-[36px] rounded-full bg-blue-600 hover:bg-blue-700 dark:bg-blue-500 dark:hover:bg-blue-400 text-white text-xs font-bold shadow-sm active:scale-95 transition-all cursor-pointer whitespace-nowrap shrink-0"
+              className="inline-flex items-center gap-1.5 px-3.5 py-2 min-h-[36px] rounded-full bg-[var(--ios-accent)] text-white text-xs font-bold shadow-xs active:scale-[0.98] transition-all cursor-pointer whitespace-nowrap shrink-0"
             >
               <RotateCcw className="w-3.5 h-3.5 stroke-[2]" />
               <span>恢复实时</span>
@@ -1698,12 +1698,12 @@ export const WorldClockModal: React.FC<WorldClockModalProps> = ({
               role="dialog"
               aria-modal="true"
               aria-label="全球城市与三字码检索"
-              className="relative w-full max-w-lg max-h-[82dvh] flex flex-col rounded-[24px] bg-white/95 dark:bg-[#1C1C1E]/95 [.amoled-mode_&]:bg-[#0D0D0F]/95 text-neutral-950 dark:text-white border border-black/[0.06] dark:border-white/[0.12] shadow-2xl overflow-hidden animate-modal-sheet"
+              className="relative w-full max-w-lg max-h-[82dvh] flex flex-col rounded-2xl bg-white dark:bg-[#1C1C1E] text-neutral-950 dark:text-white border border-black/[0.06] dark:border-white/[0.12] shadow-2xl overflow-hidden animate-modal-sheet"
             >
               {/* Search Header */}
               <div className="shrink-0 p-3.5 sm:p-4 border-b border-black/[0.06] dark:border-white/[0.08] flex items-center gap-2.5">
-                <div className="flex-1 min-w-0 flex items-center gap-2 px-3.5 py-2 rounded-2xl bg-neutral-100/95 dark:bg-white/[0.08] border border-transparent focus-within:border-blue-500/60 dark:focus-within:border-blue-400/60 transition-colors">
-                  <Search className="w-4 h-4 text-neutral-400 shrink-0" />
+                <div className="flex-1 min-w-0 flex items-center gap-2 px-3.5 py-2 rounded-xl bg-[#F2F2F7] dark:bg-[#2C2C2E] border border-transparent focus-within:border-[var(--ios-accent)] transition-colors">
+                  <Search className="w-4 h-4 text-neutral-400 shrink-0" strokeWidth={1.75} />
                   <input
                     ref={searchInputRef}
                     type="text"
@@ -1716,7 +1716,7 @@ export const WorldClockModal: React.FC<WorldClockModalProps> = ({
                       }
                     }}
                     placeholder="搜索中文、英文城市名或三字码 (如 NYC, LON, TYO, SIN)"
-                    className="flex-1 min-w-0 bg-transparent text-[13.5px] text-neutral-950 dark:text-white placeholder:text-neutral-400 outline-none"
+                    className="flex-1 min-w-0 bg-transparent text-base sm:text-sm text-neutral-950 dark:text-white placeholder:text-neutral-400 outline-none"
                   />
                   {searchQuery && (
                     <button

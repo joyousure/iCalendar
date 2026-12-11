@@ -1856,10 +1856,10 @@ export const AgendaView: React.FC<AgendaViewProps> = ({
   return (
     <div
       dir={isRtl ? 'rtl' : 'ltr'}
-      className="flex-1 overflow-y-auto px-3 sm:px-6 pt-[max(0.75rem,var(--safe-top,env(safe-area-inset-top)))] pb-[calc(7.5rem+env(safe-area-inset-bottom))] max-w-6xl mx-auto w-full space-y-3"
+      className="flex-1 overflow-y-auto px-3 sm:px-6 pt-[max(0.75rem,var(--safe-top,env(safe-area-inset-top)))] pb-[calc(112px+env(safe-area-inset-bottom))] max-w-6xl mx-auto w-full space-y-3 bg-[#F2F2F7] dark:bg-black"
     >
-      {/* Apple HIG Zero-Squeeze 3-Row Compact Header */}
-      <header className="rounded-3xl bg-white/95 dark:bg-neutral-900/95 [.amoled-mode_&]:bg-neutral-950 border border-neutral-200/80 dark:border-white/10 px-3.5 py-3 space-y-2.5 shadow-xs">
+      {/* Apple HIG Zero-Squeeze Compact Header (directly on canvas, zero outer box) */}
+      <header className="px-0.5 py-1 space-y-2.5">
         {/* Row 1: Left [≡ Drawer Trigger] + Title (Count) | Right Compact Live 🍅 Pill */}
         <div className="flex items-center justify-between gap-2 min-w-0">
           <div className="flex items-center gap-2 min-w-0">
@@ -2182,9 +2182,10 @@ export const AgendaView: React.FC<AgendaViewProps> = ({
                   <button
                     type="button"
                     onClick={() => setWorkspaceMode('habits')}
-                    className="shrink-0 whitespace-nowrap px-2.5 py-1 rounded-full text-[11px] font-semibold text-orange-600 dark:text-orange-400 hover:bg-orange-500/10 cursor-pointer"
+                    className="shrink-0 whitespace-nowrap px-2.5 py-1 rounded-full text-[11px] font-semibold text-orange-600 dark:text-orange-400 hover:bg-orange-500/10 cursor-pointer inline-flex items-center gap-0.5"
                   >
-                    {isZh ? '管理 →' : 'Manage →'}
+                    <span>{isZh ? '管理' : 'Manage'}</span>
+                    <ChevronRight className="w-3 h-3 stroke-[1.75] rtl:rotate-180" />
                   </button>
                 </div>
               )}
@@ -2246,7 +2247,7 @@ export const AgendaView: React.FC<AgendaViewProps> = ({
       {workspaceMode === 'tasks' && (
         <div className="md:grid md:grid-cols-12 md:gap-4 items-start">
           {/* Tablet / Desktop Persistent Left Rail */}
-          <aside className="hidden md:block md:col-span-4 lg:col-span-3 rounded-3xl bg-white/95 dark:bg-neutral-900/95 [.amoled-mode_&]:bg-neutral-950 border border-neutral-200/80 dark:border-white/10 p-3.5 sticky top-3 max-h-[82vh] overflow-y-auto">
+          <aside className="hidden md:block md:col-span-4 lg:col-span-3 rounded-2xl bg-white dark:bg-[#1C1C1E] border border-black/[0.06] dark:border-white/[0.08] p-3.5 sticky top-3 max-h-[82vh] overflow-y-auto">
             {sidebarContent}
           </aside>
 
@@ -2310,14 +2311,14 @@ export const AgendaView: React.FC<AgendaViewProps> = ({
               <div className="space-y-3">
                 {isArchivedView ? (
                   filteredTasks.length === 0 ? (
-                    <div className="rounded-2xl bg-white/95 dark:bg-neutral-900/95 [.amoled-mode_&]:bg-neutral-950 border border-neutral-200/80 dark:border-white/10 p-12 text-center space-y-1.5">
-                      <Target className="w-8 h-8 text-neutral-300 dark:text-neutral-600 mx-auto" />
+                    <div className="py-14 px-6 text-center space-y-2">
+                      <Target className="w-8 h-8 text-neutral-300 dark:text-neutral-600 mx-auto stroke-[1.75]" />
                       <p className="text-sm font-bold text-neutral-600 dark:text-neutral-300">
                         {isZh ? '当前清单暂无事项' : 'No tasks in this view'}
                       </p>
                     </div>
                   ) : (
-                    <div className="rounded-2xl bg-white/95 dark:bg-neutral-900/95 [.amoled-mode_&]:bg-neutral-950 border border-neutral-200/80 dark:border-white/10 overflow-hidden">
+                    <div className="rounded-2xl bg-white dark:bg-[#1C1C1E] border border-black/[0.06] dark:border-white/[0.08] overflow-hidden">
                       {filteredTasks.map((evt, idx) => renderInsetTaskItem(evt, idx === 0))}
                     </div>
                   )
@@ -2326,8 +2327,8 @@ export const AgendaView: React.FC<AgendaViewProps> = ({
                     {overdueTasks.length === 0 &&
                       pendingTasks.length === 0 &&
                       completedInViewTasks.length === 0 && (
-                        <div className="rounded-2xl bg-white/95 dark:bg-neutral-900/95 [.amoled-mode_&]:bg-neutral-950 border border-neutral-200/80 dark:border-white/10 p-12 text-center space-y-1.5">
-                          <Target className="w-8 h-8 text-neutral-300 dark:text-neutral-600 mx-auto" />
+                        <div className="py-14 px-6 text-center space-y-2">
+                          <Target className="w-8 h-8 text-neutral-300 dark:text-neutral-600 mx-auto stroke-[1.75]" />
                           <p className="text-sm font-bold text-neutral-600 dark:text-neutral-300">
                             {isZh ? '当前清单暂无待办' : 'All clear in this list'}
                           </p>
@@ -2356,7 +2357,7 @@ export const AgendaView: React.FC<AgendaViewProps> = ({
                           <span className="tabular-nums opacity-80">({overdueTasks.length})</span>
                         </button>
                         {!isOverdueCollapsed && (
-                          <div className="rounded-2xl bg-white/95 dark:bg-neutral-900/95 [.amoled-mode_&]:bg-neutral-950 border border-rose-200/70 dark:border-rose-500/20 overflow-hidden">
+                          <div className="rounded-2xl bg-white dark:bg-[#1C1C1E] border border-rose-200/70 dark:border-rose-500/20 overflow-hidden">
                             {overdueTasks.map((evt, idx) => renderInsetTaskItem(evt, idx === 0))}
                           </div>
                         )}
@@ -2371,7 +2372,7 @@ export const AgendaView: React.FC<AgendaViewProps> = ({
                             {isZh ? '待处理' : 'Pending'} ({pendingTasks.length})
                           </div>
                         )}
-                        <div className="rounded-2xl bg-white/95 dark:bg-neutral-900/95 [.amoled-mode_&]:bg-neutral-950 border border-neutral-200/80 dark:border-white/10 overflow-hidden">
+                        <div className="rounded-2xl bg-white dark:bg-[#1C1C1E] border border-black/[0.06] dark:border-white/[0.08] overflow-hidden">
                           {pendingTasks.map((evt, idx) => renderInsetTaskItem(evt, idx === 0))}
                         </div>
                       </div>
@@ -2394,7 +2395,7 @@ export const AgendaView: React.FC<AgendaViewProps> = ({
                           <span className="tabular-nums">({completedInViewTasks.length})</span>
                         </button>
                         {!isCompletedCollapsed && (
-                          <div className="rounded-2xl bg-white/80 dark:bg-neutral-900/70 [.amoled-mode_&]:bg-neutral-950 border border-neutral-200/70 dark:border-white/10 overflow-hidden opacity-90">
+                          <div className="rounded-2xl bg-white/85 dark:bg-[#1C1C1E]/80 border border-black/[0.06] dark:border-white/[0.08] overflow-hidden opacity-90">
                             {completedInViewTasks.map((evt, idx) =>
                               renderInsetTaskItem(evt, idx === 0)
                             )}
@@ -2687,23 +2688,23 @@ export const AgendaView: React.FC<AgendaViewProps> = ({
         </div>
       )}
 
-      {/* Bottom Floating Frosted NLP Quick-Add Capsule (Only in List & Timeline Views) */}
+      {/* Bottom Floating Liquid Glass 2.0 NLP Quick-Add Capsule (12px above docked tab bar, docks above keyboard on focus) */}
       {showFloatingQuickAdd && (
         <div
-          className={`fixed inset-x-0 z-30 px-3 sm:px-6 pointer-events-none transition-all duration-200 ${
+          className={`fixed inset-x-0 z-30 px-3 sm:px-6 pointer-events-none transition-all duration-200 ease-[cubic-bezier(0.32,0.72,0,1)] ${
             isQuickInputFocused
-              ? 'bottom-[max(0.5rem,env(safe-area-inset-bottom))]'
-              : 'bottom-[calc(76px+env(safe-area-inset-bottom))] sm:bottom-[calc(88px+env(safe-area-inset-bottom))]'
+              ? 'bottom-[max(0.75rem,env(safe-area-inset-bottom))]'
+              : 'bottom-[calc(76px+env(safe-area-inset-bottom))] [@media(orientation:landscape)]:bottom-[calc(14px+env(safe-area-inset-bottom))] [@media(orientation:landscape)]:ps-[88px]'
           }`}
         >
           <div className="pointer-events-auto max-w-3xl mx-auto space-y-1.5">
             {/* Templates Popover Drawer Above Capsule */}
             {showTemplatesDrawer && (
-              <div className="rounded-2xl bg-white/95 dark:bg-neutral-900/95 [.amoled-mode_&]:bg-neutral-950 backdrop-blur-2xl border border-neutral-200/80 dark:border-white/10 shadow-2xl p-3 grid grid-cols-1 sm:grid-cols-2 gap-2 max-h-56 overflow-y-auto">
+              <div className="rounded-2xl bg-white/92 dark:bg-[#1C1C1E]/92 backdrop-blur-2xl backdrop-saturate-180 border border-black/10 dark:border-white/15 shadow-2xl p-3 grid grid-cols-1 sm:grid-cols-2 gap-2 max-h-56 overflow-y-auto">
                 {ttState.templates.map((tpl) => (
                   <div
                     key={tpl.id}
-                    className="rounded-xl border border-neutral-200/80 dark:border-white/10 bg-neutral-50/70 dark:bg-white/[0.03] p-2 flex items-center justify-between gap-2"
+                    className="rounded-xl border border-black/[0.06] dark:border-white/[0.08] bg-[#F2F2F7] dark:bg-[#2C2C2E] p-2 flex items-center justify-between gap-2"
                   >
                     <button
                       type="button"
@@ -2739,11 +2740,11 @@ export const AgendaView: React.FC<AgendaViewProps> = ({
               </div>
             )}
 
-            {/* Frosted Capsule */}
-            <div className="rounded-2xl bg-white/92 dark:bg-neutral-900/92 [.amoled-mode_&]:bg-neutral-950/95 backdrop-blur-2xl border border-neutral-200/85 dark:border-white/15 shadow-[0_10px_30px_rgba(0,0,0,0.12)] px-3 py-2 space-y-1.5">
+            {/* Liquid Glass 2.0 Capsule */}
+            <div className="rounded-full bg-white/80 dark:bg-[#1C1C1E]/80 backdrop-blur-2xl backdrop-saturate-180 border border-black/10 dark:border-white/15 shadow-[0_12px_32px_rgba(0,0,0,0.14),inset_0_1px_0_rgba(255,255,255,0.75)] dark:shadow-[0_16px_40px_rgba(0,0,0,0.55),inset_0_1px_0_rgba(255,255,255,0.16)] px-3 py-1.5 space-y-1.5">
               {/* Live NLP Parsed Preview Line */}
               {parsedPreview && parsedPreview.tokens.length > 0 && (
-                <div className="flex items-center gap-1.5 flex-wrap px-0.5 text-[11px] text-orange-600 dark:text-orange-400 font-semibold">
+                <div className="flex items-center gap-1.5 flex-wrap px-1 pt-0.5 text-[11px] text-[var(--ios-accent)] dark:text-[#64D2FF] font-semibold">
                   <Sparkles className="w-3 h-3 shrink-0" />
                   <span>{parsedPreview.tokens.map((tk) => tk.label).join(' · ')}</span>
                 </div>
@@ -2774,8 +2775,8 @@ export const AgendaView: React.FC<AgendaViewProps> = ({
                     onClick={() => setShowTemplatesDrawer((s) => !s)}
                     className={`shrink-0 whitespace-nowrap px-2.5 py-1 rounded-lg text-[11px] font-bold flex items-center gap-1 cursor-pointer ${
                       showTemplatesDrawer
-                        ? 'bg-neutral-900 text-white dark:bg-white dark:text-neutral-900'
-                        : 'bg-neutral-100 dark:bg-white/10 text-neutral-700 dark:text-neutral-200'
+                        ? 'bg-[var(--ios-accent)] text-white shadow-xs'
+                        : 'bg-[#F2F2F7] dark:bg-[#2C2C2E] text-neutral-700 dark:text-neutral-200'
                     }`}
                   >
                     <BookTemplate className="w-3 h-3" />
@@ -2841,7 +2842,7 @@ export const AgendaView: React.FC<AgendaViewProps> = ({
                   }}
                   onChange={(e) => setQuickInput(e.target.value)}
                   placeholder={tt.nlpPlaceholder}
-                  className="flex-1 min-w-0 bg-transparent text-xs sm:text-sm text-neutral-900 dark:text-neutral-100 placeholder:text-neutral-400 focus:outline-none py-1.5"
+                  className="flex-1 min-w-0 bg-transparent text-base sm:text-sm text-neutral-900 dark:text-[#F5F5F7] placeholder:text-neutral-400 focus:outline-none py-1.5"
                 />
 
                 <button
@@ -2849,9 +2850,9 @@ export const AgendaView: React.FC<AgendaViewProps> = ({
                   onPointerDown={(e) => e.preventDefault()}
                   disabled={!quickInput.trim()}
                   aria-label={quickKind === 'note' ? tt.addNote : tt.addTask}
-                  className="w-9 h-9 rounded-xl bg-orange-500 hover:bg-orange-600 disabled:opacity-40 text-white flex items-center justify-center shrink-0 cursor-pointer active:scale-95 transition-transform"
+                  className="w-9 h-9 rounded-full bg-[var(--ios-accent)] hover:brightness-110 disabled:opacity-40 text-white flex items-center justify-center shrink-0 cursor-pointer active:scale-95 transition-all"
                 >
-                  <Send className="w-4 h-4" />
+                  <Send className="w-4 h-4 stroke-[1.75]" />
                 </button>
               </form>
             </div>

@@ -6,6 +6,9 @@
 
 :root {
   --safe-top: env(safe-area-inset-top, 0px);
+  --ios-accent: #007AFF;
+  --ios-accent-soft: color-mix(in srgb, var(--ios-accent) 14%, transparent);
+  --ios-accent-ring: color-mix(in srgb, var(--ios-accent) 28%, transparent);
 }
 
 @layer base {
@@ -17,18 +20,15 @@
   }
   html {
     color-scheme: light;
-    background-color: #FAFBF8;
+    background-color: #F2F2F7;
   }
-  html.dark {
-    color-scheme: dark;
-    background-color: #09090B;
-  }
+  html.dark,
   html.amoled-mode {
     color-scheme: dark;
     background-color: #000000;
   }
   body {
-    font-family: 'Plus Jakarta Sans', system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+    font-family: -apple-system, BlinkMacSystemFont, 'SF Pro Text', 'SF Pro Display', 'Plus Jakarta Sans', system-ui, 'Segoe UI', Roboto, sans-serif;
     padding-bottom: env(safe-area-inset-bottom);
   }
   /* Keyboard, TV D-Pad & accessibility focus ring */
@@ -38,9 +38,24 @@
   input:focus-visible,
   select:focus-visible,
   textarea:focus-visible {
-    outline: 2px solid #2563EB;
+    outline: 2px solid var(--ios-accent);
     outline-offset: 2px;
   }
+}
+
+.mask-fade-x {
+  -webkit-mask-image: linear-gradient(90deg, #000 0%, #000 calc(100% - 26px), transparent 100%);
+  mask-image: linear-gradient(90deg, #000 0%, #000 calc(100% - 26px), transparent 100%);
+}
+
+[dir="rtl"] .mask-fade-x {
+  -webkit-mask-image: linear-gradient(270deg, #000 0%, #000 calc(100% - 26px), transparent 100%);
+  mask-image: linear-gradient(270deg, #000 0%, #000 calc(100% - 26px), transparent 100%);
+}
+
+.ios-list-cv {
+  content-visibility: auto;
+  contain-intrinsic-size: auto 76px;
 }
 
 /* Custom Scrollbars */
@@ -99,13 +114,13 @@
   to { opacity: 1; }
 }
 .animate-modal-backdrop {
-  animation: modalBackdropIn 0.22s cubic-bezier(0.16, 1, 0.3, 1) both;
+  animation: modalBackdropIn 0.24s cubic-bezier(0.32, 0.72, 0, 1) both;
 }
 
 @keyframes modalSlideUpFade {
   from {
     opacity: 0;
-    transform: translate3d(0, 22px, 0) scale(0.98);
+    transform: translate3d(0, 26px, 0) scale(0.985);
   }
   to {
     opacity: 1;
@@ -113,7 +128,19 @@
   }
 }
 .animate-modal-sheet {
-  animation: modalSlideUpFade 0.28s cubic-bezier(0.16, 1, 0.3, 1) both;
+  animation: modalSlideUpFade 0.32s cubic-bezier(0.32, 0.72, 0, 1) both;
+}
+
+@keyframes tabCrossfade {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}
+.animate-tab-crossfade {
+  animation: tabCrossfade 0.16s cubic-bezier(0.32, 0.72, 0, 1) both;
 }
 
 @keyframes cellTapBounce {
@@ -143,7 +170,7 @@
   }
 }
 .animate-month-next {
-  animation: monthParallaxNext 0.3s cubic-bezier(0.16, 1, 0.3, 1) both;
+  animation: monthParallaxNext 0.3s cubic-bezier(0.32, 0.72, 0, 1) both;
 }
 
 @keyframes monthParallaxPrev {
@@ -157,7 +184,7 @@
   }
 }
 .animate-month-prev {
-  animation: monthParallaxPrev 0.3s cubic-bezier(0.16, 1, 0.3, 1) both;
+  animation: monthParallaxPrev 0.3s cubic-bezier(0.32, 0.72, 0, 1) both;
 }
 
 /* Smooth Dark/Light/AMOLED Theme Cross-Fade */
@@ -166,15 +193,15 @@
 .theme-transitioning *::before,
 .theme-transitioning *::after {
   transition-property: background-color, color, border-color, box-shadow, fill, stroke !important;
-  transition-duration: 300ms !important;
-  transition-timing-function: cubic-bezier(0.22, 1, 0.36, 1) !important;
+  transition-duration: 280ms !important;
+  transition-timing-function: cubic-bezier(0.32, 0.72, 0, 1) !important;
 }
 
 /* Cohesive Shared-Element & View Transition Motion */
 @keyframes viewEnter {
   from {
     opacity: 0;
-    transform: translate3d(0, 8px, 0) scale(0.99);
+    transform: translate3d(0, 10px, 0) scale(0.99);
   }
   to {
     opacity: 1;
@@ -182,21 +209,21 @@
   }
 }
 .animate-view-enter {
-  animation: viewEnter 0.28s cubic-bezier(0.16, 1, 0.3, 1) both;
+  animation: viewEnter 0.32s cubic-bezier(0.32, 0.72, 0, 1) both;
 }
 
 @keyframes toolExpand {
   from {
     opacity: 0;
-    transform: scale(0.96);
+    transform: translate3d(0, 12px, 0) scale(0.98);
   }
   to {
     opacity: 1;
-    transform: scale(1);
+    transform: translate3d(0, 0, 0) scale(1);
   }
 }
 .animate-tool-expand {
-  animation: toolExpand 0.26s cubic-bezier(0.16, 1, 0.3, 1) both;
+  animation: toolExpand 0.32s cubic-bezier(0.32, 0.72, 0, 1) both;
 }
 
 @keyframes radialItemPop {

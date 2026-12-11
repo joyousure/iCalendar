@@ -1280,10 +1280,10 @@ export const ExploreEnglishModal: React.FC<ExploreEnglishModalProps> = ({
       <div
         dir={isRtl ? 'rtl' : 'ltr'}
         onClick={(e) => e.stopPropagation()}
-        className="w-full sm:max-w-5xl lg:max-w-6xl xl:max-w-7xl h-[calc(100dvh-1rem-env(safe-area-inset-top)-env(safe-area-inset-bottom))] max-h-[calc(100dvh-1rem-env(safe-area-inset-top)-env(safe-area-inset-bottom))] sm:h-[92vh] sm:max-h-[calc(100dvh-2rem-env(safe-area-inset-top)-env(safe-area-inset-bottom))] flex flex-col bg-slate-50 dark:bg-slate-950 rounded-t-2xl sm:rounded-2xl border border-slate-200 dark:border-slate-800 shadow-2xl overflow-hidden animate-modal-content"
+        className="w-full sm:max-w-5xl lg:max-w-6xl xl:max-w-7xl h-[calc(100dvh-1rem-env(safe-area-inset-top)-env(safe-area-inset-bottom))] max-h-[calc(100dvh-1rem-env(safe-area-inset-top)-env(safe-area-inset-bottom))] sm:h-[92vh] sm:max-h-[calc(100dvh-2rem-env(safe-area-inset-top)-env(safe-area-inset-bottom))] flex flex-col bg-[#F2F2F7] dark:bg-black rounded-t-3xl sm:rounded-2xl border border-black/[0.08] dark:border-white/[0.08] shadow-2xl overflow-hidden animate-modal-sheet"
       >
-        {/* Studio Masthead */}
-        <header className="shrink-0 px-4 sm:px-6 py-3 bg-white dark:bg-slate-900 border-b border-slate-200 dark:border-slate-800 flex items-center justify-between gap-3">
+        {/* Studio Liquid Glass Masthead */}
+        <header className="shrink-0 px-4 sm:px-6 py-3 bg-white/80 dark:bg-[#1C1C1E]/85 backdrop-blur-2xl backdrop-saturate-180 border-b border-black/[0.06] dark:border-white/[0.08] flex items-center justify-between gap-3">
           <div className="flex items-center gap-3 min-w-0">
             <div className="w-9 h-9 rounded-xl bg-indigo-600 text-white flex items-center justify-center shrink-0">
               <Compass className="w-4.5 h-4.5" />
@@ -1363,8 +1363,9 @@ export const ExploreEnglishModal: React.FC<ExploreEnglishModalProps> = ({
 
             <button
               type="button"
+              data-back="true"
               onClick={onClose}
-              className="w-9 h-9 rounded-lg flex items-center justify-center text-slate-400 hover:text-slate-700 dark:hover:text-slate-200 hover:bg-slate-100 dark:hover:bg-slate-800 cursor-pointer shrink-0 transition-colors"
+              className="w-9 h-9 rounded-full flex items-center justify-center text-neutral-500 hover:text-neutral-900 dark:text-neutral-400 dark:hover:text-neutral-100 hover:bg-black/5 dark:hover:bg-white/10 cursor-pointer shrink-0 transition-colors"
               aria-label={ui.close}
             >
               <X className="w-5 h-5" />
@@ -1373,10 +1374,10 @@ export const ExploreEnglishModal: React.FC<ExploreEnglishModalProps> = ({
         </header>
 
         {/* Primary Underline Navigation + Band Target Scope Bar */}
-        <div className="shrink-0 px-4 sm:px-6 bg-white dark:bg-slate-900 border-b border-slate-200 dark:border-slate-800 flex flex-col lg:flex-row lg:items-center lg:justify-between gap-1">
+        <div className="shrink-0 px-4 sm:px-6 bg-white/85 dark:bg-[#1C1C1E]/85 backdrop-blur-xl border-b border-black/[0.06] dark:border-white/[0.08] flex flex-col lg:flex-row lg:items-center lg:justify-between gap-1">
           <nav
             aria-label={vaultUi.headerTitle}
-            className="flex items-center gap-1 overflow-x-auto scrollbar-none -mb-px"
+            className="flex items-center gap-1 overflow-x-auto no-scrollbar mask-fade-x -mb-px"
           >
             {(
               [
@@ -1473,7 +1474,7 @@ export const ExploreEnglishModal: React.FC<ExploreEnglishModalProps> = ({
         </div>
 
         {/* Body Content */}
-        <div className="flex-1 overflow-y-auto p-4 sm:p-6 space-y-5">
+        <div className="flex-1 overflow-y-auto p-4 sm:p-6 pb-[calc(env(safe-area-inset-bottom)+24px)] space-y-5">
           {audioStatusBanner && (
             <div className="px-3.5 py-2.5 rounded-xl bg-amber-50 dark:bg-amber-950/40 border border-amber-200 dark:border-amber-800/60 flex items-center justify-between gap-2 text-xs font-medium text-amber-800 dark:text-amber-200">
               <div className="flex items-center gap-2 min-w-0">
@@ -1494,7 +1495,7 @@ export const ExploreEnglishModal: React.FC<ExploreEnglishModalProps> = ({
           {activeTab === 'roadmap' && (
             <div className="space-y-5">
               {/* Studio Study Overview Bar */}
-              <div className="p-4 sm:p-5 rounded-xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800">
+              <div className="p-4 sm:p-5 rounded-xl bg-white dark:bg-[#1C1C1E] border border-slate-200 dark:border-slate-800">
                 <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
                   <div className="min-w-0 space-y-1">
                     <div className="text-[11px] font-semibold uppercase tracking-wider text-indigo-600 dark:text-indigo-400">
@@ -1537,7 +1538,7 @@ export const ExploreEnglishModal: React.FC<ExploreEnglishModalProps> = ({
                 {/* Left Main Workspace (7 cols) */}
                 <div className="lg:col-span-7 space-y-5">
                   {/* Daily Study Loop */}
-                  <section className="rounded-xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 overflow-hidden">
+                  <section className="rounded-xl bg-white dark:bg-[#1C1C1E] border border-slate-200 dark:border-slate-800 overflow-hidden">
                     <div className="px-4 py-3 border-b border-slate-200 dark:border-slate-800 flex items-center justify-between gap-2">
                       <h4 className="text-xs font-bold uppercase tracking-wider text-slate-500 dark:text-slate-400">
                         {ui.dailyFourSteps}
@@ -1653,7 +1654,7 @@ export const ExploreEnglishModal: React.FC<ExploreEnglishModalProps> = ({
                               setCardFlipped(false);
                               setActiveTab('vocab');
                             }}
-                            className="p-3.5 rounded-xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 hover:border-indigo-400 dark:hover:border-indigo-500 text-start transition-colors cursor-pointer flex flex-col justify-between gap-2.5"
+                            className="p-3.5 rounded-xl bg-white dark:bg-[#1C1C1E] border border-slate-200 dark:border-slate-800 hover:border-indigo-400 dark:hover:border-indigo-500 text-start transition-colors cursor-pointer flex flex-col justify-between gap-2.5"
                           >
                             <div className="space-y-1">
                               <div className="flex items-center justify-between gap-2">
@@ -1702,7 +1703,7 @@ export const ExploreEnglishModal: React.FC<ExploreEnglishModalProps> = ({
                       {OPEN_IELTS_STUDY_PLAN.map((stage) => (
                         <div
                           key={stage.id}
-                          className="p-4 rounded-xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 flex flex-col justify-between gap-3"
+                          className="p-4 rounded-xl bg-white dark:bg-[#1C1C1E] border border-slate-200 dark:border-slate-800 flex flex-col justify-between gap-3"
                         >
                           <div className="space-y-1.5">
                             <div className="flex items-center justify-between gap-2">
@@ -1738,7 +1739,7 @@ export const ExploreEnglishModal: React.FC<ExploreEnglishModalProps> = ({
                 {/* Right Control & Analytics Rail (5 cols) */}
                 <div className="lg:col-span-5 space-y-5">
                   {/* Official IELTS Overall Band Calculator */}
-                  <section className="p-4 rounded-xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 space-y-3.5">
+                  <section className="p-4 rounded-xl bg-white dark:bg-[#1C1C1E] border border-slate-200 dark:border-slate-800 space-y-3.5">
                     <div className="flex items-center justify-between gap-2">
                       <div className="flex items-center gap-2 min-w-0">
                         <Calculator className="w-4 h-4 text-indigo-600 dark:text-indigo-400 shrink-0" />
@@ -1762,7 +1763,7 @@ export const ExploreEnglishModal: React.FC<ExploreEnglishModalProps> = ({
                       ).map((sk) => (
                         <div
                           key={sk.key}
-                          className="p-2.5 rounded-lg bg-slate-50 dark:bg-slate-950/60 border border-slate-200/80 dark:border-slate-800 flex items-center justify-between gap-1"
+                          className="p-2.5 rounded-lg bg-slate-50 dark:bg-[#2C2C2E] border border-slate-200/80 dark:border-slate-800 flex items-center justify-between gap-1"
                         >
                           <span className="text-[11px] font-semibold text-slate-600 dark:text-slate-300 truncate">
                             {sk.label}
@@ -1802,7 +1803,7 @@ export const ExploreEnglishModal: React.FC<ExploreEnglishModalProps> = ({
                   </section>
 
                   {/* Weak-Spot Mistake Queue & Safe Progress Reset */}
-                  <section className="p-4 rounded-xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 space-y-3">
+                  <section className="p-4 rounded-xl bg-white dark:bg-[#1C1C1E] border border-slate-200 dark:border-slate-800 space-y-3">
                     <div className="flex items-center justify-between gap-2 flex-wrap">
                       <div className="flex items-center gap-2">
                         <AlertCircle className="w-4 h-4 text-rose-600 dark:text-rose-400 shrink-0" />
@@ -1916,7 +1917,7 @@ export const ExploreEnglishModal: React.FC<ExploreEnglishModalProps> = ({
                   </section>
 
                   {/* Band Progression Map */}
-                  <section className="rounded-xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 overflow-hidden">
+                  <section className="rounded-xl bg-white dark:bg-[#1C1C1E] border border-slate-200 dark:border-slate-800 overflow-hidden">
                     <div className="px-4 py-2.5 border-b border-slate-200 dark:border-slate-800 text-xs font-bold uppercase tracking-wider text-slate-500 dark:text-slate-400">
                       {ui.allBands} · Band 5.5–8.0+
                     </div>
@@ -1954,7 +1955,7 @@ export const ExploreEnglishModal: React.FC<ExploreEnglishModalProps> = ({
                   </section>
 
                   {/* Official 4-Skill Scoring Criteria */}
-                  <section className="rounded-xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 overflow-hidden">
+                  <section className="rounded-xl bg-white dark:bg-[#1C1C1E] border border-slate-200 dark:border-slate-800 overflow-hidden">
                     <div className="px-4 py-2.5 border-b border-slate-200 dark:border-slate-800 text-xs font-bold uppercase tracking-wider text-slate-500 dark:text-slate-400">
                       {ui.rubricTitle}
                     </div>
@@ -1973,7 +1974,7 @@ export const ExploreEnglishModal: React.FC<ExploreEnglishModalProps> = ({
                   </section>
 
                   {/* Offline Capacity & Reference Repo IndexedDB Sync */}
-                  <section className="p-4 rounded-xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 space-y-3">
+                  <section className="p-4 rounded-xl bg-white dark:bg-[#1C1C1E] border border-slate-200 dark:border-slate-800 space-y-3">
                     <div className="flex items-start gap-2.5">
                       <Database className="w-4 h-4 text-indigo-600 dark:text-indigo-400 shrink-0 mt-0.5" />
                       <div className="min-w-0 space-y-1 flex-1">
@@ -2074,7 +2075,7 @@ export const ExploreEnglishModal: React.FC<ExploreEnglishModalProps> = ({
                         {remoteHarvestPack.notes.map((note) => (
                           <div
                             key={note.id}
-                            className="p-3 rounded-lg bg-slate-50 dark:bg-slate-950/60 border border-slate-200 dark:border-slate-800 space-y-1"
+                            className="p-3 rounded-lg bg-slate-50 dark:bg-[#2C2C2E] border border-slate-200 dark:border-slate-800 space-y-1"
                           >
                             <div className="flex items-center justify-between gap-2 text-[10px] text-slate-500 dark:text-slate-400 tabular-nums">
                               <span className="font-semibold text-indigo-600 dark:text-indigo-400 truncate">
@@ -2113,7 +2114,7 @@ export const ExploreEnglishModal: React.FC<ExploreEnglishModalProps> = ({
           {activeTab === 'vocab' && (
             <div className="grid grid-cols-1 lg:grid-cols-12 gap-5 items-start">
               {/* Left Deck & Filter Control Rail (4 cols) */}
-              <aside className="lg:col-span-4 space-y-3 bg-white dark:bg-slate-900 rounded-xl border border-slate-200 dark:border-slate-800 p-3.5 sm:p-4">
+              <aside className="lg:col-span-4 space-y-3 bg-white dark:bg-[#1C1C1E] rounded-xl border border-slate-200 dark:border-slate-800 p-3.5 sm:p-4">
                 {/* Practice Mode Switcher */}
                 <div className="grid grid-cols-3 p-0.5 rounded-lg bg-slate-100 dark:bg-slate-800 border border-slate-200/80 dark:border-slate-700/80">
                   {(
@@ -2136,7 +2137,7 @@ export const ExploreEnglishModal: React.FC<ExploreEnglishModalProps> = ({
                         }}
                         className={`min-h-[36px] px-1.5 rounded-md text-[11px] font-semibold flex items-center justify-center gap-1 transition-colors cursor-pointer whitespace-nowrap ${
                           vocabMode === mode.id
-                            ? 'bg-white dark:bg-slate-900 text-slate-950 dark:text-white font-bold shadow-xs'
+                            ? 'bg-white dark:bg-[#1C1C1E] text-slate-950 dark:text-white font-bold shadow-xs'
                             : 'text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white'
                         }`}
                       >
@@ -2154,7 +2155,7 @@ export const ExploreEnglishModal: React.FC<ExploreEnglishModalProps> = ({
                       e.preventDefault();
                       if (vocabQuery.trim().length >= 2) vocabSearchHistory.recordQuery(vocabQuery);
                     }}
-                    className="flex items-center gap-2 bg-slate-50 dark:bg-slate-950/60 rounded-lg px-3 min-h-[38px] border border-slate-200 dark:border-slate-700 focus-within:border-indigo-500"
+                    className="flex items-center gap-2 bg-slate-50 dark:bg-[#2C2C2E] rounded-lg px-3 min-h-[38px] border border-slate-200 dark:border-slate-700 focus-within:border-indigo-500"
                   >
                     <Search className="w-3.5 h-3.5 text-slate-400 shrink-0" />
                     <input
@@ -2168,7 +2169,7 @@ export const ExploreEnglishModal: React.FC<ExploreEnglishModalProps> = ({
                         if (vocabQuery.trim().length >= 2) vocabSearchHistory.recordQuery(vocabQuery);
                       }}
                       placeholder={ui.vocabSearchPlaceholder}
-                      className="flex-1 bg-transparent text-xs text-slate-900 dark:text-slate-100 placeholder:text-slate-400 focus:outline-none"
+                      className="flex-1 bg-transparent text-base sm:text-xs text-slate-900 dark:text-slate-100 placeholder:text-slate-400 focus:outline-none"
                     />
                     {vocabQuery && (
                       <button
@@ -2261,7 +2262,7 @@ export const ExploreEnglishModal: React.FC<ExploreEnglishModalProps> = ({
                       setVocabIndex(0);
                       setCardFlipped(false);
                     }}
-                    className="w-full min-h-[36px] px-2.5 rounded-lg bg-slate-50 dark:bg-slate-950/60 border border-slate-200 dark:border-slate-700 text-xs font-medium text-slate-800 dark:text-slate-200 focus:outline-none focus:border-indigo-500 cursor-pointer"
+                    className="w-full min-h-[36px] px-2.5 rounded-lg bg-slate-50 dark:bg-[#2C2C2E] border border-slate-200 dark:border-slate-700 text-xs font-medium text-slate-800 dark:text-slate-200 focus:outline-none focus:border-indigo-500 cursor-pointer"
                   >
                     <option value="ALL">{ui.allGroups}</option>
                     {vocabGroups.map(([key, label]) => (
@@ -2335,7 +2336,7 @@ export const ExploreEnglishModal: React.FC<ExploreEnglishModalProps> = ({
                         }}
                         className={`px-2 py-1 rounded-md text-[11px] font-semibold inline-flex items-center gap-1 cursor-pointer whitespace-nowrap ${
                           orderMode === 'sequential'
-                            ? 'bg-white dark:bg-slate-900 text-slate-900 dark:text-white shadow-xs font-bold'
+                            ? 'bg-white dark:bg-[#1C1C1E] text-slate-900 dark:text-white shadow-xs font-bold'
                             : 'text-slate-500 dark:text-slate-400'
                         }`}
                       >
@@ -2376,7 +2377,7 @@ export const ExploreEnglishModal: React.FC<ExploreEnglishModalProps> = ({
                         <ChevronDown className="w-3 h-3 opacity-70" />
                       </button>
                       {showExportMenu && (
-                        <div className="absolute end-0 mt-1.5 w-48 rounded-xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 shadow-xl z-20 p-1 space-y-0.5">
+                        <div className="absolute end-0 mt-1.5 w-48 rounded-xl bg-white dark:bg-[#1C1C1E] border border-slate-200 dark:border-slate-700 shadow-xl z-20 p-1 space-y-0.5">
                           <button
                             type="button"
                             onClick={() => handleExportDeck('txt')}
@@ -2478,7 +2479,7 @@ export const ExploreEnglishModal: React.FC<ExploreEnglishModalProps> = ({
                         triggerHaptic('selection', hapticsEnabled);
                         setCardFlipped((f) => !f);
                       }}
-                      className="p-5 sm:p-7 rounded-2xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 shadow-xs cursor-pointer select-none min-h-[280px] sm:min-h-[320px] flex flex-col justify-between transition-colors hover:border-indigo-300 dark:hover:border-indigo-700"
+                      className="p-5 sm:p-7 rounded-2xl bg-white dark:bg-[#1C1C1E] border border-slate-200 dark:border-slate-800 shadow-xs cursor-pointer select-none min-h-[280px] sm:min-h-[320px] flex flex-col justify-between transition-colors hover:border-indigo-300 dark:hover:border-indigo-700"
                     >
                       <div className="flex items-start justify-between gap-3">
                         <div className="min-w-0">
@@ -2577,7 +2578,7 @@ export const ExploreEnglishModal: React.FC<ExploreEnglishModalProps> = ({
                               {isZh ? activeCard.rootHint : activeCard.rootHintEn}
                             </div>
                           </div>
-                          <div className="p-3.5 rounded-xl bg-slate-50 dark:bg-slate-950/60 border border-slate-200/80 dark:border-slate-800 text-xs space-y-1">
+                          <div className="p-3.5 rounded-xl bg-slate-50 dark:bg-[#2C2C2E] border border-slate-200/80 dark:border-slate-800 text-xs space-y-1">
                             <div className="flex items-start justify-between gap-2">
                               <span className="font-medium text-slate-800 dark:text-slate-200 leading-relaxed text-sm">
                                 {activeCard.exampleEn}
@@ -2647,7 +2648,7 @@ export const ExploreEnglishModal: React.FC<ExploreEnglishModalProps> = ({
                     </div>
 
                     {/* Anki-style SRS Recall Bar + Navigation Dock */}
-                    <div className="p-3.5 rounded-xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 space-y-3">
+                    <div className="p-3.5 rounded-xl bg-white dark:bg-[#1C1C1E] border border-slate-200 dark:border-slate-800 space-y-3">
                       <div className="flex items-center justify-between gap-2">
                         <span className="text-[11px] font-semibold uppercase tracking-wider text-slate-500 dark:text-slate-400">
                           {vaultUi.srsRateLabel}
@@ -2749,7 +2750,7 @@ export const ExploreEnglishModal: React.FC<ExploreEnglishModalProps> = ({
                                 ? 'bg-indigo-600 border-indigo-600 text-white'
                                 : isDone
                                 ? 'bg-emerald-50 dark:bg-emerald-950/40 border-emerald-200 dark:border-emerald-800 text-emerald-700 dark:text-emerald-300'
-                                : 'bg-white dark:bg-slate-900 border-slate-200 dark:border-slate-800 text-slate-600 dark:text-slate-400'
+                                : 'bg-white dark:bg-[#1C1C1E] border-slate-200 dark:border-slate-800 text-slate-600 dark:text-slate-400'
                             }`}
                           >
                             {isDone && <CheckCircle2 className="w-3 h-3" />}
@@ -2762,7 +2763,7 @@ export const ExploreEnglishModal: React.FC<ExploreEnglishModalProps> = ({
                 )}
 
                 {vocabMode === 'spelling' && (
-                  <div className="p-5 sm:p-7 rounded-2xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 shadow-xs space-y-5">
+                  <div className="p-5 sm:p-7 rounded-2xl bg-white dark:bg-[#1C1C1E] border border-slate-200 dark:border-slate-800 shadow-xs space-y-5">
                     <div className="flex items-center justify-between gap-2">
                       <span className="text-xs font-mono font-semibold text-indigo-600 dark:text-indigo-400 tabular-nums">
                         {vaultUi.trackShortNames[activeCard.track]} ·{' '}
@@ -2802,7 +2803,7 @@ export const ExploreEnglishModal: React.FC<ExploreEnglishModalProps> = ({
                         placeholder={ui.spellingPlaceholder}
                         autoCapitalize="none"
                         autoCorrect="off"
-                        className="flex-1 px-4 min-h-[46px] rounded-xl bg-slate-50 dark:bg-slate-950/60 border border-slate-200 dark:border-slate-700 text-sm font-mono text-slate-900 dark:text-slate-100 focus:outline-none focus:border-indigo-500"
+                        className="flex-1 px-4 min-h-[46px] rounded-xl bg-slate-50 dark:bg-[#2C2C2E] border border-slate-200 dark:border-slate-700 text-base sm:text-sm font-mono text-slate-900 dark:text-slate-100 focus:outline-none focus:border-indigo-500"
                       />
                       <button
                         type="submit"
@@ -2842,7 +2843,7 @@ export const ExploreEnglishModal: React.FC<ExploreEnglishModalProps> = ({
                 )}
 
                 {vocabMode === 'listening' && (
-                  <div className="p-5 sm:p-7 rounded-2xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 shadow-xs space-y-5">
+                  <div className="p-5 sm:p-7 rounded-2xl bg-white dark:bg-[#1C1C1E] border border-slate-200 dark:border-slate-800 shadow-xs space-y-5">
                     <div className="flex items-center justify-between gap-2">
                       <span className="text-xs font-mono font-semibold text-indigo-600 dark:text-indigo-400 tabular-nums">
                         {vaultUi.trackShortNames[listenTarget.track]} ·{' '}
@@ -2894,12 +2895,12 @@ export const ExploreEnglishModal: React.FC<ExploreEnglishModalProps> = ({
                             }}
                             className={`p-4 min-h-[72px] rounded-xl border text-start transition-colors cursor-pointer ${
                               listenPickedId === null
-                                ? 'bg-slate-50 dark:bg-slate-950/60 border-slate-200 dark:border-slate-800 hover:border-indigo-400'
+                                ? 'bg-slate-50 dark:bg-[#2C2C2E] border-slate-200 dark:border-slate-800 hover:border-indigo-400'
                                 : isRight
                                 ? 'bg-emerald-50 dark:bg-emerald-950/40 border-emerald-500 text-emerald-800 dark:text-emerald-200'
                                 : picked
                                 ? 'bg-rose-50 dark:bg-rose-950/40 border-rose-500 text-rose-700 dark:text-rose-200'
-                                : 'bg-slate-50/50 dark:bg-slate-900/40 border-slate-200 dark:border-slate-800 opacity-55'
+                                : 'bg-slate-50/50 dark:bg-[#1C1C1E]/40 border-slate-200 dark:border-slate-800 opacity-55'
                             }`}
                           >
                             <div className="text-sm font-bold">{choice.word}</div>
@@ -2945,7 +2946,7 @@ export const ExploreEnglishModal: React.FC<ExploreEnglishModalProps> = ({
                       }}
                       className={`py-1.5 px-2 rounded-lg text-[11px] font-semibold text-center truncate cursor-pointer transition-colors tabular-nums ${
                         nceBookFilter === bk
-                          ? 'bg-white dark:bg-slate-900 text-indigo-700 dark:text-indigo-300 font-bold shadow-xs'
+                          ? 'bg-white dark:bg-[#1C1C1E] text-indigo-700 dark:text-indigo-300 font-bold shadow-xs'
                           : 'text-slate-600 dark:text-slate-300 hover:text-slate-900 dark:hover:text-white'
                       }`}
                     >
@@ -2964,7 +2965,7 @@ export const ExploreEnglishModal: React.FC<ExploreEnglishModalProps> = ({
               {/* Two-Pane Master-Detail Reader */}
               <div className="grid grid-cols-1 lg:grid-cols-12 gap-5 items-start">
                 {/* Left Lesson Navigator */}
-                <div className="lg:col-span-4 rounded-2xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 shadow-xs overflow-hidden">
+                <div className="lg:col-span-4 rounded-2xl bg-white dark:bg-[#1C1C1E] border border-slate-200 dark:border-slate-800 shadow-xs overflow-hidden">
                   <div className="px-4 py-2.5 border-b border-slate-200 dark:border-slate-800 bg-slate-50/70 dark:bg-slate-950/50 flex items-center justify-between text-[11px] font-bold uppercase tracking-wider text-slate-500 dark:text-slate-400">
                     <span>{vaultUi.nceAllBooks}</span>
                     <span className="tabular-nums">{filteredNceLessons.length}</span>
@@ -3010,7 +3011,7 @@ export const ExploreEnglishModal: React.FC<ExploreEnglishModalProps> = ({
                 </div>
 
                 {/* Right Bilingual Editorial Lecture Canvas */}
-                <div className="lg:col-span-8 rounded-2xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 shadow-xs overflow-hidden">
+                <div className="lg:col-span-8 rounded-2xl bg-white dark:bg-[#1C1C1E] border border-slate-200 dark:border-slate-800 shadow-xs overflow-hidden">
                   {/* Sticky/Compact Lecture Header + Audio Toolbar */}
                   <div className="p-4 sm:p-5 border-b border-slate-200 dark:border-slate-800 bg-slate-50/60 dark:bg-slate-950/40 flex items-start justify-between gap-3 flex-wrap">
                     <div className="min-w-0">
@@ -3044,14 +3045,14 @@ export const ExploreEnglishModal: React.FC<ExploreEnglishModalProps> = ({
                         onClick={() =>
                           speakText(activeNceLesson.paragraphs.map((p) => p.en).join(' '), 0.8)
                         }
-                        className="px-2.5 min-h-[34px] rounded-lg bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 text-[11px] font-semibold text-slate-700 dark:text-slate-200 hover:border-indigo-400 cursor-pointer whitespace-nowrap"
+                        className="px-2.5 min-h-[34px] rounded-lg bg-white dark:bg-[#1C1C1E] border border-slate-200 dark:border-slate-700 text-[11px] font-semibold text-slate-700 dark:text-slate-200 hover:border-indigo-400 cursor-pointer whitespace-nowrap"
                       >
                         {vaultUi.nceReadSlow}
                       </button>
                       <button
                         type="button"
                         onClick={() => setNceShowZh((v) => !v)}
-                        className="px-2.5 min-h-[34px] rounded-lg bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 text-[11px] font-semibold text-slate-700 dark:text-slate-200 hover:border-indigo-400 inline-flex items-center gap-1 cursor-pointer whitespace-nowrap"
+                        className="px-2.5 min-h-[34px] rounded-lg bg-white dark:bg-[#1C1C1E] border border-slate-200 dark:border-slate-700 text-[11px] font-semibold text-slate-700 dark:text-slate-200 hover:border-indigo-400 inline-flex items-center gap-1 cursor-pointer whitespace-nowrap"
                       >
                         {nceShowZh ? <EyeOff className="w-3.5 h-3.5" /> : <Eye className="w-3.5 h-3.5" />}
                         <span>{nceShowZh ? vaultUi.nceHideZh : vaultUi.nceShowZh}</span>
@@ -3074,7 +3075,7 @@ export const ExploreEnglishModal: React.FC<ExploreEnglishModalProps> = ({
                             <button
                               type="button"
                               onClick={() => speakText(para.en)}
-                              className="p-2 rounded-lg bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 text-indigo-600 dark:text-indigo-400 hover:border-indigo-400 shrink-0 cursor-pointer"
+                              className="p-2 rounded-lg bg-white dark:bg-[#1C1C1E] border border-slate-200 dark:border-slate-700 text-indigo-600 dark:text-indigo-400 hover:border-indigo-400 shrink-0 cursor-pointer"
                               title={ui.playAudio}
                             >
                               <Volume2 className="w-3.5 h-3.5" />
@@ -3148,7 +3149,7 @@ export const ExploreEnglishModal: React.FC<ExploreEnglishModalProps> = ({
                             className={`p-1.5 rounded-lg border cursor-pointer ${
                               isSentenceFavorited(`nce-${activeNceLesson.id}`)
                                 ? 'bg-amber-500 border-amber-500 text-white'
-                                : 'bg-white dark:bg-slate-900 border-slate-200 dark:border-slate-700 text-slate-500 hover:text-amber-500'
+                                : 'bg-white dark:bg-[#1C1C1E] border-slate-200 dark:border-slate-700 text-slate-500 hover:text-amber-500'
                             }`}
                             title={
                               isSentenceFavorited(`nce-${activeNceLesson.id}`)
@@ -3167,7 +3168,7 @@ export const ExploreEnglishModal: React.FC<ExploreEnglishModalProps> = ({
                             onClick={() =>
                               copyText(`nce-gold-${activeNceLesson.id}`, activeNceLesson.goldenSentence.en)
                             }
-                            className="p-1.5 rounded-lg bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 text-slate-600 dark:text-slate-300 cursor-pointer"
+                            className="p-1.5 rounded-lg bg-white dark:bg-[#1C1C1E] border border-slate-200 dark:border-slate-700 text-slate-600 dark:text-slate-300 cursor-pointer"
                             title={extra.copyItem}
                           >
                             {copiedKey === `nce-gold-${activeNceLesson.id}` ? (
@@ -3179,7 +3180,7 @@ export const ExploreEnglishModal: React.FC<ExploreEnglishModalProps> = ({
                           <button
                             type="button"
                             onClick={() => speakText(activeNceLesson.goldenSentence.en)}
-                            className="p-1.5 rounded-lg bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 text-indigo-600 dark:text-indigo-400 cursor-pointer"
+                            className="p-1.5 rounded-lg bg-white dark:bg-[#1C1C1E] border border-slate-200 dark:border-slate-700 text-indigo-600 dark:text-indigo-400 cursor-pointer"
                             title={ui.pronounceSentence}
                           >
                             <Volume2 className="w-3.5 h-3.5" />
@@ -3257,7 +3258,7 @@ export const ExploreEnglishModal: React.FC<ExploreEnglishModalProps> = ({
                                   setCardFlipped(true);
                                   setActiveTab('vocab');
                                 }}
-                                className="px-3 py-1.5 rounded-lg bg-slate-50 dark:bg-slate-950/60 border border-slate-200 dark:border-slate-700 hover:border-indigo-400 text-start cursor-pointer"
+                                className="px-3 py-1.5 rounded-lg bg-slate-50 dark:bg-[#2C2C2E] border border-slate-200 dark:border-slate-700 hover:border-indigo-400 text-start cursor-pointer"
                               >
                                 <div className="text-xs font-bold text-slate-900 dark:text-slate-100">
                                   {word.word}{' '}
@@ -3346,7 +3347,7 @@ export const ExploreEnglishModal: React.FC<ExploreEnglishModalProps> = ({
                         className={`px-3 min-h-[34px] rounded-lg text-xs font-semibold border inline-flex items-center gap-1.5 cursor-pointer transition-colors ${
                           listeningDictationMode
                             ? 'bg-indigo-600 border-indigo-600 text-white'
-                            : 'bg-white dark:bg-slate-900 border-slate-200 dark:border-slate-700 text-slate-700 dark:text-slate-200 hover:border-indigo-400'
+                            : 'bg-white dark:bg-[#1C1C1E] border-slate-200 dark:border-slate-700 text-slate-700 dark:text-slate-200 hover:border-indigo-400'
                         }`}
                       >
                         <Headphones className="w-3.5 h-3.5" />
@@ -3364,7 +3365,7 @@ export const ExploreEnglishModal: React.FC<ExploreEnglishModalProps> = ({
                     </div>
                   )}
 
-                  <div className="rounded-2xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 divide-y divide-slate-200 dark:divide-slate-800 shadow-xs overflow-hidden">
+                  <div className="rounded-2xl bg-white dark:bg-[#1C1C1E] border border-slate-200 dark:border-slate-800 divide-y divide-slate-200 dark:divide-slate-800 shadow-xs overflow-hidden">
                     {filteredListening179.map((item) => {
                       const checkStatus = corpusChecks[item.id];
                       const isRevealed = Boolean(revealedCorpusIds[item.id]);
@@ -3394,7 +3395,7 @@ export const ExploreEnglishModal: React.FC<ExploreEnglishModalProps> = ({
                                     [item.id]: !p[item.id],
                                   }))
                                 }
-                                className="px-2.5 min-h-[30px] rounded-lg bg-slate-50 dark:bg-slate-950/60 border border-slate-200 dark:border-slate-700 text-[11px] font-semibold text-slate-600 dark:text-slate-300 hover:border-indigo-400 inline-flex items-center gap-1 cursor-pointer"
+                                className="px-2.5 min-h-[30px] rounded-lg bg-slate-50 dark:bg-[#2C2C2E] border border-slate-200 dark:border-slate-700 text-[11px] font-semibold text-slate-600 dark:text-slate-300 hover:border-indigo-400 inline-flex items-center gap-1 cursor-pointer"
                               >
                                 {isRevealed ? (
                                   <EyeOff className="w-3 h-3" />
@@ -3408,7 +3409,7 @@ export const ExploreEnglishModal: React.FC<ExploreEnglishModalProps> = ({
                               <button
                                 type="button"
                                 onClick={() => speakText(item.audioParaphrase, 0.76)}
-                                className="px-2.5 min-h-[30px] rounded-lg bg-slate-50 dark:bg-slate-950/60 border border-slate-200 dark:border-slate-700 text-[11px] font-semibold text-slate-700 dark:text-slate-200 hover:border-indigo-400 cursor-pointer"
+                                className="px-2.5 min-h-[30px] rounded-lg bg-slate-50 dark:bg-[#2C2C2E] border border-slate-200 dark:border-slate-700 text-[11px] font-semibold text-slate-700 dark:text-slate-200 hover:border-indigo-400 cursor-pointer"
                               >
                                 {extra.corpusReplaySlow}
                               </button>
@@ -3430,7 +3431,7 @@ export const ExploreEnglishModal: React.FC<ExploreEnglishModalProps> = ({
                           </div>
 
                           <div className="flex flex-wrap items-center gap-2 text-xs">
-                            <span className="px-2.5 py-1 rounded-lg bg-slate-50 dark:bg-slate-950/60 border border-slate-200 dark:border-slate-700 font-semibold text-slate-800 dark:text-slate-200">
+                            <span className="px-2.5 py-1 rounded-lg bg-slate-50 dark:bg-[#2C2C2E] border border-slate-200 dark:border-slate-700 font-semibold text-slate-800 dark:text-slate-200">
                               {hideCues ? '••••••••' : item.questionWord}
                             </span>
                             <ArrowRight className="w-3.5 h-3.5 text-slate-400 rtl:rotate-180" />
@@ -3460,7 +3461,7 @@ export const ExploreEnglishModal: React.FC<ExploreEnglishModalProps> = ({
                               placeholder={ui.corpusDictationPlaceholder}
                               autoCapitalize="none"
                               autoCorrect="off"
-                              className="flex-1 px-3.5 min-h-[40px] rounded-xl bg-slate-50 dark:bg-slate-950/60 border border-slate-200 dark:border-slate-700 text-xs font-mono text-slate-900 dark:text-slate-100 focus:outline-none focus:border-indigo-500"
+                              className="flex-1 px-3.5 min-h-[40px] rounded-xl bg-slate-50 dark:bg-[#2C2C2E] border border-slate-200 dark:border-slate-700 text-base sm:text-xs font-mono text-slate-900 dark:text-slate-100 focus:outline-none focus:border-indigo-500"
                             />
                             <button
                               type="button"
@@ -3494,7 +3495,7 @@ export const ExploreEnglishModal: React.FC<ExploreEnglishModalProps> = ({
                   {/* Left Studio Rail: Part Filter, Digital Prep Timer, Topic Chaining */}
                   <div className="lg:col-span-4 space-y-4">
                     {/* Speaking Part 1-3 Filter */}
-                    <div className="p-3.5 rounded-2xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 shadow-xs space-y-2.5">
+                    <div className="p-3.5 rounded-2xl bg-white dark:bg-[#1C1C1E] border border-slate-200 dark:border-slate-800 shadow-xs space-y-2.5">
                       <div className="grid grid-cols-4 gap-1 p-1 rounded-xl bg-slate-100 dark:bg-slate-800/80 border border-slate-200/80 dark:border-slate-700/80">
                         {(
                           [
@@ -3510,7 +3511,7 @@ export const ExploreEnglishModal: React.FC<ExploreEnglishModalProps> = ({
                             onClick={() => setSpeakingPartFilter(p.id)}
                             className={`px-2 py-1.5 rounded-lg text-[11px] font-semibold text-center truncate cursor-pointer transition-colors ${
                               speakingPartFilter === p.id
-                                ? 'bg-white dark:bg-slate-900 text-indigo-700 dark:text-indigo-300 font-bold shadow-xs'
+                                ? 'bg-white dark:bg-[#1C1C1E] text-indigo-700 dark:text-indigo-300 font-bold shadow-xs'
                                 : 'text-slate-600 dark:text-slate-300 hover:text-slate-900 dark:hover:text-white'
                             }`}
                           >
@@ -3521,7 +3522,7 @@ export const ExploreEnglishModal: React.FC<ExploreEnglishModalProps> = ({
                     </div>
 
                     {/* Official Part 2 Dual-Phase Digital Timer (1m Prep + 2m Speaking) */}
-                    <div className="p-4 rounded-2xl bg-white dark:bg-slate-900 border border-indigo-200/80 dark:border-indigo-800/60 shadow-xs space-y-3">
+                    <div className="p-4 rounded-2xl bg-white dark:bg-[#1C1C1E] border border-indigo-200/80 dark:border-indigo-800/60 shadow-xs space-y-3">
                       <div className="flex items-center justify-between gap-2">
                         <div className="flex items-center gap-2">
                           <div className="w-8 h-8 rounded-lg bg-indigo-600 text-white flex items-center justify-center shrink-0">
@@ -3573,7 +3574,7 @@ export const ExploreEnglishModal: React.FC<ExploreEnglishModalProps> = ({
                             setPrepPhase('prep');
                             setPrepSecondsLeft(60);
                           }}
-                          className="min-h-[38px] px-3 rounded-xl bg-slate-50 dark:bg-slate-950/60 border border-slate-200 dark:border-slate-700 text-xs font-semibold text-slate-700 dark:text-slate-200 hover:border-indigo-400 inline-flex items-center gap-1.5 cursor-pointer"
+                          className="min-h-[38px] px-3 rounded-xl bg-slate-50 dark:bg-[#2C2C2E] border border-slate-200 dark:border-slate-700 text-xs font-semibold text-slate-700 dark:text-slate-200 hover:border-indigo-400 inline-flex items-center gap-1.5 cursor-pointer"
                         >
                           <RotateCcw className="w-3.5 h-3.5" />
                           <span>{ui.prepResetBtn}</span>
@@ -3582,7 +3583,7 @@ export const ExploreEnglishModal: React.FC<ExploreEnglishModalProps> = ({
                     </div>
 
                     {/* openIELTS Speaking Part 2 Topic Chaining (串题万能骨架) */}
-                    <div className="rounded-2xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 shadow-xs overflow-hidden">
+                    <div className="rounded-2xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-[#1C1C1E] shadow-xs overflow-hidden">
                       <button
                         type="button"
                         onClick={() => setShowSpeakingChains((s) => !s)}
@@ -3681,7 +3682,7 @@ export const ExploreEnglishModal: React.FC<ExploreEnglishModalProps> = ({
                     {filteredSpeakingPrompts.map((sp) => (
                       <div
                         key={sp.id}
-                        className="p-4 sm:p-5 rounded-2xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 shadow-xs space-y-3"
+                        className="p-4 sm:p-5 rounded-2xl bg-white dark:bg-[#1C1C1E] border border-slate-200 dark:border-slate-800 shadow-xs space-y-3"
                       >
                         <div className="flex items-center justify-between gap-2 text-[11px]">
                           <span className="font-mono font-bold text-indigo-700 dark:text-indigo-300">
@@ -3699,7 +3700,7 @@ export const ExploreEnglishModal: React.FC<ExploreEnglishModalProps> = ({
                           <button
                             type="button"
                             onClick={() => speakText(sp.question)}
-                            className="p-2 rounded-lg bg-slate-50 dark:bg-slate-950/60 border border-slate-200 dark:border-slate-700 text-slate-600 dark:text-slate-300 hover:text-indigo-600 shrink-0 cursor-pointer"
+                            className="p-2 rounded-lg bg-slate-50 dark:bg-[#2C2C2E] border border-slate-200 dark:border-slate-700 text-slate-600 dark:text-slate-300 hover:text-indigo-600 shrink-0 cursor-pointer"
                             title={ui.playAudio}
                           >
                             <Volume2 className="w-4 h-4" />
@@ -3736,7 +3737,7 @@ export const ExploreEnglishModal: React.FC<ExploreEnglishModalProps> = ({
                                 className={`p-1.5 rounded-lg border cursor-pointer ${
                                   isSentenceFavorited(`sp-${sp.id}`)
                                     ? 'bg-amber-500 border-amber-500 text-white'
-                                    : 'bg-white dark:bg-slate-900 border-slate-200 dark:border-slate-700 text-slate-500 hover:text-amber-500'
+                                    : 'bg-white dark:bg-[#1C1C1E] border-slate-200 dark:border-slate-700 text-slate-500 hover:text-amber-500'
                                 }`}
                                 title={
                                   isSentenceFavorited(`sp-${sp.id}`)
@@ -3753,7 +3754,7 @@ export const ExploreEnglishModal: React.FC<ExploreEnglishModalProps> = ({
                               <button
                                 type="button"
                                 onClick={() => copyText(`sp-${sp.id}`, sp.band8Model)}
-                                className="p-1.5 rounded-lg bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 text-slate-600 dark:text-slate-300 cursor-pointer"
+                                className="p-1.5 rounded-lg bg-white dark:bg-[#1C1C1E] border border-slate-200 dark:border-slate-700 text-slate-600 dark:text-slate-300 cursor-pointer"
                                 title={extra.copyItem}
                               >
                                 {copiedKey === `sp-${sp.id}` ? (
@@ -3765,7 +3766,7 @@ export const ExploreEnglishModal: React.FC<ExploreEnglishModalProps> = ({
                               <button
                                 type="button"
                                 onClick={() => speakText(sp.band8Model)}
-                                className="p-1.5 rounded-lg bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 text-slate-600 dark:text-slate-300 hover:text-indigo-600 cursor-pointer"
+                                className="p-1.5 rounded-lg bg-white dark:bg-[#1C1C1E] border border-slate-200 dark:border-slate-700 text-slate-600 dark:text-slate-300 hover:text-indigo-600 cursor-pointer"
                                 title={ui.playAudio}
                               >
                                 <Volume2 className="w-3.5 h-3.5" />
@@ -3908,7 +3909,7 @@ export const ExploreEnglishModal: React.FC<ExploreEnglishModalProps> = ({
                           synonymSearchHistory.recordQuery(synonymQuery);
                         }
                       }}
-                      className="flex items-center gap-2 bg-white dark:bg-slate-900 rounded-xl px-3.5 min-h-[42px] border border-slate-200 dark:border-slate-800 focus-within:border-indigo-500 transition-colors"
+                      className="flex items-center gap-2 bg-white dark:bg-[#1C1C1E] rounded-xl px-3.5 min-h-[42px] border border-slate-200 dark:border-slate-800 focus-within:border-indigo-500 transition-colors"
                     >
                       <Search className="w-4 h-4 text-slate-400 shrink-0" />
                       <input
@@ -3921,7 +3922,7 @@ export const ExploreEnglishModal: React.FC<ExploreEnglishModalProps> = ({
                           }
                         }}
                         placeholder={extra.synonymSearchPlaceholder}
-                        className="flex-1 bg-transparent text-xs text-slate-900 dark:text-slate-100 placeholder:text-slate-400 focus:outline-none"
+                        className="flex-1 bg-transparent text-base sm:text-xs text-slate-900 dark:text-slate-100 placeholder:text-slate-400 focus:outline-none"
                       />
                       {synonymQuery && (
                         <button
@@ -3949,11 +3950,11 @@ export const ExploreEnglishModal: React.FC<ExploreEnglishModalProps> = ({
                       {filteredSynonyms538.map((pair) => (
                         <div
                           key={pair.id}
-                          className="p-4 rounded-2xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 shadow-xs flex flex-col gap-2"
+                          className="p-4 rounded-2xl bg-white dark:bg-[#1C1C1E] border border-slate-200 dark:border-slate-800 shadow-xs flex flex-col gap-2"
                         >
                           <div className="flex items-center justify-between gap-2 flex-wrap">
                             <div className="flex items-center gap-1.5 flex-wrap text-xs">
-                              <span className="px-2.5 py-0.5 rounded-md bg-slate-50 dark:bg-slate-950/60 border border-slate-200 dark:border-slate-700 font-bold text-slate-800 dark:text-slate-100">
+                              <span className="px-2.5 py-0.5 rounded-md bg-slate-50 dark:bg-[#2C2C2E] border border-slate-200 dark:border-slate-700 font-bold text-slate-800 dark:text-slate-100">
                                 {pair.passageTerm}
                               </span>
                               <ArrowRight className="w-3.5 h-3.5 text-slate-400 rtl:rotate-180" />
@@ -3966,7 +3967,7 @@ export const ExploreEnglishModal: React.FC<ExploreEnglishModalProps> = ({
                               onClick={() =>
                                 speakText(`${pair.passageTerm}. ${pair.questionParaphrase}.`)
                               }
-                              className="p-1.5 rounded-lg bg-slate-50 dark:bg-slate-950/60 border border-slate-200 dark:border-slate-700 text-slate-600 dark:text-slate-300 hover:text-indigo-600 cursor-pointer"
+                              className="p-1.5 rounded-lg bg-slate-50 dark:bg-[#2C2C2E] border border-slate-200 dark:border-slate-700 text-slate-600 dark:text-slate-300 hover:text-indigo-600 cursor-pointer"
                             >
                               <Volume2 className="w-3.5 h-3.5" />
                             </button>
@@ -4002,7 +4003,7 @@ export const ExploreEnglishModal: React.FC<ExploreEnglishModalProps> = ({
                         return (
                           <div
                             key={drill.id}
-                            className="p-4 rounded-2xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 shadow-xs space-y-3"
+                            className="p-4 rounded-2xl bg-white dark:bg-[#1C1C1E] border border-slate-200 dark:border-slate-800 shadow-xs space-y-3"
                           >
                             <div className="flex items-center justify-between">
                               <span className="text-[11px] font-mono font-bold text-indigo-600 dark:text-indigo-400">
@@ -4057,12 +4058,12 @@ export const ExploreEnglishModal: React.FC<ExploreEnglishModalProps> = ({
                                     }}
                                     className={`min-h-[40px] py-1.5 rounded-lg text-[11px] font-bold border transition-colors cursor-pointer ${
                                       picked === undefined
-                                        ? 'bg-slate-50 dark:bg-slate-950/60 border-slate-200 dark:border-slate-700 text-slate-700 dark:text-slate-200 hover:border-indigo-400'
+                                        ? 'bg-slate-50 dark:bg-[#2C2C2E] border-slate-200 dark:border-slate-700 text-slate-700 dark:text-slate-200 hover:border-indigo-400'
                                         : opt === drill.answer
                                         ? 'bg-emerald-600 border-emerald-600 text-white'
                                         : active
                                         ? 'bg-rose-600 border-rose-600 text-white'
-                                        : 'bg-slate-50/60 dark:bg-slate-900/40 border-slate-200 dark:border-slate-800 opacity-50'
+                                        : 'bg-slate-50/60 dark:bg-[#1C1C1E]/40 border-slate-200 dark:border-slate-800 opacity-50'
                                     }`}
                                   >
                                     {opt}
@@ -4093,7 +4094,7 @@ export const ExploreEnglishModal: React.FC<ExploreEnglishModalProps> = ({
                   {/* 1. Task 2 ABC Chain Builder + Interactive Essay Composer (2-Column Studio) */}
                   <div className="grid grid-cols-1 lg:grid-cols-12 gap-5 items-start">
                     {/* Left: ABC Chain Builder */}
-                    <div className="lg:col-span-6 p-4 sm:p-5 rounded-2xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 shadow-xs space-y-3.5">
+                    <div className="lg:col-span-6 p-4 sm:p-5 rounded-2xl bg-white dark:bg-[#1C1C1E] border border-slate-200 dark:border-slate-800 shadow-xs space-y-3.5">
                       <h3 className="text-sm font-bold text-slate-900 dark:text-slate-100">
                         {ui.abcTitle}
                       </h3>
@@ -4128,7 +4129,7 @@ export const ExploreEnglishModal: React.FC<ExploreEnglishModalProps> = ({
                             type="text"
                             value={abcDraftA}
                             onChange={(e) => setAbcDraftA(e.target.value)}
-                            className="mt-1 w-full px-3.5 min-h-[40px] rounded-xl bg-slate-50 dark:bg-slate-950/60 border border-slate-200 dark:border-slate-700 text-xs text-slate-900 dark:text-slate-100 focus:outline-none focus:border-indigo-500"
+                            className="mt-1 w-full px-3.5 min-h-[40px] rounded-xl bg-slate-50 dark:bg-[#2C2C2E] border border-slate-200 dark:border-slate-700 text-base sm:text-xs text-slate-900 dark:text-slate-100 focus:outline-none focus:border-indigo-500"
                           />
                         </div>
                         <div>
@@ -4139,7 +4140,7 @@ export const ExploreEnglishModal: React.FC<ExploreEnglishModalProps> = ({
                             type="text"
                             value={abcDraftB}
                             onChange={(e) => setAbcDraftB(e.target.value)}
-                            className="mt-1 w-full px-3.5 min-h-[40px] rounded-xl bg-slate-50 dark:bg-slate-950/60 border border-slate-200 dark:border-slate-700 text-xs text-slate-900 dark:text-slate-100 focus:outline-none focus:border-indigo-500"
+                            className="mt-1 w-full px-3.5 min-h-[40px] rounded-xl bg-slate-50 dark:bg-[#2C2C2E] border border-slate-200 dark:border-slate-700 text-base sm:text-xs text-slate-900 dark:text-slate-100 focus:outline-none focus:border-indigo-500"
                           />
                         </div>
                         <div>
@@ -4150,7 +4151,7 @@ export const ExploreEnglishModal: React.FC<ExploreEnglishModalProps> = ({
                             type="text"
                             value={abcDraftC}
                             onChange={(e) => setAbcDraftC(e.target.value)}
-                            className="mt-1 w-full px-3.5 min-h-[40px] rounded-xl bg-slate-50 dark:bg-slate-950/60 border border-slate-200 dark:border-slate-700 text-xs text-slate-900 dark:text-slate-100 focus:outline-none focus:border-indigo-500"
+                            className="mt-1 w-full px-3.5 min-h-[40px] rounded-xl bg-slate-50 dark:bg-[#2C2C2E] border border-slate-200 dark:border-slate-700 text-base sm:text-xs text-slate-900 dark:text-slate-100 focus:outline-none focus:border-indigo-500"
                           />
                         </div>
                       </div>
@@ -4191,7 +4192,7 @@ export const ExploreEnglishModal: React.FC<ExploreEnglishModalProps> = ({
                     </div>
 
                     {/* Right: Interactive Essay Composer & Word Counter */}
-                    <div className="lg:col-span-6 p-4 sm:p-5 rounded-2xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 shadow-xs space-y-3.5">
+                    <div className="lg:col-span-6 p-4 sm:p-5 rounded-2xl bg-white dark:bg-[#1C1C1E] border border-slate-200 dark:border-slate-800 shadow-xs space-y-3.5">
                       <div className="flex items-center justify-between gap-2 flex-wrap">
                         <span className="text-sm font-bold text-slate-900 dark:text-slate-100">
                           {extra.composerTitle}
@@ -4215,7 +4216,7 @@ export const ExploreEnglishModal: React.FC<ExploreEnglishModalProps> = ({
                             <button
                               type="button"
                               onClick={() => copyText('essay-draft', essayDraft)}
-                              className="px-3 min-h-[32px] rounded-lg bg-slate-50 dark:bg-slate-950/60 border border-slate-200 dark:border-slate-700 text-[11px] font-semibold text-slate-700 dark:text-slate-200 cursor-pointer"
+                              className="px-3 min-h-[32px] rounded-lg bg-slate-50 dark:bg-[#2C2C2E] border border-slate-200 dark:border-slate-700 text-[11px] font-semibold text-slate-700 dark:text-slate-200 cursor-pointer"
                             >
                               {copiedKey === 'essay-draft' ? extra.copiedItem : extra.copyItem}
                             </button>
@@ -4228,7 +4229,7 @@ export const ExploreEnglishModal: React.FC<ExploreEnglishModalProps> = ({
                         value={essayDraft}
                         onChange={(e) => setEssayDraft(e.target.value)}
                         placeholder={extra.composerPlaceholder}
-                        className="w-full p-3.5 rounded-xl bg-slate-50 dark:bg-slate-950/60 border border-slate-200 dark:border-slate-700 text-xs sm:text-sm text-slate-900 dark:text-slate-100 leading-relaxed focus:outline-none focus:border-indigo-500"
+                        className="w-full p-3.5 rounded-xl bg-slate-50 dark:bg-[#2C2C2E] border border-slate-200 dark:border-slate-700 text-base sm:text-sm text-slate-900 dark:text-slate-100 leading-relaxed focus:outline-none focus:border-indigo-500"
                       />
 
                       <div className="flex items-center justify-between gap-2 pt-1">
@@ -4262,7 +4263,7 @@ export const ExploreEnglishModal: React.FC<ExploreEnglishModalProps> = ({
                   </div>
 
                   {/* 2. Official Writing Weighted Score Calculator + Band 5.5-8.0+ Rubric Matrix */}
-                  <div className="p-4 sm:p-5 rounded-2xl bg-white dark:bg-slate-900 border border-indigo-200/80 dark:border-indigo-800/60 shadow-xs space-y-3.5">
+                  <div className="p-4 sm:p-5 rounded-2xl bg-white dark:bg-[#1C1C1E] border border-indigo-200/80 dark:border-indigo-800/60 shadow-xs space-y-3.5">
                     <div className="flex items-center justify-between gap-2 flex-wrap">
                       <div className="flex items-center gap-2">
                         <Calculator className="w-4 h-4 text-indigo-600 dark:text-indigo-400 shrink-0" />
@@ -4293,7 +4294,7 @@ export const ExploreEnglishModal: React.FC<ExploreEnglishModalProps> = ({
                       ).map((row) => (
                         <div
                           key={row.label}
-                          className="p-3 rounded-xl bg-slate-50 dark:bg-slate-950/60 border border-slate-200 dark:border-slate-800 flex items-center justify-between gap-2"
+                          className="p-3 rounded-xl bg-slate-50 dark:bg-[#2C2C2E] border border-slate-200 dark:border-slate-800 flex items-center justify-between gap-2"
                         >
                           <span className="text-xs font-semibold text-slate-700 dark:text-slate-300">
                             {row.label}
@@ -4302,7 +4303,7 @@ export const ExploreEnglishModal: React.FC<ExploreEnglishModalProps> = ({
                             <button
                               type="button"
                               onClick={() => row.setVal((v) => clampBandScore(v - 0.5))}
-                              className="w-8 h-8 rounded-lg bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 text-xs font-bold cursor-pointer hover:border-indigo-400"
+                              className="w-8 h-8 rounded-lg bg-white dark:bg-[#1C1C1E] border border-slate-200 dark:border-slate-700 text-xs font-bold cursor-pointer hover:border-indigo-400"
                             >
                               -
                             </button>
@@ -4312,7 +4313,7 @@ export const ExploreEnglishModal: React.FC<ExploreEnglishModalProps> = ({
                             <button
                               type="button"
                               onClick={() => row.setVal((v) => clampBandScore(v + 0.5))}
-                              className="w-8 h-8 rounded-lg bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 text-xs font-bold cursor-pointer hover:border-indigo-400"
+                              className="w-8 h-8 rounded-lg bg-white dark:bg-[#1C1C1E] border border-slate-200 dark:border-slate-700 text-xs font-bold cursor-pointer hover:border-indigo-400"
                             >
                               +
                             </button>
@@ -4386,7 +4387,7 @@ export const ExploreEnglishModal: React.FC<ExploreEnglishModalProps> = ({
                             onClick={() => setTask1TypeFilter(t)}
                             className={`py-1.5 px-2 rounded-lg text-[11px] font-semibold text-center truncate cursor-pointer transition-colors ${
                               task1TypeFilter === t
-                                ? 'bg-white dark:bg-slate-900 text-indigo-700 dark:text-indigo-300 font-bold shadow-xs'
+                                ? 'bg-white dark:bg-[#1C1C1E] text-indigo-700 dark:text-indigo-300 font-bold shadow-xs'
                                 : 'text-slate-600 dark:text-slate-300'
                             }`}
                           >
@@ -4400,7 +4401,7 @@ export const ExploreEnglishModal: React.FC<ExploreEnglishModalProps> = ({
                       {filteredTask1Patterns.map((pat) => (
                         <div
                           key={pat.id}
-                          className="p-4 rounded-2xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 shadow-xs space-y-2"
+                          className="p-4 rounded-2xl bg-white dark:bg-[#1C1C1E] border border-slate-200 dark:border-slate-800 shadow-xs space-y-2"
                         >
                           <div className="flex items-center justify-between gap-2">
                             <span className="text-xs font-bold text-indigo-700 dark:text-indigo-300">
@@ -4484,7 +4485,7 @@ export const ExploreEnglishModal: React.FC<ExploreEnglishModalProps> = ({
                       {OPEN_IELTS_REVISION_STUDIOS.map((rev) => (
                         <div
                           key={rev.id}
-                          className="p-4 sm:p-5 rounded-2xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 shadow-xs space-y-3"
+                          className="p-4 sm:p-5 rounded-2xl bg-white dark:bg-[#1C1C1E] border border-slate-200 dark:border-slate-800 shadow-xs space-y-3"
                         >
                           <div className="flex items-center justify-between gap-2">
                             <span className="text-xs font-bold text-indigo-700 dark:text-indigo-300">
@@ -4603,7 +4604,7 @@ export const ExploreEnglishModal: React.FC<ExploreEnglishModalProps> = ({
                         return (
                           <div
                             key={drill.id}
-                            className="p-4 rounded-2xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 shadow-xs space-y-2.5"
+                            className="p-4 rounded-2xl bg-white dark:bg-[#1C1C1E] border border-slate-200 dark:border-slate-800 shadow-xs space-y-2.5"
                           >
                             <div className="flex items-center justify-between gap-2">
                               <span className="text-[11px] font-mono font-bold text-indigo-600 dark:text-indigo-400">
@@ -4615,7 +4616,7 @@ export const ExploreEnglishModal: React.FC<ExploreEnglishModalProps> = ({
                                   onClick={() =>
                                     setGuHintOpen((p) => ({ ...p, [drill.id]: !p[drill.id] }))
                                   }
-                                  className="px-2.5 min-h-[28px] rounded-lg bg-slate-50 dark:bg-slate-950/60 border border-slate-200 dark:border-slate-700 text-[11px] font-semibold text-slate-600 dark:text-slate-300 cursor-pointer"
+                                  className="px-2.5 min-h-[28px] rounded-lg bg-slate-50 dark:bg-[#2C2C2E] border border-slate-200 dark:border-slate-700 text-[11px] font-semibold text-slate-600 dark:text-slate-300 cursor-pointer"
                                 >
                                   {vaultUi.guHintBtn}
                                 </button>
@@ -4651,7 +4652,7 @@ export const ExploreEnglishModal: React.FC<ExploreEnglishModalProps> = ({
                                 setGuInputs((p) => ({ ...p, [drill.id]: e.target.value }))
                               }
                               placeholder={vaultUi.guInputPlaceholder}
-                              className="w-full p-3 rounded-xl bg-slate-50 dark:bg-slate-950/60 border border-slate-200 dark:border-slate-700 text-xs text-slate-900 dark:text-slate-100 focus:outline-none focus:border-indigo-500"
+                              className="w-full p-3 rounded-xl bg-slate-50 dark:bg-[#2C2C2E] border border-slate-200 dark:border-slate-700 text-base sm:text-xs text-slate-900 dark:text-slate-100 focus:outline-none focus:border-indigo-500"
                             />
 
                             {modelShown && (
@@ -4692,7 +4693,7 @@ export const ExploreEnglishModal: React.FC<ExploreEnglishModalProps> = ({
                       {SENTENCE_UPGRADES.map((su) => (
                         <div
                           key={su.id}
-                          className="p-4 rounded-2xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 shadow-xs space-y-2.5"
+                          className="p-4 rounded-2xl bg-white dark:bg-[#1C1C1E] border border-slate-200 dark:border-slate-800 shadow-xs space-y-2.5"
                         >
                           <div className="flex items-center justify-between">
                             <span className="text-[11px] font-mono font-bold text-indigo-600 dark:text-indigo-400">
@@ -4786,7 +4787,7 @@ export const ExploreEnglishModal: React.FC<ExploreEnglishModalProps> = ({
                   className={`px-3 min-h-[34px] rounded-lg text-xs font-semibold border cursor-pointer transition-colors ${
                     grammarUnsolvedOnly
                       ? 'bg-indigo-600 border-indigo-600 text-white'
-                      : 'bg-white dark:bg-slate-900 border-slate-200 dark:border-slate-700 text-slate-700 dark:text-slate-300 hover:border-indigo-400'
+                      : 'bg-white dark:bg-[#1C1C1E] border-slate-200 dark:border-slate-700 text-slate-700 dark:text-slate-300 hover:border-indigo-400'
                   }`}
                 >
                   {extra.grammarFilterUnsolved}
@@ -4794,14 +4795,14 @@ export const ExploreEnglishModal: React.FC<ExploreEnglishModalProps> = ({
               </div>
 
               {/* New Oriental Grammar Mind-Map Category Filter */}
-              <div className="flex items-center gap-1.5 overflow-x-auto scrollbar-none pb-0.5">
+              <div className="flex items-center gap-1.5 overflow-x-auto no-scrollbar mask-fade-x pb-0.5">
                 <button
                   type="button"
                   onClick={() => setGrammarCategoryFilter('ALL')}
                   className={`px-3 min-h-[34px] rounded-lg text-xs font-semibold whitespace-nowrap border cursor-pointer transition-colors ${
                     grammarCategoryFilter === 'ALL'
                       ? 'bg-indigo-600 border-indigo-600 text-white'
-                      : 'bg-white dark:bg-slate-900 border-slate-200 dark:border-slate-700 text-slate-600 dark:text-slate-300 hover:border-indigo-400'
+                      : 'bg-white dark:bg-[#1C1C1E] border-slate-200 dark:border-slate-700 text-slate-600 dark:text-slate-300 hover:border-indigo-400'
                   }`}
                 >
                   {vaultUi.grammarCategoryAll}
@@ -4823,7 +4824,7 @@ export const ExploreEnglishModal: React.FC<ExploreEnglishModalProps> = ({
                     className={`px-3 min-h-[34px] rounded-lg text-xs font-semibold whitespace-nowrap border cursor-pointer transition-colors ${
                       grammarCategoryFilter === cat
                         ? 'bg-indigo-600 border-indigo-600 text-white'
-                        : 'bg-white dark:bg-slate-900 border-slate-200 dark:border-slate-700 text-slate-600 dark:text-slate-300 hover:border-indigo-400'
+                        : 'bg-white dark:bg-[#1C1C1E] border-slate-200 dark:border-slate-700 text-slate-600 dark:text-slate-300 hover:border-indigo-400'
                     }`}
                   >
                     {vaultUi.grammarCategories[cat]}
@@ -4838,7 +4839,7 @@ export const ExploreEnglishModal: React.FC<ExploreEnglishModalProps> = ({
                   return (
                     <div
                       key={mod.id}
-                      className="p-4 sm:p-5 rounded-2xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 shadow-xs space-y-3 flex flex-col justify-between"
+                      className="p-4 sm:p-5 rounded-2xl bg-white dark:bg-[#1C1C1E] border border-slate-200 dark:border-slate-800 shadow-xs space-y-3 flex flex-col justify-between"
                     >
                       <div className="space-y-3">
                         <div className="flex items-center justify-between gap-2">
@@ -4861,7 +4862,7 @@ export const ExploreEnglishModal: React.FC<ExploreEnglishModalProps> = ({
                               className={`p-1.5 rounded-lg border cursor-pointer ${
                                 isSentenceFavorited(`gram-${mod.id}`)
                                   ? 'bg-amber-500 border-amber-500 text-white'
-                                  : 'bg-slate-50 dark:bg-slate-950/60 border-slate-200 dark:border-slate-700 text-slate-400 hover:text-amber-500'
+                                  : 'bg-slate-50 dark:bg-[#2C2C2E] border-slate-200 dark:border-slate-700 text-slate-400 hover:text-amber-500'
                               }`}
                               title={
                                 isSentenceFavorited(`gram-${mod.id}`)
@@ -4878,7 +4879,7 @@ export const ExploreEnglishModal: React.FC<ExploreEnglishModalProps> = ({
                             <button
                               type="button"
                               onClick={() => speakText(mod.correctEn)}
-                              className="p-1.5 rounded-lg bg-slate-50 dark:bg-slate-950/60 border border-slate-200 dark:border-slate-700 text-slate-600 dark:text-slate-300 hover:text-indigo-600 cursor-pointer"
+                              className="p-1.5 rounded-lg bg-slate-50 dark:bg-[#2C2C2E] border border-slate-200 dark:border-slate-700 text-slate-600 dark:text-slate-300 hover:text-indigo-600 cursor-pointer"
                             >
                               <Volume2 className="w-3.5 h-3.5" />
                             </button>
@@ -4889,7 +4890,7 @@ export const ExploreEnglishModal: React.FC<ExploreEnglishModalProps> = ({
                           {isZh ? mod.title : mod.titleEn}
                         </h3>
 
-                        <div className="px-3 py-2 rounded-xl bg-slate-50 dark:bg-slate-950/60 border border-indigo-200/80 dark:border-indigo-800/50 font-mono text-xs font-bold text-indigo-700 dark:text-indigo-300">
+                        <div className="px-3 py-2 rounded-xl bg-slate-50 dark:bg-[#2C2C2E] border border-indigo-200/80 dark:border-indigo-800/50 font-mono text-xs font-bold text-indigo-700 dark:text-indigo-300">
                           {ui.formulaPrefix}
                           {mod.formula}
                         </div>
@@ -4935,12 +4936,12 @@ export const ExploreEnglishModal: React.FC<ExploreEnglishModalProps> = ({
                                 }}
                                 className={`min-h-[40px] py-2 px-2 rounded-lg text-xs font-semibold border transition-colors cursor-pointer ${
                                   picked === undefined
-                                    ? 'bg-slate-50 dark:bg-slate-950/60 border-slate-200 dark:border-slate-700 text-slate-700 dark:text-slate-200 hover:border-indigo-400'
+                                    ? 'bg-slate-50 dark:bg-[#2C2C2E] border-slate-200 dark:border-slate-700 text-slate-700 dark:text-slate-200 hover:border-indigo-400'
                                     : right
                                     ? 'bg-emerald-600 border-emerald-600 text-white'
                                     : selected
                                     ? 'bg-rose-600 border-rose-600 text-white'
-                                    : 'bg-slate-50/60 dark:bg-slate-900/40 border-slate-200 dark:border-slate-800 opacity-50'
+                                    : 'bg-slate-50/60 dark:bg-[#1C1C1E]/40 border-slate-200 dark:border-slate-800 opacity-50'
                                 }`}
                               >
                                 {opt}
@@ -4953,7 +4954,7 @@ export const ExploreEnglishModal: React.FC<ExploreEnglishModalProps> = ({
                             className={`text-[11px] leading-relaxed p-2 rounded-lg ${
                               isSolved
                                 ? 'bg-emerald-50 dark:bg-emerald-950/30 text-emerald-700 dark:text-emerald-300'
-                                : 'bg-slate-50 dark:bg-slate-950/60 text-slate-600 dark:text-slate-300'
+                                : 'bg-slate-50 dark:bg-[#2C2C2E] text-slate-600 dark:text-slate-300'
                             }`}
                           >
                             {isSolved ? ui.quizCorrectBanner : ui.quizHintPrefix}
@@ -4999,7 +5000,7 @@ export const ExploreEnglishModal: React.FC<ExploreEnglishModalProps> = ({
                   <button
                     type="button"
                     onClick={() => handleExportDeck('txt', favoriteVocabEntries)}
-                    className="mb-1.5 px-3 min-h-[32px] rounded-lg bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 hover:border-indigo-400 text-[11px] font-semibold text-indigo-600 dark:text-indigo-400 inline-flex items-center gap-1.5 cursor-pointer"
+                    className="mb-1.5 px-3 min-h-[32px] rounded-lg bg-white dark:bg-[#1C1C1E] border border-slate-200 dark:border-slate-700 hover:border-indigo-400 text-[11px] font-semibold text-indigo-600 dark:text-indigo-400 inline-flex items-center gap-1.5 cursor-pointer"
                   >
                     <Download className="w-3.5 h-3.5" />
                     <span>{vaultUi.favoritesExportBtn}</span>
@@ -5008,7 +5009,7 @@ export const ExploreEnglishModal: React.FC<ExploreEnglishModalProps> = ({
               </div>
 
               {totalFavoritesCount === 0 ? (
-                <div className="text-center py-16 rounded-2xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 shadow-xs space-y-2.5 px-4">
+                <div className="text-center py-16 rounded-2xl bg-white dark:bg-[#1C1C1E] border border-slate-200 dark:border-slate-800 shadow-xs space-y-2.5 px-4">
                   <Bookmark className="w-8 h-8 mx-auto text-amber-500/70" />
                   <p className="text-sm font-bold text-slate-800 dark:text-slate-100">
                     {favUi.emptyTitle}
@@ -5029,7 +5030,7 @@ export const ExploreEnglishModal: React.FC<ExploreEnglishModalProps> = ({
                           {favoriteVocabEntries.map((word) => (
                             <div
                               key={word.id}
-                              className="p-4 rounded-2xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 shadow-xs space-y-2"
+                              className="p-4 rounded-2xl bg-white dark:bg-[#1C1C1E] border border-slate-200 dark:border-slate-800 shadow-xs space-y-2"
                             >
                               <div className="flex items-start justify-between gap-2">
                                 <div className="min-w-0">
@@ -5052,7 +5053,7 @@ export const ExploreEnglishModal: React.FC<ExploreEnglishModalProps> = ({
                                   <button
                                     type="button"
                                     onClick={() => speakText(word.word)}
-                                    className="p-1.5 rounded-lg bg-slate-50 dark:bg-slate-950/60 border border-slate-200 dark:border-slate-700 text-indigo-600 dark:text-indigo-400 cursor-pointer"
+                                    className="p-1.5 rounded-lg bg-slate-50 dark:bg-[#2C2C2E] border border-slate-200 dark:border-slate-700 text-indigo-600 dark:text-indigo-400 cursor-pointer"
                                     title={ui.pronounceWordTitle}
                                   >
                                     <Volume2 className="w-3.5 h-3.5" />
@@ -5074,7 +5075,7 @@ export const ExploreEnglishModal: React.FC<ExploreEnglishModalProps> = ({
                                       setCardFlipped(false);
                                       setActiveTab('vocab');
                                     }}
-                                    className="px-2.5 py-1.5 rounded-lg bg-slate-50 dark:bg-slate-950/60 border border-slate-200 dark:border-slate-700 text-[11px] font-semibold text-slate-700 dark:text-slate-200 cursor-pointer hover:border-indigo-400"
+                                    className="px-2.5 py-1.5 rounded-lg bg-slate-50 dark:bg-[#2C2C2E] border border-slate-200 dark:border-slate-700 text-[11px] font-semibold text-slate-700 dark:text-slate-200 cursor-pointer hover:border-indigo-400"
                                   >
                                     {favUi.openInVocabBtn}
                                   </button>
@@ -5107,7 +5108,7 @@ export const ExploreEnglishModal: React.FC<ExploreEnglishModalProps> = ({
                           {progress.favoriteSentences.map((sent) => (
                             <div
                               key={sent.id}
-                              className="p-4 rounded-2xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 shadow-xs space-y-2"
+                              className="p-4 rounded-2xl bg-white dark:bg-[#1C1C1E] border border-slate-200 dark:border-slate-800 shadow-xs space-y-2"
                             >
                               <div className="flex items-center justify-between gap-2">
                                 <div className="flex items-center gap-2 min-w-0 flex-wrap">

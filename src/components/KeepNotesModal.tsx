@@ -32,12 +32,12 @@ export const KeepNotesModal: React.FC<KeepNotesModalProps> = ({
 
   return (
     <div
-      className="fixed inset-0 z-[105] flex items-center justify-center bg-black/55 backdrop-blur-sm p-2 sm:p-4 pt-[max(0.5rem,env(safe-area-inset-top))] pb-[max(0.5rem,env(safe-area-inset-bottom))]"
+      className="fixed inset-0 z-[105] flex items-center justify-center bg-black/55 backdrop-blur-md p-2 sm:p-4 pt-[max(0.5rem,env(safe-area-inset-top))] pb-[max(0.5rem,env(safe-area-inset-bottom))] animate-modal-backdrop"
       onClick={onClose}
     >
       <div
         onClick={(e) => e.stopPropagation()}
-        className="w-full max-w-5xl h-[calc(100dvh-1rem-env(safe-area-inset-top)-env(safe-area-inset-bottom))] sm:h-[88dvh] rounded-3xl overflow-hidden border border-white/25 dark:border-white/15 bg-white dark:bg-neutral-950 shadow-2xl"
+        className="w-full max-w-5xl h-[calc(100dvh-1rem-env(safe-area-inset-top)-env(safe-area-inset-bottom))] sm:h-[88dvh] rounded-3xl sm:rounded-2xl overflow-hidden border border-black/[0.08] dark:border-white/[0.08] bg-white dark:bg-[#1C1C1E] shadow-2xl animate-modal-sheet"
       >
         <AppleNotesWorkspace
           settings={settings}

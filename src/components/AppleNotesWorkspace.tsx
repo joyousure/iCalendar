@@ -1838,8 +1838,8 @@ export const AppleNotesWorkspace: React.FC<AppleNotesWorkspaceProps> = ({
       {/* VIEW 1：文件夹页（条件渲染，离开即彻底卸载）                             */}
       {/* ===================================================================== */}
       {activePane === 'folders' && (
-        <div className="flex-1 min-h-0 flex flex-col overflow-hidden">
-          <header className="px-4 py-3 flex items-center justify-between gap-2 shrink-0 bg-[#F2F2F7]/90 dark:bg-black/90 backdrop-blur-md border-b border-neutral-200/70 dark:border-white/10">
+        <div className="relative flex-1 min-h-0 flex flex-col overflow-hidden">
+          <header className="px-4 py-3 flex items-center justify-between gap-2 shrink-0 bg-[#F2F2F7]/90 dark:bg-black/90 backdrop-blur-2xl backdrop-saturate-180 border-b border-black/[0.06] dark:border-white/[0.08]">
             <h2 className="text-lg font-extrabold tracking-tight text-neutral-950 dark:text-white truncate min-w-0">
               {headerTitle}
             </h2>
@@ -1848,7 +1848,7 @@ export const AppleNotesWorkspace: React.FC<AppleNotesWorkspaceProps> = ({
               <button
                 type="button"
                 onClick={() => void openBackupModal()}
-                className="min-h-[38px] px-3 py-1.5 rounded-xl bg-white dark:bg-[#1C1C1E] border border-neutral-200/80 dark:border-white/12 text-amber-600 dark:text-amber-400 text-xs font-bold flex items-center gap-1.5 shadow-2xs active:scale-95 transition-transform cursor-pointer"
+                className="min-h-[38px] px-3 py-1.5 rounded-xl bg-white dark:bg-[#1C1C1E] border border-black/[0.06] dark:border-white/[0.08] text-amber-600 dark:text-amber-400 text-xs font-bold flex items-center gap-1.5 shadow-2xs active:scale-95 transition-transform cursor-pointer"
               >
                 <ArchiveRestore className="w-3.5 h-3.5" />
                 <span>备份/恢复</span>
@@ -1856,11 +1856,11 @@ export const AppleNotesWorkspace: React.FC<AppleNotesWorkspaceProps> = ({
               {onClose && (
                 <button
                   type="button"
-                  data-back="true"
+                  data-back={!hasInnerOverlay ? 'true' : undefined}
                   aria-label="关闭"
                   title="关闭"
                   onClick={() => void handleCloseWorkspace()}
-                  className="w-9 h-9 rounded-xl bg-neutral-100/90 dark:bg-white/[0.08] hover:bg-neutral-200/80 dark:hover:bg-white/15 border border-neutral-200/70 dark:border-white/12 text-neutral-600 dark:text-neutral-300 hover:text-neutral-950 dark:hover:text-white flex items-center justify-center transition-all active:scale-95 cursor-pointer shrink-0"
+                  className="w-9 h-9 rounded-full bg-white dark:bg-[#1C1C1E] hover:bg-neutral-200/80 dark:hover:bg-white/15 border border-black/[0.06] dark:border-white/[0.08] text-neutral-600 dark:text-neutral-300 hover:text-neutral-950 dark:hover:text-white flex items-center justify-center transition-all active:scale-95 cursor-pointer shrink-0"
                 >
                   <X className="w-4 h-4 stroke-[2.2]" />
                 </button>
@@ -2027,23 +2027,24 @@ export const AppleNotesWorkspace: React.FC<AppleNotesWorkspaceProps> = ({
                   </div>
                 )}
               </section>
+
+              {/* 有效备忘录总计 */}
+              <p className="px-2 text-center text-xs text-neutral-500 dark:text-neutral-400 tabular-nums">
+                共 {folderCounts[SYSTEM_FOLDER_IDS.ALL] || 0} 条有效备忘录
+              </p>
             </div>
           </div>
 
-          {/* 底部悬浮新建备忘录按钮 */}
-          <div className="px-4 py-2.5 bg-[#F2F2F7]/95 dark:bg-black/95 border-t border-neutral-200/70 dark:border-white/10 flex items-center justify-between shrink-0 pb-[max(0.65rem,env(safe-area-inset-bottom))]">
-            <span className="text-xs text-neutral-500 dark:text-neutral-400 tabular-nums">
-              共 {folderCounts[SYSTEM_FOLDER_IDS.ALL] || 0} 条有效备忘录
-            </span>
-            <button
-              type="button"
-              onClick={() => void handleCreateNote(SYSTEM_FOLDER_IDS.DAILY)}
-              className="min-h-[42px] px-4 py-2 rounded-xl bg-amber-500 hover:bg-amber-400 text-neutral-950 text-xs font-extrabold flex items-center gap-1.5 shadow-sm active:scale-95 transition-transform cursor-pointer"
-            >
-              <Plus className="w-4 h-4 stroke-[2.5]" />
-              <span>新建备忘录</span>
-            </button>
-          </div>
+          {/* 右下角悬浮新建备忘录按钮（与能源悬浮 '+' 一致，仅显示 '+'） */}
+          <button
+            type="button"
+            onClick={() => void handleCreateNote(SYSTEM_FOLDER_IDS.DAILY)}
+            aria-label="新建备忘录"
+            title="新建备忘录"
+            className="absolute bottom-3 end-3 z-20 min-w-[44px] min-h-[44px] w-11 h-11 rounded-full bg-[var(--ios-accent)] hover:opacity-95 text-white shadow-lg flex items-center justify-center active:scale-95 transition-all cursor-pointer"
+          >
+            <Plus className="w-5 h-5 stroke-[2.5]" />
+          </button>
         </div>
       )}
 
@@ -2052,13 +2053,13 @@ export const AppleNotesWorkspace: React.FC<AppleNotesWorkspaceProps> = ({
       {/* ===================================================================== */}
       {activePane === 'list' && (
         <div className="flex-1 min-h-0 flex flex-col overflow-hidden">
-          <header className="px-3 sm:px-4 pt-2.5 pb-2.5 shrink-0 bg-[#F2F2F7]/95 dark:bg-black/95 backdrop-blur-md border-b border-neutral-200/70 dark:border-white/10 space-y-2.5">
+          <header className="px-3 sm:px-4 pt-2.5 pb-2.5 shrink-0 bg-[#F2F2F7]/90 dark:bg-black/90 backdrop-blur-2xl backdrop-saturate-180 border-b border-black/[0.06] dark:border-white/[0.08] space-y-2.5">
             {isMultiSelectActive ? (
               <div className="flex items-center justify-between gap-1.5">
                 <button
                   type="button"
-                  data-back="true"
-                  aria-label="返回"
+                  data-back={!hasInnerOverlay ? 'true' : undefined}
+                  aria-label="关闭"
                   onClick={exitMultiSelect}
                   className="min-h-[42px] px-2 -ml-1 rounded-xl text-amber-600 dark:text-amber-400 hover:bg-amber-500/10 flex items-center gap-1 text-sm font-bold cursor-pointer shrink-0"
                 >
@@ -2120,7 +2121,7 @@ export const AppleNotesWorkspace: React.FC<AppleNotesWorkspaceProps> = ({
               <div className="flex items-center justify-between gap-2">
                 <button
                   type="button"
-                  data-back="true"
+                  data-back={!hasInnerOverlay ? 'true' : undefined}
                   aria-label="返回"
                   onClick={handleBackToFolders}
                   className="min-h-[42px] px-2 -ml-1 rounded-xl text-amber-600 dark:text-amber-400 hover:bg-amber-500/10 flex items-center gap-0.5 text-sm font-bold cursor-pointer shrink-0"
@@ -2185,7 +2186,7 @@ export const AppleNotesWorkspace: React.FC<AppleNotesWorkspaceProps> = ({
                 value={searchQuery}
                 onChange={(e) => setSearchQuery(e.target.value)}
                 placeholder="搜索标题、正文、标签、引用文章或日期..."
-                className="w-full pl-9 pr-8 py-2 rounded-xl bg-white dark:bg-[#1C1C1E] border border-neutral-200/80 dark:border-white/10 text-sm text-neutral-900 dark:text-neutral-100 placeholder:text-neutral-400 focus:outline-none focus:border-amber-500"
+                className="w-full pl-9 pr-8 py-2 rounded-xl bg-white dark:bg-[#1C1C1E] border border-black/[0.06] dark:border-white/[0.08] text-base sm:text-sm text-neutral-900 dark:text-neutral-100 placeholder:text-neutral-400 focus:outline-none focus:border-amber-500"
               />
               {searchQuery && (
                 <button
@@ -2201,14 +2202,14 @@ export const AppleNotesWorkspace: React.FC<AppleNotesWorkspaceProps> = ({
 
             {/* 横向滑动 #标签 过滤栏 */}
             {folderLabels.length > 0 && (
-              <div className="max-w-3xl mx-auto w-full flex items-center gap-1.5 overflow-x-auto no-scrollbar pt-0.5">
+              <div className="max-w-3xl mx-auto w-full flex items-center gap-1.5 overflow-x-auto no-scrollbar mask-fade-x pr-4 pt-0.5">
                 <button
                   type="button"
                   onClick={() => setSelectedLabelFilter(null)}
                   className={`px-3 py-1 rounded-lg text-xs font-bold whitespace-nowrap shrink-0 cursor-pointer transition-colors ${
                     selectedLabelFilter === null
                       ? 'bg-amber-500 text-neutral-950'
-                      : 'bg-white dark:bg-[#1C1C1E] text-neutral-600 dark:text-neutral-300 border border-neutral-200/70 dark:border-white/10'
+                      : 'bg-white dark:bg-[#1C1C1E] text-neutral-600 dark:text-neutral-300 border border-black/[0.06] dark:border-white/[0.08]'
                   }`}
                 >
                   全部标签
@@ -2223,7 +2224,7 @@ export const AppleNotesWorkspace: React.FC<AppleNotesWorkspaceProps> = ({
                     className={`px-3 py-1 rounded-lg text-xs font-bold whitespace-nowrap shrink-0 cursor-pointer transition-colors ${
                       selectedLabelFilter === lb
                         ? 'bg-amber-500 text-neutral-950'
-                        : 'bg-white dark:bg-[#1C1C1E] text-neutral-600 dark:text-neutral-300 border border-neutral-200/70 dark:border-white/10'
+                        : 'bg-white dark:bg-[#1C1C1E] text-neutral-600 dark:text-neutral-300 border border-black/[0.06] dark:border-white/[0.08]'
                     }`}
                   >
                     #{lb}
@@ -2234,7 +2235,7 @@ export const AppleNotesWorkspace: React.FC<AppleNotesWorkspaceProps> = ({
           </header>
 
           <div className="flex-1 min-h-0 overflow-y-auto px-3 sm:px-4 py-3">
-            <div className="max-w-3xl mx-auto space-y-4 pb-10">
+            <div className="max-w-3xl mx-auto space-y-4 pb-24">
               {selectedFolderId === SYSTEM_FOLDER_IDS.TRASH && (
                 <div className="px-3 py-2 rounded-xl bg-white/80 dark:bg-[#1C1C1E] text-xs text-neutral-500 dark:text-neutral-400">
                   「最近删除」中的备忘录将在 30 天后自动彻底清理，左滑或长按可恢复或彻底删除。
@@ -2261,9 +2262,11 @@ export const AppleNotesWorkspace: React.FC<AppleNotesWorkspaceProps> = ({
                       <button
                         type="button"
                         onClick={() => void handleCreateNote()}
-                        className="px-4 py-2 rounded-xl bg-amber-500 text-neutral-950 text-xs font-extrabold cursor-pointer"
+                        aria-label="新建备忘录"
+                        title="新建备忘录"
+                        className="mx-auto min-w-[44px] min-h-[44px] w-11 h-11 rounded-full bg-[var(--ios-accent)] hover:opacity-95 text-white shadow-lg flex items-center justify-center active:scale-95 transition-all cursor-pointer"
                       >
-                        + 新建备忘录
+                        <Plus className="w-5 h-5 stroke-[2.5]" />
                       </button>
                     )}
                 </div>
@@ -2396,7 +2399,7 @@ export const AppleNotesWorkspace: React.FC<AppleNotesWorkspaceProps> = ({
                         <span>已置顶</span>
                         <span>{pinnedNotes.length}</span>
                       </div>
-                      <div className="rounded-2xl bg-white dark:bg-[#1C1C1E] overflow-hidden divide-y divide-neutral-200/70 dark:divide-white/10 shadow-2xs">
+                      <div className="rounded-2xl bg-white dark:bg-[#1C1C1E] border border-black/[0.06] dark:border-white/[0.08] overflow-hidden divide-y divide-neutral-200/70 dark:divide-white/10 shadow-2xs ios-list-cv">
                         {pinnedNotes.map((note) => (
                           <SwipeableNoteRow
                             key={note.id}
@@ -2438,7 +2441,7 @@ export const AppleNotesWorkspace: React.FC<AppleNotesWorkspaceProps> = ({
                         </span>
                         <span>{regularNotes.length}</span>
                       </div>
-                      <div className="rounded-2xl bg-white dark:bg-[#1C1C1E] overflow-hidden divide-y divide-neutral-200/70 dark:divide-white/10 shadow-2xs">
+                      <div className="rounded-2xl bg-white dark:bg-[#1C1C1E] border border-black/[0.06] dark:border-white/[0.08] overflow-hidden divide-y divide-neutral-200/70 dark:divide-white/10 shadow-2xs ios-list-cv">
                         {regularNotes.map((note) => (
                           <SwipeableNoteRow
                             key={note.id}
@@ -2484,11 +2487,11 @@ export const AppleNotesWorkspace: React.FC<AppleNotesWorkspaceProps> = ({
           }`}
         >
           {/* 顶部导航与快捷控制 */}
-          <header className="px-3 sm:px-4 py-2 border-b border-neutral-200/75 dark:border-white/10 flex items-center justify-between gap-2 shrink-0 bg-white/75 dark:bg-[#1C1C1E]/75 backdrop-blur-md">
+          <header className="px-3 sm:px-4 py-2 border-b border-black/[0.06] dark:border-white/[0.08] flex items-center justify-between gap-2 shrink-0 bg-white/80 dark:bg-[#1C1C1E]/80 backdrop-blur-2xl backdrop-saturate-180">
             <div className="flex items-center gap-2 min-w-0">
               <button
                 type="button"
-                data-back="true"
+                data-back={!hasInnerOverlay ? 'true' : undefined}
                 aria-label="返回"
                 onClick={() => void handleExitEditorToList()}
                 className="min-h-[42px] px-2 -ml-1 rounded-xl text-amber-600 dark:text-amber-400 hover:bg-amber-500/10 flex items-center gap-0.5 text-sm font-bold cursor-pointer shrink-0"
@@ -2565,7 +2568,7 @@ export const AppleNotesWorkspace: React.FC<AppleNotesWorkspaceProps> = ({
               </button>
 
               {showEditorMoreMenu && (
-                <div className="absolute right-0 top-11 z-40 w-48 p-1.5 rounded-2xl bg-white dark:bg-neutral-900 border border-neutral-200 dark:border-white/15 shadow-xl space-y-0.5 text-xs font-semibold">
+                <div className="absolute right-0 top-11 z-40 w-48 p-1.5 rounded-2xl bg-white/95 dark:bg-[#1C1C1E]/95 backdrop-blur-2xl backdrop-saturate-180 border border-black/[0.06] dark:border-white/[0.12] shadow-xl space-y-0.5 text-xs font-semibold">
                   {editorIsTrash ? (
                     <>
                       <button
@@ -2667,7 +2670,7 @@ export const AppleNotesWorkspace: React.FC<AppleNotesWorkspaceProps> = ({
             }}
             className="flex-1 min-h-0 overflow-y-auto px-4 sm:px-6 py-4"
           >
-            <div className="max-w-3xl mx-auto space-y-3 pb-16">
+            <div className="max-w-3xl mx-auto space-y-3 pb-24">
               {editorIsTrash && (
                 <div className="p-3 rounded-xl bg-rose-500/10 border border-rose-500/20 flex items-center justify-between gap-2 text-xs">
                   <span className="text-rose-600 dark:text-rose-400 font-semibold">
@@ -3059,7 +3062,7 @@ export const AppleNotesWorkspace: React.FC<AppleNotesWorkspaceProps> = ({
 
           {/* 底部防键盘遮挡快捷工具栏（待办、标题/正文、格式、调色板、标签、语音速记、闹钟提醒、关联日期、MD） */}
           {!editorIsTrash && (
-            <div className="px-2.5 py-2 border-t border-neutral-200/80 dark:border-white/10 bg-[#F2F2F7]/90 dark:bg-neutral-900/90 backdrop-blur-md flex items-center justify-between gap-1 overflow-x-auto no-scrollbar shrink-0 pb-[max(0.5rem,env(safe-area-inset-bottom))]">
+            <div className="px-2.5 py-2 border-t border-black/[0.06] dark:border-white/[0.08] bg-[#F2F2F7]/90 dark:bg-[#1C1C1E]/90 backdrop-blur-2xl backdrop-saturate-180 flex items-center justify-between gap-1 overflow-x-auto no-scrollbar mask-fade-x shrink-0 pb-[max(0.5rem,env(safe-area-inset-bottom))]">
               <div className="flex items-center gap-1 shrink-0">
                 {/* 1. 待办清单 */}
                 <button
@@ -3361,18 +3364,29 @@ export const AppleNotesWorkspace: React.FC<AppleNotesWorkspaceProps> = ({
         >
           <div
             onClick={(e) => e.stopPropagation()}
-            className="w-full max-w-xs rounded-2xl bg-white dark:bg-[#1C1C1E] border border-neutral-200 dark:border-white/15 p-5 space-y-3 shadow-2xl"
+            className="w-full max-w-xs rounded-2xl bg-white/95 dark:bg-[#1C1C1E]/95 backdrop-blur-2xl backdrop-saturate-180 border border-black/[0.06] dark:border-white/[0.12] p-5 space-y-3 shadow-2xl"
           >
-            <h4 className="text-sm font-extrabold text-neutral-900 dark:text-white">
-              {showFolderModal.mode === 'create' ? '新建文件夹' : '重命名文件夹'}
-            </h4>
+            <div className="flex items-center justify-between gap-2">
+              <h4 className="text-sm font-extrabold text-neutral-900 dark:text-white">
+                {showFolderModal.mode === 'create' ? '新建文件夹' : '重命名文件夹'}
+              </h4>
+              <button
+                type="button"
+                data-back={!reminderModalNoteId && !labelPickerTarget && !colorPickerTarget && !showDatePickerModal && !moveTargetNote && !contextMenuNote && !showBackupModal ? 'true' : undefined}
+                aria-label="关闭"
+                onClick={() => setShowFolderModal(null)}
+                className="w-7 h-7 rounded-full bg-[#F2F2F7] dark:bg-[#2C2C2E] text-neutral-500 flex items-center justify-center cursor-pointer"
+              >
+                <X className="w-3.5 h-3.5" />
+              </button>
+            </div>
             <input
               type="text"
               autoFocus
               value={folderNameDraft}
               onChange={(e) => setFolderNameDraft(e.target.value)}
               placeholder="输入文件夹名称..."
-              className="w-full px-3 py-2 rounded-xl bg-[#F2F2F7] dark:bg-black/40 border border-neutral-200 dark:border-white/15 text-sm focus:outline-none focus:border-amber-500"
+              className="w-full px-3 py-2 rounded-xl bg-[#F2F2F7] dark:bg-[#2C2C2E] border border-black/[0.06] dark:border-white/[0.08] text-base sm:text-sm focus:outline-none focus:border-amber-500"
             />
             <div className="flex gap-2 pt-1">
               <button
@@ -3416,18 +3430,20 @@ export const AppleNotesWorkspace: React.FC<AppleNotesWorkspaceProps> = ({
         >
           <div
             onClick={(e) => e.stopPropagation()}
-            className="w-full max-w-sm rounded-2xl bg-white dark:bg-[#1C1C1E] border border-neutral-200 dark:border-white/15 p-3 space-y-1 shadow-2xl text-sm font-semibold"
+            className="w-full max-w-sm rounded-2xl bg-white/95 dark:bg-[#1C1C1E]/95 backdrop-blur-2xl backdrop-saturate-180 border border-black/[0.06] dark:border-white/[0.12] p-3 space-y-1 shadow-2xl text-sm font-semibold"
           >
-            <div className="px-3 py-2 border-b border-neutral-200/70 dark:border-white/10 flex items-center justify-between gap-2">
+            <div className="px-3 py-2 border-b border-black/[0.06] dark:border-white/[0.08] flex items-center justify-between gap-2">
               <span className="text-xs font-bold text-neutral-500 truncate">
                 {contextMenuNote.title || '无标题备忘录'}
               </span>
               <button
                 type="button"
+                data-back={!reminderModalNoteId && !labelPickerTarget && !colorPickerTarget && !showDatePickerModal && !moveTargetNote ? 'true' : undefined}
+                aria-label="关闭"
                 onClick={() => setContextMenuNote(null)}
-                className="text-neutral-400 p-1 cursor-pointer"
+                className="w-7 h-7 rounded-full bg-[#F2F2F7] dark:bg-[#2C2C2E] text-neutral-500 flex items-center justify-center cursor-pointer shrink-0"
               >
-                <X className="w-4 h-4" />
+                <X className="w-3.5 h-3.5" />
               </button>
             </div>
 
@@ -3567,16 +3583,18 @@ export const AppleNotesWorkspace: React.FC<AppleNotesWorkspaceProps> = ({
         >
           <div
             onClick={(e) => e.stopPropagation()}
-            className="w-full max-w-xs rounded-2xl bg-white dark:bg-[#1C1C1E] border border-neutral-200 dark:border-white/15 p-4 space-y-2 shadow-2xl"
+            className="w-full max-w-xs rounded-2xl bg-white/95 dark:bg-[#1C1C1E]/95 backdrop-blur-2xl backdrop-saturate-180 border border-black/[0.06] dark:border-white/[0.12] p-4 space-y-2 shadow-2xl"
           >
-            <div className="flex items-center justify-between pb-1 border-b border-neutral-200/70 dark:border-white/10">
+            <div className="flex items-center justify-between pb-1 border-b border-black/[0.06] dark:border-white/[0.08]">
               <h4 className="text-sm font-extrabold">移动至文件夹</h4>
               <button
                 type="button"
+                data-back={!reminderModalNoteId && !labelPickerTarget && !colorPickerTarget && !showDatePickerModal ? 'true' : undefined}
+                aria-label="关闭"
                 onClick={() => setMoveTargetNote(null)}
-                className="text-neutral-400 p-1 cursor-pointer"
+                className="w-7 h-7 rounded-full bg-[#F2F2F7] dark:bg-[#2C2C2E] text-neutral-500 flex items-center justify-center cursor-pointer"
               >
-                <X className="w-4 h-4" />
+                <X className="w-3.5 h-3.5" />
               </button>
             </div>
             <div className="space-y-1 max-h-64 overflow-y-auto">
@@ -3623,9 +3641,20 @@ export const AppleNotesWorkspace: React.FC<AppleNotesWorkspaceProps> = ({
         >
           <div
             onClick={(e) => e.stopPropagation()}
-            className="w-full max-w-xs rounded-2xl bg-white dark:bg-[#1C1C1E] border border-neutral-200 dark:border-white/15 p-4 space-y-3 shadow-2xl"
+            className="w-full max-w-xs rounded-2xl bg-white/95 dark:bg-[#1C1C1E]/95 backdrop-blur-2xl backdrop-saturate-180 border border-black/[0.06] dark:border-white/[0.12] p-4 space-y-3 shadow-2xl"
           >
-            <h4 className="text-sm font-extrabold">关联日历日期</h4>
+            <div className="flex items-center justify-between gap-2">
+              <h4 className="text-sm font-extrabold">关联日历日期</h4>
+              <button
+                type="button"
+                data-back={!reminderModalNoteId && !labelPickerTarget && !colorPickerTarget ? 'true' : undefined}
+                aria-label="关闭"
+                onClick={() => setShowDatePickerModal(false)}
+                className="w-7 h-7 rounded-full bg-[#F2F2F7] dark:bg-[#2C2C2E] text-neutral-500 flex items-center justify-center cursor-pointer"
+              >
+                <X className="w-3.5 h-3.5" />
+              </button>
+            </div>
             <input
               type="date"
               value={activeNote.linkedDate}
@@ -3639,7 +3668,7 @@ export const AppleNotesWorkspace: React.FC<AppleNotesWorkspaceProps> = ({
                   );
                 }
               }}
-              className="w-full px-3 py-2 rounded-xl bg-[#F2F2F7] dark:bg-black/40 border border-neutral-200 dark:border-white/15 text-sm font-mono tabular-nums focus:outline-none focus:border-amber-500"
+              className="w-full px-3 py-2 rounded-xl bg-[#F2F2F7] dark:bg-[#2C2C2E] border border-black/[0.06] dark:border-white/[0.08] text-base sm:text-sm font-mono tabular-nums focus:outline-none focus:border-amber-500"
             />
             <div className="flex justify-end gap-2">
               <button
@@ -3651,7 +3680,7 @@ export const AppleNotesWorkspace: React.FC<AppleNotesWorkspaceProps> = ({
                     true
                   );
                 }}
-                className="px-3 py-1.5 rounded-xl bg-neutral-100 dark:bg-white/10 text-xs font-bold cursor-pointer"
+                className="px-3 py-1.5 rounded-xl bg-[#F2F2F7] dark:bg-[#2C2C2E] text-xs font-bold cursor-pointer"
               >
                 设为今天
               </button>
@@ -3677,16 +3706,18 @@ export const AppleNotesWorkspace: React.FC<AppleNotesWorkspaceProps> = ({
         >
           <div
             onClick={(e) => e.stopPropagation()}
-            className="w-full max-w-lg max-h-[88dvh] overflow-y-auto rounded-2xl bg-white dark:bg-[#1C1C1E] border border-neutral-200 dark:border-white/15 p-4 sm:p-5 space-y-4 shadow-2xl"
+            className="w-full max-w-lg max-h-[88dvh] overflow-y-auto rounded-2xl bg-white/95 dark:bg-[#1C1C1E]/95 backdrop-blur-2xl backdrop-saturate-180 border border-black/[0.06] dark:border-white/[0.12] p-4 sm:p-5 space-y-4 shadow-2xl"
           >
-            <div className="flex items-center justify-between pb-2 border-b border-neutral-200/70 dark:border-white/10">
+            <div className="flex items-center justify-between pb-2 border-b border-black/[0.06] dark:border-white/[0.08]">
               <h4 className="text-base font-extrabold text-neutral-900 dark:text-white">
                 全局数据备份与恢复（备忘录 + 学习记录）
               </h4>
               <button
                 type="button"
+                data-back={!reminderModalNoteId && !labelPickerTarget && !colorPickerTarget && !showDatePickerModal && !moveTargetNote && !contextMenuNote ? 'true' : undefined}
+                aria-label="关闭"
                 onClick={() => setShowBackupModal(false)}
-                className="p-1.5 rounded-lg text-neutral-400 hover:bg-neutral-100 dark:hover:bg-white/10 cursor-pointer"
+                className="w-8 h-8 rounded-full bg-[#F2F2F7] dark:bg-[#2C2C2E] text-neutral-500 hover:bg-neutral-200/80 dark:hover:bg-white/15 flex items-center justify-center cursor-pointer"
               >
                 <X className="w-4 h-4" />
               </button>
@@ -3769,7 +3800,7 @@ export const AppleNotesWorkspace: React.FC<AppleNotesWorkspaceProps> = ({
                       setBackupBusy(false);
                     }
                   }}
-                  className="px-3 py-1.5 rounded-xl bg-neutral-900 dark:bg-white text-white dark:text-neutral-900 text-xs font-bold flex items-center gap-1.5 cursor-pointer shrink-0"
+                  className="px-3.5 py-1.5 rounded-full bg-[var(--ios-accent)] text-white text-xs font-bold flex items-center gap-1.5 cursor-pointer shrink-0 active:scale-[0.98]"
                 >
                   <Upload className="w-3.5 h-3.5" />
                   <span>上传 .json 文件</span>
@@ -3781,7 +3812,7 @@ export const AppleNotesWorkspace: React.FC<AppleNotesWorkspaceProps> = ({
                 value={restoreJsonInput}
                 onChange={(e) => setRestoreJsonInput(e.target.value)}
                 placeholder="或者在此直接粘贴完整 JSON 备份文本..."
-                className="w-full p-2.5 rounded-xl bg-[#F2F2F7] dark:bg-black/40 border border-neutral-200 dark:border-white/15 text-xs font-mono focus:outline-none focus:border-amber-500"
+                className="w-full p-2.5 rounded-xl bg-[#F2F2F7] dark:bg-[#2C2C2E] border border-black/[0.06] dark:border-white/[0.08] text-base sm:text-xs font-mono focus:outline-none focus:border-amber-500"
               />
 
               <button
@@ -3824,7 +3855,7 @@ export const AppleNotesWorkspace: React.FC<AppleNotesWorkspaceProps> = ({
           >
             <div
               onClick={(e) => e.stopPropagation()}
-              className="w-full max-w-sm rounded-2xl bg-white dark:bg-[#1C1C1E] border border-neutral-200 dark:border-white/15 p-4 space-y-3 shadow-2xl"
+              className="w-full max-w-sm rounded-2xl bg-white/95 dark:bg-[#1C1C1E]/95 backdrop-blur-2xl backdrop-saturate-180 border border-black/[0.06] dark:border-white/[0.12] p-4 space-y-3 shadow-2xl"
             >
               <div className="flex items-center justify-between">
                 <h4 className="text-sm font-extrabold">
@@ -3834,10 +3865,12 @@ export const AppleNotesWorkspace: React.FC<AppleNotesWorkspaceProps> = ({
                 </h4>
                 <button
                   type="button"
+                  data-back={!reminderModalNoteId && !labelPickerTarget ? 'true' : undefined}
+                  aria-label="关闭"
                   onClick={() => setColorPickerTarget(null)}
-                  className="text-neutral-400 p-1 cursor-pointer"
+                  className="w-7 h-7 rounded-full bg-[#F2F2F7] dark:bg-[#2C2C2E] text-neutral-500 flex items-center justify-center cursor-pointer"
                 >
-                  <X className="w-4 h-4" />
+                  <X className="w-3.5 h-3.5" />
                 </button>
               </div>
               <div className="grid grid-cols-4 gap-2.5">
@@ -3917,7 +3950,7 @@ export const AppleNotesWorkspace: React.FC<AppleNotesWorkspaceProps> = ({
           >
             <div
               onClick={(e) => e.stopPropagation()}
-              className="w-full max-w-sm rounded-2xl bg-white dark:bg-[#1C1C1E] border border-neutral-200 dark:border-white/15 p-4 space-y-3 shadow-2xl"
+              className="w-full max-w-sm rounded-2xl bg-white/95 dark:bg-[#1C1C1E]/95 backdrop-blur-2xl backdrop-saturate-180 border border-black/[0.06] dark:border-white/[0.12] p-4 space-y-3 shadow-2xl"
             >
               <div className="flex items-center justify-between">
                 <h4 className="text-sm font-extrabold">
@@ -3927,10 +3960,12 @@ export const AppleNotesWorkspace: React.FC<AppleNotesWorkspaceProps> = ({
                 </h4>
                 <button
                   type="button"
+                  data-back={!reminderModalNoteId ? 'true' : undefined}
+                  aria-label="关闭"
                   onClick={() => setLabelPickerTarget(null)}
-                  className="text-neutral-400 p-1 cursor-pointer"
+                  className="w-7 h-7 rounded-full bg-[#F2F2F7] dark:bg-[#2C2C2E] text-neutral-500 flex items-center justify-center cursor-pointer"
                 >
-                  <X className="w-4 h-4" />
+                  <X className="w-3.5 h-3.5" />
                 </button>
               </div>
 
@@ -3948,7 +3983,7 @@ export const AppleNotesWorkspace: React.FC<AppleNotesWorkspaceProps> = ({
                     }
                   }}
                   placeholder="输入新标签名称..."
-                  className="flex-1 px-3 py-2 rounded-xl bg-[#F2F2F7] dark:bg-black/40 border border-neutral-200 dark:border-white/15 text-sm focus:outline-none focus:border-amber-500"
+                  className="flex-1 px-3 py-2 rounded-xl bg-[#F2F2F7] dark:bg-[#2C2C2E] border border-black/[0.06] dark:border-white/[0.08] text-base sm:text-sm focus:outline-none focus:border-amber-500"
                 />
                 <button
                   type="button"
@@ -4043,7 +4078,7 @@ export const AppleNotesWorkspace: React.FC<AppleNotesWorkspaceProps> = ({
           >
             <div
               onClick={(e) => e.stopPropagation()}
-              className="w-full max-w-xs rounded-2xl bg-white dark:bg-[#1C1C1E] border border-neutral-200 dark:border-white/15 p-4 space-y-3 shadow-2xl"
+              className="w-full max-w-xs rounded-2xl bg-white/95 dark:bg-[#1C1C1E]/95 backdrop-blur-2xl backdrop-saturate-180 border border-black/[0.06] dark:border-white/[0.12] p-4 space-y-3 shadow-2xl"
             >
               <div className="flex items-center justify-between">
                 <h4 className="text-sm font-extrabold flex items-center gap-1.5">
@@ -4052,10 +4087,12 @@ export const AppleNotesWorkspace: React.FC<AppleNotesWorkspaceProps> = ({
                 </h4>
                 <button
                   type="button"
+                  data-back="true"
+                  aria-label="关闭"
                   onClick={() => setReminderModalNoteId(null)}
-                  className="text-neutral-400 p-1 cursor-pointer"
+                  className="w-7 h-7 rounded-full bg-[#F2F2F7] dark:bg-[#2C2C2E] text-neutral-500 flex items-center justify-center cursor-pointer"
                 >
-                  <X className="w-4 h-4" />
+                  <X className="w-3.5 h-3.5" />
                 </button>
               </div>
 
@@ -4064,13 +4101,13 @@ export const AppleNotesWorkspace: React.FC<AppleNotesWorkspaceProps> = ({
                   type="date"
                   value={reminderDateDraft}
                   onChange={(e) => setReminderDateDraft(e.target.value)}
-                  className="w-full px-3 py-2 rounded-xl bg-[#F2F2F7] dark:bg-black/40 border border-neutral-200 dark:border-white/15 text-sm font-mono tabular-nums focus:outline-none focus:border-amber-500"
+                  className="w-full px-3 py-2 rounded-xl bg-[#F2F2F7] dark:bg-[#2C2C2E] border border-black/[0.06] dark:border-white/[0.08] text-base sm:text-sm font-mono tabular-nums focus:outline-none focus:border-amber-500"
                 />
                 <input
                   type="time"
                   value={reminderTimeDraft}
                   onChange={(e) => setReminderTimeDraft(e.target.value)}
-                  className="w-full px-3 py-2 rounded-xl bg-[#F2F2F7] dark:bg-black/40 border border-neutral-200 dark:border-white/15 text-sm font-mono tabular-nums focus:outline-none focus:border-amber-500"
+                  className="w-full px-3 py-2 rounded-xl bg-[#F2F2F7] dark:bg-[#2C2C2E] border border-black/[0.06] dark:border-white/[0.08] text-base sm:text-sm font-mono tabular-nums focus:outline-none focus:border-amber-500"
                 />
               </div>
 

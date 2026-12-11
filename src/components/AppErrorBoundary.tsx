@@ -105,7 +105,7 @@ export class AppErrorBoundary extends React.Component<
             <button
               type="button"
               onClick={this.handleReset}
-              className="w-full min-h-[40px] inline-flex items-center justify-center gap-2 px-4 py-2 rounded-xl bg-neutral-900 dark:bg-white text-white dark:text-neutral-900 text-xs font-bold hover:opacity-90 transition-opacity cursor-pointer"
+              className="w-full min-h-[44px] inline-flex items-center justify-center gap-2 px-4 py-2 rounded-full bg-[var(--ios-accent)] text-white text-xs font-bold hover:brightness-110 active:scale-[0.98] transition-all cursor-pointer"
             >
               <RotateCcw className="w-3.5 h-3.5" />
               <span>尝试恢复界面</span>

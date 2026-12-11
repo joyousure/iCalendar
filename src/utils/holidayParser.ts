@@ -187,7 +187,7 @@ function getBuiltinRegionalHolidays(
     push(nthWeekdayOfMonth(year, 9, 1, 2), '哥伦布日', 'Columbus Day');
     push(`${year}-11-11`, '退伍军人节', 'Veterans Day');
     push(nthWeekdayOfMonth(year, 10, 4, 4), '感恩节', 'Thanksgiving Day');
-    push(`${year}-12-25`, '圣诞节', 'Christmas Day');
+    push(`${year}-12-25`, '圣诞节', 'Xmas');
     return items;
   }
 
@@ -217,7 +217,7 @@ function getBuiltinRegionalHolidays(
     push(`${year}-08-15`, '광복절', 'Liberation Day');
     push(`${year}-10-03`, '개천절', 'National Foundation Day');
     push(`${year}-10-09`, '한글날', 'Hangul Day');
-    push(`${year}-12-25`, '크리스마스', 'Christmas Day');
+    push(`${year}-12-25`, '크리스마스', 'Xmas');
     return items;
   }
 
@@ -229,7 +229,7 @@ function getBuiltinRegionalHolidays(
     push(`${year}-08-15`, 'Assomption', 'Assumption Day');
     push(`${year}-11-01`, 'Toussaint', "All Saints' Day");
     push(`${year}-11-11`, 'Armistice 1918', 'Armistice Day');
-    push(`${year}-12-25`, 'Noël', 'Christmas Day');
+    push(`${year}-12-25`, 'Noël', 'Xmas');
     return items;
   }
 
@@ -238,7 +238,7 @@ function getBuiltinRegionalHolidays(
     push(nthWeekdayOfMonth(year, 4, 1, 1), '五月初银行假日', 'Early May Bank Holiday');
     push(lastWeekdayOfMonth(year, 4, 1), '春季银行假日', 'Spring Bank Holiday');
     push(lastWeekdayOfMonth(year, 7, 1), '夏季银行假日', 'Summer Bank Holiday');
-    push(`${year}-12-25`, '圣诞节', 'Christmas Day');
+    push(`${year}-12-25`, '圣诞节', 'Xmas');
     push(`${year}-12-26`, '节礼日', 'Boxing Day');
     return items;
   }
@@ -258,7 +258,7 @@ function getBuiltinRegionalHolidays(
   // Fallback general international holidays
   push(`${year}-01-01`, '元旦', "New Year's Day");
   push(`${year}-05-01`, '劳动节', 'Labor Day');
-  push(`${year}-12-25`, '圣诞节', 'Christmas Day');
+  push(`${year}-12-25`, '圣诞节', 'Xmas');
   return items;
 }
 

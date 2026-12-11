@@ -48,12 +48,12 @@ export const DayView: React.FC<DayViewProps> = ({
   const hours = Array.from({ length: 24 }).map((_, i) => i);
 
   return (
-    <div className="flex-1 flex flex-col h-full overflow-y-auto select-none p-3 sm:p-5 max-w-5xl mx-auto w-full pb-32 space-y-4">
+    <div className="flex-1 flex flex-col h-full overflow-y-auto select-none px-3 sm:px-5 pt-2.5 sm:pt-4 max-w-5xl mx-auto w-full pb-[calc(env(safe-area-inset-bottom)+88px)] space-y-3 bg-[#F2F2F7] dark:bg-black">
       {/* Top Banner */}
-      <div className="p-4 sm:p-6 rounded-3xl bg-white/80 dark:bg-neutral-900/80 backdrop-blur-2xl border border-neutral-200/80 dark:border-neutral-800 shadow-xl flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+      <div className="p-4 sm:p-5 rounded-2xl bg-white dark:bg-[#1C1C1E] border border-black/[0.06] dark:border-white/[0.08] flex flex-col sm:flex-row sm:items-center justify-between gap-3">
         <div className="space-y-1">
           <div className="flex items-center gap-2">
-            <h2 className="text-xl sm:text-2xl font-black text-neutral-900 dark:text-neutral-100">
+            <h2 className="text-xl sm:text-2xl font-black text-neutral-900 dark:text-[#F5F5F7] tabular-nums">
               {currentDate.toLocaleDateString(localeCode, {
                 month: 'short',
                 day: 'numeric',
@@ -61,7 +61,7 @@ export const DayView: React.FC<DayViewProps> = ({
               })}
             </h2>
             {isChinese && lunar && (
-              <span className="text-xs px-2 py-0.5 rounded-lg bg-orange-500/10 text-orange-600 dark:text-orange-400 font-bold border border-orange-500/20">
+              <span className="text-xs px-2 py-0.5 rounded-lg bg-orange-500/12 text-orange-600 dark:text-orange-400 font-bold border border-orange-500/20">
                 {lunar.lunarMonthName}{lunar.lunarDayName}
               </span>
             )}
@@ -78,11 +78,11 @@ export const DayView: React.FC<DayViewProps> = ({
             <button
               type="button"
               onClick={() => onOpenWeather?.(dateStr)}
-              className="flex items-center gap-2 px-3.5 py-2 rounded-2xl bg-amber-500/10 dark:bg-amber-500/15 border border-amber-500/30 text-amber-900 dark:text-amber-200 text-xs font-bold hover:bg-amber-500/20 transition-all active:scale-95 shadow-sm"
+              className="flex items-center gap-2 px-3.5 py-2 rounded-2xl bg-amber-500/12 dark:bg-amber-500/15 border border-amber-500/25 text-amber-900 dark:text-amber-200 text-xs font-bold hover:bg-amber-500/20 transition-transform active:scale-[0.98] cursor-pointer"
               title={ui.weatherBtnTooltip}
             >
               <span className="text-base">{weather.weatherIcon === 'sun' ? '☀️' : weather.weatherIcon === 'cloud-rain' ? '🌧️' : '⛅'}</span>
-              <span>{getLocalizedWeatherText(weather.weatherCode, settings.language)} · {weather.maxTemp}° / {weather.minTemp}°</span>
+              <span className="tabular-nums">{getLocalizedWeatherText(weather.weatherCode, settings.language)} · {weather.maxTemp}° / {weather.minTemp}°</span>
               <span className="text-[10px] text-amber-700/80 dark:text-amber-300/80 font-normal">{ui.weatherAirGood}</span>
             </button>
           </div>
@@ -91,11 +91,11 @@ export const DayView: React.FC<DayViewProps> = ({
 
       {/* Hourly Weather Forecast Bar */}
       {hourlyData.length > 0 && (
-        <div className="p-3 rounded-2xl bg-white/60 dark:bg-neutral-900/60 backdrop-blur-xl border border-neutral-200/80 dark:border-neutral-800 shadow-sm flex items-center gap-2 overflow-x-auto select-none">
+        <div className="p-3 rounded-2xl bg-white dark:bg-[#1C1C1E] border border-black/[0.06] dark:border-white/[0.08] flex items-center gap-2 overflow-x-auto mask-fade-x select-none">
           <span className="text-[11px] font-bold text-neutral-400 shrink-0 px-1">{ui.weatherHourlyTrend}</span>
           <div className="flex items-center gap-2 flex-1">
             {hourlyData.filter((_, i) => i % 3 === 0).map((h: HourlyWeather) => (
-              <div key={h.time} className="flex flex-col items-center min-w-[52px] p-1.5 rounded-xl bg-neutral-100/70 dark:bg-neutral-800/70 text-[10px]">
+              <div key={h.time} className="flex flex-col items-center min-w-[52px] p-1.5 rounded-xl bg-[#F2F2F7] dark:bg-[#2C2C2E] border border-transparent dark:border-white/[0.08] text-[10px] tabular-nums">
                 <span className="text-neutral-500 dark:text-neutral-400 font-mono">{h.time}</span>
                 <span className="text-sm my-0.5">{h.weatherIcon === 'sun' ? '☀️' : h.weatherIcon === 'cloud-rain' ? '🌧️' : '⛅'}</span>
                 <span className="font-bold text-neutral-800 dark:text-neutral-200">{h.temp}°</span>
@@ -106,24 +106,24 @@ export const DayView: React.FC<DayViewProps> = ({
       )}
 
       {dayEvents.length === 0 && (
-        <div className="px-4 py-3 rounded-2xl bg-white/75 dark:bg-neutral-900/70 border border-neutral-200/80 dark:border-neutral-800 flex items-center justify-between gap-2 text-xs text-neutral-500 dark:text-neutral-400">
+        <div className="px-4 py-3 rounded-2xl bg-white dark:bg-[#1C1C1E] border border-black/[0.06] dark:border-white/[0.08] flex items-center justify-between gap-2 text-xs text-neutral-500 dark:text-neutral-400">
           <div className="flex items-center gap-2">
-            <CalendarIcon className="w-4 h-4 text-neutral-400 shrink-0" />
+            <CalendarIcon className="w-4 h-4 text-neutral-400 shrink-0 stroke-[1.75]" />
             <span>{ui.emptyDayNoEvents}</span>
           </div>
           <button
             type="button"
             onClick={() => onCreateEventAt(dateStr)}
-            className="inline-flex items-center gap-1 px-2.5 py-1 rounded-full bg-blue-500/10 text-blue-600 dark:text-blue-400 font-bold hover:bg-blue-500/20 transition-colors shrink-0 cursor-pointer"
+            className="inline-flex items-center gap-1 px-3 py-1.5 rounded-full bg-[var(--ios-accent-soft)] text-[var(--ios-accent)] dark:text-[#64D2FF] font-bold transition-transform active:scale-[0.98] shrink-0 cursor-pointer"
           >
-            <Plus className="w-3.5 h-3.5" />
+            <Plus className="w-3.5 h-3.5 stroke-[1.75]" />
             <span>{t.add}</span>
           </button>
         </div>
       )}
 
       {/* 24-Hour Timeline */}
-      <div className="rounded-3xl bg-white/80 dark:bg-neutral-900/80 backdrop-blur-2xl border border-neutral-200/80 dark:border-neutral-800 shadow-xl divide-y divide-neutral-200/60 dark:divide-neutral-800/60 overflow-hidden">
+      <div className="rounded-2xl bg-white dark:bg-[#1C1C1E] border border-black/[0.06] dark:border-white/[0.08] divide-y divide-black/[0.05] dark:divide-white/[0.08] overflow-hidden">
         {hours.map((hour) => {
           const hourStr = `${String(hour).padStart(2, '0')}:00`;
           const hourEvents = dayEvents.filter((e) => {
@@ -137,9 +137,9 @@ export const DayView: React.FC<DayViewProps> = ({
             <div
               key={hour}
               onClick={() => onCreateEventAt(dateStr, hourStr)}
-              className="flex items-start min-h-[56px] p-2 hover:bg-neutral-50 dark:hover:bg-neutral-800/60 transition-colors cursor-pointer group"
+              className="flex items-start min-h-[54px] p-2.5 hover:bg-black/[0.02] dark:hover:bg-white/[0.03] transition-colors cursor-pointer group"
             >
-              <div className="w-16 sm:w-20 font-mono text-xs font-semibold text-neutral-400 shrink-0 pt-0.5">
+              <div className="w-16 sm:w-20 font-mono tabular-nums text-xs font-semibold text-neutral-400 shrink-0 pt-0.5">
                 {settings.use24HourFormat ? hourStr : formatTimeDisplay(hourStr, false)}
               </div>
 
@@ -155,7 +155,7 @@ export const DayView: React.FC<DayViewProps> = ({
                         e.stopPropagation();
                         onSelectEvent(evt);
                       }}
-                      className="px-3 py-1.5 rounded-xl text-xs font-semibold shadow-2xs flex items-center gap-2 cursor-pointer hover:opacity-90"
+                      className="px-3 py-1.5 rounded-xl text-xs font-semibold flex items-center gap-2 cursor-pointer hover:opacity-90"
                       style={{
                         backgroundColor: `${color}1A`,
                         borderInlineStart: `3px solid ${color}`,
@@ -176,10 +176,10 @@ export const DayView: React.FC<DayViewProps> = ({
                   onCreateEventAt(dateStr, hourStr);
                 }}
                 aria-label={`${t.addEventAt} ${hourStr}`}
-                className="opacity-75 sm:opacity-0 sm:group-hover:opacity-100 w-9 h-9 -my-1 flex items-center justify-center rounded-xl text-neutral-400 hover:text-blue-500 hover:bg-blue-500/10 transition-all shrink-0 cursor-pointer"
+                className="opacity-75 sm:opacity-0 sm:group-hover:opacity-100 w-9 h-9 -my-1 flex items-center justify-center rounded-xl text-neutral-400 hover:text-[var(--ios-accent)] hover:bg-[var(--ios-accent-soft)] transition-all shrink-0 cursor-pointer"
                 title={`${t.addEventAt} ${hourStr}`}
               >
-                <Plus className="w-4 h-4" />
+                <Plus className="w-4 h-4 stroke-[1.75]" />
               </button>
             </div>
           );

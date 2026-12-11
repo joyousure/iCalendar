@@ -160,6 +160,7 @@ export function App() {
   const [keepNotesInitialIntent, setKeepNotesInitialIntent] = useState<NoteOpenIntent | null>(null);
   const [toolsResetSeq, setToolsResetSeq] = useState(0);
   const [isToolsFabHidden, setIsToolsFabHidden] = useState(false);
+  const [isToolsDetailActive, setIsToolsDetailActive] = useState(false);
   const [isAgendaKeyboardOpen, setIsAgendaKeyboardOpen] = useState(false);
   const [isRefreshingAll, setIsRefreshingAll] = useState(false);
   const [syncFeedbackToast, setSyncFeedbackToast] = useState<string | null>(null);
@@ -275,7 +276,10 @@ export function App() {
     if (mainTab !== 'agenda' && isAgendaKeyboardOpen) {
       setIsAgendaKeyboardOpen(false);
     }
-  }, [mainTab, isAgendaKeyboardOpen]);
+    if (mainTab !== 'tools' && isToolsDetailActive) {
+      setIsToolsDetailActive(false);
+    }
+  }, [mainTab, isAgendaKeyboardOpen, isToolsDetailActive]);
 
   // 3. Theme application + dynamic StatusBar / theme-color & --safe-top sync
   useEffect(() => {
@@ -301,7 +305,7 @@ export function App() {
       typeof window !== 'undefined' ? window.matchMedia('(prefers-color-scheme: dark)') : null;
 
     const syncNativeStatusBarAndSafeTop = async (isDark: boolean, isAmoled: boolean) => {
-      const bgHex = isAmoled ? '#000000' : isDark ? '#09090B' : '#FAFBF8';
+      const bgHex = isAmoled || isDark ? '#000000' : '#F2F2F7';
       const meta = document.querySelector<HTMLMetaElement>('meta[name="theme-color"]');
       if (meta) {
         meta.content = bgHex;
@@ -365,6 +369,7 @@ export function App() {
 
       root.classList.toggle('dark', isDark);
       root.classList.toggle('amoled-mode', isAmoled);
+      root.style.setProperty('--ios-accent', settings.accentColor || '#007AFF');
       void syncNativeStatusBarAndSafeTop(isDark, isAmoled);
     };
 
@@ -1579,16 +1584,27 @@ export function App() {
     [countdowns, ui, pushUndo]
   );
 
+  const shouldHideDock =
+    mainTab === 'settings' ||
+    (mainTab === 'tools' && isToolsDetailActive) ||
+    isKeepNotesModalOpen ||
+    isHealthModalOpen ||
+    isLawsModalOpen ||
+    isExploreModalOpen ||
+    isWeatherModalOpen ||
+    isWorldClockOpen ||
+    (mainTab === 'agenda' && isAgendaKeyboardOpen);
+
   return (
     <div
       dir={isRtlLanguage(settings.language) ? 'rtl' : 'ltr'}
-      className={`min-h-screen h-[100dvh] overflow-hidden bg-neutral-100/60 dark:bg-neutral-950 text-neutral-900 dark:text-neutral-100 flex flex-col font-sans transition-colors duration-200 antialiased selection:bg-orange-500/20 selection:text-orange-600 ${
-        mainTab === 'agenda' && isAgendaKeyboardOpen
+      className={`min-h-screen h-[100dvh] overflow-hidden bg-[#F2F2F7] dark:bg-black text-neutral-900 dark:text-[#F5F5F7] flex flex-col font-sans transition-colors duration-200 antialiased selection:bg-[var(--ios-accent)]/20 selection:text-[var(--ios-accent)] ${
+        shouldHideDock
           ? ''
-          : '[@media(orientation:landscape)_and_(max-height:500px)]:ps-16'
+          : '[@media(orientation:landscape)_and_(max-height:500px)]:ps-[76px]'
       }`}
     >
-      {/* Top Header (Shown on Calendar tab; hidden on Agenda, Focus, Tools & Settings) */}
+      {/* Top Header (Shown on Calendar tab; hidden on Agenda, Explore, Tools & Settings) */}
       {mainTab === 'calendar' && (
         <Header
           currentDate={currentDate}
@@ -1619,12 +1635,12 @@ export function App() {
         />
       )}
 
-      {/* Main Content Area (iOS 27 Shared-Element Pane) */}
+      {/* Main Content Area (iOS 27.2 Shared-Element Pane) */}
       <main className="flex-1 flex flex-col relative overflow-hidden">
         <div
           key={mainTab}
           style={sharedTransitionStyle('main-content-pane')}
-          className="flex-1 flex flex-col min-h-0 animate-view-enter"
+          className="flex-1 flex flex-col min-h-0 animate-tab-crossfade"
         >
         <Suspense fallback={null}>
         {mainTab === 'calendar' && (
@@ -1744,6 +1760,7 @@ export function App() {
             requestedSubTab={requestedToolTab}
             toolsResetSeq={toolsResetSeq}
             onSuppressFabChange={setIsToolsFabHidden}
+            onDetailModeChange={setIsToolsDetailActive}
           />
         )}
 
@@ -1775,15 +1792,15 @@ export function App() {
         onOpenWorldClock={handleOpenWorldClock}
       />
 
-      {/* Global 30-Second Floating Undo Overlay (iOS 27 Liquid Glass) */}
+      {/* Global 30-Second Floating Undo Overlay (Top-Center iOS 27.2 Liquid Glass Capsule) */}
       {undoEntry && (
         <div
           role="status"
           aria-live="polite"
-          className="fixed bottom-[calc(144px+env(safe-area-inset-bottom))] sm:bottom-[calc(154px+env(safe-area-inset-bottom))] left-1/2 -translate-x-1/2 z-50 w-[min(92vw,420px)] px-3.5 py-2.5 rounded-[20px] bg-neutral-900/88 dark:bg-neutral-100/92 text-white dark:text-neutral-900 backdrop-blur-2xl border border-white/15 dark:border-black/10 shadow-[0_14px_40px_rgba(0,0,0,0.28)] flex items-center justify-between gap-2.5 animate-fade-in"
+          className="fixed top-[calc(env(safe-area-inset-top)+12px)] left-1/2 -translate-x-1/2 z-[120] w-[min(92vw,420px)] px-3.5 py-2 rounded-full bg-white/86 dark:bg-[#1C1C1E]/88 text-neutral-900 dark:text-[#F5F5F7] backdrop-blur-2xl backdrop-saturate-180 border border-black/10 dark:border-white/15 shadow-[0_12px_36px_rgba(0,0,0,0.14),inset_0_1px_0_rgba(255,255,255,0.75)] dark:shadow-[0_14px_40px_rgba(0,0,0,0.52),inset_0_1px_0_rgba(255,255,255,0.16)] flex items-center justify-between gap-2.5 animate-fade-in"
         >
           <div className="flex items-center gap-2 min-w-0">
-            <span className="w-6 h-6 rounded-full bg-white/15 dark:bg-black/10 flex items-center justify-center shrink-0 text-[10px] font-bold tabular-nums">
+            <span className="w-6 h-6 rounded-full bg-black/[0.06] dark:bg-white/12 flex items-center justify-center shrink-0 text-[10px] font-bold tabular-nums">
               {undoRemainingSec}s
             </span>
             <span className="text-xs font-semibold truncate">{undoEntry.label}</span>
@@ -1792,7 +1809,7 @@ export function App() {
             <button
               type="button"
               onClick={handleExecuteUndo}
-              className="inline-flex items-center gap-1 px-3 py-1 rounded-full bg-blue-500 hover:bg-blue-400 text-white text-xs font-bold shadow-sm transition-all active:scale-95"
+              className="inline-flex items-center gap-1 px-3 py-1 rounded-full bg-[var(--ios-accent)] text-white text-xs font-bold shadow-sm transition-all active:scale-95 cursor-pointer"
             >
               <RotateCcw className="w-3 h-3" />
               <span>{ui.undoBtnLabel}</span>
@@ -1800,7 +1817,7 @@ export function App() {
             <button
               type="button"
               onClick={handleDismissUndo}
-              className="p-1 rounded-full text-white/60 dark:text-neutral-600 hover:text-white dark:hover:text-neutral-900 transition-colors"
+              className="p-1 rounded-full text-neutral-500 dark:text-neutral-400 hover:text-neutral-900 dark:hover:text-white transition-colors cursor-pointer"
               aria-label="Dismiss undo"
             >
               <X className="w-3.5 h-3.5" />
@@ -1809,12 +1826,12 @@ export function App() {
         </div>
       )}
 
-      {/* Global Live Sync Feedback Toast */}
+      {/* Global Live Sync Feedback Toast (Top-Center Liquid Glass Capsule) */}
       {syncFeedbackToast && (
         <div
           role="status"
           aria-live="polite"
-          className="fixed bottom-[calc(94px+env(safe-area-inset-bottom))] sm:bottom-[calc(104px+env(safe-area-inset-bottom))] left-1/2 -translate-x-1/2 z-50 px-4 py-2 rounded-full bg-neutral-900/90 dark:bg-white/95 text-white dark:text-neutral-900 text-xs font-bold shadow-lg backdrop-blur-md animate-fade-in whitespace-nowrap pointer-events-none"
+          className="fixed top-[calc(env(safe-area-inset-top)+12px)] left-1/2 -translate-x-1/2 z-[125] px-4 py-2 rounded-full bg-white/86 dark:bg-[#1C1C1E]/88 text-neutral-900 dark:text-[#F5F5F7] text-xs font-semibold border border-black/10 dark:border-white/15 shadow-[0_10px_30px_rgba(0,0,0,0.12),inset_0_1px_0_rgba(255,255,255,0.75)] dark:shadow-[0_12px_36px_rgba(0,0,0,0.5),inset_0_1px_0_rgba(255,255,255,0.16)] backdrop-blur-2xl backdrop-saturate-180 animate-fade-in whitespace-nowrap pointer-events-none"
         >
           {syncFeedbackToast}
         </div>
@@ -1849,7 +1866,7 @@ export function App() {
           isDetailModalOpen ||
           isPrivacyModalOpen
         }
-        hideDock={mainTab === 'agenda' && isAgendaKeyboardOpen}
+        hideDock={shouldHideDock}
         settings={settings}
       />
 
@@ -2147,9 +2164,9 @@ export function App() {
       {/* Global Leading-Edge Swipe Back Visual Indicator */}
       <SystemBackEdgeIndicator />
 
-      {/* Root Double-Back Exit Toast */}
+      {/* Root Double-Back Exit Toast (Top-Center Liquid Glass Capsule) */}
       {showRootBackHint && (
-        <div className="fixed bottom-[calc(6rem+env(safe-area-inset-bottom))] left-1/2 -translate-x-1/2 z-[80] px-4 py-2 rounded-full bg-neutral-900/90 dark:bg-white/90 text-white dark:text-neutral-900 text-xs font-semibold shadow-xl backdrop-blur-md animate-fade-in pointer-events-none">
+        <div className="fixed top-[calc(env(safe-area-inset-top)+12px)] left-1/2 -translate-x-1/2 z-[125] px-4 py-2 rounded-full bg-white/86 dark:bg-[#1C1C1E]/88 text-neutral-900 dark:text-[#F5F5F7] text-xs font-semibold border border-black/10 dark:border-white/15 shadow-[0_10px_30px_rgba(0,0,0,0.14),inset_0_1px_0_rgba(255,255,255,0.75)] dark:shadow-[0_12px_36px_rgba(0,0,0,0.52),inset_0_1px_0_rgba(255,255,255,0.16)] backdrop-blur-2xl backdrop-saturate-180 animate-fade-in whitespace-nowrap pointer-events-none">
           {ui.rootBackExitHint}
         </div>
       )}

@@ -105,17 +105,17 @@ const CompactYmdPicker: React.FC<CompactYmdPickerProps> = ({
       </div>
 
       <div
-        className={`flex items-center w-full min-h-[42px] px-2 sm:px-2.5 py-1 rounded-xl bg-white dark:bg-neutral-800/90 border border-neutral-200/90 dark:border-neutral-700/80 transition-all shadow-2xs ${ACCENT_RING_MAP[accent]}`}
+        className={`flex items-center w-full min-h-[44px] px-2 sm:px-2.5 py-1 rounded-xl bg-[#F2F2F7] dark:bg-[#2C2C2E] border border-black/[0.06] dark:border-white/[0.08] transition-all ${ACCENT_RING_MAP[accent]}`}
       >
         <select
           id={`${idPrefix}-year`}
           aria-label={`${label} 年`}
           value={parts.y}
           onChange={(e) => handleSelectChange(Number(e.target.value), parts.m, parts.d)}
-          className="flex-[1.35] min-w-0 bg-transparent text-center text-sm font-bold font-mono tabular-nums text-neutral-900 dark:text-neutral-100 focus:outline-none cursor-pointer py-1"
+          className="flex-[1.35] min-w-0 bg-transparent text-center text-base sm:text-sm font-bold font-mono tabular-nums text-neutral-900 dark:text-neutral-100 focus:outline-none cursor-pointer py-1"
         >
           {YEAR_OPTIONS.map((yr) => (
-            <option key={yr} value={yr} className="bg-white dark:bg-neutral-900 text-neutral-900 dark:text-neutral-100">
+            <option key={yr} value={yr} className="bg-white dark:bg-[#1C1C1E] text-neutral-900 dark:text-neutral-100">
               {yr}
             </option>
           ))}
@@ -130,10 +130,10 @@ const CompactYmdPicker: React.FC<CompactYmdPickerProps> = ({
           aria-label={`${label} 月`}
           value={parts.m}
           onChange={(e) => handleSelectChange(parts.y, Number(e.target.value), parts.d)}
-          className="flex-1 min-w-0 bg-transparent text-center text-sm font-bold font-mono tabular-nums text-neutral-900 dark:text-neutral-100 focus:outline-none cursor-pointer py-1"
+          className="flex-1 min-w-0 bg-transparent text-center text-base sm:text-sm font-bold font-mono tabular-nums text-neutral-900 dark:text-neutral-100 focus:outline-none cursor-pointer py-1"
         >
           {MONTH_OPTIONS.map((mo) => (
-            <option key={mo} value={mo} className="bg-white dark:bg-neutral-900 text-neutral-900 dark:text-neutral-100">
+            <option key={mo} value={mo} className="bg-white dark:bg-[#1C1C1E] text-neutral-900 dark:text-neutral-100">
               {String(mo).padStart(2, '0')}
             </option>
           ))}
@@ -148,10 +148,10 @@ const CompactYmdPicker: React.FC<CompactYmdPickerProps> = ({
           aria-label={`${label} 日`}
           value={parts.d}
           onChange={(e) => handleSelectChange(parts.y, parts.m, Number(e.target.value))}
-          className="flex-1 min-w-0 bg-transparent text-center text-sm font-bold font-mono tabular-nums text-neutral-900 dark:text-neutral-100 focus:outline-none cursor-pointer py-1"
+          className="flex-1 min-w-0 bg-transparent text-center text-base sm:text-sm font-bold font-mono tabular-nums text-neutral-900 dark:text-neutral-100 focus:outline-none cursor-pointer py-1"
         >
           {dayOptions.map((dy) => (
-            <option key={dy} value={dy} className="bg-white dark:bg-neutral-900 text-neutral-900 dark:text-neutral-100">
+            <option key={dy} value={dy} className="bg-white dark:bg-[#1C1C1E] text-neutral-900 dark:text-neutral-100">
               {String(dy).padStart(2, '0')}
             </option>
           ))}
@@ -570,7 +570,7 @@ export const DateCalcPanel: React.FC<DateCalcPanelProps> = ({
   return (
     <div className="h-full max-w-5xl mx-auto w-full flex flex-col overflow-hidden gap-2.5 pl-[max(0px,env(safe-area-inset-left))] pr-[max(0px,env(safe-area-inset-right))]">
       {/* Top Bar: Violet Title + Single Unique Close X */}
-      <div className="flex items-center justify-between gap-2 border-b border-neutral-200/70 dark:border-white/10 pb-2.5 shrink-0">
+      <div className="flex items-center justify-between gap-2 border-b border-black/[0.06] dark:border-white/[0.08] pb-2.5 shrink-0">
         <div className="min-w-0">
           <h2 className="text-base font-black text-neutral-900 dark:text-neutral-100 flex items-center gap-2 truncate">
             <span className="p-1.5 rounded-xl bg-purple-500/12 text-purple-600 dark:text-purple-400 shrink-0">
@@ -586,20 +586,20 @@ export const DateCalcPanel: React.FC<DateCalcPanelProps> = ({
           onClick={onClose}
           aria-label="关闭"
           title="关闭"
-          className="w-9 h-9 rounded-xl bg-neutral-100/90 dark:bg-white/[0.08] hover:bg-neutral-200/80 dark:hover:bg-white/15 border border-neutral-200/70 dark:border-white/12 text-neutral-600 dark:text-neutral-300 hover:text-neutral-950 dark:hover:text-white flex items-center justify-center transition-all active:scale-95 cursor-pointer shrink-0"
+          className="w-9 h-9 rounded-full bg-black/[0.05] dark:bg-white/[0.1] hover:bg-black/[0.09] dark:hover:bg-white/[0.16] border border-black/[0.06] dark:border-white/[0.1] text-neutral-600 dark:text-neutral-300 hover:text-neutral-950 dark:hover:text-white flex items-center justify-center transition-all active:scale-95 cursor-pointer shrink-0"
         >
           <X className="w-4 h-4 stroke-[2.2]" />
         </button>
       </div>
 
       {/* 3-Segment Switcher */}
-      <div className="grid grid-cols-3 gap-1 p-1 rounded-full bg-neutral-100/95 dark:bg-white/[0.08] border border-neutral-200/75 dark:border-white/10 w-full shrink-0">
+      <div className="grid grid-cols-3 gap-1 p-1 rounded-full bg-black/[0.05] dark:bg-white/[0.08] border border-black/[0.04] dark:border-white/[0.08] w-full shrink-0">
         <button
           type="button"
           onClick={() => setSubTab('diff')}
           className={`flex items-center justify-center gap-1.5 py-2 px-2 sm:px-3 rounded-full text-xs sm:text-sm transition-all cursor-pointer min-w-0 ${
             subTab === 'diff'
-              ? 'bg-white dark:bg-neutral-800 text-neutral-950 dark:text-white font-bold shadow-sm'
+              ? 'bg-white dark:bg-[#2C2C2E] text-neutral-950 dark:text-white font-bold shadow-sm'
               : 'text-neutral-600 dark:text-neutral-400 hover:text-neutral-900 dark:hover:text-neutral-100 font-semibold'
           }`}
         >
@@ -611,7 +611,7 @@ export const DateCalcPanel: React.FC<DateCalcPanelProps> = ({
           onClick={() => setSubTab('offset')}
           className={`flex items-center justify-center gap-1.5 py-2 px-2 sm:px-3 rounded-full text-xs sm:text-sm transition-all cursor-pointer min-w-0 ${
             subTab === 'offset'
-              ? 'bg-white dark:bg-neutral-800 text-neutral-950 dark:text-white font-bold shadow-sm'
+              ? 'bg-white dark:bg-[#2C2C2E] text-neutral-950 dark:text-white font-bold shadow-sm'
               : 'text-neutral-600 dark:text-neutral-400 hover:text-neutral-900 dark:hover:text-neutral-100 font-semibold'
           }`}
         >
@@ -623,7 +623,7 @@ export const DateCalcPanel: React.FC<DateCalcPanelProps> = ({
           onClick={() => setSubTab('age')}
           className={`flex items-center justify-center gap-1.5 py-2 px-2 sm:px-3 rounded-full text-xs sm:text-sm transition-all cursor-pointer min-w-0 ${
             subTab === 'age'
-              ? 'bg-white dark:bg-neutral-800 text-neutral-950 dark:text-white font-bold shadow-sm'
+              ? 'bg-white dark:bg-[#2C2C2E] text-neutral-950 dark:text-white font-bold shadow-sm'
               : 'text-neutral-600 dark:text-neutral-400 hover:text-neutral-900 dark:hover:text-neutral-100 font-semibold'
           }`}
         >
@@ -639,7 +639,7 @@ export const DateCalcPanel: React.FC<DateCalcPanelProps> = ({
           <div className={dualColGridClass}>
             {/* Left Input Card */}
             <div
-              className={`${leftColClass} p-4 rounded-2xl bg-neutral-50/90 dark:bg-neutral-800/55 border border-neutral-200/75 dark:border-neutral-700/60`}
+              className={`${leftColClass} p-4 rounded-2xl bg-white dark:bg-[#1C1C1E] border border-black/[0.06] dark:border-white/[0.08] shadow-xs`}
             >
               <div className="flex items-center justify-between gap-2 pb-2 border-b border-neutral-200/60 dark:border-neutral-700/60">
                 <span className="text-sm font-black text-purple-600 dark:text-purple-400 flex items-center gap-1.5 truncate">
@@ -724,7 +724,7 @@ export const DateCalcPanel: React.FC<DateCalcPanelProps> = ({
 
                 {/* Natural Span + Weeks & Days */}
                 <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
-                  <div className="px-3 py-2 rounded-xl bg-white/80 dark:bg-neutral-900/60 border border-purple-500/15 flex items-center justify-between gap-2">
+                  <div className="px-3 py-2 rounded-xl bg-white dark:bg-[#1C1C1E] border border-purple-500/15 flex items-center justify-between gap-2">
                     <span className="text-[11px] font-bold text-neutral-500 dark:text-neutral-400">
                       {copy.naturalSpanLabel}
                     </span>
@@ -736,7 +736,7 @@ export const DateCalcPanel: React.FC<DateCalcPanelProps> = ({
                     </span>
                   </div>
 
-                  <div className="px-3 py-2 rounded-xl bg-white/80 dark:bg-neutral-900/60 border border-purple-500/15 flex items-center justify-between gap-2">
+                  <div className="px-3 py-2 rounded-xl bg-white dark:bg-[#1C1C1E] border border-purple-500/15 flex items-center justify-between gap-2">
                     <span className="text-[11px] font-bold text-neutral-500 dark:text-neutral-400">
                       {isChinese ? '周数折算' : 'Weeks'}
                     </span>
@@ -749,12 +749,12 @@ export const DateCalcPanel: React.FC<DateCalcPanelProps> = ({
                 </div>
 
                 {/* Statutory Workdays vs Weekends & Holidays (Clickable to toggle breakdown) */}
-                <div className="grid grid-cols-2 gap-2.5 pt-1">
+                <div className="grid grid-cols-2 gap-2.5 pt-1 items-stretch">
                   <button
                     type="button"
                     onClick={() => setShowHolidayDetails((v) => !v)}
                     aria-expanded={showHolidayDetails}
-                    className="p-3 rounded-xl bg-white/90 dark:bg-neutral-900/75 hover:bg-white dark:hover:bg-neutral-800 border border-emerald-500/20 text-center transition-all cursor-pointer active:scale-[0.98]"
+                    className="p-3 rounded-xl bg-white dark:bg-[#1C1C1E] hover:bg-neutral-50 dark:hover:bg-[#2C2C2E] border border-emerald-500/20 text-center transition-all cursor-pointer active:scale-[0.98]"
                   >
                     <div className="text-[11px] font-bold text-neutral-500 dark:text-neutral-400">
                       {copy.statutoryWorkdays}
@@ -776,7 +776,7 @@ export const DateCalcPanel: React.FC<DateCalcPanelProps> = ({
                     type="button"
                     onClick={() => setShowHolidayDetails((v) => !v)}
                     aria-expanded={showHolidayDetails}
-                    className="p-3 rounded-xl bg-white/90 dark:bg-neutral-900/75 hover:bg-white dark:hover:bg-neutral-800 border border-blue-500/20 text-center transition-all cursor-pointer active:scale-[0.98]"
+                    className="p-3 rounded-xl bg-white dark:bg-[#1C1C1E] hover:bg-neutral-50 dark:hover:bg-[#2C2C2E] border border-blue-500/20 text-center transition-all cursor-pointer active:scale-[0.98]"
                   >
                     <div className="text-[11px] font-bold text-neutral-500 dark:text-neutral-400">
                       {copy.weekendAndHolidays}
@@ -876,9 +876,9 @@ export const DateCalcPanel: React.FC<DateCalcPanelProps> = ({
           <div className={dualColGridClass}>
             {/* Left Input Card */}
             <div
-              className={`${leftColClass} p-4 rounded-2xl bg-neutral-50/90 dark:bg-neutral-800/55 border border-neutral-200/75 dark:border-neutral-700/60`}
+              className={`${leftColClass} p-4 rounded-2xl bg-white dark:bg-[#1C1C1E] border border-black/[0.06] dark:border-white/[0.08] shadow-xs`}
             >
-              <div className="flex items-center justify-between gap-2 pb-2 border-b border-neutral-200/60 dark:border-neutral-700/60">
+              <div className="flex items-center justify-between gap-2 pb-2 border-b border-black/[0.06] dark:border-white/[0.08]">
                 <span className="text-sm font-black text-indigo-600 dark:text-indigo-400 flex items-center gap-1.5 truncate">
                   <Clock className="w-4 h-4 shrink-0" />
                   <span className="truncate">{ui.toolCalcOffsetTitle}</span>
@@ -936,7 +936,7 @@ export const DateCalcPanel: React.FC<DateCalcPanelProps> = ({
                     setOffsetDaysInput(String(safe));
                   }}
                   placeholder="0"
-                  className="w-full min-h-[42px] px-3 py-2 rounded-xl bg-white dark:bg-neutral-800/90 border border-neutral-200/90 dark:border-neutral-700/80 text-sm font-bold font-mono tabular-nums text-neutral-900 dark:text-neutral-100 focus:outline-none focus:border-indigo-500 focus:ring-2 focus:ring-indigo-500/20 transition-all"
+                  className="w-full min-h-[44px] px-3 py-2 rounded-xl bg-[#F2F2F7] dark:bg-[#2C2C2E] border border-black/[0.06] dark:border-white/[0.08] text-base sm:text-sm font-bold font-mono tabular-nums text-neutral-900 dark:text-neutral-100 focus:outline-none focus:border-indigo-500 focus:ring-2 focus:ring-indigo-500/20 transition-all"
                 />
               </div>
 
@@ -953,7 +953,7 @@ export const DateCalcPanel: React.FC<DateCalcPanelProps> = ({
                     className={`text-xs px-1.5 py-1.5 rounded-xl border cursor-pointer font-mono tabular-nums text-center truncate min-w-0 transition-colors ${
                       offsetDays === d
                         ? 'bg-indigo-600 text-white border-indigo-600 font-bold shadow-2xs'
-                        : 'bg-white dark:bg-neutral-800 border-neutral-200 dark:border-neutral-700 text-neutral-700 dark:text-neutral-200 hover:border-indigo-400'
+                        : 'bg-[#F2F2F7] dark:bg-[#2C2C2E] border-black/[0.05] dark:border-white/[0.08] text-neutral-700 dark:text-neutral-200 hover:border-indigo-400'
                     }`}
                   >
                     {d}
@@ -963,13 +963,13 @@ export const DateCalcPanel: React.FC<DateCalcPanelProps> = ({
               </div>
 
               {/* Direction Switcher */}
-              <div className="grid grid-cols-2 gap-1 p-1 rounded-full bg-neutral-200/75 dark:bg-white/[0.08] border border-neutral-200/75 dark:border-white/10 w-full">
+              <div className="grid grid-cols-2 gap-1 p-1 rounded-full bg-[#F2F2F7] dark:bg-[#2C2C2E] border border-black/[0.04] dark:border-white/[0.08] w-full">
                 <button
                   type="button"
                   onClick={() => setOffsetDirection('forward')}
                   className={`px-2 py-1.5 rounded-full text-xs text-center truncate min-w-0 cursor-pointer transition-all ${
                     offsetDirection === 'forward'
-                      ? 'bg-white dark:bg-neutral-800 text-indigo-700 dark:text-indigo-300 font-bold shadow-sm'
+                      ? 'bg-white dark:bg-[#1C1C1E] text-indigo-700 dark:text-indigo-300 font-bold shadow-sm'
                       : 'text-neutral-600 dark:text-neutral-400 font-semibold'
                   }`}
                 >
@@ -980,7 +980,7 @@ export const DateCalcPanel: React.FC<DateCalcPanelProps> = ({
                   onClick={() => setOffsetDirection('backward')}
                   className={`px-2 py-1.5 rounded-full text-xs text-center truncate min-w-0 cursor-pointer transition-all ${
                     offsetDirection === 'backward'
-                      ? 'bg-white dark:bg-neutral-800 text-indigo-700 dark:text-indigo-300 font-bold shadow-sm'
+                      ? 'bg-white dark:bg-[#1C1C1E] text-indigo-700 dark:text-indigo-300 font-bold shadow-sm'
                       : 'text-neutral-600 dark:text-neutral-400 font-semibold'
                   }`}
                 >
@@ -1082,7 +1082,7 @@ export const DateCalcPanel: React.FC<DateCalcPanelProps> = ({
                 <button
                   type="button"
                   onClick={handleAddOffsetToCalendar}
-                  className={`w-full min-h-[42px] py-2.5 px-4 rounded-xl text-xs sm:text-sm font-bold flex items-center justify-center gap-1.5 cursor-pointer shadow-xs active:scale-[0.98] transition-all ${
+                  className={`w-full min-h-[44px] py-2.5 px-4 rounded-full text-xs sm:text-sm font-bold flex items-center justify-center gap-1.5 cursor-pointer shadow-xs active:scale-[0.98] transition-all ${
                     offsetAdded
                       ? 'bg-emerald-600 hover:bg-emerald-700 text-white'
                       : 'bg-indigo-600 hover:bg-indigo-700 text-white'
@@ -1110,9 +1110,9 @@ export const DateCalcPanel: React.FC<DateCalcPanelProps> = ({
           <div className={dualColGridClass}>
             {/* Left Input Card */}
             <div
-              className={`${leftColClass} p-4 rounded-2xl bg-neutral-50/90 dark:bg-neutral-800/55 border border-neutral-200/75 dark:border-neutral-700/60`}
+              className={`${leftColClass} p-4 rounded-2xl bg-white dark:bg-[#1C1C1E] border border-black/[0.06] dark:border-white/[0.08] shadow-xs`}
             >
-              <div className="flex items-center justify-between gap-2 pb-2 border-b border-neutral-200/60 dark:border-neutral-700/60">
+              <div className="flex items-center justify-between gap-2 pb-2 border-b border-black/[0.06] dark:border-white/[0.08]">
                 <span className="text-sm font-black text-rose-600 dark:text-rose-400 flex items-center gap-1.5 truncate">
                   <Gift className="w-4 h-4 shrink-0" />
                   <span className="truncate">{ui.toolCalcAgeTitle}</span>
@@ -1134,14 +1134,14 @@ export const DateCalcPanel: React.FC<DateCalcPanelProps> = ({
               )}
 
               {/* Dual-Calendar Birthday Reminder Card */}
-              <div className="pt-2 border-t border-neutral-200/60 dark:border-neutral-700/60 space-y-2.5">
-                <div className="grid grid-cols-2 gap-1 p-1 rounded-full bg-neutral-200/75 dark:bg-white/[0.08] border border-neutral-200/75 dark:border-white/10">
+              <div className="pt-2 border-t border-black/[0.06] dark:border-white/[0.08] space-y-2.5">
+                <div className="grid grid-cols-2 gap-1 p-1 rounded-full bg-[#F2F2F7] dark:bg-[#2C2C2E] border border-black/[0.04] dark:border-white/[0.08]">
                   <button
                     type="button"
                     onClick={() => setReminderCalendarType('solar')}
                     className={`py-1.5 px-2 rounded-full text-xs transition-all cursor-pointer truncate ${
                       reminderCalendarType === 'solar'
-                        ? 'bg-white dark:bg-neutral-800 text-rose-600 dark:text-rose-300 font-bold shadow-sm'
+                        ? 'bg-white dark:bg-[#1C1C1E] text-rose-600 dark:text-rose-300 font-bold shadow-sm'
                         : 'text-neutral-600 dark:text-neutral-400 font-semibold'
                     }`}
                   >
@@ -1152,7 +1152,7 @@ export const DateCalcPanel: React.FC<DateCalcPanelProps> = ({
                     onClick={() => setReminderCalendarType('lunar')}
                     className={`py-1.5 px-2 rounded-full text-xs transition-all cursor-pointer truncate ${
                       reminderCalendarType === 'lunar'
-                        ? 'bg-white dark:bg-neutral-800 text-rose-600 dark:text-rose-300 font-bold shadow-sm'
+                        ? 'bg-white dark:bg-[#1C1C1E] text-rose-600 dark:text-rose-300 font-bold shadow-sm'
                         : 'text-neutral-600 dark:text-neutral-400 font-semibold'
                     }`}
                   >
@@ -1163,7 +1163,7 @@ export const DateCalcPanel: React.FC<DateCalcPanelProps> = ({
                 <button
                   type="button"
                   onClick={handleAddBirthdayReminder}
-                  className={`w-full min-h-[42px] py-2.5 px-4 rounded-xl text-xs sm:text-sm font-bold flex items-center justify-center gap-1.5 cursor-pointer shadow-xs active:scale-[0.98] transition-all ${
+                  className={`w-full min-h-[44px] py-2.5 px-4 rounded-full text-xs sm:text-sm font-bold flex items-center justify-center gap-1.5 cursor-pointer shadow-xs active:scale-[0.98] transition-all ${
                     birthdayReminderAdded === reminderCalendarType
                       ? 'bg-emerald-600 hover:bg-emerald-700 text-white'
                       : 'bg-rose-600 hover:bg-rose-700 text-white'
@@ -1186,8 +1186,8 @@ export const DateCalcPanel: React.FC<DateCalcPanelProps> = ({
 
             {/* Right Result Dashboard */}
             <div className={rightColClass}>
-              <div className="grid grid-cols-2 gap-3 text-center">
-                <div className="p-3.5 rounded-2xl bg-white dark:bg-neutral-800/80 border border-neutral-200/70 dark:border-neutral-700/60 shadow-2xs">
+              <div className="grid grid-cols-2 gap-3 text-center items-stretch">
+                <div className="p-3.5 rounded-2xl bg-white dark:bg-[#1C1C1E] border border-black/[0.06] dark:border-white/[0.08] shadow-xs">
                   <div className="text-xs text-neutral-500 dark:text-neutral-400 font-bold">
                     {copy.actualAgeLabel}
                   </div>
@@ -1196,7 +1196,7 @@ export const DateCalcPanel: React.FC<DateCalcPanelProps> = ({
                   </div>
                 </div>
 
-                <div className="p-3.5 rounded-2xl bg-white dark:bg-neutral-800/80 border border-neutral-200/70 dark:border-neutral-700/60 shadow-2xs">
+                <div className="p-3.5 rounded-2xl bg-white dark:bg-[#1C1C1E] border border-black/[0.06] dark:border-white/[0.08] shadow-xs">
                   <div className="text-xs text-neutral-500 dark:text-neutral-400 font-bold">
                     {copy.nominalAgeLabel}
                   </div>
@@ -1211,8 +1211,8 @@ export const DateCalcPanel: React.FC<DateCalcPanelProps> = ({
 
               <div className="p-4 rounded-2xl bg-rose-500/[0.08] dark:bg-rose-500/10 border border-rose-500/20 space-y-3">
                 {/* Living Days & Cultural Profile */}
-                <div className="grid grid-cols-3 gap-2 text-center">
-                  <div className="p-2.5 rounded-xl bg-white/85 dark:bg-neutral-900/70">
+                <div className="grid grid-cols-3 gap-2 text-center items-stretch">
+                  <div className="p-2.5 rounded-xl bg-white dark:bg-[#1C1C1E]">
                     <div className="text-[11px] text-neutral-500 dark:text-neutral-400 font-semibold">
                       {ui.toolCalcDaysAgo}
                     </div>
@@ -1221,7 +1221,7 @@ export const DateCalcPanel: React.FC<DateCalcPanelProps> = ({
                     </div>
                   </div>
 
-                  <div className="p-2.5 rounded-xl bg-white/85 dark:bg-neutral-900/70">
+                  <div className="p-2.5 rounded-xl bg-white dark:bg-[#1C1C1E]">
                     <div className="text-[11px] text-neutral-500 dark:text-neutral-400 font-semibold">
                       {copy.birthZodiacPrefix}
                     </div>
@@ -1230,7 +1230,7 @@ export const DateCalcPanel: React.FC<DateCalcPanelProps> = ({
                     </div>
                   </div>
 
-                  <div className="p-2.5 rounded-xl bg-white/85 dark:bg-neutral-900/70">
+                  <div className="p-2.5 rounded-xl bg-white dark:bg-[#1C1C1E]">
                     <div className="text-[11px] text-neutral-500 dark:text-neutral-400 font-semibold">
                       {ui.toolCalcZodiacLabel}
                     </div>
@@ -1241,8 +1241,8 @@ export const DateCalcPanel: React.FC<DateCalcPanelProps> = ({
                 </div>
 
                 {/* Next Gregorian & Next Lunar Birthdays */}
-                <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
-                  <div className="p-3 rounded-xl bg-white/85 dark:bg-neutral-900/70 border border-rose-500/15 space-y-1">
+                <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5 items-stretch">
+                  <div className="p-3 rounded-xl bg-white dark:bg-[#1C1C1E] border border-rose-500/15 space-y-1 flex flex-col justify-between">
                     <div className="flex items-center justify-between gap-2">
                       <span className="text-[11px] font-bold text-neutral-500 dark:text-neutral-400">
                         {copy.nextSolarBday}
@@ -1263,7 +1263,7 @@ export const DateCalcPanel: React.FC<DateCalcPanelProps> = ({
                     )}
                   </div>
 
-                  <div className="p-3 rounded-xl bg-white/85 dark:bg-neutral-900/70 border border-rose-500/15 space-y-1">
+                  <div className="p-3 rounded-xl bg-white dark:bg-[#1C1C1E] border border-rose-500/15 space-y-1 flex flex-col justify-between">
                     <div className="flex items-center justify-between gap-2">
                       <span className="text-[11px] font-bold text-neutral-500 dark:text-neutral-400">
                         {copy.nextLunarBday}

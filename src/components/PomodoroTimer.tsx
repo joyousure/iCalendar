@@ -113,7 +113,7 @@ export const PomodoroTimer: React.FC<PomodoroTimerProps> = ({
         compactSheet
           ? 'rounded-t-3xl sm:rounded-3xl flex flex-col max-h-[90dvh] overflow-hidden'
           : 'rounded-3xl p-5 sm:p-6'
-      } bg-white/95 dark:bg-neutral-900/95 [.amoled-mode_&]:bg-neutral-950 backdrop-blur-2xl border border-neutral-200/80 dark:border-white/10 shadow-xl`}
+      } bg-white/95 dark:bg-[#1C1C1E]/95 [.amoled-mode_&]:bg-black backdrop-blur-2xl border border-black/[0.08] dark:border-white/[0.08] shadow-xl`}
     >
       {/* Grab Handle & Header Bar (Exclusive Swipe-Down Region in Sheet Mode) */}
       <div
@@ -241,7 +241,7 @@ export const PomodoroTimer: React.FC<PomodoroTimerProps> = ({
                 if (e.key === 'Enter') applyCustomMinutes();
               }}
               aria-label={isZh ? '自定义专注分钟数' : 'Custom focus minutes'}
-              className="w-12 rounded-lg border border-neutral-200/80 dark:border-white/10 bg-neutral-50 dark:bg-white/5 px-1.5 py-1 text-center text-[11px] font-semibold tabular-nums text-neutral-800 dark:text-neutral-200 focus:outline-none focus:border-orange-500"
+              className="w-14 rounded-lg border border-black/[0.08] dark:border-white/[0.08] bg-[#F2F2F7] dark:bg-[#2C2C2E] px-1.5 py-1 text-center text-base sm:text-xs font-semibold tabular-nums text-neutral-800 dark:text-neutral-200 focus:outline-none focus:border-[var(--ios-accent)]"
             />
             <span className="text-[11px] text-neutral-400">{isZh ? '分' : 'm'}</span>
           </div>
@@ -390,8 +390,8 @@ export const PomodoroTimer: React.FC<PomodoroTimerProps> = ({
               onClick={() => pomodoroController.setAmbientSound(snd.id)}
               className={`px-2.5 py-1 rounded-lg text-[11px] font-semibold whitespace-nowrap transition-colors cursor-pointer ${
                 snap.ambientSound === snd.id
-                  ? 'bg-neutral-900 dark:bg-white text-white dark:text-neutral-900'
-                  : 'bg-neutral-100 dark:bg-neutral-800 text-neutral-600 dark:text-neutral-400 hover:bg-neutral-200 dark:hover:bg-neutral-700'
+                  ? 'bg-[var(--ios-accent)] text-white shadow-xs'
+                  : 'bg-[#F2F2F7] dark:bg-[#2C2C2E] text-neutral-600 dark:text-neutral-300 hover:bg-neutral-200 dark:hover:bg-[#3A3A3C]'
               }`}
             >
               {snd.label}
