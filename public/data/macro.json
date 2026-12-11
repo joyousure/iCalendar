@@ -1,6 +1,6 @@
 {
   "ok": true,
-  "syncedAt": 1796950828759,
+  "syncedAt": 1796974022954,
   "sourcesUsed": [
     "Federal Reserve",
     "CNBC Economy",
@@ -50,22 +50,22 @@
     },
     {
       "media": "Google Business",
-      "title": "Jensen Huang’s Classified Testimony Enrages Members of House Intel Committee - WIRED",
-      "pubDate": "2026-12-10"
+      "title": "Jensen Huang gets bipartisan criticism after testimony as lawmakers describe ‘counterintelligence catastrophe’ - NBC News",
+      "pubDate": "2026-12-11"
     },
     {
       "media": "Google Business",
-      "title": "Stock Market Today: Stocks Slide After CPI Data Cements Fed-Hike Expectations - WSJ",
-      "pubDate": "2026-12-10"
-    },
-    {
-      "media": "Google Business",
-      "title": "Nvidia-backed Nscale halts work on Anthropic data center over funding crunch - Reuters",
-      "pubDate": "2026-12-10"
+      "title": "Cyberattacks are affecting unemployment claims and government paychecks in multiple states - AP News",
+      "pubDate": "2026-12-11"
     },
     {
       "media": "Google Business",
       "title": "Nvidia Stock Falls Anew After Disclosure Of Risks - Investor's Business Daily",
+      "pubDate": "2026-12-10"
+    },
+    {
+      "media": "Google Business",
+      "title": "‘Living on borrowed time’: Microsoft president Brad Smith says an AI accident could hit critical infrastructure within 60 days - Fortune",
       "pubDate": "2026-12-10"
     }
   ]
