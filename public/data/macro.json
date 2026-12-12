@@ -1,6 +1,6 @@
 {
   "ok": true,
-  "syncedAt": 1797059302253,
+  "syncedAt": 1797080022719,
   "sourcesUsed": [
     "Federal Reserve",
     "CNBC Economy",
@@ -50,23 +50,23 @@
     },
     {
       "media": "Google Business",
+      "title": "'Just terrifying': Customers are furious about cyber incident locking down Principal retirement accounts - Business Insider",
+      "pubDate": "2026-12-12"
+    },
+    {
+      "media": "Google Business",
       "title": "Jensen Huang had another bad day in Congress - TechCrunch",
       "pubDate": "2026-12-11"
     },
     {
       "media": "Google Business",
-      "title": "Principal Financial 401(k)s remain inaccessible for 9th straight day. Some customers are suing. - CBS News",
+      "title": "Beshear signs executive order protecting Kentucky hemp industry as federal ban begins - WHAS11",
       "pubDate": "2026-12-11"
     },
     {
       "media": "Google Business",
-      "title": "Eli Lilly’s GLP-1 Pill Wins Approval for Type 2 Diabetes - WSJ",
-      "pubDate": "2026-12-11"
-    },
-    {
-      "media": "Google Business",
-      "title": "Texas power demand could triple over next six years on data center boom, grid operator says - Reuters",
-      "pubDate": "2026-12-11"
+      "title": "Elon Musk Broke His Silence on the Failed Tesla-SpaceX Merger With a 9-Word Joke. Shareholders of Both Stocks Shouldn't Laugh It Off. - The Motley Fool",
+      "pubDate": "2026-12-12"
     }
   ]
 }
