@@ -21,6 +21,7 @@ import {
   usePortalThemeSync,
   useSheetSwipeDownClose,
 } from '../utils/portalLayer';
+import { CircleCloseButton } from './IosNavChrome';
 import {
   X,
   CheckCircle2,
@@ -495,15 +496,11 @@ export const TaskInspectorModal: React.FC<TaskInspectorModalProps> = ({
                 <Trash2 className="w-4 h-4" />
               </button>
             )}
-            <button
-              type="button"
+            <CircleCloseButton
               onClick={handleSaveAndClose}
-              aria-label="关闭"
-              data-back={isTopBackLayer ? 'true' : undefined}
-              className="p-2 rounded-xl text-neutral-500 hover:text-neutral-900 dark:hover:text-white hover:bg-neutral-100 dark:hover:bg-white/10 transition-colors cursor-pointer"
-            >
-              <X className="w-4 h-4" />
-            </button>
+              ariaLabel="关闭"
+              dataBack={isTopBackLayer}
+            />
           </div>
         </div>
         </div>

@@ -3,11 +3,9 @@ import { CalendarEvent, EventCategory, AppSettings } from '../types/calendar';
 import { getTranslation } from '../utils/i18n';
 import { getCategoryDisplayName } from '../utils/storage';
 import {
-  X,
   Calendar,
   Clock,
   MapPin,
-  Tag,
   Copy,
   Trash2,
   Edit3,
@@ -19,6 +17,7 @@ import {
   Repeat,
   CheckSquare,
 } from 'lucide-react';
+import { CircleCloseButton } from './IosNavChrome';
 
 interface EventDetailModalProps {
   event: CalendarEvent | null;
@@ -90,26 +89,14 @@ export const EventDetailModal: React.FC<EventDetailModalProps> = ({
               )}
             </button>
             <span
-              className="inline-flex items-center gap-1.5 text-xs px-2.5 py-1 rounded-xl font-bold border"
-              style={{
-                backgroundColor: `${color}1F`,
-                borderColor: `${color}4D`,
-                color,
-              }}
+              className="inline-flex items-center gap-1.5 text-xs px-3 py-1 rounded-full font-bold bg-[#F2F2F7] dark:bg-[#2C2C2E] text-neutral-800 dark:text-neutral-100"
             >
-              <Tag className="w-3.5 h-3.5 shrink-0 stroke-[1.75]" style={{ color }} />
+              <span className="w-2 h-2 rounded-full shrink-0" style={{ backgroundColor: color }} />
               <span>{cat ? getCategoryDisplayName(cat, settings.language) : t.allCategories}</span>
             </span>
           </div>
 
-          <button
-            type="button"
-            onClick={onClose}
-            aria-label={t.backButton}
-            className="w-9 h-9 rounded-full flex items-center justify-center text-neutral-500 hover:text-neutral-800 dark:text-neutral-300 bg-[#F2F2F7] dark:bg-[#2C2C2E] cursor-pointer transition-transform active:scale-95"
-          >
-            <X className="w-4 h-4 stroke-[1.75]" />
-          </button>
+          <CircleCloseButton onClick={onClose} ariaLabel={t.backButton} dataBack />
         </div>
 
         {/* Title */}
@@ -187,7 +174,7 @@ export const EventDetailModal: React.FC<EventDetailModalProps> = ({
 
         {/* Notes */}
         {event.description && (
-          <div className="text-xs text-neutral-600 dark:text-neutral-300 whitespace-pre-wrap leading-relaxed p-3 rounded-2xl bg-white/55 dark:bg-white/[0.04] border border-neutral-200/60 dark:border-white/10">
+          <div className="text-xs text-neutral-700 dark:text-neutral-300 whitespace-pre-wrap leading-relaxed p-3.5 rounded-2xl bg-[#F2F2F7] dark:bg-[#2C2C2E] border border-transparent dark:border-white/[0.08]">
             {event.description}
           </div>
         )}
@@ -196,7 +183,7 @@ export const EventDetailModal: React.FC<EventDetailModalProps> = ({
         {event.checklist && event.checklist.length > 0 && (
           <div className="space-y-1.5">
             <div className="text-xs font-bold text-neutral-500 flex items-center gap-1.5">
-              <CheckSquare className="w-3.5 h-3.5 text-emerald-500" />
+              <CheckSquare className="w-3.5 h-3.5 text-neutral-500" />
               <span>{t.checklist}</span>
             </div>
             <div className="space-y-1">
@@ -204,7 +191,7 @@ export const EventDetailModal: React.FC<EventDetailModalProps> = ({
                 <div
                   key={item.id}
                   onClick={() => toggleChecklistItem(item.id)}
-                  className="flex items-center gap-2 p-2 rounded-xl bg-white/60 dark:bg-white/[0.05] text-xs cursor-pointer hover:bg-white/90 dark:hover:bg-white/10"
+                  className="flex items-center gap-2 p-2.5 rounded-xl bg-[#F2F2F7] dark:bg-[#2C2C2E] text-xs cursor-pointer hover:opacity-90"
                 >
                   {item.completed ? (
                     <CheckCircle2 className="w-4 h-4 text-emerald-500" />
@@ -221,15 +208,15 @@ export const EventDetailModal: React.FC<EventDetailModalProps> = ({
         )}
 
         {/* Action Buttons */}
-        <div className="flex items-center justify-between pt-3 border-t border-neutral-200/80 dark:border-neutral-800">
-          <div className="flex items-center gap-1">
+        <div className="flex items-center justify-between pt-3 border-t border-black/[0.06] dark:border-white/[0.08]">
+          <div className="flex items-center gap-1.5">
             <button
               type="button"
               onClick={() => {
                 onDelete(event.id);
                 onClose();
               }}
-              className="w-9 h-9 rounded-xl flex items-center justify-center text-rose-600 hover:bg-rose-50 dark:hover:bg-rose-950/40 cursor-pointer"
+              className="w-9 h-9 rounded-full flex items-center justify-center bg-[#F2F2F7] dark:bg-[#2C2C2E] text-[#FF3B30] hover:opacity-85 cursor-pointer"
               title={t.deleteEvent}
               aria-label={t.deleteEvent}
             >
@@ -241,7 +228,7 @@ export const EventDetailModal: React.FC<EventDetailModalProps> = ({
                 onDuplicate(event);
                 onClose();
               }}
-              className="w-9 h-9 rounded-xl flex items-center justify-center text-neutral-500 hover:bg-neutral-100 dark:hover:bg-neutral-800 cursor-pointer"
+              className="w-9 h-9 rounded-full flex items-center justify-center bg-[#F2F2F7] dark:bg-[#2C2C2E] text-neutral-600 dark:text-neutral-300 hover:opacity-85 cursor-pointer"
               title={t.duplicateEvent}
               aria-label={t.duplicateEvent}
             >
@@ -257,9 +244,9 @@ export const EventDetailModal: React.FC<EventDetailModalProps> = ({
                   onStartFocus(event.id);
                   onClose();
                 }}
-                className="flex items-center gap-1.5 px-3.5 py-2 rounded-2xl bg-rose-50 dark:bg-rose-950/50 text-rose-600 dark:text-rose-400 border border-rose-200/80 dark:border-rose-900/60 text-xs font-bold hover:bg-rose-100 dark:hover:bg-rose-900/50 active:scale-95 transition-all cursor-pointer"
+                className="flex items-center gap-1.5 px-4 h-11 rounded-full bg-[#F2F2F7] dark:bg-[#2C2C2E] text-neutral-900 dark:text-white text-xs font-bold hover:opacity-90 active:scale-95 transition-all cursor-pointer"
               >
-                <Flame className="w-3.5 h-3.5" />
+                <Flame className="w-3.5 h-3.5 text-neutral-600 dark:text-neutral-300" />
                 <span>{t.pomoStart}</span>
               </button>
             )}

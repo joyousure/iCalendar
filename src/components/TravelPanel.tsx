@@ -36,6 +36,7 @@ import {
   TravelRecentRouteRecord,
 } from '../utils/offlineDb';
 import { BACK_PRIORITY, useSystemBackLayer } from '../utils/systemBack';
+import { CircleCloseButton } from './IosNavChrome';
 import {
   TravelTopTab,
   TravelCategoryFilter,
@@ -2043,15 +2044,11 @@ export const TravelPanel: React.FC<TravelPanelProps> = ({
               {isTw ? '自填 / 簡訊識別行程' : isZh ? '自填 / 短信识别行程' : 'Custom / SMS Itinerary'}
             </h3>
           </div>
-          <button
-            type="button"
-            data-back="true"
-            aria-label="关闭"
+          <CircleCloseButton
+            dataBack
+            ariaLabel="关闭"
             onClick={() => setIsCustomModalOpen(false)}
-            className="w-8 h-8 rounded-full bg-[#F2F2F7] dark:bg-[#2C2C2E] text-neutral-600 dark:text-neutral-300 flex items-center justify-center cursor-pointer shrink-0"
-          >
-            <X className="w-4 h-4" />
-          </button>
+          />
         </div>
 
         {/* Scrollable Modal Body */}
@@ -2265,15 +2262,11 @@ export const TravelPanel: React.FC<TravelPanelProps> = ({
               {isTw ? '收藏路線與班次' : isZh ? '收藏路线与班次' : 'Saved Routes & Schedules'}
             </h3>
           </div>
-          <button
-            type="button"
-            data-back={!isCustomModalOpen ? 'true' : undefined}
-            aria-label="关闭"
+          <CircleCloseButton
+            dataBack={!isCustomModalOpen}
+            ariaLabel="关闭"
             onClick={() => setIsSavedRoutesModalOpen(false)}
-            className="w-8 h-8 rounded-full bg-[#F2F2F7] dark:bg-[#2C2C2E] text-neutral-600 dark:text-neutral-300 flex items-center justify-center cursor-pointer shrink-0"
-          >
-            <X className="w-4 h-4" />
-          </button>
+          />
         </div>
 
         {/* Scrollable Content */}
@@ -2408,7 +2401,7 @@ export const TravelPanel: React.FC<TravelPanelProps> = ({
   ) : null;
 
   return (
-    <div className="h-full max-h-[100dvh] flex flex-col max-w-7xl mx-auto w-full min-h-0 overflow-hidden">
+    <div className="relative h-full max-h-[100dvh] flex flex-col max-w-7xl mx-auto w-full min-h-0 overflow-hidden">
       {/* Row 1: Compact Single-Line Header + Dual-Tab Switcher + Actions */}
       <div className="flex items-center justify-between gap-2 pb-2 border-b border-black/[0.06] dark:border-white/[0.08] shrink-0">
         <div className="flex items-center gap-2 min-w-0">
@@ -2511,15 +2504,6 @@ export const TravelPanel: React.FC<TravelPanelProps> = ({
 
           <button
             type="button"
-            onClick={() => openCustomTripModal({ prefillCurrent: Boolean(originInput.trim() || destInput.trim()) })}
-            className="h-9 px-2.5 rounded-xl bg-sky-600 hover:bg-sky-700 text-white text-xs font-bold flex items-center gap-1 transition-colors active:scale-95 cursor-pointer shrink-0"
-          >
-            <Plus className="w-3.5 h-3.5" />
-            <span>{isTw ? '自填' : isZh ? '自填' : 'Add'}</span>
-          </button>
-
-          <button
-            type="button"
             onClick={() => {
               if (topTab === 'intercity') {
                 void executeLiveRouteSync(true);
@@ -2534,16 +2518,12 @@ export const TravelPanel: React.FC<TravelPanelProps> = ({
             <RefreshCw className={`w-4 h-4 ${isQuerySyncing ? 'animate-spin text-sky-500' : ''}`} />
           </button>
 
-          <button
-            type="button"
-            data-back={isAnyModalOpen ? undefined : 'true'}
-            aria-label="关闭"
+          <CircleCloseButton
+            dataBack={!isAnyModalOpen}
+            ariaLabel="关闭"
             title={isZh ? '关闭' : 'Close'}
             onClick={onClose}
-            className="w-9 h-9 rounded-full bg-[#F2F2F7] dark:bg-[#2C2C2E] hover:bg-neutral-200/80 dark:hover:bg-white/15 border border-black/[0.06] dark:border-white/[0.08] text-neutral-600 dark:text-neutral-300 flex items-center justify-center transition-all active:scale-95 cursor-pointer"
-          >
-            <X className="w-4 h-4 stroke-[2.2]" />
-          </button>
+          />
         </div>
       </div>
 
@@ -3124,6 +3104,17 @@ export const TravelPanel: React.FC<TravelPanelProps> = ({
           )}
         </div>
       </div>
+
+      {/* Floating "+" Action Button */}
+      <button
+        type="button"
+        onClick={() => openCustomTripModal({ prefillCurrent: Boolean(originInput.trim() || destInput.trim()) })}
+        aria-label={isTw ? '自填 / 簡訊識別行程' : isZh ? '自填 / 短信识别行程' : 'Custom Itinerary'}
+        title={isTw ? '自填 / 簡訊識別行程' : isZh ? '自填 / 短信识别行程' : 'Custom Itinerary'}
+        className="absolute bottom-[max(0.75rem,env(safe-area-inset-bottom))] end-3 z-20 min-w-[44px] min-h-[44px] w-11 h-11 rounded-full bg-[var(--ios-accent)] hover:opacity-95 text-white shadow-lg flex items-center justify-center active:scale-95 transition-all cursor-pointer"
+      >
+        <Plus className="w-5 h-5" />
+      </button>
 
       {/* Portal Modals mounted directly to document.body at z-[60] */}
       {typeof document !== 'undefined' && customTripModalNode

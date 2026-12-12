@@ -1,15 +1,19 @@
 import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import {
   Activity,
+  Check,
+  Copy,
   Download,
+  Eye,
+  EyeOff,
   Loader2,
   MapPin,
   Play,
   RefreshCw,
   Square,
   Upload,
-  X,
 } from 'lucide-react';
+import { CircleCloseButton } from './IosNavChrome';
 import {
   fetchLiveNetworkInfo,
   loadCachedNetworkInfo,
@@ -570,7 +574,7 @@ export const SpeedTestPanel: React.FC<SpeedTestPanelProps> = ({
   const isUploadGaugeActive = speedPhase === 'upload' && speedMetrics.upload > 0;
   const isPingGaugeActive = speedPhase === 'ping';
   const phaseColor = isUploadGaugeActive
-    ? '#AF52DE'
+    ? '#34C759'
     : isPingGaugeActive
     ? '#FF9F0A'
     : '#007AFF';
@@ -667,15 +671,52 @@ export const SpeedTestPanel: React.FC<SpeedTestPanelProps> = ({
   const isGlobalProxy = netInfo.routeDiagnosis === '全局代理';
   const domesticColumnTitle = isGlobalProxy ? '国内节点（代理中）' : '国内';
 
+  const [isIpMasked, setIsIpMasked] = useState(false);
+  const [ipCopied, setIpCopied] = useState(false);
+
   const publicIpDisplay =
     netInfo.domesticIp && netInfo.globalIp && netInfo.domesticIp !== netInfo.globalIp
       ? `${netInfo.domesticIp} / ${netInfo.globalIp}`
       : netInfo.ip;
 
+  const maskSingleIp = (ipStr: string) => {
+    const trimmed = ipStr.trim();
+    if (!trimmed || trimmed === '--') return trimmed;
+    if (trimmed.includes('.')) {
+      const parts = trimmed.split('.');
+      if (parts.length === 4) return `${parts[0]}.***.***.${parts[3]}`;
+    }
+    if (trimmed.includes(':')) {
+      const parts = trimmed.split(':');
+      if (parts.length >= 3) return `${parts[0]}:***:***:${parts[parts.length - 1]}`;
+    }
+    return '***.***.***.***';
+  };
+
+  const renderedPublicIp = useMemo(() => {
+    if (!isIpMasked || !publicIpDisplay || publicIpDisplay === '--') return publicIpDisplay;
+    return publicIpDisplay
+      .split('/')
+      .map((seg) => maskSingleIp(seg))
+      .join(' / ');
+  }, [isIpMasked, publicIpDisplay]);
+
+  const handleCopyPublicIp = useCallback(async () => {
+    if (!publicIpDisplay || publicIpDisplay === '--') return;
+    try {
+      await navigator.clipboard.writeText(publicIpDisplay);
+      setIpCopied(true);
+      showToast(`已复制公网 IP: ${publicIpDisplay}`);
+      window.setTimeout(() => setIpCopied(false), 1800);
+    } catch {
+      showToast('复制失败，请手动长按复制');
+    }
+  }, [publicIpDisplay, showToast]);
+
   return (
-    <div className="h-full overflow-y-auto overscroll-contain px-3.5 sm:px-5 pt-[max(0.65rem,var(--safe-top,env(safe-area-inset-top)))] md:pt-4 [@media(orientation:landscape)_and_(max-height:600px)]:pt-2 [@media(orientation:landscape)_and_(max-height:600px)]:px-3.5 pb-[calc(88px+env(safe-area-inset-bottom))] md:pb-6 [@media(orientation:landscape)_and_(max-height:600px)]:pb-14">
+    <div className="h-full overflow-y-auto overscroll-contain bg-[#F2F2F7] dark:bg-black [.amoled-mode_&]:bg-black px-3.5 sm:px-5 pt-[max(0.65rem,var(--safe-top,env(safe-area-inset-top)))] md:pt-4 [@media(orientation:landscape)_and_(max-height:600px)]:pt-2 [@media(orientation:landscape)_and_(max-height:600px)]:px-3.5 pb-[calc(88px+env(safe-area-inset-bottom))] md:pb-6 [@media(orientation:landscape)_and_(max-height:600px)]:pb-14">
       {/* 1. 顶部栏：与内容统一页面级滚动，消除竖屏顶部灰色空隙 */}
-      <div className="flex items-center justify-between gap-2 pb-2.5 mb-2.5 [@media(orientation:landscape)_and_(max-height:600px)]:pb-1.5 [@media(orientation:landscape)_and_(max-height:600px)]:mb-2 border-b-[0.5px] border-neutral-200/80 dark:border-white/10">
+      <div className="flex items-center justify-between gap-2 pb-2.5 mb-2.5 [@media(orientation:landscape)_and_(max-height:600px)]:pb-1.5 [@media(orientation:landscape)_and_(max-height:600px)]:mb-2 border-b-[0.5px] border-black/[0.06] dark:border-white/[0.08]">
         <div className="flex items-center gap-2.5 min-w-0">
           <h2 className="text-xl [@media(orientation:landscape)_and_(max-height:600px)]:text-lg font-semibold tracking-tight text-neutral-950 dark:text-neutral-50 shrink-0">
             网络测速
@@ -690,19 +731,14 @@ export const SpeedTestPanel: React.FC<SpeedTestPanelProps> = ({
           </div>
         </div>
 
-        <button
-          type="button"
-          data-back="true"
+        <CircleCloseButton
+          dataBack
+          ariaLabel="关闭"
           onClick={() => {
             abortAllSpeedRequests();
             onClose();
           }}
-          aria-label="关闭"
-          title="关闭"
-          className="w-10 h-10 rounded-full bg-black/[0.05] dark:bg-white/[0.08] hover:bg-black/[0.09] dark:hover:bg-white/15 border border-black/[0.06] dark:border-white/[0.08] text-neutral-600 dark:text-neutral-300 hover:text-neutral-950 dark:hover:text-white flex items-center justify-center transition-all active:scale-95 cursor-pointer shrink-0"
-        >
-          <X className="w-4 h-4 stroke-[2.2]" />
-        </button>
+        />
       </div>
 
       {/* 2. 主内容区域：竖屏流式自然滚动 + 横屏/平板 6+6 双列（右侧 sticky top-4） */}
@@ -724,9 +760,9 @@ export const SpeedTestPanel: React.FC<SpeedTestPanelProps> = ({
                       <stop offset="100%" stopColor="#5E5CE6" />
                     </linearGradient>
                     <linearGradient id="higSpeedUpGrad" x1="0%" y1="100%" x2="100%" y2="0%">
-                      <stop offset="0%" stopColor="#BF5AF2" />
-                      <stop offset="55%" stopColor="#AF52DE" />
-                      <stop offset="100%" stopColor="#5E5CE6" />
+                      <stop offset="0%" stopColor="#34C759" />
+                      <stop offset="55%" stopColor="#10B981" />
+                      <stop offset="100%" stopColor="#059669" />
                     </linearGradient>
                     <linearGradient id="higSpeedPingGrad" x1="0%" y1="100%" x2="100%" y2="0%">
                       <stop offset="0%" stopColor="#FFD60A" />
@@ -866,7 +902,7 @@ export const SpeedTestPanel: React.FC<SpeedTestPanelProps> = ({
                         className={
                           activeTick
                             ? isUploadGaugeActive
-                              ? 'stroke-purple-500 dark:stroke-purple-400 transition-colors duration-150'
+                              ? 'stroke-emerald-500 dark:stroke-emerald-400 transition-colors duration-150'
                               : isPingGaugeActive
                               ? 'stroke-amber-500 dark:stroke-amber-400 transition-colors duration-150'
                               : 'stroke-[#007AFF] dark:stroke-[#0A84FF] transition-colors duration-150'
@@ -898,7 +934,7 @@ export const SpeedTestPanel: React.FC<SpeedTestPanelProps> = ({
                         className={`tabular-nums tracking-tight transition-colors duration-150 ${
                           isReached
                             ? isUploadGaugeActive
-                              ? 'fill-purple-600 dark:fill-purple-300 font-semibold'
+                              ? 'fill-emerald-600 dark:fill-emerald-300 font-semibold'
                               : isPingGaugeActive
                               ? 'fill-amber-600 dark:fill-amber-300 font-semibold'
                               : 'fill-[#007AFF] dark:fill-[#64D2FF] font-semibold'
@@ -971,26 +1007,34 @@ export const SpeedTestPanel: React.FC<SpeedTestPanelProps> = ({
                 </svg>
               </div>
 
-              {/* 实时速率展示：调整至紧挨“开始测速”按钮正上方，呼应圆弧开口留白 */}
-              <div className="relative z-10 -mt-6 sm:-mt-7 [@media(orientation:landscape)_and_(max-height:600px)]:-mt-4 mb-2.5 [@media(orientation:landscape)_and_(max-height:600px)]:mb-1.5 flex flex-col items-center text-center pointer-events-none">
-                <div className="flex items-baseline justify-center gap-1 tabular-nums">
-                  <span className="text-[34px] sm:text-[38px] [@media(orientation:landscape)_and_(max-height:600px)]:text-[24px] font-semibold tracking-[-0.03em] text-neutral-950 dark:text-white leading-none">
-                    {centerDisplay.val}
-                  </span>
-                  <span className="text-[12.5px] [@media(orientation:landscape)_and_(max-height:600px)]:text-[11px] font-medium text-neutral-500 dark:text-neutral-400">
-                    {centerDisplay.unit}
-                  </span>
-                </div>
-                {stageLabel && (
-                  <div className="text-[11px] [@media(orientation:landscape)_and_(max-height:600px)]:text-[10px] font-medium text-neutral-400 dark:text-neutral-500 mt-1 tracking-tight tabular-nums">
-                    {stageLabel}
-                    {activeMbps > 0 ? ` · ${(activeMbps / 8).toFixed(1)} MB/s` : ''}
+              {/* 实时速率展示：未开始测速前隐藏 0 Mbps，测速中与完成后紧挨操作按钮上方 */}
+              {(isSpeedTesting || speedPhase === 'done' || activeMbps > 0) && (
+                <div className="relative z-10 -mt-8 sm:-mt-9 [@media(orientation:landscape)_and_(max-height:600px)]:-mt-5 mb-2 [@media(orientation:landscape)_and_(max-height:600px)]:mb-1.5 flex flex-col items-center text-center pointer-events-none">
+                  <div className="flex items-baseline justify-center gap-1 tabular-nums">
+                    <span className="text-[34px] sm:text-[38px] [@media(orientation:landscape)_and_(max-height:600px)]:text-[24px] font-semibold tracking-[-0.03em] text-neutral-950 dark:text-white leading-none">
+                      {centerDisplay.val}
+                    </span>
+                    <span className="text-[12.5px] [@media(orientation:landscape)_and_(max-height:600px)]:text-[11px] font-medium text-neutral-500 dark:text-neutral-400">
+                      {centerDisplay.unit}
+                    </span>
                   </div>
-                )}
-              </div>
+                  {stageLabel && (
+                    <div className="text-[11px] [@media(orientation:landscape)_and_(max-height:600px)]:text-[10px] font-medium text-neutral-400 dark:text-neutral-500 mt-1 tracking-tight tabular-nums">
+                      {stageLabel}
+                      {activeMbps > 0 ? ` · ${(activeMbps / 8).toFixed(1)} MB/s` : ''}
+                    </div>
+                  )}
+                </div>
+              )}
 
-              {/* 紧贴速率下方的 Apple HIG 触控胶囊按钮 */}
-              <div className="relative z-20 flex justify-center">
+              {/* Apple HIG 触控胶囊按钮（待测态上移融入圆弧开口） */}
+              <div
+                className={`relative z-20 flex justify-center ${
+                  isSpeedTesting || speedPhase === 'done' || activeMbps > 0
+                    ? ''
+                    : '-mt-11 sm:-mt-12 [@media(orientation:landscape)_and_(max-height:600px)]:-mt-8 mb-1.5 [@media(orientation:landscape)_and_(max-height:600px)]:mb-1'
+                }`}
+              >
                 {isSpeedTesting ? (
                   <button
                     type="button"
@@ -1017,10 +1061,10 @@ export const SpeedTestPanel: React.FC<SpeedTestPanelProps> = ({
                     onClick={() => {
                       void runSpeedTest();
                     }}
-                    className="relative z-20 cursor-pointer active:scale-[0.97] transition-all min-h-[44px] [@media(orientation:landscape)_and_(max-height:600px)]:min-h-[36px] px-5 py-2 [@media(orientation:landscape)_and_(max-height:600px)]:px-4 [@media(orientation:landscape)_and_(max-height:600px)]:py-1.5 rounded-full bg-[#007AFF] hover:bg-[#0066D6] dark:bg-[#0A84FF] dark:hover:bg-[#3395FF] text-white text-xs font-semibold inline-flex items-center gap-1.5 whitespace-nowrap shadow-[0_6px_16px_rgba(0,122,255,0.28),inset_0_1px_0_rgba(255,255,255,0.22)]"
+                    className="relative z-20 cursor-pointer active:scale-[0.97] transition-all min-h-[44px] [@media(orientation:landscape)_and_(max-height:600px)]:min-h-[36px] px-6 py-2 [@media(orientation:landscape)_and_(max-height:600px)]:px-5 [@media(orientation:landscape)_and_(max-height:600px)]:py-1.5 rounded-full bg-[#007AFF] hover:bg-[#0066D6] dark:bg-[#0A84FF] dark:hover:bg-[#3395FF] text-white text-xs font-semibold inline-flex items-center gap-1.5 whitespace-nowrap shadow-[0_6px_16px_rgba(0,122,255,0.28),inset_0_1px_0_rgba(255,255,255,0.22)]"
                   >
                     <Play className="w-3 h-3 fill-current" />
-                    <span>开始测速</span>
+                    <span>开始</span>
                   </button>
                 )}
               </div>
@@ -1068,13 +1112,13 @@ export const SpeedTestPanel: React.FC<SpeedTestPanelProps> = ({
             <div
               className={`p-2.5 sm:p-3 md:py-2.5 [@media(orientation:landscape)_and_(max-height:600px)]:px-2.5 [@media(orientation:landscape)_and_(max-height:600px)]:py-1.5 rounded-2xl bg-white dark:bg-[#1C1C1E] flex flex-col justify-between transition-colors ${
                 isSpeedTesting && speedPhase === 'upload'
-                  ? 'border border-violet-500/75 dark:border-violet-400/65 ring-1 ring-violet-500/20'
+                  ? 'border border-emerald-500/75 dark:border-emerald-400/65 ring-1 ring-emerald-500/20'
                   : 'border border-black/[0.06] dark:border-white/[0.08]'
               }`}
             >
               <div className="flex items-center justify-between gap-1.5">
                 <div className="flex items-center gap-1.5 text-[11px] font-medium text-neutral-500 dark:text-neutral-400">
-                  <Upload className="w-3.5 h-3.5 text-indigo-600/70 dark:text-indigo-400/70 shrink-0" />
+                  <Upload className="w-3.5 h-3.5 text-emerald-600/80 dark:text-emerald-400/80 shrink-0" strokeWidth={1.75} />
                   <span>上传速率</span>
                 </div>
                 <span className="text-[10px] font-medium px-1.5 py-0.5 rounded bg-[#F2F2F7] dark:bg-[#2C2C2E] text-neutral-500 dark:text-neutral-400 shrink-0">
@@ -1152,8 +1196,40 @@ export const SpeedTestPanel: React.FC<SpeedTestPanelProps> = ({
                     公网 IP:
                   </span>
                   <span className="font-mono tabular-nums font-medium text-neutral-800 dark:text-neutral-200 min-w-0 truncate">
-                    {publicIpDisplay}
+                    {renderedPublicIp}
                   </span>
+                  {publicIpDisplay && publicIpDisplay !== '--' && (
+                    <div className="inline-flex items-center gap-0.5 shrink-0">
+                      <button
+                        type="button"
+                        onClick={() => setIsIpMasked((prev) => !prev)}
+                        aria-label={isIpMasked ? '显示完整 IP' : '隐藏 IP'}
+                        title={isIpMasked ? '显示完整 IP' : '隐藏 IP'}
+                        className="w-6 h-6 rounded-md text-neutral-400 hover:text-neutral-700 dark:hover:text-neutral-200 hover:bg-black/[0.05] dark:hover:bg-white/[0.08] flex items-center justify-center transition-colors cursor-pointer"
+                      >
+                        {isIpMasked ? (
+                          <EyeOff className="w-3.5 h-3.5" strokeWidth={1.75} />
+                        ) : (
+                          <Eye className="w-3.5 h-3.5" strokeWidth={1.75} />
+                        )}
+                      </button>
+                      <button
+                        type="button"
+                        onClick={() => {
+                          void handleCopyPublicIp();
+                        }}
+                        aria-label="复制公网 IP"
+                        title="复制公网 IP"
+                        className="w-6 h-6 rounded-md text-neutral-400 hover:text-neutral-700 dark:hover:text-neutral-200 hover:bg-black/[0.05] dark:hover:bg-white/[0.08] flex items-center justify-center transition-colors cursor-pointer"
+                      >
+                        {ipCopied ? (
+                          <Check className="w-3.5 h-3.5 text-emerald-500" strokeWidth={1.75} />
+                        ) : (
+                          <Copy className="w-3.5 h-3.5" strokeWidth={1.75} />
+                        )}
+                      </button>
+                    </div>
+                  )}
                 </div>
                 <span
                   className={`px-2 py-0.5 rounded-full text-[10px] font-medium shrink-0 whitespace-nowrap ${

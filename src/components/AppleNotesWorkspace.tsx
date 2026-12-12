@@ -14,7 +14,6 @@ import {
   Pin,
   Trash2,
   RotateCcw,
-  ChevronLeft,
   ChevronRight,
   CalendarDays,
   Download,
@@ -63,6 +62,7 @@ import {
   importGlobalLearningAndNotesBackupJson,
 } from '../utils/offlineDb';
 import { BACK_PRIORITY, useSystemBackLayer } from '../utils/systemBack';
+import { CircleBackButton, CircleCloseButton } from './IosNavChrome';
 import {
   UnifiedNote,
   UnifiedNoteBlock,
@@ -1854,16 +1854,11 @@ export const AppleNotesWorkspace: React.FC<AppleNotesWorkspaceProps> = ({
                 <span>备份/恢复</span>
               </button>
               {onClose && (
-                <button
-                  type="button"
-                  data-back={!hasInnerOverlay ? 'true' : undefined}
-                  aria-label="关闭"
-                  title="关闭"
+                <CircleCloseButton
+                  dataBack={!hasInnerOverlay}
+                  ariaLabel="关闭"
                   onClick={() => void handleCloseWorkspace()}
-                  className="w-9 h-9 rounded-full bg-white dark:bg-[#1C1C1E] hover:bg-neutral-200/80 dark:hover:bg-white/15 border border-black/[0.06] dark:border-white/[0.08] text-neutral-600 dark:text-neutral-300 hover:text-neutral-950 dark:hover:text-white flex items-center justify-center transition-all active:scale-95 cursor-pointer shrink-0"
-                >
-                  <X className="w-4 h-4 stroke-[2.2]" />
-                </button>
+                />
               )}
             </div>
           </header>
@@ -2119,16 +2114,12 @@ export const AppleNotesWorkspace: React.FC<AppleNotesWorkspaceProps> = ({
               </div>
             ) : (
               <div className="flex items-center justify-between gap-2">
-                <button
-                  type="button"
-                  data-back={!hasInnerOverlay ? 'true' : undefined}
-                  aria-label="返回"
+                <CircleBackButton
+                  dataBack={!hasInnerOverlay}
+                  ariaLabel="返回"
+                  title="返回文件夹"
                   onClick={handleBackToFolders}
-                  className="min-h-[42px] px-2 -ml-1 rounded-xl text-amber-600 dark:text-amber-400 hover:bg-amber-500/10 flex items-center gap-0.5 text-sm font-bold cursor-pointer shrink-0"
-                >
-                  <ChevronLeft className="w-5 h-5" />
-                  <span>文件夹</span>
-                </button>
+                />
 
                 <h3 className="text-[16px] font-extrabold text-neutral-950 dark:text-white truncate">
                   {currentFolderName}
@@ -2489,16 +2480,12 @@ export const AppleNotesWorkspace: React.FC<AppleNotesWorkspaceProps> = ({
           {/* 顶部导航与快捷控制 */}
           <header className="px-3 sm:px-4 py-2 border-b border-black/[0.06] dark:border-white/[0.08] flex items-center justify-between gap-2 shrink-0 bg-white/80 dark:bg-[#1C1C1E]/80 backdrop-blur-2xl backdrop-saturate-180">
             <div className="flex items-center gap-2 min-w-0">
-              <button
-                type="button"
-                data-back={!hasInnerOverlay ? 'true' : undefined}
-                aria-label="返回"
+              <CircleBackButton
+                dataBack={!hasInnerOverlay}
+                ariaLabel="返回"
+                title={`返回${currentFolderName}`}
                 onClick={() => void handleExitEditorToList()}
-                className="min-h-[42px] px-2 -ml-1 rounded-xl text-amber-600 dark:text-amber-400 hover:bg-amber-500/10 flex items-center gap-0.5 text-sm font-bold cursor-pointer shrink-0"
-              >
-                <ChevronLeft className="w-5 h-5" />
-                <span>{currentFolderName}</span>
-              </button>
+              />
             </div>
 
             <div className="flex items-center gap-1 shrink-0 relative">
@@ -3370,15 +3357,11 @@ export const AppleNotesWorkspace: React.FC<AppleNotesWorkspaceProps> = ({
               <h4 className="text-sm font-extrabold text-neutral-900 dark:text-white">
                 {showFolderModal.mode === 'create' ? '新建文件夹' : '重命名文件夹'}
               </h4>
-              <button
-                type="button"
-                data-back={!reminderModalNoteId && !labelPickerTarget && !colorPickerTarget && !showDatePickerModal && !moveTargetNote && !contextMenuNote && !showBackupModal ? 'true' : undefined}
-                aria-label="关闭"
+              <CircleCloseButton
+                dataBack={!reminderModalNoteId && !labelPickerTarget && !colorPickerTarget && !showDatePickerModal && !moveTargetNote && !contextMenuNote && !showBackupModal}
+                ariaLabel="关闭"
                 onClick={() => setShowFolderModal(null)}
-                className="w-7 h-7 rounded-full bg-[#F2F2F7] dark:bg-[#2C2C2E] text-neutral-500 flex items-center justify-center cursor-pointer"
-              >
-                <X className="w-3.5 h-3.5" />
-              </button>
+              />
             </div>
             <input
               type="text"
@@ -3436,15 +3419,11 @@ export const AppleNotesWorkspace: React.FC<AppleNotesWorkspaceProps> = ({
               <span className="text-xs font-bold text-neutral-500 truncate">
                 {contextMenuNote.title || '无标题备忘录'}
               </span>
-              <button
-                type="button"
-                data-back={!reminderModalNoteId && !labelPickerTarget && !colorPickerTarget && !showDatePickerModal && !moveTargetNote ? 'true' : undefined}
-                aria-label="关闭"
+              <CircleCloseButton
+                dataBack={!reminderModalNoteId && !labelPickerTarget && !colorPickerTarget && !showDatePickerModal && !moveTargetNote}
+                ariaLabel="关闭"
                 onClick={() => setContextMenuNote(null)}
-                className="w-7 h-7 rounded-full bg-[#F2F2F7] dark:bg-[#2C2C2E] text-neutral-500 flex items-center justify-center cursor-pointer shrink-0"
-              >
-                <X className="w-3.5 h-3.5" />
-              </button>
+              />
             </div>
 
             {contextMenuNote.folderId === SYSTEM_FOLDER_IDS.TRASH ? (
@@ -3587,15 +3566,11 @@ export const AppleNotesWorkspace: React.FC<AppleNotesWorkspaceProps> = ({
           >
             <div className="flex items-center justify-between pb-1 border-b border-black/[0.06] dark:border-white/[0.08]">
               <h4 className="text-sm font-extrabold">移动至文件夹</h4>
-              <button
-                type="button"
-                data-back={!reminderModalNoteId && !labelPickerTarget && !colorPickerTarget && !showDatePickerModal ? 'true' : undefined}
-                aria-label="关闭"
+              <CircleCloseButton
+                dataBack={!reminderModalNoteId && !labelPickerTarget && !colorPickerTarget && !showDatePickerModal}
+                ariaLabel="关闭"
                 onClick={() => setMoveTargetNote(null)}
-                className="w-7 h-7 rounded-full bg-[#F2F2F7] dark:bg-[#2C2C2E] text-neutral-500 flex items-center justify-center cursor-pointer"
-              >
-                <X className="w-3.5 h-3.5" />
-              </button>
+              />
             </div>
             <div className="space-y-1 max-h-64 overflow-y-auto">
               {folders
@@ -3645,15 +3620,11 @@ export const AppleNotesWorkspace: React.FC<AppleNotesWorkspaceProps> = ({
           >
             <div className="flex items-center justify-between gap-2">
               <h4 className="text-sm font-extrabold">关联日历日期</h4>
-              <button
-                type="button"
-                data-back={!reminderModalNoteId && !labelPickerTarget && !colorPickerTarget ? 'true' : undefined}
-                aria-label="关闭"
+              <CircleCloseButton
+                dataBack={!reminderModalNoteId && !labelPickerTarget && !colorPickerTarget}
+                ariaLabel="关闭"
                 onClick={() => setShowDatePickerModal(false)}
-                className="w-7 h-7 rounded-full bg-[#F2F2F7] dark:bg-[#2C2C2E] text-neutral-500 flex items-center justify-center cursor-pointer"
-              >
-                <X className="w-3.5 h-3.5" />
-              </button>
+              />
             </div>
             <input
               type="date"
@@ -3712,15 +3683,11 @@ export const AppleNotesWorkspace: React.FC<AppleNotesWorkspaceProps> = ({
               <h4 className="text-base font-extrabold text-neutral-900 dark:text-white">
                 全局数据备份与恢复（备忘录 + 学习记录）
               </h4>
-              <button
-                type="button"
-                data-back={!reminderModalNoteId && !labelPickerTarget && !colorPickerTarget && !showDatePickerModal && !moveTargetNote && !contextMenuNote ? 'true' : undefined}
-                aria-label="关闭"
+              <CircleCloseButton
+                dataBack={!reminderModalNoteId && !labelPickerTarget && !colorPickerTarget && !showDatePickerModal && !moveTargetNote && !contextMenuNote}
+                ariaLabel="关闭"
                 onClick={() => setShowBackupModal(false)}
-                className="w-8 h-8 rounded-full bg-[#F2F2F7] dark:bg-[#2C2C2E] text-neutral-500 hover:bg-neutral-200/80 dark:hover:bg-white/15 flex items-center justify-center cursor-pointer"
-              >
-                <X className="w-4 h-4" />
-              </button>
+              />
             </div>
 
             {/* 导出双通道 */}
@@ -3863,15 +3830,11 @@ export const AppleNotesWorkspace: React.FC<AppleNotesWorkspaceProps> = ({
                     ? `批量更换色卡（${selectedNotesList.length} 项）`
                     : '选择备忘录色卡'}
                 </h4>
-                <button
-                  type="button"
-                  data-back={!reminderModalNoteId && !labelPickerTarget ? 'true' : undefined}
-                  aria-label="关闭"
+                <CircleCloseButton
+                  dataBack={!reminderModalNoteId && !labelPickerTarget}
+                  ariaLabel="关闭"
                   onClick={() => setColorPickerTarget(null)}
-                  className="w-7 h-7 rounded-full bg-[#F2F2F7] dark:bg-[#2C2C2E] text-neutral-500 flex items-center justify-center cursor-pointer"
-                >
-                  <X className="w-3.5 h-3.5" />
-                </button>
+                />
               </div>
               <div className="grid grid-cols-4 gap-2.5">
                 {NOTE_COLOR_PALETTE.map((swatch) => {
@@ -3958,15 +3921,11 @@ export const AppleNotesWorkspace: React.FC<AppleNotesWorkspaceProps> = ({
                     ? `批量管理标签（${selectedNotesList.length} 项）`
                     : '管理备忘录标签'}
                 </h4>
-                <button
-                  type="button"
-                  data-back={!reminderModalNoteId ? 'true' : undefined}
-                  aria-label="关闭"
+                <CircleCloseButton
+                  dataBack={!reminderModalNoteId}
+                  ariaLabel="关闭"
                   onClick={() => setLabelPickerTarget(null)}
-                  className="w-7 h-7 rounded-full bg-[#F2F2F7] dark:bg-[#2C2C2E] text-neutral-500 flex items-center justify-center cursor-pointer"
-                >
-                  <X className="w-3.5 h-3.5" />
-                </button>
+                />
               </div>
 
               <div className="flex items-center gap-2">
@@ -4085,15 +4044,11 @@ export const AppleNotesWorkspace: React.FC<AppleNotesWorkspaceProps> = ({
                   <BellRing className="w-4 h-4 text-amber-500" />
                   <span>闹钟提醒</span>
                 </h4>
-                <button
-                  type="button"
-                  data-back="true"
-                  aria-label="关闭"
+                <CircleCloseButton
+                  dataBack
+                  ariaLabel="关闭"
                   onClick={() => setReminderModalNoteId(null)}
-                  className="w-7 h-7 rounded-full bg-[#F2F2F7] dark:bg-[#2C2C2E] text-neutral-500 flex items-center justify-center cursor-pointer"
-                >
-                  <X className="w-3.5 h-3.5" />
-                </button>
+                />
               </div>
 
               <div className="space-y-2">

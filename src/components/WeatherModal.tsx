@@ -25,6 +25,8 @@ import { getExtraLabels, getLocaleCode, isRtlLanguage } from '../utils/i18n';
 import { BACK_PRIORITY, useSystemBackLayer } from '../utils/systemBack';
 import { useSearchHistory } from '../utils/searchHistory';
 import { SearchHistoryBar } from './SearchHistoryBar';
+import { CircleCloseButton } from './IosNavChrome';
+import { ShimmerSkeleton } from './ShimmerSkeleton';
 import {
   X,
   Search,
@@ -2269,16 +2271,13 @@ export const WeatherModal: React.FC<WeatherModalProps> = ({
               })}
             </div>
 
-            <button
-              type="button"
-              data-back={isSearchingCity ? undefined : 'true'}
+            <CircleCloseButton
+              tone="overlay"
+              dataBack={!isSearchingCity}
               onClick={onClose}
-              className="min-h-[40px] min-w-[40px] w-10 h-10 rounded-full bg-white/[0.14] hover:bg-white/[0.24] border border-white/15 border-t-white/25 active:scale-[0.98] flex items-center justify-center transition-all cursor-pointer shrink-0"
-              aria-label="关闭"
+              ariaLabel="关闭"
               title="关闭"
-            >
-              <X className="w-5 h-5" strokeWidth={1.75} />
-            </button>
+            />
           </div>
         </div>
 
@@ -2319,15 +2318,13 @@ export const WeatherModal: React.FC<WeatherModalProps> = ({
                   )}
                 </form>
 
-                <button
-                  type="button"
-                  data-back="true"
+                <CircleCloseButton
+                  tone="overlay"
+                  dataBack={isSearchingCity}
                   onClick={() => setIsSearchingCity(false)}
-                  aria-label="关闭"
-                  className="min-h-[40px] min-w-[40px] rounded-2xl bg-white/12 hover:bg-white/20 flex items-center justify-center text-white/85 cursor-pointer shrink-0"
-                >
-                  <X className="w-4 h-4" />
-                </button>
+                  ariaLabel="关闭"
+                  title="关闭"
+                />
               </div>
 
               {/* Favorite Cities Quick-Switch Bar (3-5 Saved Cities) */}
@@ -2444,13 +2441,16 @@ export const WeatherModal: React.FC<WeatherModalProps> = ({
         <div
           ref={scrollContainerRef}
           onScroll={handleScroll}
-          className="relative z-10 flex-1 overflow-y-auto overscroll-contain pl-[max(1rem,env(safe-area-inset-left))] pr-[max(1rem,env(safe-area-inset-right))] pb-[calc(env(safe-area-inset-bottom)+80px)]"
+          className="relative z-10 flex-1 overflow-y-auto overscroll-contain pl-[max(1rem,env(safe-area-inset-left))] pr-[max(1rem,env(safe-area-inset-right))] pb-[calc(env(safe-area-inset-bottom)+84px)]"
         >
           <div className="max-w-6xl mx-auto pt-1 space-y-4">
             {isLoading && !normalizedData ? (
-              <div className="py-24 flex flex-col items-center justify-center gap-3 text-white/85">
-                <RefreshCw className="w-8 h-8 animate-spin" />
-                <span className="text-sm font-medium">{wCopy.syncing}</span>
+              <div className="py-6 space-y-4">
+                <div className="flex items-center justify-center gap-2 text-white/85">
+                  <RefreshCw className="w-4 h-4 animate-spin" />
+                  <span className="text-xs font-semibold">{wCopy.syncing}</span>
+                </div>
+                <ShimmerSkeleton variant="card-grid" count={4} />
               </div>
             ) : normalizedData ? (
               <>

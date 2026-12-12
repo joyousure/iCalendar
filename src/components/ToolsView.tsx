@@ -84,12 +84,13 @@ import {
   RefreshCw,
   ArrowRightLeft,
   Award,
-  X,
   Leaf,
   Copy,
   Check,
   TrendingUp,
 } from 'lucide-react';
+import { CircleCloseButton } from './IosNavChrome';
+import { ShimmerSkeleton } from './ShimmerSkeleton';
 
 interface ToolsViewProps {
   settings: AppSettings;
@@ -105,6 +106,7 @@ interface ToolsViewProps {
     seq: number;
     noteIntent?: NoteOpenIntent;
     articleId?: string;
+    lifeGuideEntryId?: string;
   } | null;
   toolsResetSeq?: number;
   onSuppressFabChange?: (hidden: boolean) => void;
@@ -158,6 +160,14 @@ export const ToolsView: React.FC<ToolsViewProps> = ({
       ? { id: requestedSubTab.articleId, seq: requestedSubTab.seq }
       : null
   );
+  const [lifeGuideRequestedEntry, setLifeGuideRequestedEntry] = useState<{
+    id: string;
+    seq: number;
+  } | null>(() =>
+    requestedSubTab?.lifeGuideEntryId
+      ? { id: requestedSubTab.lifeGuideEntryId, seq: requestedSubTab.seq }
+      : null
+  );
 
   const openToolDetail = useCallback((tab: ToolSubTab) => {
     runSharedTransition(
@@ -185,6 +195,9 @@ export const ToolsView: React.FC<ToolsViewProps> = ({
       }
       if (requestedSubTab.articleId) {
         setOpinionsRequestedArticle({ id: requestedSubTab.articleId, seq: requestedSubTab.seq });
+      }
+      if (requestedSubTab.lifeGuideEntryId) {
+        setLifeGuideRequestedEntry({ id: requestedSubTab.lifeGuideEntryId, seq: requestedSubTab.seq });
       }
       openToolDetail(requestedSubTab.tab);
     }
@@ -964,18 +977,18 @@ export const ToolsView: React.FC<ToolsViewProps> = ({
   // 12 Tools ordered logically: Market & Finance Suite -> Commentary, Life Guide, Time, Notes & Utilities
   const allToolTiles = useMemo(
     () => [
-      { id: 'stocks' as ToolSubTab, icon: '📈', label: ui.toolTabStocks, aura: 'from-rose-500/10 via-transparent to-transparent' },
-      { id: 'macro' as ToolSubTab, icon: '📊', label: ui.toolTabMacro, aura: 'from-indigo-500/10 via-transparent to-transparent' },
-      { id: 'forex' as ToolSubTab, icon: '💱', label: ui.toolTabForex, aura: 'from-amber-500/10 via-transparent to-transparent' },
-      { id: 'rates' as ToolSubTab, icon: '💰', label: ui.toolTabRates, aura: 'from-emerald-500/10 via-transparent to-transparent' },
-      { id: 'opinions' as ToolSubTab, icon: '📰', label: ui.toolTabOpinions, aura: 'from-stone-500/10 via-transparent to-transparent' },
-      { id: 'life_guide' as ToolSubTab, icon: '🧭', label: ui.toolTabLifeGuide, aura: 'from-emerald-500/12 via-teal-500/5 to-transparent' },
-      { id: 'accounting' as ToolSubTab, icon: '💳', label: ui.toolTabAccounting, aura: 'from-cyan-500/10 via-transparent to-transparent' },
-      { id: 'countdowns' as ToolSubTab, icon: '⏱️', label: ui.toolTabCountdown, aura: 'from-violet-500/10 via-transparent to-transparent' },
-      { id: 'calc' as ToolSubTab, icon: '🔢', label: ui.toolTabDateCalc, aura: 'from-sky-500/10 via-transparent to-transparent' },
-      { id: 'notes' as ToolSubTab, icon: '📝', label: ui.toolTabMemos, aura: 'from-teal-500/10 via-transparent to-transparent' },
-      { id: 'travel' as ToolSubTab, icon: '🚄', label: ui.toolTabTravel, aura: 'from-blue-500/10 via-transparent to-transparent' },
-      { id: 'speedtest' as ToolSubTab, icon: '⚡', label: ui.toolTabSpeedtest, aura: 'from-orange-500/10 via-transparent to-transparent' },
+      { id: 'stocks' as ToolSubTab, icon: '📈', label: ui.toolTabStocks },
+      { id: 'macro' as ToolSubTab, icon: '📊', label: ui.toolTabMacro },
+      { id: 'forex' as ToolSubTab, icon: '💱', label: ui.toolTabForex },
+      { id: 'rates' as ToolSubTab, icon: '💰', label: ui.toolTabRates },
+      { id: 'opinions' as ToolSubTab, icon: '📰', label: ui.toolTabOpinions },
+      { id: 'life_guide' as ToolSubTab, icon: '🧭', label: ui.toolTabLifeGuide },
+      { id: 'accounting' as ToolSubTab, icon: '💳', label: ui.toolTabAccounting },
+      { id: 'countdowns' as ToolSubTab, icon: '⏱️', label: ui.toolTabCountdown },
+      { id: 'calc' as ToolSubTab, icon: '🔢', label: ui.toolTabDateCalc },
+      { id: 'notes' as ToolSubTab, icon: '📝', label: ui.toolTabMemos },
+      { id: 'travel' as ToolSubTab, icon: '🚄', label: ui.toolTabTravel },
+      { id: 'speedtest' as ToolSubTab, icon: '⚡', label: ui.toolTabSpeedtest },
     ],
     [ui]
   );
@@ -1006,28 +1019,26 @@ export const ToolsView: React.FC<ToolsViewProps> = ({
     polymarketLangMode === 'zh-TW' ? '風向' : polymarketLangMode === 'zh-CN' ? '风向' : 'Pulse';
 
   const toolCloseBtn = (
-    <button
-      type="button"
-      data-back={suppressToolCloseDataBack ? undefined : 'true'}
+    <CircleCloseButton
       onClick={closeToolDetail}
-      aria-label="关闭"
-      title="关闭"
-      className="w-9 h-9 rounded-xl bg-neutral-100/90 dark:bg-white/[0.08] hover:bg-neutral-200/80 dark:hover:bg-white/15 border border-neutral-200/70 dark:border-white/12 text-neutral-600 dark:text-neutral-300 hover:text-neutral-950 dark:hover:text-white flex items-center justify-center transition-all active:scale-95 cursor-pointer shrink-0"
-    >
-      <X className="w-4 h-4 stroke-[2.2]" />
-    </button>
+      ariaLabel="关闭"
+      dataBack={!suppressToolCloseDataBack}
+    />
   );
 
   const isOpinionsDetail = viewMode === 'detail' && activeTab === 'opinions';
   const isSpeedtestDetail = viewMode === 'detail' && activeTab === 'speedtest';
+  const isEdgeToEdgeDetail =
+    viewMode === 'detail' &&
+    (activeTab === 'speedtest' || activeTab === 'countdowns' || activeTab === 'notes');
 
   return (
     <div
       dir={isRtl ? 'rtl' : 'ltr'}
       className={`flex-1 flex flex-col h-dvh overflow-hidden relative mx-auto w-full gap-1.5 sm:gap-2 ${
-        isSpeedtestDetail
-          ? 'pt-0 px-0 pb-0 bg-white dark:bg-neutral-950 [.amoled-mode_&]:bg-black md:bg-[#F2F2F7] md:dark:bg-black md:px-4 md:pt-[max(1rem,calc(var(--safe-top,env(safe-area-inset-top))+0.4rem))] md:pb-3 [@media(orientation:landscape)_and_(max-height:600px)]:pt-0 [@media(orientation:landscape)_and_(max-height:600px)]:px-0 [@media(orientation:landscape)_and_(max-height:600px)]:pb-0 [@media(orientation:landscape)_and_(max-height:600px)]:bg-white [@media(orientation:landscape)_and_(max-height:600px)]:dark:bg-neutral-950 max-w-7xl select-none'
-          : `pt-[max(0.9rem,calc(var(--safe-top,env(safe-area-inset-top))+0.45rem))] sm:pt-[max(1.25rem,calc(var(--safe-top,env(safe-area-inset-top))+0.65rem))] [@media(max-height:560px)]:pt-[max(0.45rem,var(--safe-top,env(safe-area-inset-top)))] px-2 pb-1.5 sm:px-4 sm:pb-3 [@media(max-height:560px)]:px-2 [@media(max-height:560px)]:pb-1 bg-[#F2F2F7] dark:bg-black ${
+        isEdgeToEdgeDetail
+          ? 'pt-0 px-0 pb-0 bg-[#F2F2F7] dark:bg-black [.amoled-mode_&]:bg-black max-w-7xl select-none'
+          : `pt-[max(0.9rem,calc(var(--safe-top,env(safe-area-inset-top))+0.45rem))] sm:pt-[max(1.25rem,calc(var(--safe-top,env(safe-area-inset-top))+0.65rem))] [@media(max-height:560px)]:pt-[max(0.45rem,var(--safe-top,env(safe-area-inset-top)))] px-3 pb-1.5 sm:px-5 sm:pb-3 [@media(max-height:560px)]:px-2.5 [@media(max-height:560px)]:pb-1 bg-[#F2F2F7] dark:bg-black [.amoled-mode_&]:bg-black ${
               isOpinionsDetail ? 'max-w-[1440px] select-text' : 'max-w-7xl select-none'
             }`
       }`}
@@ -1035,28 +1046,24 @@ export const ToolsView: React.FC<ToolsViewProps> = ({
       {/* Toast Feedback */}
       {toastMessage && (
         <div className="fixed top-[max(1rem,var(--safe-top,env(safe-area-inset-top)))] left-1/2 -translate-x-1/2 z-50 px-4 py-2 rounded-full bg-white/88 dark:bg-[#1C1C1E]/88 [.amoled-mode_&]:bg-[#1C1C1E]/95 text-neutral-900 dark:text-white border border-black/[0.08] dark:border-white/[0.12] shadow-xl backdrop-blur-2xl backdrop-saturate-180 text-xs font-bold animate-fade-in flex items-center gap-2">
-          <Sparkles className="w-4 h-4 text-[var(--ios-accent)]" />
+          <Sparkles className="w-4 h-4 text-[var(--ios-accent)]" strokeWidth={1.75} />
           <span>{toastMessage}</span>
         </div>
       )}
 
       {viewMode === 'hub' ? (
-        /* Single-Viewport 12-Tile Frosted Glass Hub */
-        <div className="flex-1 min-h-0 flex flex-col justify-center pb-[72px] sm:pb-[84px] [@media(max-height:560px)]:pb-[60px] overflow-y-auto">
-          <div className="grid grid-cols-3 sm:grid-cols-4 [@media(max-height:560px)]:grid-cols-4 auto-rows-[minmax(88px,1fr)] sm:auto-rows-[minmax(108px,1fr)] [@media(max-height:560px)]:auto-rows-[minmax(68px,1fr)] gap-2 sm:gap-3.5 [@media(max-height:560px)]:gap-1.5 my-auto py-0.5">
+        /* Single-Viewport 12-Tile Solid Surface Hub */
+        <div className="flex-1 min-h-0 flex flex-col pb-[calc(env(safe-area-inset-bottom)+84px)] [@media(max-height:560px)]:pb-[64px] overflow-y-auto">
+          <div className="grid grid-cols-3 sm:grid-cols-4 [@media(max-height:560px)]:grid-cols-4 auto-rows-[minmax(88px,1fr)] sm:auto-rows-[minmax(108px,1fr)] [@media(max-height:560px)]:auto-rows-[minmax(68px,1fr)] gap-2.5 sm:gap-3.5 [@media(max-height:560px)]:gap-2 my-auto py-1">
             {allToolTiles.map((tab) => (
               <button
                 key={tab.id}
                 type="button"
                 onClick={() => openToolDetail(tab.id)}
                 style={sharedTransitionStyle(`hero-tool-${tab.id}`)}
-                className="group relative h-full min-h-0 rounded-2xl sm:rounded-3xl bg-white dark:bg-[#1C1C1E] [.amoled-mode_&]:bg-[#1C1C1E] border border-black/[0.06] dark:border-white/[0.08] hover:border-[var(--ios-accent)] shadow-[0_4px_16px_rgba(0,0,0,0.03)] p-2 sm:p-5 [@media(max-height:560px)]:p-1.5 flex flex-col items-center justify-center gap-1.5 sm:gap-3 [@media(max-height:560px)]:gap-1 text-center transition-all duration-200 active:scale-[0.97] cursor-pointer overflow-hidden"
+                className="group relative h-full min-h-0 rounded-2xl sm:rounded-3xl bg-white dark:bg-[#1C1C1E] [.amoled-mode_&]:bg-[#1C1C1E] border border-black/[0.06] dark:border-white/[0.08] hover:border-[var(--ios-accent)] p-2 sm:p-5 [@media(max-height:560px)]:p-1.5 flex flex-col items-center justify-center gap-1.5 sm:gap-3 [@media(max-height:560px)]:gap-1 text-center transition-colors duration-150 active:scale-[0.97] cursor-pointer overflow-hidden"
               >
-                <span
-                  aria-hidden="true"
-                  className={`pointer-events-none absolute inset-0 bg-gradient-to-br ${tab.aura} opacity-0 group-hover:opacity-100 transition-opacity duration-200`}
-                />
-                <span className="relative text-[24px] sm:text-[36px] [@media(max-height:560px)]:text-[22px] leading-none select-none transition-transform duration-200 group-hover:scale-110">
+                <span className="relative text-[24px] sm:text-[36px] [@media(max-height:560px)]:text-[22px] leading-none select-none">
                   {tab.icon}
                 </span>
                 <span className="relative text-[12px] sm:text-[15px] [@media(max-height:560px)]:text-[11px] font-bold text-neutral-900 dark:text-neutral-50 tracking-tight truncate max-w-full">
@@ -1067,34 +1074,20 @@ export const ToolsView: React.FC<ToolsViewProps> = ({
           </div>
         </div>
       ) : (
-        /* Detail Mode: Integrated X Close Button inside Tool Card & System Back Support */
+        /* Detail Mode: Zero Outer Wrapper Nesting — Direct Fullscreen Canvas */
         <div
           key={activeTab}
           className={`flex-1 min-h-0 flex flex-col animate-tool-expand ${
             activeTab === 'macro'
               ? 'pb-[calc(86px+env(safe-area-inset-bottom))] sm:pb-[calc(98px+env(safe-area-inset-bottom))] [@media(max-height:600px)]:pb-0'
-              : activeTab === 'travel' || activeTab === 'countdowns'
-              ? 'pb-[env(safe-area-inset-bottom)]'
-              : activeTab === 'speedtest'
+              : activeTab === 'travel' || activeTab === 'countdowns' || isSpeedtestDetail
               ? 'pb-0'
-              : 'pb-[calc(76px+env(safe-area-inset-bottom))] sm:pb-[calc(90px+env(safe-area-inset-bottom))] [@media(max-height:560px)]:pb-[calc(62px+env(safe-area-inset-bottom))]'
+              : 'pb-[calc(env(safe-area-inset-bottom)+84px)] [@media(max-height:560px)]:pb-[calc(64px+env(safe-area-inset-bottom))]'
           }`}
         >
           <div
             style={sharedTransitionStyle(`hero-tool-${activeTab}`)}
-            className={`min-h-0 overflow-hidden flex flex-col ${
-              activeTab === 'countdowns'
-                ? 'flex-1 justify-between border shadow-xs rounded-3xl p-0 bg-[#F2F2F7] dark:bg-black [.amoled-mode_&]:bg-black border-black/[0.05] dark:border-white/[0.08]'
-                : activeTab === 'speedtest'
-                ? 'flex-1 p-0 rounded-none border-0 shadow-none bg-white dark:bg-black [.amoled-mode_&]:bg-black md:rounded-3xl md:border md:border-black/[0.06] md:dark:border-white/[0.08] md:shadow-xs md:bg-white md:dark:bg-[#1C1C1E] [@media(orientation:landscape)_and_(max-height:600px)]:rounded-none [@media(orientation:landscape)_and_(max-height:600px)]:border-0 [@media(orientation:landscape)_and_(max-height:600px)]:shadow-none [@media(orientation:landscape)_and_(max-height:600px)]:bg-white [@media(orientation:landscape)_and_(max-height:600px)]:dark:bg-black'
-                : isOpinionsDetail
-                ? 'flex-1 justify-between border shadow-xs rounded-3xl p-2.5 sm:p-4 lg:p-5 bg-[#F2F2F7] dark:bg-[#141416] [.amoled-mode_&]:bg-black border-black/[0.06] dark:border-white/[0.08]'
-                : activeTab === 'notes'
-                ? 'flex-1 justify-between border shadow-xs rounded-3xl p-0 bg-white dark:bg-[#1C1C1E] [.amoled-mode_&]:bg-black border-black/[0.06] dark:border-white/[0.08]'
-                : activeTab === 'macro'
-                ? 'flex-1 justify-between border shadow-xs lg:max-h-[min(860px,100%)] lg:my-auto rounded-2xl sm:rounded-3xl p-2 sm:p-3.5 lg:p-4 [@media(max-height:600px)]:p-1.5 bg-[#F2F2F7] dark:bg-[#141416] [.amoled-mode_&]:bg-black border-black/[0.06] dark:border-white/[0.08]'
-                : 'flex-1 justify-between border shadow-xs rounded-3xl p-2.5 sm:p-4 lg:p-5 [@media(max-height:560px)]:p-2 bg-[#F2F2F7] dark:bg-[#141416] [.amoled-mode_&]:bg-black border-black/[0.06] dark:border-white/[0.08]'
-            }`}
+            className="flex-1 min-h-0 overflow-hidden flex flex-col"
           >
         {/* ================= TAB 1: 📈 股市能源 (3大独立分类卡片 + 点击展开Google财经交互图表) ================= */}
         {activeTab === 'stocks' && (
@@ -1104,7 +1097,7 @@ export const ToolsView: React.FC<ToolsViewProps> = ({
               <div className="flex items-center justify-between gap-2 min-w-0">
                 <div className="flex items-center gap-2 min-w-0">
                   <h2 className="text-base font-black text-neutral-900 dark:text-neutral-100 flex items-center gap-2 truncate">
-                    <Activity className="w-4 h-4 text-rose-500 shrink-0" />
+                    <Activity className="w-4 h-4 text-[var(--ios-accent)] shrink-0" strokeWidth={1.75} />
                     <span className="truncate">{ui.toolTabStocks}</span>
                   </h2>
                   <button
@@ -1113,15 +1106,15 @@ export const ToolsView: React.FC<ToolsViewProps> = ({
                     disabled={stocksSyncActive}
                     title={ui.toolRefreshLive}
                     aria-label={ui.toolRefreshLive}
-                    className="relative w-7 h-7 rounded-xl bg-rose-500/10 hover:bg-rose-500/20 text-rose-600 dark:text-rose-400 border border-rose-500/20 flex items-center justify-center active:scale-95 transition-all cursor-pointer shrink-0"
+                    className="relative w-7 h-7 rounded-xl bg-[var(--ios-accent)]/12 hover:bg-[var(--ios-accent)]/20 text-[var(--ios-accent)] border border-[var(--ios-accent)]/20 flex items-center justify-center active:scale-95 transition-all cursor-pointer shrink-0"
                   >
                     {stocksSyncActive && (
                       <span
                         aria-hidden="true"
-                        className="pointer-events-none absolute -inset-1 rounded-2xl border border-rose-400/55 animate-sync-halo"
+                        className="pointer-events-none absolute -inset-1 rounded-2xl border border-[var(--ios-accent)]/55 animate-sync-halo"
                       />
                     )}
-                    <RefreshCw className={`w-3.5 h-3.5 ${stocksSyncActive ? 'animate-spin' : ''}`} />
+                    <RefreshCw className={`w-3.5 h-3.5 ${stocksSyncActive ? 'animate-spin' : ''}`} strokeWidth={1.75} />
                   </button>
                 </div>
 
@@ -1150,11 +1143,11 @@ export const ToolsView: React.FC<ToolsViewProps> = ({
                   }}
                   className={`flex items-center justify-center gap-1.5 py-1.5 px-2 sm:px-3 rounded-full text-xs sm:text-sm transition-all cursor-pointer min-w-0 ${
                     marketCategoryTab === 'index' && marketRegionTab !== 'wind'
-                      ? 'bg-white dark:bg-[#3A3A3C] text-neutral-950 dark:text-white font-bold shadow-sm'
+                      ? 'bg-[#1C1C1E] text-white dark:bg-white dark:text-[#1C1C1E] font-bold shadow-sm'
                       : 'text-neutral-600 dark:text-neutral-400 hover:text-neutral-900 dark:hover:text-neutral-100 font-semibold'
                   }`}
                 >
-                  <Activity className="w-3.5 h-3.5 sm:w-4 sm:h-4 text-rose-500 shrink-0" />
+                  <Activity className="w-3.5 h-3.5 sm:w-4 sm:h-4 shrink-0" strokeWidth={1.75} />
                   <span className="truncate">{ui.toolStocksCategory}</span>
                 </button>
                 <button
@@ -1162,11 +1155,11 @@ export const ToolsView: React.FC<ToolsViewProps> = ({
                   onClick={() => setMarketCategoryTab('energy')}
                   className={`flex items-center justify-center gap-1.5 py-1.5 px-2 sm:px-3 rounded-full text-xs sm:text-sm transition-all cursor-pointer min-w-0 ${
                     marketCategoryTab === 'energy'
-                      ? 'bg-white dark:bg-[#3A3A3C] text-neutral-950 dark:text-white font-bold shadow-sm'
+                      ? 'bg-[#1C1C1E] text-white dark:bg-white dark:text-[#1C1C1E] font-bold shadow-sm'
                       : 'text-neutral-600 dark:text-neutral-400 hover:text-neutral-900 dark:hover:text-neutral-100 font-semibold'
                   }`}
                 >
-                  <Leaf className="w-3.5 h-3.5 sm:w-4 sm:h-4 text-sky-500 shrink-0" />
+                  <Leaf className="w-3.5 h-3.5 sm:w-4 sm:h-4 shrink-0" strokeWidth={1.75} />
                   <span className="truncate">{ui.toolEnergyCategory}</span>
                 </button>
                 <button
@@ -1174,11 +1167,11 @@ export const ToolsView: React.FC<ToolsViewProps> = ({
                   onClick={() => setMarketCategoryTab('metal')}
                   className={`flex items-center justify-center gap-1.5 py-1.5 px-2 sm:px-3 rounded-full text-xs sm:text-sm transition-all cursor-pointer min-w-0 ${
                     marketCategoryTab === 'metal'
-                      ? 'bg-white dark:bg-[#3A3A3C] text-neutral-950 dark:text-white font-bold shadow-sm'
+                      ? 'bg-[#1C1C1E] text-white dark:bg-white dark:text-[#1C1C1E] font-bold shadow-sm'
                       : 'text-neutral-600 dark:text-neutral-400 hover:text-neutral-900 dark:hover:text-neutral-100 font-semibold'
                   }`}
                 >
-                  <Award className="w-3.5 h-3.5 sm:w-4 sm:h-4 text-amber-500 shrink-0" />
+                  <Award className="w-3.5 h-3.5 sm:w-4 sm:h-4 shrink-0" strokeWidth={1.75} />
                   <span className="truncate">{ui.toolMetalsCategory}</span>
                 </button>
               </div>
@@ -1217,7 +1210,7 @@ export const ToolsView: React.FC<ToolsViewProps> = ({
                       onClick={() => setMarketRegionTab(reg.id)}
                       className={`px-1 sm:px-3 py-1.5 rounded-full text-xs sm:text-[13px] transition-all text-center truncate cursor-pointer border min-w-0 ${
                         isActive
-                          ? 'bg-white dark:bg-[#3A3A3C] border-black/[0.06] dark:border-white/15 text-neutral-950 dark:text-white font-bold shadow-sm'
+                          ? 'bg-[#1C1C1E] text-white dark:bg-white dark:text-[#1C1C1E] border-transparent font-bold shadow-sm'
                           : 'bg-transparent border-transparent text-neutral-600 dark:text-neutral-400 hover:text-neutral-900 dark:hover:text-neutral-200 hover:bg-white/60 dark:hover:bg-white/[0.06] font-medium'
                       }`}
                     >
@@ -1231,13 +1224,7 @@ export const ToolsView: React.FC<ToolsViewProps> = ({
             {/* Clean Stacked Quote Cards / Wind Macro Pulse / Energy Pro Panel / Cross-Market Metal Arbitrage Terminal */}
             {marketCategoryTab === 'metal' ? (
               <div className="flex-1 min-h-0 overflow-y-auto py-0.5 pb-[calc(env(safe-area-inset-bottom)+80px)] pe-0.5">
-                <Suspense
-                  fallback={
-                    <div className="py-12 text-center text-xs text-neutral-400">
-                      正在加载双锚金属套利终端...
-                    </div>
-                  }
-                >
+                <Suspense fallback={<ShimmerSkeleton variant="card-grid" count={4} className="py-2" />}>
                   <MetalArbitrageTerminal
                     onDrawerOpenChange={setIsMetalDrawerOpen}
                     refreshTrigger={metalRefreshSeq}
@@ -1246,13 +1233,7 @@ export const ToolsView: React.FC<ToolsViewProps> = ({
                 </Suspense>
               </div>
             ) : marketCategoryTab === 'energy' ? (
-              <Suspense
-                fallback={
-                  <div className="flex-1 flex items-center justify-center text-xs text-neutral-400">
-                    正在加载能源现货与期货行情...
-                  </div>
-                }
-              >
+              <Suspense fallback={<ShimmerSkeleton variant="card-grid" count={4} className="py-2" />}>
                 <EnergyMarketPanel
                   language={settings.language}
                   refreshTrigger={energyRefreshSeq}
@@ -1262,17 +1243,7 @@ export const ToolsView: React.FC<ToolsViewProps> = ({
                 />
               </Suspense>
             ) : marketRegionTab === 'wind' ? (
-              <Suspense
-                fallback={
-                  <div className="flex-1 flex items-center justify-center text-xs text-neutral-400">
-                    {polymarketLangMode === 'en'
-                      ? 'Loading macro sentiment...'
-                      : polymarketLangMode === 'zh-TW'
-                      ? '正在載入宏觀風向...'
-                      : '正在加载宏观风向...'}
-                  </div>
-                }
-              >
+              <Suspense fallback={<ShimmerSkeleton variant="list" count={5} className="py-2" />}>
                 <PolymarketPulsePanel
                   language={settings.language}
                   refreshTrigger={polymarketRefreshSeq}
@@ -1586,11 +1557,11 @@ export const ToolsView: React.FC<ToolsViewProps> = ({
           return (
             <div className="max-w-6xl mx-auto w-full h-full flex flex-col overflow-hidden gap-1.5">
               {/* Header Bar */}
-              <div className="flex items-center justify-between gap-2 border-b border-neutral-200/70 dark:border-white/10 pb-1.5 shrink-0">
+              <div className="flex items-center justify-between gap-2 border-b border-black/[0.06] dark:border-white/[0.08] pb-1.5 shrink-0">
                 <div className="flex-1 min-w-0 space-y-0.5">
                   <div className="flex items-center gap-2 min-w-0">
                     <h2 className="text-sm sm:text-base font-black text-neutral-900 dark:text-neutral-100 flex items-center gap-1.5 truncate">
-                      <ArrowRightLeft className="w-4 h-4 text-indigo-500 shrink-0" />
+                      <ArrowRightLeft className="w-4 h-4 text-[var(--ios-accent)] shrink-0" strokeWidth={1.75} />
                       <span className="truncate">{ui.toolTabForex}</span>
                     </h2>
                     <button
@@ -1599,15 +1570,15 @@ export const ToolsView: React.FC<ToolsViewProps> = ({
                       disabled={isForexRefreshing}
                       title={ui.toolRefreshLive}
                       aria-label={ui.toolRefreshLive}
-                      className="relative w-7 h-7 rounded-xl bg-indigo-500/10 hover:bg-indigo-500/20 text-indigo-600 dark:text-indigo-400 border border-indigo-500/20 flex items-center justify-center active:scale-95 transition-all cursor-pointer shrink-0"
+                      className="relative w-7 h-7 rounded-xl bg-[var(--ios-accent)]/12 hover:bg-[var(--ios-accent)]/20 text-[var(--ios-accent)] border border-[var(--ios-accent)]/20 flex items-center justify-center active:scale-95 transition-all cursor-pointer shrink-0"
                     >
                       {isForexRefreshing && (
                         <span
                           aria-hidden="true"
-                          className="pointer-events-none absolute -inset-1 rounded-2xl border border-indigo-400/55 animate-sync-halo"
+                          className="pointer-events-none absolute -inset-1 rounded-2xl border border-[var(--ios-accent)]/55 animate-sync-halo"
                         />
                       )}
-                      <RefreshCw className={`w-3.5 h-3.5 ${isForexRefreshing ? 'animate-spin' : ''}`} />
+                      <RefreshCw className={`w-3.5 h-3.5 ${isForexRefreshing ? 'animate-spin' : ''}`} strokeWidth={1.75} />
                     </button>
                     <span
                       className={`hidden sm:inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[10px] font-bold border truncate max-w-[230px] ${
@@ -1656,15 +1627,15 @@ export const ToolsView: React.FC<ToolsViewProps> = ({
                 {/* Left Column: Bidirectional Converter + iOS Inset Grouped Strip + Trend Chart */}
                 <div className="shrink-0 md:shrink [@media(max-height:560px)]:shrink md:col-span-6 [@media(max-height:560px)]:col-span-6 flex flex-col gap-2 md:min-h-0 [@media(max-height:560px)]:min-h-0 md:h-full [@media(max-height:560px)]:h-full md:overflow-y-auto [@media(max-height:560px)]:overflow-y-auto md:pb-6 [@media(max-height:560px)]:pb-6 pe-0.5">
                   {/* Bidirectional Dual-Currency Converter Card */}
-                  <div className="rounded-2xl bg-gradient-to-br from-indigo-500/[0.09] via-blue-500/[0.06] to-sky-500/[0.09] dark:from-indigo-500/15 dark:via-blue-500/10 dark:to-sky-500/15 border border-indigo-500/20 dark:border-indigo-400/25 p-2.5 space-y-2 shadow-2xs shrink-0">
+                  <div className="rounded-2xl bg-white dark:bg-[#1C1C1E] [.amoled-mode_&]:bg-[#1C1C1E] border border-black/[0.06] dark:border-white/[0.08] p-2.5 space-y-2 shadow-2xs shrink-0">
                     <div className="grid grid-cols-[minmax(0,1fr)_auto_minmax(0,1fr)] items-center gap-1 sm:gap-1.5">
                       {/* From Side (Clean Decimal Input without Inner Crowded Icons) */}
                       <div
-                        className={`rounded-xl bg-white dark:bg-[#1C1C1E] border px-2.5 py-2 space-y-1 shadow-2xs transition-all min-w-0 overflow-hidden ${
+                        className={`rounded-xl bg-[#F2F2F7] dark:bg-[#2C2C2E] border px-2.5 py-2 space-y-1 transition-all min-w-0 overflow-hidden ${
                           forexActiveSide === 'base'
-                            ? 'border-indigo-500/60 ring-1 ring-indigo-500/15'
+                            ? 'border-[var(--ios-accent)] ring-1 ring-[var(--ios-accent)]/20'
                             : 'border-black/[0.06] dark:border-white/[0.08]'
-                        } focus-within:border-indigo-500 focus-within:ring-2 focus-within:ring-indigo-500/20`}
+                        } focus-within:border-[var(--ios-accent)] focus-within:ring-2 focus-within:ring-[var(--ios-accent)]/20`}
                       >
                         <div className="flex items-center gap-1 min-w-0 overflow-hidden">
                           <span className="text-sm leading-none shrink-0" aria-hidden="true">
@@ -1691,7 +1662,7 @@ export const ToolsView: React.FC<ToolsViewProps> = ({
                         </div>
 
                         <div className="flex items-center gap-1.5 min-w-0">
-                          <span className="text-xs font-black font-mono text-indigo-600 dark:text-indigo-400 shrink-0">
+                          <span className="text-xs font-black font-mono text-[var(--ios-accent)] shrink-0">
                             {currencyMatrix[forexBaseCurrency]?.symbol}
                           </span>
                           <input
@@ -1721,19 +1692,19 @@ export const ToolsView: React.FC<ToolsViewProps> = ({
                           onClick={handleSwapForexPair}
                           title={forexPro.swapLabel}
                           aria-label={forexPro.swapLabel}
-                          className="w-7 h-7 sm:w-8 sm:h-8 rounded-full bg-white/95 dark:bg-neutral-800 border border-indigo-200 dark:border-indigo-500/35 hover:bg-indigo-600 hover:text-white hover:border-indigo-600 text-indigo-600 dark:text-indigo-400 flex items-center justify-center shadow-xs active:scale-95 transition-all cursor-pointer shrink-0"
+                          className="w-7 h-7 sm:w-8 sm:h-8 rounded-full bg-[#F2F2F7] dark:bg-[#2C2C2E] border border-black/[0.06] dark:border-white/[0.08] hover:bg-[var(--ios-accent)] hover:text-white hover:border-[var(--ios-accent)] text-[var(--ios-accent)] flex items-center justify-center active:scale-95 transition-all cursor-pointer shrink-0"
                         >
-                          <ArrowRightLeft className="w-3.5 h-3.5" />
+                          <ArrowRightLeft className="w-3.5 h-3.5" strokeWidth={1.75} />
                         </button>
                       </div>
 
                       {/* To Side (Copy Micro-Button Cleanly Beside Header Currency Label) */}
                       <div
-                        className={`rounded-xl bg-white dark:bg-[#1C1C1E] border px-2.5 py-2 space-y-1 shadow-2xs transition-all min-w-0 overflow-hidden ${
+                        className={`rounded-xl bg-[#F2F2F7] dark:bg-[#2C2C2E] border px-2.5 py-2 space-y-1 transition-all min-w-0 overflow-hidden ${
                           forexActiveSide === 'quote'
-                            ? 'border-indigo-500/60 ring-1 ring-indigo-500/15'
-                            : 'border-indigo-200/80 dark:border-indigo-500/30'
-                        } focus-within:border-indigo-500 focus-within:ring-2 focus-within:ring-indigo-500/20`}
+                            ? 'border-[#34C759] dark:border-[#32D74B] ring-1 ring-[#34C759]/20'
+                            : 'border-black/[0.06] dark:border-white/[0.08]'
+                        } focus-within:border-[var(--ios-accent)] focus-within:ring-2 focus-within:ring-[var(--ios-accent)]/20`}
                       >
                         <div className="flex items-center justify-between gap-1 min-w-0">
                           <div className="flex items-center gap-1 min-w-0 flex-1 overflow-hidden">
@@ -1764,14 +1735,14 @@ export const ToolsView: React.FC<ToolsViewProps> = ({
                             onClick={handleCopyForexResult}
                             title={forexPro.copyLabel}
                             aria-label={forexPro.copyLabel}
-                            className="w-5 h-5 rounded-md bg-indigo-500/10 hover:bg-indigo-500/20 text-indigo-700 dark:text-indigo-300 flex items-center justify-center cursor-pointer shrink-0 active:scale-95 transition-all"
+                            className="w-5 h-5 rounded-md bg-black/[0.05] dark:bg-white/[0.08] hover:bg-black/[0.09] dark:hover:bg-white/[0.14] text-neutral-700 dark:text-neutral-200 flex items-center justify-center cursor-pointer shrink-0 active:scale-95 transition-all"
                           >
-                            {forexCopied ? <Check className="w-3 h-3 text-emerald-500" /> : <Copy className="w-3 h-3" />}
+                            {forexCopied ? <Check className="w-3 h-3 text-[#34C759] dark:text-[#32D74B]" strokeWidth={1.75} /> : <Copy className="w-3 h-3" strokeWidth={1.75} />}
                           </button>
                         </div>
 
                         <div className="flex items-center gap-1.5 min-w-0">
-                          <span className="text-xs font-black font-mono text-emerald-600 dark:text-emerald-400 shrink-0">
+                          <span className="text-xs font-black font-mono text-[#34C759] dark:text-[#32D74B] shrink-0">
                             {currencyMatrix[forexTargetCurrency]?.symbol}
                           </span>
                           <input
@@ -1808,8 +1779,8 @@ export const ToolsView: React.FC<ToolsViewProps> = ({
                               onClick={() => handleApplyQuickForexAmount(amt)}
                               className={`px-2 py-0.5 rounded-lg text-[10.5px] font-mono tabular-nums font-bold border transition-colors cursor-pointer ${
                                 activeMatch
-                                  ? 'bg-indigo-600 text-white border-indigo-600 shadow-2xs'
-                                  : 'bg-white/80 dark:bg-neutral-900/70 text-neutral-700 dark:text-neutral-300 border-neutral-200/80 dark:border-white/10 hover:border-indigo-400/60'
+                                  ? 'bg-[#1C1C1E] text-white dark:bg-white dark:text-[#1C1C1E] border-transparent shadow-2xs'
+                                  : 'bg-[#F2F2F7] dark:bg-[#2C2C2E] text-neutral-700 dark:text-neutral-300 border-black/[0.06] dark:border-white/[0.08] hover:border-black/20 dark:hover:border-white/25'
                               }`}
                             >
                               {amt.toLocaleString('en-US')}
@@ -1818,7 +1789,7 @@ export const ToolsView: React.FC<ToolsViewProps> = ({
                         })}
                       </div>
 
-                      <div className="text-[10.5px] font-mono tabular-nums font-semibold text-indigo-700 dark:text-indigo-300 text-end">
+                      <div className="text-[10.5px] font-mono tabular-nums font-semibold text-neutral-600 dark:text-neutral-300 text-end">
                         <span className="font-black text-neutral-900 dark:text-white me-1.5">
                           {deskInfo.pairLabel} {formatAdaptiveFx(deskInfo.spotRate)}
                         </span>
@@ -1829,7 +1800,7 @@ export const ToolsView: React.FC<ToolsViewProps> = ({
                     </div>
 
                     {/* iOS Inset Grouped 3-Equal-Column Spread / Cross Reference Strip */}
-                    <div className="rounded-xl bg-white/88 dark:bg-neutral-900/78 border border-neutral-200/75 dark:border-white/10 grid grid-cols-3 divide-x divide-neutral-200/80 dark:divide-white/10 overflow-hidden">
+                    <div className="rounded-xl bg-[#F2F2F7] dark:bg-[#2C2C2E] border border-black/[0.06] dark:border-white/[0.08] grid grid-cols-3 divide-x divide-black/[0.06] dark:divide-white/[0.08] overflow-hidden">
                       {deskInfo.involvesCny ? (
                         <>
                           <div className="px-2 py-1.5 min-w-0">
@@ -1923,10 +1894,10 @@ export const ToolsView: React.FC<ToolsViewProps> = ({
                   </div>
 
                   {/* Interactive Apple Stocks-Grade Pair Trend + Touch Scrub + Range Watermark Bar */}
-                  <div className="rounded-2xl bg-white dark:bg-[#1C1C1E] [.amoled-mode_&]:bg-neutral-950 border border-black/[0.06] dark:border-white/[0.08] p-2.5 flex flex-col justify-between gap-2 shrink-0">
+                  <div className="rounded-2xl bg-white dark:bg-[#1C1C1E] [.amoled-mode_&]:bg-[#1C1C1E] border border-black/[0.06] dark:border-white/[0.08] p-2.5 flex flex-col justify-between gap-2 shrink-0">
                     <div className="flex flex-wrap items-center justify-between gap-1.5 shrink-0">
                       <div className="flex items-center gap-1.5 min-w-0">
-                        <TrendingUp className="w-3.5 h-3.5 text-indigo-500 shrink-0" />
+                        <TrendingUp className="w-3.5 h-3.5 text-[var(--ios-accent)] shrink-0" strokeWidth={1.75} />
                         <span className="text-xs font-extrabold text-neutral-900 dark:text-neutral-100 truncate">
                           {chartPairLabel} {forexPro.trendTitle}
                         </span>
@@ -1957,7 +1928,7 @@ export const ToolsView: React.FC<ToolsViewProps> = ({
                               onClick={() => setForexPairTimeframe(tf)}
                               className={`px-2 py-0.5 rounded-full text-[10px] font-semibold cursor-pointer transition-colors ${
                                 forexPairTimeframe === tf
-                                  ? 'bg-white dark:bg-[#3A3A3C] text-neutral-950 dark:text-white font-bold shadow-2xs'
+                                  ? 'bg-[#1C1C1E] text-white dark:bg-white dark:text-[#1C1C1E] font-bold shadow-2xs'
                                   : 'text-neutral-600 dark:text-neutral-400 hover:text-neutral-900 dark:hover:text-white'
                               }`}
                             >
@@ -1972,18 +1943,19 @@ export const ToolsView: React.FC<ToolsViewProps> = ({
                             setForexPairHoverIdx(null);
                           }}
                           aria-pressed={isForexChartInverted}
-                          className={`px-2 py-0.5 rounded-full text-[10px] font-bold border transition-colors cursor-pointer whitespace-nowrap ${
+                          className={`inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[10px] font-bold border transition-colors cursor-pointer whitespace-nowrap ${
                             isForexChartInverted
-                              ? 'bg-indigo-600 text-white border-indigo-600 shadow-2xs'
-                              : 'bg-[#F2F2F7] dark:bg-[#2C2C2E] text-neutral-600 dark:text-neutral-300 border-black/[0.06] dark:border-white/[0.08] hover:border-indigo-400/60'
+                              ? 'bg-[#1C1C1E] text-white dark:bg-white dark:text-[#1C1C1E] border-transparent shadow-2xs'
+                              : 'bg-[#F2F2F7] dark:bg-[#2C2C2E] text-neutral-600 dark:text-neutral-300 border-black/[0.06] dark:border-white/[0.08] hover:border-black/20 dark:hover:border-white/25'
                           }`}
                         >
-                          ⇄ {forexPro.invertLabel}
+                          <ArrowRightLeft className="w-2.5 h-2.5 shrink-0" strokeWidth={1.75} />
+                          <span>{forexPro.invertLabel}</span>
                         </button>
                       </div>
                     </div>
 
-                    <div className="relative mt-1 w-full flex items-center min-h-[112px] overflow-hidden touch-pan-y">
+                    <div className="relative mt-3 w-full flex items-center min-h-[120px] overflow-hidden touch-pan-y">
                       {hoverPt && (
                         <div
                           className="pointer-events-none absolute top-1 z-10 px-2 py-1 rounded-lg bg-neutral-900/92 dark:bg-neutral-950/95 text-white border border-white/15 shadow-lg text-[10px] font-mono tabular-nums whitespace-nowrap"
@@ -2003,7 +1975,7 @@ export const ToolsView: React.FC<ToolsViewProps> = ({
 
                       {isForexHistoryLoading && pairPts.length === 0 ? (
                         <div className="h-28 w-full flex items-center justify-center text-xs text-neutral-400 gap-1.5">
-                          <RefreshCw className="w-3.5 h-3.5 animate-spin text-indigo-500" />
+                          <RefreshCw className="w-3.5 h-3.5 animate-spin text-[var(--ios-accent)]" strokeWidth={1.75} />
                           <span>{ui.gfSyncing}</span>
                         </div>
                       ) : pairPts.length < 2 ? (
@@ -2074,7 +2046,7 @@ export const ToolsView: React.FC<ToolsViewProps> = ({
                             <span>
                               {forexPro.lowLabel} {formatAdaptiveFx(fxMin)}
                             </span>
-                            <span className="font-sans font-semibold text-indigo-600 dark:text-indigo-400">
+                            <span className="font-sans font-semibold text-[var(--ios-accent)]">
                               {forexPro.percentilePrefix}
                               <span className="font-mono tabular-nums">{rangePct}</span>
                               {forexPro.percentileSuffix}
@@ -2083,13 +2055,13 @@ export const ToolsView: React.FC<ToolsViewProps> = ({
                               {forexPro.highLabel} {formatAdaptiveFx(fxMax)}
                             </span>
                           </div>
-                          <div className="relative h-1.5 rounded-full bg-neutral-200/80 dark:bg-white/10 overflow-visible">
+                          <div className="relative h-1.5 rounded-full bg-black/[0.08] dark:bg-white/[0.12] overflow-visible">
                             <div
-                              className="h-full rounded-full bg-gradient-to-r from-indigo-400 to-indigo-600"
+                              className="h-full rounded-full bg-[var(--ios-accent)]"
                               style={{ width: `${rangePctRaw}%` }}
                             />
                             <div
-                              className="absolute top-1/2 -translate-y-1/2 -translate-x-1/2 w-2.5 h-2.5 rounded-full bg-white dark:bg-neutral-900 border-2 border-indigo-600 shadow-2xs"
+                              className="absolute top-1/2 -translate-y-1/2 -translate-x-1/2 w-2.5 h-2.5 rounded-full bg-white dark:bg-[#1C1C1E] border-2 border-[var(--ios-accent)] shadow-2xs"
                               style={{ left: `${rangePctRaw}%` }}
                             />
                           </div>
@@ -2135,12 +2107,12 @@ export const ToolsView: React.FC<ToolsViewProps> = ({
                               setIsForexChartInverted(false);
                             }
                           }}
-                          className={`text-start px-2.5 py-2 rounded-xl border cursor-pointer transition-all flex flex-col justify-between gap-0.5 min-w-0 overflow-hidden ${
+                          className={`text-start px-2.5 py-2 rounded-xl border cursor-pointer transition-all flex flex-col justify-between gap-0.5 min-w-0 overflow-hidden bg-white dark:bg-[#1C1C1E] [.amoled-mode_&]:bg-[#1C1C1E] ${
                             isBase
-                              ? 'bg-indigo-600/10 border-indigo-500 shadow-xs ring-1 ring-indigo-500/40'
+                              ? 'border-[var(--ios-accent)] shadow-xs ring-1 ring-[var(--ios-accent)]/35'
                               : isTarget
-                              ? 'bg-emerald-500/10 border-emerald-500/80 shadow-xs ring-1 ring-emerald-500/35'
-                              : 'bg-white dark:bg-[#1C1C1E] [.amoled-mode_&]:bg-neutral-950 border-black/[0.06] dark:border-white/[0.08] hover:border-indigo-400/60 dark:hover:bg-[#2C2C2E]'
+                              ? 'border-[#34C759] dark:border-[#32D74B] shadow-xs ring-1 ring-[#34C759]/30'
+                              : 'border-black/[0.06] dark:border-white/[0.08] hover:border-black/20 dark:hover:border-white/25 dark:hover:bg-[#2C2C2E]'
                           }`}
                         >
                           <div className="flex items-center justify-between text-[11px] font-bold text-neutral-600 dark:text-neutral-300 gap-1">
@@ -2148,12 +2120,12 @@ export const ToolsView: React.FC<ToolsViewProps> = ({
                               <span className="shrink-0">{item.flag}</span>
                               <span className="font-black text-neutral-900 dark:text-white">{code}</span>
                               {isBase && (
-                                <span className="px-1 py-0 rounded bg-indigo-600 text-white text-[8.5px] font-bold leading-tight">
+                                <span className="px-1 py-0 rounded bg-[var(--ios-accent)] text-white text-[8.5px] font-bold leading-tight">
                                   {forexPro.baseBadge}
                                 </span>
                               )}
                               {isTarget && (
-                                <span className="px-1 py-0 rounded bg-emerald-600 text-white text-[8.5px] font-bold leading-tight">
+                                <span className="px-1 py-0 rounded bg-[#34C759] dark:bg-[#32D74B] text-white dark:text-black text-[8.5px] font-bold leading-tight">
                                   {forexPro.targetBadge}
                                 </span>
                               )}
@@ -2176,7 +2148,7 @@ export const ToolsView: React.FC<ToolsViewProps> = ({
                   </div>
 
                   {/* Authoritative Attribution Strip inside scrollable bottom clearance */}
-                  <div className="text-[10px] text-neutral-500 dark:text-neutral-400 flex flex-wrap items-center justify-between gap-x-2 gap-y-0.5 pt-1.5 px-1 border-t border-neutral-200/60 dark:border-white/10">
+                  <div className="text-[10px] text-neutral-500 dark:text-neutral-400 flex flex-wrap items-center justify-between gap-x-2 gap-y-0.5 pt-1.5 px-1 border-t border-black/[0.06] dark:border-white/[0.08]">
                     <span className="leading-relaxed">
                       {forexPro.sourcePrefix}：{providerDisplay} · {forexPro.disclaimer}
                     </span>
@@ -2192,7 +2164,7 @@ export const ToolsView: React.FC<ToolsViewProps> = ({
 
         {/* ================= TAB 5: 💳 记账管理 (银行分账精度 + Bottom Sheet 抽屉 + 智能识别 + 3秒撤回) ================= */}
         {activeTab === 'accounting' && (
-          <Suspense fallback={<div className="p-6 text-center text-xs text-neutral-400">...</div>}>
+          <Suspense fallback={<ShimmerSkeleton variant="list" count={5} className="p-2" />}>
             <AccountingPanel
               settings={settings}
               showToast={showToast}
@@ -2203,7 +2175,7 @@ export const ToolsView: React.FC<ToolsViewProps> = ({
 
         {/* ================= TAB 6: 🚄 交通出行 (3页整合双页签 + 12306/民航双轨引擎 + 内嵌接驳 + 短信识别) ================= */}
         {activeTab === 'travel' && (
-          <Suspense fallback={<div className="p-6 text-center text-xs text-neutral-400">...</div>}>
+          <Suspense fallback={<ShimmerSkeleton variant="list" count={5} className="p-2" />}>
             <TravelPanel
               settings={settings}
               todayStr={todayStr}
@@ -2217,13 +2189,7 @@ export const ToolsView: React.FC<ToolsViewProps> = ({
 
         {/* ================= TAB 7: ⚡ 网络测速 (Apple HIG 极简仪器仪表盘 + 2×3 节点单测矩阵) ================= */}
         {activeTab === 'speedtest' && (
-          <Suspense
-            fallback={
-              <div className="h-full flex items-center justify-center text-xs text-neutral-400">
-                Loading...
-              </div>
-            }
-          >
+          <Suspense fallback={<ShimmerSkeleton variant="card-grid" count={4} className="p-2" />}>
             <SpeedTestPanel
               isActive={activeTab === 'speedtest' && viewMode === 'detail'}
               onClose={closeToolDetail}
@@ -2248,7 +2214,7 @@ export const ToolsView: React.FC<ToolsViewProps> = ({
 
         {/* ================= TAB 9: 🔢 日期计算 (DateCalcPanel：统一YYYY-MM-DD + UTC历法 + 法定调休 + 双历生日) ================= */}
         {activeTab === 'calc' && (
-          <Suspense fallback={<div className="p-6 text-center text-xs text-neutral-400">...</div>}>
+          <Suspense fallback={<ShimmerSkeleton variant="card-grid" count={4} className="p-2" />}>
             <DateCalcPanel
               settings={settings}
               onUpdateEvent={onUpdateEvent}
@@ -2261,13 +2227,7 @@ export const ToolsView: React.FC<ToolsViewProps> = ({
         {/* ================= TAB 10: 📝 备忘录 (对标 iOS 27 Apple Notes) ================= */}
         {activeTab === 'notes' && (
           <div className="h-full flex flex-col overflow-hidden">
-            <Suspense
-              fallback={
-                <div className="h-full flex items-center justify-center text-xs text-neutral-400">
-                  正在加载备忘录工作区...
-                </div>
-              }
-            >
+            <Suspense fallback={<ShimmerSkeleton variant="list" count={5} className="p-2" />}>
               <AppleNotesWorkspace
                 settings={settings}
                 embedded
@@ -2285,13 +2245,7 @@ export const ToolsView: React.FC<ToolsViewProps> = ({
         )}
         {/* ================= TAB 11: 📰 观点荟萃 ================= */}
         {activeTab === 'opinions' && (
-          <Suspense
-            fallback={
-              <div className="flex-1 flex items-center justify-center text-xs text-stone-500">
-                正在加载观点荟萃...
-              </div>
-            }
-          >
+          <Suspense fallback={<ShimmerSkeleton variant="article" className="p-2" />}>
             <OpinionsHubPanel
               closeButton={toolCloseBtn}
               onToast={showToast}
@@ -2306,14 +2260,12 @@ export const ToolsView: React.FC<ToolsViewProps> = ({
         )}
         {/* ================= TAB 12: 🧭 人生指南 ================= */}
         {activeTab === 'life_guide' && (
-          <Suspense
-            fallback={
-              <div className="flex-1 flex items-center justify-center text-xs text-stone-500">
-                正在从本地 IndexedDB 加载《高性价比人生指南》离线库...
-              </div>
-            }
-          >
-            <LifeGuidePanel closeButton={toolCloseBtn} onToast={showToast} />
+          <Suspense fallback={<ShimmerSkeleton variant="list" count={6} className="p-2" />}>
+            <LifeGuidePanel
+              closeButton={toolCloseBtn}
+              onToast={showToast}
+              initialEntryRequest={lifeGuideRequestedEntry}
+            />
           </Suspense>
         )}
           </div>

@@ -1,7 +1,6 @@
 import React, { useState, useEffect, useMemo, useRef, useCallback } from 'react';
 import { createPortal } from 'react-dom';
 import {
-  X,
   Plus,
   Search,
   Trash2,
@@ -15,6 +14,7 @@ import {
 import type { Language } from '../types/calendar';
 import { getMarketTrendTheme } from '../utils/financeService';
 import { BACK_PRIORITY, useSystemBackLayer } from '../utils/systemBack';
+import { CircleCloseButton } from './IosNavChrome';
 import {
   type EnergySubCategory,
   type EnergyInstrumentConfig,
@@ -869,16 +869,11 @@ const EnergyDetailDrawer: React.FC<EnergyDetailDrawerProps> = ({
             >
               <RefreshCw className={`w-4 h-4 ${isLoading ? 'animate-spin' : ''}`} />
             </button>
-            <button
-              type="button"
-              data-back="true"
-              aria-label="关闭"
-              title="关闭"
+            <CircleCloseButton
+              dataBack
+              ariaLabel="关闭"
               onClick={onClose}
-              className="min-w-[36px] min-h-[36px] w-9 h-9 rounded-xl bg-neutral-100/90 dark:bg-white/[0.08] hover:bg-neutral-200/80 dark:hover:bg-white/15 border border-neutral-200/70 dark:border-white/12 text-neutral-600 dark:text-neutral-300 hover:text-neutral-950 dark:hover:text-white flex items-center justify-center active:scale-95 transition-all cursor-pointer shrink-0"
-            >
-              <X className="w-4 h-4 stroke-[2.2]" />
-            </button>
+            />
           </div>
         </div>
 
@@ -1284,16 +1279,11 @@ const EnergyWatchlistModal: React.FC<EnergyWatchlistModalProps> = ({
           <h3 className="text-base font-extrabold text-neutral-950 dark:text-white truncate">
             扩展自选能源品种
           </h3>
-          <button
-            type="button"
-            data-back="true"
-            aria-label="关闭"
-            title="关闭"
+          <CircleCloseButton
+            dataBack
+            ariaLabel="关闭"
             onClick={onClose}
-            className="min-w-[36px] min-h-[36px] w-9 h-9 rounded-xl bg-neutral-100/90 dark:bg-white/[0.08] hover:bg-neutral-200/80 dark:hover:bg-white/15 border border-neutral-200/70 dark:border-white/12 text-neutral-600 dark:text-neutral-300 hover:text-neutral-950 dark:hover:text-white flex items-center justify-center active:scale-95 transition-all cursor-pointer shrink-0"
-          >
-            <X className="w-4 h-4 stroke-[2.2]" />
-          </button>
+          />
         </div>
 
         <div className="flex-1 min-h-0 overflow-y-auto space-y-3 pe-0.5">

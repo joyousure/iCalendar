@@ -1,6 +1,6 @@
 import React, { useState, useEffect, useMemo, useRef } from 'react';
 import { createPortal } from 'react-dom';
-import { X, RefreshCw, ArrowUp, ArrowDown, Info } from 'lucide-react';
+import { RefreshCw, ArrowUp, ArrowDown, Info } from 'lucide-react';
 import { Language } from '../types/calendar';
 import {
   LiveMarketQuote,
@@ -12,6 +12,7 @@ import {
 } from '../utils/financeService';
 import { getExtraLabels, isChineseLocale, getLocaleCode, isRtlLanguage } from '../utils/i18n';
 import { BACK_PRIORITY, useSystemBackLayer } from '../utils/systemBack';
+import { CircleCloseButton } from './IosNavChrome';
 
 interface MarketAnalysisModalProps {
   quote: LiveMarketQuote | null;
@@ -269,16 +270,11 @@ export const MarketAnalysisModal: React.FC<MarketAnalysisModalProps> = ({
                 <RefreshCw className={`w-4 h-4 ${isLoading ? 'animate-spin' : ''}`} />
               </button>
             )}
-            <button
-              type="button"
-              data-back="true"
+            <CircleCloseButton
+              dataBack
               onClick={onClose}
-              className="w-9 h-9 [@media(max-height:560px)]:w-8 [@media(max-height:560px)]:h-8 rounded-full flex items-center justify-center bg-[#F2F2F7] dark:bg-[#2C2C2E] text-neutral-500 hover:text-neutral-900 dark:text-neutral-300 dark:hover:text-white hover:bg-neutral-200 dark:hover:bg-[#3A3A3C] transition-colors cursor-pointer"
-              aria-label="关闭"
-              title="关闭"
-            >
-              <X className="w-4 h-4" />
-            </button>
+              ariaLabel="关闭"
+            />
           </div>
         </div>
 

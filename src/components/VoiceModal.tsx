@@ -1,8 +1,9 @@
 import React, { useState, useEffect, useRef } from 'react';
-import { Mic, MicOff, Sparkles, X, CornerDownLeft } from 'lucide-react';
+import { Mic, MicOff, Sparkles, CornerDownLeft } from 'lucide-react';
 import { AppSettings } from '../types/calendar';
 import { getTranslation, getExtraLabels, getLocaleCode } from '../utils/i18n';
 import type { SpeechRecognitionEventLike, SpeechRecognitionInstance } from '../vite-env';
+import { CircleCloseButton } from './IosNavChrome';
 
 interface VoiceModalProps {
   isOpen: boolean;
@@ -373,18 +374,11 @@ export const VoiceModal: React.FC<VoiceModalProps> = ({
       <div className="w-full max-w-md max-h-[calc(100dvh-2rem-env(safe-area-inset-top)-env(safe-area-inset-bottom))] overflow-y-auto rounded-3xl bg-white dark:bg-[#1C1C1E] border border-black/[0.08] dark:border-white/[0.12] shadow-2xl p-5 sm:p-6 text-center animate-modal-sheet" role="dialog" aria-modal="true">
         {/* Header */}
         <div className="flex items-center justify-between mb-4">
-          <div className="flex items-center gap-2 text-xs font-bold text-[var(--ios-accent)] dark:text-[#64D2FF]">
+          <div className="flex items-center gap-2 text-xs font-bold text-[var(--ios-accent)]">
             <Sparkles className="w-4 h-4 stroke-[1.75]" />
             <span>{ui.voiceHeaderBadge}</span>
           </div>
-          <button
-            type="button"
-            onClick={onClose}
-            aria-label={t.cancel}
-            className="w-9 h-9 flex items-center justify-center rounded-full text-neutral-500 dark:text-neutral-300 bg-[#F2F2F7] dark:bg-[#2C2C2E] cursor-pointer transition-transform active:scale-95"
-          >
-            <X className="w-4 h-4 stroke-[1.75]" />
-          </button>
+          <CircleCloseButton onClick={onClose} ariaLabel={t.cancel} dataBack />
         </div>
 
         {/* Mic Visualizer */}
@@ -456,7 +450,7 @@ export const VoiceModal: React.FC<VoiceModalProps> = ({
               key={chip.action}
               type="button"
               onClick={() => executeAction(chip.action, chip.label)}
-              className="px-2.5 py-1 rounded-xl bg-neutral-100 dark:bg-neutral-800 hover:bg-blue-50 dark:hover:bg-blue-950/40 text-neutral-600 dark:text-neutral-300 hover:text-blue-600 transition-colors border border-neutral-200/60 dark:border-neutral-700"
+              className="px-3 py-1.5 rounded-full bg-black/[0.05] dark:bg-white/[0.08] hover:bg-black/[0.09] dark:hover:bg-white/[0.14] text-neutral-800 dark:text-neutral-200 font-medium transition-colors cursor-pointer"
             >
               {chip.label}
             </button>

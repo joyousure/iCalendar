@@ -70,8 +70,8 @@ import {
   CheckSquare,
   Square,
   HardDrive,
-  X,
 } from 'lucide-react';
+import { PushHeader, CircleCloseButton } from './IosNavChrome';
 
 interface SettingsViewProps {
   settings: AppSettings;
@@ -126,6 +126,20 @@ export const SettingsView: React.FC<SettingsViewProps> = ({
 
   const [activeSection, setActiveSection] = useState<SettingsSection>('preferences');
   const [mobilePanel, setMobilePanel] = useState<MobileSettingsPanel>('home');
+  const [isDesktopMd, setIsDesktopMd] = useState<boolean>(() =>
+    typeof window !== 'undefined' && typeof window.matchMedia === 'function'
+      ? window.matchMedia('(min-width: 768px)').matches
+      : true
+  );
+
+  useEffect(() => {
+    if (typeof window === 'undefined' || typeof window.matchMedia !== 'function') return;
+    const mq = window.matchMedia('(min-width: 768px)');
+    const sync = () => setIsDesktopMd(mq.matches);
+    sync();
+    mq.addEventListener('change', sync);
+    return () => mq.removeEventListener('change', sync);
+  }, []);
 
   // Category editing state
   const [newCatName, setNewCatName] = useState('');
@@ -239,10 +253,16 @@ export const SettingsView: React.FC<SettingsViewProps> = ({
   }, [hapticsEnabled]);
 
   useSystemBackLayer(
-    mobilePanel !== 'home',
+    !isDesktopMd && mobilePanel !== 'home' && !showPasteBackupModal,
     closeMobileSection,
     BACK_PRIORITY.SUB_VIEW,
     'settings-mobile-subpanel'
+  );
+  useSystemBackLayer(
+    showPasteBackupModal,
+    () => setShowPasteBackupModal(false),
+    BACK_PRIORITY.INNER_OVERLAY,
+    'settings-paste-backup'
   );
 
   const eventCountByCategory = useMemo(() => {
@@ -786,35 +806,35 @@ export const SettingsView: React.FC<SettingsViewProps> = ({
       label: t.settingsTabPreferences,
       summary: `${settings.firstDayOfWeek === 1 ? ui.mondayShort : ui.sundayShort} · ${settings.use24HourFormat ? '24h' : '12h'}`,
       icon: Sliders,
-      iconBgClass: 'bg-emerald-500 text-white',
+      iconBgClass: 'bg-black/[0.05] dark:bg-white/[0.08] text-neutral-700 dark:text-neutral-200',
     },
     {
       id: 'appearance',
       label: t.settingsTabAppearance,
       summary: currentThemeLabel,
       icon: Palette,
-      iconBgClass: 'bg-indigo-500 text-white',
+      iconBgClass: 'bg-black/[0.05] dark:bg-white/[0.08] text-neutral-700 dark:text-neutral-200',
     },
     {
       id: 'language',
       label: t.settingsTabLanguage,
       summary: currentLangLabel,
       icon: Globe,
-      iconBgClass: 'bg-sky-500 text-white',
+      iconBgClass: 'bg-black/[0.05] dark:bg-white/[0.08] text-neutral-700 dark:text-neutral-200',
     },
     {
       id: 'categories',
       label: t.settingsTabCategories,
       summary: `${categories.length}`,
       icon: Tag,
-      iconBgClass: 'bg-amber-500 text-white',
+      iconBgClass: 'bg-black/[0.05] dark:bg-white/[0.08] text-neutral-700 dark:text-neutral-200',
     },
     {
       id: 'backup',
       label: t.settingsTabBackup,
       summary: `${events.length}`,
       icon: FolderSync,
-      iconBgClass: 'bg-teal-600 text-white',
+      iconBgClass: 'bg-black/[0.05] dark:bg-white/[0.08] text-neutral-700 dark:text-neutral-200',
     },
   ];
 
@@ -880,7 +900,7 @@ export const SettingsView: React.FC<SettingsViewProps> = ({
                       }}
                       className={`px-2.5 py-1 rounded-full transition-all cursor-pointer whitespace-nowrap ${
                         settings.firstDayOfWeek === 0
-                          ? 'bg-white dark:bg-neutral-800 text-neutral-950 dark:text-white font-bold shadow-sm'
+                          ? 'bg-[#1C1C1E] text-white dark:bg-white dark:text-[#1C1C1E] font-bold shadow-xs'
                           : 'text-neutral-600 dark:text-neutral-400 hover:text-neutral-900 dark:hover:text-neutral-100 font-semibold'
                       }`}
                     >
@@ -894,7 +914,7 @@ export const SettingsView: React.FC<SettingsViewProps> = ({
                       }}
                       className={`px-2.5 py-1 rounded-full transition-all cursor-pointer whitespace-nowrap ${
                         settings.firstDayOfWeek === 1
-                          ? 'bg-white dark:bg-neutral-800 text-neutral-950 dark:text-white font-bold shadow-sm'
+                          ? 'bg-[#1C1C1E] text-white dark:bg-white dark:text-[#1C1C1E] font-bold shadow-xs'
                           : 'text-neutral-600 dark:text-neutral-400 hover:text-neutral-900 dark:hover:text-neutral-100 font-semibold'
                       }`}
                     >
@@ -917,7 +937,7 @@ export const SettingsView: React.FC<SettingsViewProps> = ({
                       }}
                       className={`px-2.5 py-1 rounded-full transition-all cursor-pointer ${
                         !settings.use24HourFormat
-                          ? 'bg-white dark:bg-neutral-800 text-neutral-950 dark:text-white font-bold shadow-sm'
+                          ? 'bg-[#1C1C1E] text-white dark:bg-white dark:text-[#1C1C1E] font-bold shadow-xs'
                           : 'text-neutral-600 dark:text-neutral-400 hover:text-neutral-900 dark:hover:text-neutral-100 font-semibold'
                       }`}
                     >
@@ -931,7 +951,7 @@ export const SettingsView: React.FC<SettingsViewProps> = ({
                       }}
                       className={`px-2.5 py-1 rounded-full transition-all cursor-pointer ${
                         settings.use24HourFormat
-                          ? 'bg-white dark:bg-neutral-800 text-neutral-950 dark:text-white font-bold shadow-sm'
+                          ? 'bg-[#1C1C1E] text-white dark:bg-white dark:text-[#1C1C1E] font-bold shadow-xs'
                           : 'text-neutral-600 dark:text-neutral-400 hover:text-neutral-900 dark:hover:text-neutral-100 font-semibold'
                       }`}
                     >
@@ -1500,7 +1520,7 @@ export const SettingsView: React.FC<SettingsViewProps> = ({
                 onClick={handleExportIcs}
                 title={t.exportIcs}
                 aria-label={t.exportIcs}
-                className="min-h-[44px] flex items-center justify-center gap-1.5 px-2.5 py-2 rounded-full bg-[#007AFF] dark:bg-[#0A84FF] hover:opacity-90 text-white text-xs font-bold leading-tight text-center transition-all shadow-xs active:scale-[0.98] cursor-pointer min-w-0"
+                className="min-h-[44px] flex items-center justify-center gap-1.5 px-2.5 py-2 rounded-full bg-[#F2F2F7] dark:bg-[#2C2C2E] hover:opacity-90 text-neutral-800 dark:text-neutral-200 text-xs font-bold leading-tight text-center transition-all border border-black/[0.06] dark:border-white/[0.08] active:scale-[0.98] cursor-pointer min-w-0"
               >
                 <Download className="w-3.5 h-3.5 shrink-0" />
                 <span className="xl:hidden truncate max-w-full">
@@ -1551,7 +1571,7 @@ export const SettingsView: React.FC<SettingsViewProps> = ({
                 }}
                 title={t.clearAll}
                 aria-label={t.clearAll}
-                className="col-span-2 sm:col-span-1 min-h-[44px] flex items-center justify-center gap-1.5 px-2.5 py-2 rounded-full bg-rose-500/15 hover:bg-rose-500/20 text-rose-600 dark:text-rose-400 border border-rose-500/25 text-xs font-bold leading-tight text-center transition-all cursor-pointer min-w-0"
+                className="col-span-2 sm:col-span-1 min-h-[44px] flex items-center justify-center gap-1.5 px-2.5 py-2 rounded-full bg-[#F2F2F7] dark:bg-[#2C2C2E] hover:opacity-85 text-[#FF3B30] border border-black/[0.06] dark:border-white/[0.08] text-xs font-bold leading-tight text-center transition-all cursor-pointer min-w-0"
               >
                 <RotateCcw className="w-3.5 h-3.5 shrink-0" />
                 <span className="xl:hidden truncate max-w-full">
@@ -1740,28 +1760,24 @@ export const SettingsView: React.FC<SettingsViewProps> = ({
                     <h4 className="text-sm font-extrabold text-neutral-900 dark:text-neutral-100">
                       粘贴 JSON 备份文本恢复
                     </h4>
-                    <button
-                      type="button"
-                      data-back="true"
-                      aria-label="关闭"
+                    <CircleCloseButton
+                      dataBack={showPasteBackupModal}
                       onClick={() => setShowPasteBackupModal(false)}
-                      className="w-8 h-8 rounded-lg flex items-center justify-center text-neutral-500 hover:bg-neutral-100 dark:hover:bg-neutral-800 cursor-pointer"
-                    >
-                      <X className="w-4 h-4" />
-                    </button>
+                      ariaLabel="关闭"
+                    />
                   </div>
                   <textarea
                     rows={6}
                     value={pasteBackupText}
                     onChange={(e) => setPasteBackupText(e.target.value)}
                     placeholder="在此粘贴导出的 .json 备份完整文本..."
-                    className="w-full rounded-xl border border-neutral-200 dark:border-neutral-700 bg-neutral-50 dark:bg-neutral-950 p-2.5 text-xs font-mono text-neutral-900 dark:text-neutral-100 focus:outline-none focus:ring-2 focus:ring-blue-500"
+                    className="w-full rounded-xl border border-black/[0.08] dark:border-white/[0.1] bg-[#F2F2F7] dark:bg-[#2C2C2E] p-2.5 text-base sm:text-xs font-mono text-neutral-900 dark:text-neutral-100 focus:outline-none focus:ring-2 focus:ring-[var(--ios-accent)]"
                   />
                   <div className="flex items-center justify-end gap-2">
                     <button
                       type="button"
                       onClick={() => setShowPasteBackupModal(false)}
-                      className="px-3 py-1.5 rounded-xl bg-neutral-100 dark:bg-neutral-800 text-xs font-bold text-neutral-700 dark:text-neutral-200 cursor-pointer"
+                      className="px-3 py-1.5 rounded-full bg-[#F2F2F7] dark:bg-[#2C2C2E] text-xs font-bold text-neutral-700 dark:text-neutral-200 cursor-pointer"
                     >
                       取消
                     </button>
@@ -1769,7 +1785,7 @@ export const SettingsView: React.FC<SettingsViewProps> = ({
                       type="button"
                       disabled={isVaultBusy || !pasteBackupText.trim()}
                       onClick={() => void handlePasteBackupRestore()}
-                      className="px-3.5 py-1.5 rounded-xl bg-blue-600 hover:bg-blue-700 disabled:opacity-50 text-xs font-bold text-white cursor-pointer"
+                      className="px-3.5 py-1.5 rounded-full bg-[var(--ios-accent)] hover:opacity-90 disabled:opacity-50 text-xs font-bold text-white cursor-pointer"
                     >
                       立即原子恢复
                     </button>
@@ -1815,7 +1831,7 @@ export const SettingsView: React.FC<SettingsViewProps> = ({
                   }}
                   className={`px-2 py-1 rounded-full text-[11px] text-center truncate transition-all cursor-pointer ${
                     cleanupRange === opt.id
-                      ? 'bg-white dark:bg-neutral-800 text-neutral-950 dark:text-white font-bold shadow-sm'
+                      ? 'bg-[#1C1C1E] text-white dark:bg-white dark:text-[#1C1C1E] font-bold shadow-xs'
                       : 'text-neutral-600 dark:text-neutral-400 hover:text-neutral-900 dark:hover:text-neutral-100 font-semibold'
                   }`}
                 >
@@ -1949,7 +1965,7 @@ export const SettingsView: React.FC<SettingsViewProps> = ({
                 type="button"
                 disabled={cleanupCandidates.length === 0}
                 onClick={handleExecuteBatchCleanup}
-                className="min-h-[40px] flex items-center gap-1.5 px-4 py-2 rounded-xl bg-rose-600 hover:bg-rose-700 disabled:opacity-40 text-white text-xs font-bold transition-all shadow-xs active:scale-95 cursor-pointer"
+                className="min-h-[40px] flex items-center gap-1.5 px-4 py-2 rounded-full bg-[#F2F2F7] dark:bg-[#2C2C2E] hover:opacity-85 disabled:opacity-40 text-[#FF3B30] border border-black/[0.06] dark:border-white/[0.08] text-xs font-bold transition-all active:scale-95 cursor-pointer"
               >
                 <Trash2 className="w-3.5 h-3.5" />
                 <span>
@@ -1969,247 +1985,182 @@ export const SettingsView: React.FC<SettingsViewProps> = ({
   );
 
   const DrillChevron = isRtl ? ChevronLeft : ChevronRight;
-  const BackChevron = isRtl ? ChevronRight : ChevronLeft;
+  const headerTitle =
+    !isDesktopMd && mobilePanel === 'home' ? t.settingsTitle : activeSectionMeta.label;
+  const handleHeaderBack = () => {
+    if (!isDesktopMd && mobilePanel !== 'home') {
+      closeMobileSection();
+      return;
+    }
+    onBack?.();
+  };
 
   return (
     <div
       dir={isRtl ? 'rtl' : 'ltr'}
-      className="flex-1 flex flex-col h-full overflow-y-auto select-none px-3 sm:px-5 lg:px-8 pb-[calc(env(safe-area-inset-bottom)+80px)] max-w-7xl mx-auto w-full space-y-3 bg-[#F2F2F7] dark:bg-black"
+      className="flex-1 flex flex-col h-full overflow-y-auto select-none pb-[calc(env(safe-area-inset-bottom)+84px)] bg-[#F2F2F7] dark:bg-black"
     >
-      {/* 30-Day Unbacked-Up Gentle Reminder Banner */}
-      {backupReminderInfo.shouldRemind && !dismissedBackupBanner && (
-        <div className="mt-3 px-3.5 py-2.5 rounded-2xl bg-amber-500/12 dark:bg-amber-500/15 backdrop-blur-xl border border-amber-500/25 text-amber-900 dark:text-amber-200 text-xs flex flex-wrap items-center justify-between gap-2 animate-fade-in">
-          <div className="flex items-center gap-2 min-w-0">
-            <AlertCircle className="w-4 h-4 text-amber-600 dark:text-amber-400 shrink-0" />
-            <span className="font-medium leading-snug">
-              {backupReminderInfo.neverBackedUp
-                ? ui.backupReminderNever
-                : ui.backupReminderBannerTitle.replace(
-                    '{days}',
-                    String(Math.max(30, backupReminderInfo.daysElapsed))
-                  )}
-            </span>
-          </div>
-          <div className="flex items-center gap-2 shrink-0">
-            <button
-              type="button"
-              onClick={handleExportData}
-              className="min-h-[34px] px-3 py-1 rounded-full bg-amber-600 hover:bg-amber-700 text-white text-[11px] font-bold transition-colors cursor-pointer"
-            >
-              {ui.backupReminderAction}
-            </button>
-            <button
-              type="button"
-              onClick={() => setDismissedBackupBanner(true)}
-              className="min-h-[34px] px-2 text-[11px] text-amber-700/75 dark:text-amber-300/75 hover:underline cursor-pointer"
-            >
-              {t.cancel}
-            </button>
-          </div>
-        </div>
-      )}
-
-      {/* Action Feedback Banner */}
-      {notice && (
-        <div
-          role="status"
-          aria-live="polite"
-          className={`mt-2 px-3.5 py-2.5 rounded-2xl text-xs font-bold animate-fade-in flex items-center gap-2 border ${
-            notice.tone === 'warning'
-              ? 'bg-amber-500/15 border-amber-500/30 text-amber-800 dark:text-amber-200'
-              : 'bg-[#30D158]/15 border-[#30D158]/25 text-emerald-700 dark:text-[#32D74B]'
-          }`}
-        >
-          {notice.tone === 'warning' ? (
-            <AlertCircle className="w-4 h-4 shrink-0" />
-          ) : (
-            <Check className="w-4 h-4 shrink-0" />
-          )}
-          <span>{notice.text}</span>
-        </div>
-      )}
-
-      {/* ==================== MOBILE (< md / < 768px): Native iOS Inset-Grouped Master / Drill-Down ==================== */}
-      <div className="md:hidden space-y-3">
-        {mobilePanel === 'home' ? (
-          <div className="space-y-3 animate-fade-in">
-            {/* Compact Liquid Glass Sticky Top Action Bar */}
-            <div className="sticky top-0 z-30 -mx-3 px-3 py-2.5 pt-[max(0.65rem,var(--safe-top,env(safe-area-inset-top)))] bg-[#F2F2F7]/80 dark:bg-black/80 backdrop-blur-2xl backdrop-saturate-180 border-b border-black/[0.06] dark:border-white/[0.08] flex items-center justify-between gap-2">
-              <div className="flex items-center gap-2 min-w-0">
-                {onBack && (
-                  <button
-                    type="button"
-                    onClick={onBack}
-                    className="min-h-[36px] inline-flex items-center gap-1 px-2.5 rounded-full bg-white/85 dark:bg-[#1C1C1E]/85 border border-black/[0.06] dark:border-white/[0.08] text-xs font-bold text-[var(--ios-accent)] shrink-0 active:scale-[0.98] transition-transform cursor-pointer"
-                    aria-label={t.backButton}
-                  >
-                    <BackChevron className="w-4 h-4" strokeWidth={2} />
-                    <span>{t.backButton}</span>
-                  </button>
-                )}
-                <h1 className="text-lg font-black text-neutral-900 dark:text-neutral-50 tracking-tight truncate">
-                  {t.settingsTitle}
-                </h1>
-              </div>
-
-              {onRefreshAll && !settings.offlineMode && (
-                <button
-                  type="button"
-                  onClick={onRefreshAll}
-                  disabled={isRefreshingAll}
-                  title={ui.refreshLabel}
-                  aria-label={ui.refreshLabel}
-                  className="w-9 h-9 rounded-full bg-white/85 dark:bg-[#1C1C1E]/85 border border-black/[0.06] dark:border-white/[0.08] text-[var(--ios-accent)] flex items-center justify-center shrink-0 active:scale-[0.98] transition-transform cursor-pointer disabled:opacity-50"
-                >
-                  <RefreshCw className={`w-4 h-4 ${isRefreshingAll ? 'animate-spin' : ''}`} />
-                </button>
-              )}
-            </div>
-
-            {/* Primary Settings Group 1: General, Appearance, Language */}
-            <div className={`${cardSurfaceClass} overflow-hidden divide-y divide-black/[0.06] dark:divide-white/[0.08]`}>
-              {sections.slice(0, 3).map((sec) => {
-                const Icon = sec.icon;
-                return (
-                  <button
-                    key={sec.id}
-                    type="button"
-                    onClick={() => openMobileSection(sec.id)}
-                    className="w-full px-3.5 py-3 min-h-[54px] flex items-center justify-between gap-3 text-start hover:bg-neutral-50/70 dark:hover:bg-white/[0.04] active:bg-neutral-100/80 dark:active:bg-white/[0.08] transition-colors cursor-pointer"
-                  >
-                    <div className="flex items-center gap-3 min-w-0">
-                      <div
-                        className={`w-8 h-8 rounded-xl flex items-center justify-center shrink-0 shadow-2xs ${sec.iconBgClass}`}
-                      >
-                        <Icon className="w-4 h-4" />
-                      </div>
-                      <span className="text-[13.5px] font-bold text-neutral-900 dark:text-neutral-100 truncate">
-                        {sec.label}
-                      </span>
-                    </div>
-                    <div className="flex items-center gap-1.5 shrink-0">
-                      {sec.id === 'appearance' && (
-                        <span
-                          className="w-3 h-3 rounded-full border border-white/60 dark:border-black/40 shrink-0"
-                          style={{ backgroundColor: settings.accentColor }}
-                        />
-                      )}
-                      <span className="text-xs text-neutral-400 dark:text-neutral-500 truncate max-w-[120px]">
-                        {sec.summary}
-                      </span>
-                      <DrillChevron className="w-4 h-4 text-neutral-400 shrink-0" strokeWidth={1.75} />
-                    </div>
-                  </button>
-                );
-              })}
-            </div>
-
-            {/* Primary Settings Group 2: Categories & Backup */}
-            <div className={`${cardSurfaceClass} overflow-hidden divide-y divide-black/[0.06] dark:divide-white/[0.08]`}>
-              {sections.slice(3).map((sec) => {
-                const Icon = sec.icon;
-                return (
-                  <button
-                    key={sec.id}
-                    type="button"
-                    onClick={() => openMobileSection(sec.id)}
-                    className="w-full px-3.5 py-3 min-h-[54px] flex items-center justify-between gap-3 text-start hover:bg-neutral-50/70 dark:hover:bg-white/[0.04] active:bg-neutral-100/80 dark:active:bg-white/[0.08] transition-colors cursor-pointer"
-                  >
-                    <div className="flex items-center gap-3 min-w-0">
-                      <div
-                        className={`w-8 h-8 rounded-xl flex items-center justify-center shrink-0 shadow-2xs ${sec.iconBgClass}`}
-                      >
-                        <Icon className="w-4 h-4" />
-                      </div>
-                      <span className="text-[13.5px] font-bold text-neutral-900 dark:text-neutral-100 truncate">
-                        {sec.label}
-                      </span>
-                    </div>
-                    <div className="flex items-center gap-1.5 shrink-0">
-                      <span className="text-xs font-mono tabular-nums text-neutral-400 dark:text-neutral-500">
-                        {sec.summary}
-                      </span>
-                      <DrillChevron className="w-4 h-4 text-neutral-400 shrink-0" strokeWidth={1.75} />
-                    </div>
-                  </button>
-                );
-              })}
-            </div>
-          </div>
-        ) : (
-          <div className="space-y-3 animate-fade-in">
-            {/* Mobile Sub-view Sticky Back Header (Liquid Glass) */}
-            <div className="sticky top-0 z-30 -mx-3 px-3 py-2.5 pt-[max(0.65rem,var(--safe-top,env(safe-area-inset-top)))] bg-[#F2F2F7]/80 dark:bg-black/80 backdrop-blur-2xl backdrop-saturate-180 border-b border-black/[0.06] dark:border-white/[0.08] flex items-center justify-between gap-2">
-              <button
-                type="button"
-                onClick={closeMobileSection}
-                className="min-h-[36px] inline-flex items-center gap-1 px-2.5 rounded-full bg-white/85 dark:bg-[#1C1C1E]/85 border border-black/[0.06] dark:border-white/[0.08] text-xs font-bold text-[var(--ios-accent)] active:scale-[0.98] transition-transform cursor-pointer shrink-0"
-              >
-                <BackChevron className="w-4 h-4" strokeWidth={2} />
-                <span>{t.settingsTitle}</span>
-              </button>
-
-              <span className="text-sm font-extrabold text-neutral-900 dark:text-neutral-100 truncate">
-                {activeSectionMeta.label}
-              </span>
-
-              <div className="w-9 shrink-0 flex justify-end">
-                {onRefreshAll && !settings.offlineMode && (
-                  <button
-                    type="button"
-                    onClick={onRefreshAll}
-                    disabled={isRefreshingAll}
-                    aria-label={ui.refreshLabel}
-                    className="w-9 h-9 rounded-full bg-white/85 dark:bg-[#1C1C1E]/85 border border-black/[0.06] dark:border-white/[0.08] text-[var(--ios-accent)] flex items-center justify-center cursor-pointer disabled:opacity-50"
-                  >
-                    <RefreshCw className={`w-3.5 h-3.5 ${isRefreshingAll ? 'animate-spin' : ''}`} />
-                  </button>
-                )}
-              </div>
-            </div>
-
-            {renderActiveSectionContent()}
-          </div>
-        )}
-      </div>
-
-      {/* ==================== TABLET & DESKTOP (>= md / >= 768px): Split-Pane Master-Detail ==================== */}
-      <div className="hidden md:block space-y-3.5">
-        {/* Sticky Liquid Glass Header */}
-        <div className="sticky top-0 z-30 -mx-5 lg:-mx-8 px-5 lg:px-8 py-2.5 pt-[max(0.75rem,var(--safe-top,env(safe-area-inset-top)))] bg-[#F2F2F7]/80 dark:bg-black/80 backdrop-blur-2xl backdrop-saturate-180 border-b border-black/[0.06] dark:border-white/[0.08] flex items-center justify-between gap-3">
-          <div className="flex items-center gap-2.5 min-w-0">
-            {onBack && (
-              <button
-                type="button"
-                onClick={onBack}
-                className="min-h-[36px] px-3 rounded-full bg-white/85 dark:bg-[#1C1C1E]/85 border border-black/[0.06] dark:border-white/[0.08] flex items-center justify-center gap-1 text-xs font-bold text-[var(--ios-accent)] shrink-0 active:scale-[0.98] transition-transform cursor-pointer"
-                aria-label={t.backButton}
-              >
-                <BackChevron className="w-4 h-4" strokeWidth={2} />
-                <span>{t.backButton}</span>
-              </button>
-            )}
-            <h1 className="text-lg lg:text-xl font-black text-neutral-900 dark:text-neutral-50 tracking-tight truncate">
-              {activeSectionMeta.label}
-            </h1>
-          </div>
-
-          {onRefreshAll && !settings.offlineMode && (
+      <PushHeader
+        title={headerTitle}
+        onBack={handleHeaderBack}
+        backAriaLabel={t.backButton}
+        backDataBack={!isDesktopMd && mobilePanel !== 'home' && !showPasteBackupModal}
+        rightSlot={
+          onRefreshAll && !settings.offlineMode ? (
             <button
               type="button"
               onClick={onRefreshAll}
               disabled={isRefreshingAll}
-              className="h-9 px-3.5 rounded-full bg-white/85 dark:bg-[#1C1C1E]/85 border border-black/[0.06] dark:border-white/[0.08] text-[var(--ios-accent)] inline-flex items-center gap-1.5 text-xs font-bold shrink-0 active:scale-[0.98] transition-transform cursor-pointer disabled:opacity-50"
+              title={ui.refreshLabel}
+              aria-label={ui.refreshLabel}
+              className="relative w-8 h-8 rounded-full bg-transparent flex items-center justify-center text-[#3A3A3C] dark:text-white/85 hover:bg-black/[0.04] dark:hover:bg-white/[0.08] active:scale-90 transition-all cursor-pointer disabled:opacity-50 after:content-[''] after:absolute after:-inset-[6px] after:rounded-full"
             >
-              <RefreshCw className={`w-3.5 h-3.5 ${isRefreshingAll ? 'animate-spin' : ''}`} />
-              <span className="whitespace-nowrap">{ui.refreshLabel}</span>
+              <RefreshCw className={`w-[18px] h-[18px] stroke-[1.8] ${isRefreshingAll ? 'animate-spin' : ''}`} />
             </button>
+          ) : undefined
+        }
+      />
+
+      <div className="px-3 sm:px-5 lg:px-8 max-w-7xl mx-auto w-full space-y-3 pt-3">
+        {/* 30-Day Unbacked-Up Gentle Reminder Banner */}
+        {backupReminderInfo.shouldRemind && !dismissedBackupBanner && (
+          <div className="px-3.5 py-2.5 rounded-2xl bg-white dark:bg-[#1C1C1E] border border-black/[0.06] dark:border-white/[0.08] text-neutral-800 dark:text-neutral-200 text-xs flex flex-wrap items-center justify-between gap-2 animate-fade-in">
+            <div className="flex items-center gap-2 min-w-0">
+              <AlertCircle className="w-4 h-4 text-amber-500 shrink-0" />
+              <span className="font-medium leading-snug">
+                {backupReminderInfo.neverBackedUp
+                  ? ui.backupReminderNever
+                  : ui.backupReminderBannerTitle.replace(
+                      '{days}',
+                      String(Math.max(30, backupReminderInfo.daysElapsed))
+                    )}
+              </span>
+            </div>
+            <div className="flex items-center gap-2 shrink-0">
+              <button
+                type="button"
+                onClick={handleExportData}
+                className="min-h-[34px] px-3 py-1 rounded-full bg-[var(--ios-accent)] hover:opacity-90 text-white text-[11px] font-bold transition-colors cursor-pointer"
+              >
+                {ui.backupReminderAction}
+              </button>
+              <button
+                type="button"
+                onClick={() => setDismissedBackupBanner(true)}
+                className="min-h-[34px] px-2 text-[11px] text-neutral-500 dark:text-neutral-400 hover:underline cursor-pointer"
+              >
+                {t.cancel}
+              </button>
+            </div>
+          </div>
+        )}
+
+        {/* Action Feedback Banner */}
+        {notice && (
+          <div
+            role="status"
+            aria-live="polite"
+            className={`px-3.5 py-2.5 rounded-2xl text-xs font-bold animate-fade-in flex items-center gap-2 border ${
+              notice.tone === 'warning'
+                ? 'bg-amber-500/15 border-amber-500/30 text-amber-800 dark:text-amber-200'
+                : 'bg-[#30D158]/15 border-[#30D158]/25 text-emerald-700 dark:text-[#32D74B]'
+            }`}
+          >
+            {notice.tone === 'warning' ? (
+              <AlertCircle className="w-4 h-4 shrink-0" />
+            ) : (
+              <Check className="w-4 h-4 shrink-0" />
+            )}
+            <span>{notice.text}</span>
+          </div>
+        )}
+
+        {/* ==================== MOBILE (< md / < 768px): Native iOS Inset-Grouped Master / Drill-Down ==================== */}
+        <div className="md:hidden space-y-3">
+          {mobilePanel === 'home' ? (
+            <div className="space-y-3 animate-fade-in">
+              {/* Primary Settings Group 1: General, Appearance, Language */}
+              <div className={`${cardSurfaceClass} overflow-hidden divide-y divide-black/[0.06] dark:divide-white/[0.08]`}>
+                {sections.slice(0, 3).map((sec) => {
+                  const Icon = sec.icon;
+                  return (
+                    <button
+                      key={sec.id}
+                      type="button"
+                      onClick={() => openMobileSection(sec.id)}
+                      className="w-full px-3.5 py-3 min-h-[54px] flex items-center justify-between gap-3 text-start hover:bg-neutral-50/70 dark:hover:bg-white/[0.04] active:bg-neutral-100/80 dark:active:bg-white/[0.08] transition-colors cursor-pointer"
+                    >
+                      <div className="flex items-center gap-3 min-w-0">
+                        <div
+                          className={`w-8 h-8 rounded-xl flex items-center justify-center shrink-0 ${sec.iconBgClass}`}
+                        >
+                          <Icon className="w-4 h-4" />
+                        </div>
+                        <span className="text-[13.5px] font-bold text-neutral-900 dark:text-neutral-100 truncate">
+                          {sec.label}
+                        </span>
+                      </div>
+                      <div className="flex items-center gap-1.5 shrink-0">
+                        {sec.id === 'appearance' && (
+                          <span
+                            className="w-3 h-3 rounded-full border border-white/60 dark:border-black/40 shrink-0"
+                            style={{ backgroundColor: settings.accentColor }}
+                          />
+                        )}
+                        <span className="text-xs text-neutral-400 dark:text-neutral-500 truncate max-w-[120px]">
+                          {sec.summary}
+                        </span>
+                        <DrillChevron className="w-4 h-4 text-neutral-400 shrink-0" strokeWidth={1.75} />
+                      </div>
+                    </button>
+                  );
+                })}
+              </div>
+
+              {/* Primary Settings Group 2: Categories & Backup */}
+              <div className={`${cardSurfaceClass} overflow-hidden divide-y divide-black/[0.06] dark:divide-white/[0.08]`}>
+                {sections.slice(3).map((sec) => {
+                  const Icon = sec.icon;
+                  return (
+                    <button
+                      key={sec.id}
+                      type="button"
+                      onClick={() => openMobileSection(sec.id)}
+                      className="w-full px-3.5 py-3 min-h-[54px] flex items-center justify-between gap-3 text-start hover:bg-neutral-50/70 dark:hover:bg-white/[0.04] active:bg-neutral-100/80 dark:active:bg-white/[0.08] transition-colors cursor-pointer"
+                    >
+                      <div className="flex items-center gap-3 min-w-0">
+                        <div
+                          className={`w-8 h-8 rounded-xl flex items-center justify-center shrink-0 ${sec.iconBgClass}`}
+                        >
+                          <Icon className="w-4 h-4" />
+                        </div>
+                        <span className="text-[13.5px] font-bold text-neutral-900 dark:text-neutral-100 truncate">
+                          {sec.label}
+                        </span>
+                      </div>
+                      <div className="flex items-center gap-1.5 shrink-0">
+                        <span className="text-xs font-mono tabular-nums text-neutral-400 dark:text-neutral-500">
+                          {sec.summary}
+                        </span>
+                        <DrillChevron className="w-4 h-4 text-neutral-400 shrink-0" strokeWidth={1.75} />
+                      </div>
+                    </button>
+                  );
+                })}
+              </div>
+            </div>
+          ) : (
+            <div className="space-y-3 animate-fade-in">
+              {renderActiveSectionContent()}
+            </div>
           )}
         </div>
 
-        <div className="grid grid-cols-12 gap-4 lg:gap-5 items-start">
-          {/* Sticky Master Sidebar */}
-          <div className="col-span-4 xl:col-span-3 space-y-3 sticky top-16">
+        {/* ==================== TABLET & DESKTOP (>= md / >= 768px): Split-Pane Master-Detail ==================== */}
+        <div className="hidden md:block space-y-3.5">
+          <div className="grid grid-cols-12 gap-4 lg:gap-5 items-start">
+            {/* Sticky Master Sidebar */}
+            <div className="col-span-4 xl:col-span-3 space-y-3 sticky top-16">
             <div className={`${cardSurfaceClass} overflow-hidden divide-y divide-black/[0.06] dark:divide-white/[0.08]`}>
               {sections.map((sec) => {
                 const Icon = sec.icon;
@@ -2263,9 +2214,10 @@ export const SettingsView: React.FC<SettingsViewProps> = ({
             </div>
           </div>
 
-          {/* Detail Content Pane */}
-          <div className="col-span-8 xl:col-span-9 min-w-0">
-            {renderActiveSectionContent()}
+            {/* Detail Content Pane */}
+            <div className="col-span-8 xl:col-span-9 min-w-0">
+              {renderActiveSectionContent()}
+            </div>
           </div>
         </div>
       </div>

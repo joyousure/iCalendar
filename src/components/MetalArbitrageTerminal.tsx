@@ -1,5 +1,6 @@
 import React, { useState, useEffect, useMemo, useCallback, useRef } from 'react';
 import { BACK_PRIORITY, useSystemBackLayer } from '../utils/systemBack';
+import { CircleCloseButton } from './IosNavChrome';
 
 const OZ_TO_G = 31.1034768;
 const KG_TO_OZ = 1000 / OZ_TO_G; // 32.15074656862798 oz/kg
@@ -2223,15 +2224,11 @@ export const MetalArbitrageTerminal: React.FC<MetalArbitrageTerminalProps> = ({
                   {fmtSignedPrice(selectedMetrics.domBasis, selectedMetrics.priceDecimals)}
                 </p>
               </div>
-              <button
-                type="button"
-                data-back="true"
+              <CircleCloseButton
+                dataBack
                 onClick={closeDrawer}
-                aria-label="关闭"
-                className={`min-w-[44px] min-h-[44px] -me-2 rounded-xl flex items-center justify-center cursor-pointer shrink-0 ${theme.textSoft}`}
-              >
-                {SVG_ICONS.close}
-              </button>
+                ariaLabel="关闭"
+              />
             </div>
 
             <div className="flex-1 min-h-0 overflow-y-auto p-4 pb-24 space-y-4">

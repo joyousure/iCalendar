@@ -27,7 +27,6 @@ import {
   SystemNotificationPermission,
 } from '../utils/systemNotifications';
 import {
-  X,
   Palette,
   Globe,
   Sliders,
@@ -41,6 +40,7 @@ import {
   FolderDown,
   Upload,
 } from 'lucide-react';
+import { CircleCloseButton } from './IosNavChrome';
 
 interface SettingsModalProps {
   isOpen: boolean;
@@ -257,20 +257,12 @@ export const SettingsModal: React.FC<SettingsModalProps> = ({
               {t.settingsTitle}
             </h2>
           </div>
-          <button
-            type="button"
-            data-back="true"
-            onClick={onClose}
-            className="w-10 h-10 rounded-full flex items-center justify-center text-neutral-500 hover:text-neutral-800 dark:text-neutral-400 dark:hover:text-white hover:bg-black/5 dark:hover:bg-white/10 transition-colors shrink-0 cursor-pointer active:scale-[0.98]"
-            aria-label={t.backButton}
-          >
-            <X className="w-5 h-5" strokeWidth={1.75} />
-          </button>
+          <CircleCloseButton onClick={onClose} ariaLabel={t.backButton} dataBack />
         </div>
 
         {/* Tab Controls */}
-        <div className="px-4 sm:px-6 py-2 bg-white/70 dark:bg-[#1C1C1E]/75 backdrop-blur-xl border-b border-black/[0.06] dark:border-white/[0.08]">
-          <div className="grid grid-cols-3 sm:grid-cols-5 gap-1 p-1 rounded-2xl sm:rounded-full bg-[#F2F2F7] dark:bg-[#2C2C2E] border border-black/[0.05] dark:border-white/[0.06]">
+        <div className="px-4 sm:px-6 py-2 bg-white/75 dark:bg-[#1C1C1E]/80 backdrop-blur-xl border-b border-black/[0.06] dark:border-white/[0.08]">
+          <div className="grid grid-cols-3 sm:grid-cols-5 gap-1 p-1 rounded-2xl sm:rounded-full bg-black/[0.05] dark:bg-white/[0.08]">
             {sectionsList.map((sec) => {
               const Icon = sec.icon;
               const isActive = activeSection === sec.id;
@@ -281,7 +273,7 @@ export const SettingsModal: React.FC<SettingsModalProps> = ({
                   onClick={() => setActiveSection(sec.id)}
                   className={`flex items-center justify-center gap-1.5 px-2 py-1.5 rounded-full text-xs transition-all cursor-pointer min-w-0 ${
                     isActive
-                      ? 'bg-white dark:bg-[#3A3A3C] text-neutral-950 dark:text-white font-bold shadow-sm'
+                      ? 'bg-[#1C1C1E] text-white dark:bg-white dark:text-[#1C1C1E] font-bold'
                       : 'text-neutral-600 dark:text-neutral-400 hover:text-neutral-900 dark:hover:text-neutral-100 font-semibold'
                   }`}
                 >
@@ -641,7 +633,7 @@ export const SettingsModal: React.FC<SettingsModalProps> = ({
                       setImportMessage(t.clearAll);
                     }}
                     title={t.clearAll}
-                    className="min-h-[44px] inline-flex items-center justify-center px-2.5 py-2 rounded-full bg-rose-500/12 text-xs font-semibold text-rose-600 dark:text-rose-400 cursor-pointer min-w-0"
+                    className="min-h-[44px] inline-flex items-center justify-center px-2.5 py-2 rounded-full bg-[#F2F2F7] dark:bg-[#1C1C1E] border border-black/[0.06] dark:border-white/[0.08] text-xs font-semibold text-[#FF3B30] cursor-pointer min-w-0"
                   >
                     <span className="truncate">{isZh ? '清空日程' : 'Clear'}</span>
                   </button>

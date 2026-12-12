@@ -57,6 +57,7 @@ import {
   useSheetSwipeDownClose,
 } from '../utils/portalLayer';
 import { BACK_PRIORITY, useSystemBackLayer } from '../utils/systemBack';
+import { CircleCloseButton } from './IosNavChrome';
 
 interface CountdownViewProps {
   countdowns: CountdownItem[];
@@ -509,20 +510,18 @@ export const CountdownView: React.FC<CountdownViewProps> = ({
     [formCalendarType, formSolarYmd, formLunarYear, formLunarMonth, formLunarDay, formLunarIsLeap]
   );
 
-  const solarParts = useMemo(
-    () => parseYmdParts(formSolarYmd) || parseYmdParts(todayYmd) || { y: 2026, m: 1, d: 1 },
-    [formSolarYmd, todayYmd]
-  );
-
-  const updateSolarPart = useCallback(
-    (patch: Partial<{ y: number; m: number; d: number }>) => {
-      const nextY = Math.max(MIN_CALC_YEAR, Math.min(MAX_CALC_YEAR, patch.y ?? solarParts.y));
-      const nextM = Math.max(1, Math.min(12, patch.m ?? solarParts.m));
-      const maxD = daysInGregorianMonth(nextY, nextM);
-      const nextD = Math.max(1, Math.min(maxD, patch.d ?? solarParts.d));
-      setFormSolarYmd(formatYmdParts({ y: nextY, m: nextM, d: nextD }));
+  const handleSolarDateInputChange = useCallback(
+    (rawVal: string) => {
+      if (!rawVal) return;
+      const parsed = parseYmdParts(rawVal);
+      if (!parsed) return;
+      const clampedY = Math.max(MIN_CALC_YEAR, Math.min(MAX_CALC_YEAR, parsed.y));
+      const clampedM = Math.max(1, Math.min(12, parsed.m));
+      const maxD = daysInGregorianMonth(clampedY, clampedM);
+      const clampedD = Math.max(1, Math.min(maxD, parsed.d));
+      setFormSolarYmd(formatYmdParts({ y: clampedY, m: clampedM, d: clampedD }));
     },
-    [solarParts]
+    []
   );
 
   const leapMonthForFormLunarYear = useMemo(
@@ -846,7 +845,7 @@ export const CountdownView: React.FC<CountdownViewProps> = ({
         }`}
       >
         <div className="max-w-5xl mx-auto px-4 sm:px-6 h-12 flex items-center justify-between gap-2 relative">
-          <div className="w-20 shrink-0" />
+          <div className="w-9 shrink-0" />
 
           {/* Collapsed Center Title */}
           <span
@@ -857,28 +856,14 @@ export const CountdownView: React.FC<CountdownViewProps> = ({
             {ui.toolTabCountdown || '倒数纪念日'}
           </span>
 
-          {/* Top-Right Frosted Circular + and X */}
+          {/* Top-Right Minimal Close */}
           <div className="flex items-center gap-2 shrink-0 z-10">
-            <button
-              type="button"
-              onClick={() => openCreateForm()}
-              aria-label="新建倒数纪念日"
-              title="新建倒数纪念日"
-              className="w-9 h-9 rounded-full bg-white/85 dark:bg-white/[0.12] hover:bg-white dark:hover:bg-white/[0.2] border border-black/[0.06] dark:border-white/[0.12] text-neutral-900 dark:text-white flex items-center justify-center shadow-2xs backdrop-blur-md transition-all active:scale-95 cursor-pointer"
-            >
-              <Plus className="w-[18px] h-[18px] stroke-[2.2]" />
-            </button>
             {onClose && (
-              <button
-                type="button"
-                data-back={hasAnySheetOpen ? undefined : 'true'}
+              <CircleCloseButton
                 onClick={onClose}
-                aria-label="关闭"
-                title="关闭"
-                className="w-9 h-9 rounded-full bg-white/85 dark:bg-white/[0.12] hover:bg-white dark:hover:bg-white/[0.2] border border-black/[0.06] dark:border-white/[0.12] text-neutral-700 dark:text-neutral-200 flex items-center justify-center shadow-2xs backdrop-blur-md transition-all active:scale-95 cursor-pointer"
-              >
-                <X className="w-4 h-4 stroke-[2.2]" />
-              </button>
+                ariaLabel="关闭"
+                dataBack={!hasAnySheetOpen}
+              />
             )}
           </div>
         </div>
@@ -983,7 +968,7 @@ export const CountdownView: React.FC<CountdownViewProps> = ({
                         onClick={() => setFilterCat(tab.id)}
                         className={`px-3.5 py-1.5 rounded-full text-[13px] font-semibold whitespace-nowrap shrink-0 transition-all cursor-pointer ${
                           active
-                            ? 'bg-[var(--ios-accent)] text-white shadow-sm'
+                            ? 'bg-[#1C1C1E] text-white dark:bg-white dark:text-[#1C1C1E] shadow-sm'
                             : 'bg-white/90 dark:bg-[#1C1C1E] text-neutral-600 dark:text-neutral-300 border border-black/[0.06] dark:border-white/[0.08]'
                         }`}
                       >
@@ -1257,15 +1242,11 @@ export const CountdownView: React.FC<CountdownViewProps> = ({
                   <span className="text-[13px] font-semibold text-neutral-500 dark:text-neutral-400">
                     纪念日详情
                   </span>
-                  <button
-                    type="button"
-                    data-back={isDetailOpen && !isFormOpen ? 'true' : undefined}
+                  <CircleCloseButton
                     onClick={closeDetailSheet}
-                    aria-label="关闭"
-                    className="w-8 h-8 rounded-full bg-black/[0.06] dark:bg-white/[0.1] hover:bg-black/[0.1] dark:hover:bg-white/[0.18] text-neutral-600 dark:text-neutral-300 flex items-center justify-center transition-colors cursor-pointer"
-                  >
-                    <X className="w-4 h-4 stroke-[2.2]" />
-                  </button>
+                    ariaLabel="关闭"
+                    dataBack={isDetailOpen && !isFormOpen}
+                  />
                 </div>
               </div>
 
@@ -1557,15 +1538,11 @@ export const CountdownView: React.FC<CountdownViewProps> = ({
                   <span className="text-[16px] font-bold tracking-tight">
                     {editingItemId ? '编辑倒数纪念日' : '新建倒数纪念日'}
                   </span>
-                  <button
-                    type="button"
-                    data-back={isFormOpen ? 'true' : undefined}
+                  <CircleCloseButton
                     onClick={closeFormSheet}
-                    aria-label="关闭"
-                    className="w-8 h-8 rounded-full bg-black/[0.06] dark:bg-white/[0.1] hover:bg-black/[0.1] dark:hover:bg-white/[0.18] text-neutral-600 dark:text-neutral-300 flex items-center justify-center transition-colors cursor-pointer"
-                  >
-                    <X className="w-4 h-4 stroke-[2.2]" />
-                  </button>
+                    ariaLabel="关闭"
+                    dataBack={isFormOpen}
+                  />
                 </div>
               </div>
 
@@ -1606,7 +1583,7 @@ export const CountdownView: React.FC<CountdownViewProps> = ({
                           onClick={() => handleSwitchFormCalendarType(opt.id)}
                           className={`py-1.5 rounded-[9px] text-[13px] font-semibold transition-all cursor-pointer ${
                             formCalendarType === opt.id
-                              ? 'bg-white dark:bg-[#2C2C2E] text-neutral-950 dark:text-white shadow-xs'
+                              ? 'bg-[#1C1C1E] text-white dark:bg-white dark:text-[#1C1C1E] shadow-xs'
                               : 'text-neutral-500 dark:text-neutral-400'
                           }`}
                         >
@@ -1635,7 +1612,7 @@ export const CountdownView: React.FC<CountdownViewProps> = ({
                           onClick={() => setFormRepeatMode(opt.id)}
                           className={`py-1.5 rounded-[9px] text-[12.5px] font-semibold transition-all cursor-pointer whitespace-nowrap ${
                             formRepeatMode === opt.id
-                              ? 'bg-white dark:bg-[#2C2C2E] text-neutral-950 dark:text-white shadow-xs'
+                              ? 'bg-[#1C1C1E] text-white dark:bg-white dark:text-[#1C1C1E] shadow-xs'
                               : 'text-neutral-500 dark:text-neutral-400'
                           }`}
                         >
@@ -1646,7 +1623,7 @@ export const CountdownView: React.FC<CountdownViewProps> = ({
                   </div>
                 </div>
 
-                {/* Linked Date Selector (Solar YYYY-MM-DD OR Lunar Year/Month/Day) */}
+                {/* Linked Date Selector (Solar Native YYYY-MM-DD OR Lunar Year/Month/Day) */}
                 <div className="rounded-2xl bg-white dark:bg-white/[0.06] border border-black/[0.04] dark:border-white/[0.08] p-4 space-y-3">
                   <div className="flex items-center justify-between gap-2">
                     <span className="text-[13px] font-semibold text-neutral-700 dark:text-neutral-200">
@@ -1658,49 +1635,15 @@ export const CountdownView: React.FC<CountdownViewProps> = ({
                   </div>
 
                   {formCalendarType === 'solar' ? (
-                    <div className="grid grid-cols-3 gap-2">
-                      <select
-                        aria-label="公历年份"
-                        value={solarParts.y}
-                        onChange={(e) => updateSolarPart({ y: Number(e.target.value) })}
-                        className="px-2.5 py-2 rounded-xl bg-[#F2F2F7] dark:bg-[#2C2C2E] text-base sm:text-[14px] font-semibold tabular-nums outline-none cursor-pointer"
-                      >
-                        {YEAR_OPTIONS.map((y) => (
-                          <option key={y} value={y}>
-                            {y} 年
-                          </option>
-                        ))}
-                      </select>
-
-                      <select
-                        aria-label="公历月份"
-                        value={solarParts.m}
-                        onChange={(e) => updateSolarPart({ m: Number(e.target.value) })}
-                        className="px-2.5 py-2 rounded-xl bg-[#F2F2F7] dark:bg-[#2C2C2E] text-base sm:text-[14px] font-semibold tabular-nums outline-none cursor-pointer"
-                      >
-                        {Array.from({ length: 12 }, (_, i) => i + 1).map((m) => (
-                          <option key={m} value={m}>
-                            {pad2(m)} 月
-                          </option>
-                        ))}
-                      </select>
-
-                      <select
-                        aria-label="公历日期"
-                        value={solarParts.d}
-                        onChange={(e) => updateSolarPart({ d: Number(e.target.value) })}
-                        className="px-2.5 py-2 rounded-xl bg-[#F2F2F7] dark:bg-[#2C2C2E] text-base sm:text-[14px] font-semibold tabular-nums outline-none cursor-pointer"
-                      >
-                        {Array.from(
-                          { length: daysInGregorianMonth(solarParts.y, solarParts.m) },
-                          (_, i) => i + 1
-                        ).map((d) => (
-                          <option key={d} value={d}>
-                            {pad2(d)} 日
-                          </option>
-                        ))}
-                      </select>
-                    </div>
+                    <input
+                      type="date"
+                      aria-label="公历日期"
+                      min={`${MIN_CALC_YEAR}-01-01`}
+                      max={`${MAX_CALC_YEAR}-12-31`}
+                      value={formSolarYmd}
+                      onChange={(e) => handleSolarDateInputChange(e.target.value)}
+                      className="w-full min-h-[42px] px-3 py-2 rounded-xl bg-[#F2F2F7] dark:bg-[#2C2C2E] border border-black/[0.06] dark:border-white/[0.08] text-base sm:text-[14px] font-mono font-semibold tabular-nums text-neutral-950 dark:text-white outline-none focus:border-[var(--ios-accent)] cursor-pointer"
+                    />
                   ) : (
                     <div className="grid grid-cols-3 gap-2">
                       <select
@@ -1787,7 +1730,7 @@ export const CountdownView: React.FC<CountdownViewProps> = ({
                           }}
                           className={`inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-full text-[13px] font-semibold transition-all cursor-pointer ${
                             active
-                              ? 'bg-[var(--ios-accent)] text-white shadow-sm'
+                              ? 'bg-[#1C1C1E] text-white dark:bg-white dark:text-[#1C1C1E] shadow-sm'
                               : 'bg-white dark:bg-[#2C2C2E] text-neutral-600 dark:text-neutral-300 border border-black/[0.05] dark:border-white/[0.08]'
                           }`}
                         >
@@ -1904,6 +1847,17 @@ export const CountdownView: React.FC<CountdownViewProps> = ({
           </div>,
           document.body
         )}
+
+      {/* Floating "+" Action Button */}
+      <button
+        type="button"
+        onClick={() => openCreateForm()}
+        aria-label="新建倒数纪念日"
+        title="新建倒数纪念日"
+        className="absolute bottom-[max(0.75rem,env(safe-area-inset-bottom))] end-3 sm:end-4 z-20 min-w-[44px] min-h-[44px] w-11 h-11 rounded-full bg-[var(--ios-accent)] hover:opacity-95 text-white shadow-lg flex items-center justify-center active:scale-95 transition-all cursor-pointer"
+      >
+        <Plus className="w-5 h-5" />
+      </button>
     </div>
   );
 };

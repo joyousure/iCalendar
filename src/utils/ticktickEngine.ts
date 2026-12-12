@@ -418,8 +418,8 @@ export function parseNaturalTaskInput(rawInput: string, todayStr: string): Parse
   let kind: TaskKind = 'task';
   const tokens: ParsedToken[] = [];
 
-  // 1. Note prefix: 笔记: / note:
-  const noteMatch = working.match(/^(?:笔记[:：]|隨手記[:：]|随手记[:：]|note:\s*)/i);
+  // 1. Note prefix: 笔记: / 备忘录: / note:
+  const noteMatch = working.match(/^(?:笔记[:：]|備忘錄[:：]|备忘录[:：]|note:\s*)/i);
   if (noteMatch) {
     kind = 'note';
     working = working.slice(noteMatch[0].length).trim();

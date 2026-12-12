@@ -3,7 +3,8 @@ import { CalendarEvent, EventCategory, AppSettings, RecurrenceType, ReminderOffs
 import { getTranslation } from '../utils/i18n';
 import { getCategoryDisplayName } from '../utils/storage';
 import { toDateString } from '../utils/dateUtils';
-import { X, Plus, Trash2, Calendar, Clock, MapPin, Tag, Flag, CheckSquare, Bell, Repeat } from 'lucide-react';
+import { Plus, Trash2, Calendar, Clock, MapPin, Tag, Flag, CheckSquare, Bell, Repeat } from 'lucide-react';
+import { CircleCloseButton } from './IosNavChrome';
 
 interface EventModalProps {
   isOpen: boolean;
@@ -27,6 +28,8 @@ export const EventModal: React.FC<EventModalProps> = ({
   const t = getTranslation(settings.language);
   const todayStr = toDateString(new Date());
 
+  const draftKey = 'app_draft_new_event_v1';
+
   const [title, setTitle] = useState('');
   const [description, setDescription] = useState('');
   const [location, setLocation] = useState('');
@@ -43,7 +46,47 @@ export const EventModal: React.FC<EventModalProps> = ({
   const [newChecklistText, setNewChecklistText] = useState('');
 
   useEffect(() => {
-    if (initialEvent) {
+    if (!isOpen) return;
+    if (initialEvent?.id) {
+      setTitle(initialEvent.title || '');
+      setDescription(initialEvent.description || '');
+      setLocation(initialEvent.location || '');
+      setCategoryId(initialEvent.categoryId || categories[0]?.id || 'cat-work');
+      setStartDate(initialEvent.startDate || todayStr);
+      setStartTime(initialEvent.startTime || '09:00');
+      setEndDate(initialEvent.endDate || initialEvent.startDate || todayStr);
+      setEndTime(initialEvent.endTime || '10:00');
+      setIsAllDay(Boolean(initialEvent.isAllDay));
+      setRecurrence(initialEvent.recurrence || 'none');
+      setReminder(initialEvent.reminder || '10m');
+      setPriority(initialEvent.priority || 'none');
+      setChecklist(initialEvent.checklist ? [...initialEvent.checklist] : []);
+      return;
+    }
+
+    let restored: Partial<CalendarEvent> | null = null;
+    try {
+      const raw = window.localStorage.getItem(draftKey);
+      if (raw) restored = JSON.parse(raw) as Partial<CalendarEvent>;
+    } catch {
+      restored = null;
+    }
+
+    if (restored && (!initialEvent?.title || initialEvent.title === '')) {
+      setTitle(restored.title || '');
+      setDescription(restored.description || '');
+      setLocation(restored.location || '');
+      setCategoryId(restored.categoryId || initialEvent?.categoryId || categories[0]?.id || 'cat-work');
+      setStartDate(initialEvent?.startDate || restored.startDate || todayStr);
+      setStartTime(initialEvent?.startTime || restored.startTime || '09:00');
+      setEndDate(initialEvent?.endDate || initialEvent?.startDate || restored.endDate || todayStr);
+      setEndTime(initialEvent?.endTime || restored.endTime || '10:00');
+      setIsAllDay(initialEvent?.isAllDay !== undefined ? Boolean(initialEvent.isAllDay) : Boolean(restored.isAllDay));
+      setRecurrence(restored.recurrence || initialEvent?.recurrence || 'none');
+      setReminder(restored.reminder || initialEvent?.reminder || '10m');
+      setPriority(restored.priority || initialEvent?.priority || 'none');
+      setChecklist(Array.isArray(restored.checklist) ? [...restored.checklist] : []);
+    } else if (initialEvent) {
       setTitle(initialEvent.title || '');
       setDescription(initialEvent.description || '');
       setLocation(initialEvent.location || '');
@@ -74,7 +117,67 @@ export const EventModal: React.FC<EventModalProps> = ({
     }
   }, [initialEvent, categories, todayStr, isOpen]);
 
+  useEffect(() => {
+    if (!isOpen || initialEvent?.id) return;
+    const hasContent =
+      Boolean(title.trim()) ||
+      Boolean(description.trim()) ||
+      Boolean(location.trim()) ||
+      checklist.length > 0;
+    try {
+      if (hasContent) {
+        window.localStorage.setItem(
+          draftKey,
+          JSON.stringify({
+            title,
+            description,
+            location,
+            categoryId,
+            startDate,
+            startTime,
+            endDate,
+            endTime,
+            isAllDay,
+            recurrence,
+            reminder,
+            priority,
+            checklist,
+          })
+        );
+      } else {
+        window.localStorage.removeItem(draftKey);
+      }
+    } catch {
+      // ignore storage errors
+    }
+  }, [
+    isOpen,
+    initialEvent?.id,
+    title,
+    description,
+    location,
+    categoryId,
+    startDate,
+    startTime,
+    endDate,
+    endTime,
+    isAllDay,
+    recurrence,
+    reminder,
+    priority,
+    checklist,
+  ]);
+
   if (!isOpen) return null;
+
+  const clearDraftAndClose = () => {
+    if (!initialEvent?.id) {
+      try {
+        window.localStorage.removeItem(draftKey);
+      } catch {}
+    }
+    onClose();
+  };
 
   const handleSubmit = (e: React.FormEvent) => {
     e.preventDefault();
@@ -100,6 +203,11 @@ export const EventModal: React.FC<EventModalProps> = ({
       updatedAt: Date.now(),
     };
 
+    if (!initialEvent?.id) {
+      try {
+        window.localStorage.removeItem(draftKey);
+      } catch {}
+    }
     onSave(event);
     onClose();
   };
@@ -134,14 +242,7 @@ export const EventModal: React.FC<EventModalProps> = ({
           <h3 className="text-base font-extrabold text-neutral-900 dark:text-[#F5F5F7]">
             {initialEvent?.id ? t.editEvent : t.createEvent}
           </h3>
-          <button
-            type="button"
-            onClick={onClose}
-            aria-label={t.cancel}
-            className="w-9 h-9 rounded-full flex items-center justify-center text-neutral-500 hover:text-neutral-800 dark:text-neutral-300 bg-[#F2F2F7] dark:bg-[#2C2C2E] cursor-pointer transition-transform active:scale-95"
-          >
-            <X className="w-4 h-4 stroke-[1.75]" />
-          </button>
+          <CircleCloseButton onClick={onClose} ariaLabel={t.cancel} dataBack />
         </div>
 
         {/* Title Input */}
@@ -159,7 +260,7 @@ export const EventModal: React.FC<EventModalProps> = ({
         {/* Category Pills */}
         <div className="space-y-1.5">
           <label className="text-[11px] font-bold text-neutral-500 flex items-center gap-1.5">
-            <Tag className="w-3.5 h-3.5 text-violet-500 stroke-[1.75]" />
+            <Tag className="w-3.5 h-3.5 text-neutral-500 stroke-[1.75]" />
             <span>{t.category}</span>
           </label>
           <div className="flex flex-wrap gap-1.5">
@@ -170,20 +271,11 @@ export const EventModal: React.FC<EventModalProps> = ({
                   key={c.id}
                   type="button"
                   onClick={() => setCategoryId(c.id)}
-                  className={`inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-xl text-xs font-bold border transition-all cursor-pointer active:scale-[0.98] ${
+                  className={`inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full text-xs font-bold transition-all cursor-pointer active:scale-[0.98] ${
                     isSelected
-                      ? 'scale-[1.02]'
-                      : 'bg-[#F2F2F7] dark:bg-[#2C2C2E] border-transparent dark:border-white/[0.08] text-neutral-600 dark:text-neutral-300'
+                      ? 'bg-[#1C1C1E] text-white dark:bg-white dark:text-[#1C1C1E]'
+                      : 'bg-[#F2F2F7] dark:bg-[#2C2C2E] text-neutral-700 dark:text-neutral-200'
                   }`}
-                  style={
-                    isSelected
-                      ? {
-                          backgroundColor: `${c.color}22`,
-                          borderColor: `${c.color}66`,
-                          color: c.color,
-                        }
-                      : undefined
-                  }
                 >
                   <span className="w-2 h-2 rounded-full shrink-0" style={{ backgroundColor: c.color }} />
                   <span>{getCategoryDisplayName(c, settings.language)}</span>
@@ -385,7 +477,7 @@ export const EventModal: React.FC<EventModalProps> = ({
                 onDelete(initialEvent.id!);
                 onClose();
               }}
-              className="px-3 py-2 rounded-xl text-rose-600 dark:text-rose-400 hover:bg-rose-500/10 text-xs font-bold cursor-pointer"
+              className="px-4 h-11 rounded-full bg-[#F2F2F7] dark:bg-[#2C2C2E] text-[#FF3B30] hover:opacity-85 text-xs font-bold cursor-pointer"
             >
               {t.deleteEvent}
             </button>
@@ -394,7 +486,7 @@ export const EventModal: React.FC<EventModalProps> = ({
           <div className="flex gap-2">
             <button
               type="button"
-              onClick={onClose}
+              onClick={clearDraftAndClose}
               className="px-4 h-11 rounded-full text-xs font-semibold text-neutral-600 dark:text-neutral-400 hover:bg-black/[0.04] dark:hover:bg-white/[0.06] cursor-pointer"
             >
               {t.cancel}

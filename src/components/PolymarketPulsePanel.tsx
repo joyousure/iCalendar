@@ -14,6 +14,7 @@ import {
 import type { Language } from '../types/calendar';
 import { getMarketTrendTheme } from '../utils/financeService';
 import { BACK_PRIORITY, useSystemBackLayer } from '../utils/systemBack';
+import { CircleCloseButton } from './IosNavChrome';
 import {
   type PolymarketCategory,
   type PolymarketEventItem,
@@ -622,16 +623,12 @@ export const PolymarketPulsePanel: React.FC<PolymarketPulsePanelProps> = ({
                     </span>
                   </div>
 
-                  <button
-                    type="button"
-                    data-back="true"
-                    aria-label={copy.drawerCloseLabel}
+                  <CircleCloseButton
+                    dataBack
+                    ariaLabel={copy.drawerCloseLabel}
                     title={copy.drawerCloseLabel}
                     onClick={() => setSelectedEvent(null)}
-                    className="w-9 h-9 rounded-full bg-[#F2F2F7] dark:bg-[#2C2C2E] hover:bg-neutral-200/80 dark:hover:bg-white/15 border border-black/[0.06] dark:border-white/[0.08] text-neutral-600 dark:text-neutral-300 hover:text-neutral-950 dark:hover:text-white flex items-center justify-center transition-all active:scale-95 cursor-pointer shrink-0"
-                  >
-                    <X className="w-4 h-4 stroke-[2.2]" />
-                  </button>
+                  />
                 </div>
 
                 <div className="space-y-1">

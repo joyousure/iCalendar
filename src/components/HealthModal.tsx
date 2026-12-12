@@ -1,6 +1,5 @@
 import React, { useState, useEffect, useRef, useMemo } from 'react';
 import {
-  X,
   Heart,
   Footprints,
   Moon,
@@ -26,6 +25,7 @@ import { triggerHaptic } from '../utils/haptics';
 import { isRtlLanguage } from '../utils/i18n';
 import { getHealthI18n, localizeWorkoutName } from '../utils/fabModalI18n';
 import { FolderDown } from 'lucide-react';
+import { CircleCloseButton } from './IosNavChrome';
 import {
   saveFileToDevice,
   saveFileToChosenDirectory,
@@ -699,8 +699,8 @@ export const HealthModal: React.FC<HealthModalProps> = ({
         {/* Apple Health Liquid Glass Header */}
         <div className="shrink-0 px-4 sm:px-5 py-3.5 bg-white/80 dark:bg-[#1C1C1E]/85 backdrop-blur-2xl backdrop-saturate-180 border-b border-black/[0.06] dark:border-white/[0.08] flex items-center justify-between gap-2">
           <div className="flex items-center gap-2.5">
-            <div className="w-9 h-9 rounded-2xl bg-gradient-to-br from-rose-500 to-pink-600 text-white flex items-center justify-center shadow-md shadow-rose-500/25">
-              <Heart className="w-5 h-5 fill-white" />
+            <div className="w-9 h-9 rounded-2xl bg-[#F2F2F7] dark:bg-[#2C2C2E] text-rose-500 flex items-center justify-center">
+              <Heart className="w-5 h-5 fill-rose-500" />
             </div>
             <div>
               <h2 className="text-base font-extrabold tracking-tight text-neutral-900 dark:text-white leading-tight">
@@ -744,16 +744,12 @@ export const HealthModal: React.FC<HealthModalProps> = ({
             >
               <FolderDown className="w-4 h-4" />
             </button>
-            <button
-              type="button"
-              data-back="true"
+            <CircleCloseButton
+              dataBack
               onClick={onClose}
-              className="p-2 rounded-full text-neutral-500 hover:text-neutral-900 dark:text-neutral-400 dark:hover:text-white hover:bg-black/5 dark:hover:bg-white/10 cursor-pointer"
-              aria-label="关闭"
+              ariaLabel="关闭"
               title={hl.close}
-            >
-              <X className="w-5 h-5" />
-            </button>
+            />
           </div>
         </div>
 
@@ -783,7 +779,7 @@ export const HealthModal: React.FC<HealthModalProps> = ({
                 onClick={() => setActiveTab(t.id)}
                 className={`flex items-center justify-center py-1.5 px-2 rounded-full text-xs transition-all cursor-pointer min-w-0 ${
                   activeTab === t.id
-                    ? 'bg-white dark:bg-[#3A3A3C] text-neutral-950 dark:text-white font-bold shadow-sm'
+                    ? 'bg-[#1C1C1E] text-white dark:bg-white dark:text-[#1C1C1E] font-bold shadow-xs'
                     : 'text-neutral-600 dark:text-neutral-400 hover:text-neutral-900 dark:hover:text-neutral-100 font-semibold'
                 }`}
               >
@@ -910,7 +906,7 @@ export const HealthModal: React.FC<HealthModalProps> = ({
                             triggerHaptic('selection', hapticsEnabled);
                             updateToday((d) => ({ ...d, steps: d.steps + inc }));
                           }}
-                          className="px-2 py-1.5 rounded-lg text-[11px] font-semibold bg-orange-500/10 hover:bg-orange-500/20 text-orange-600 dark:text-orange-400 whitespace-nowrap cursor-pointer active:scale-[0.98] transition-transform"
+                          className="px-2 py-1.5 rounded-lg text-[11px] font-semibold bg-[#F2F2F7] dark:bg-[#2C2C2E] hover:opacity-85 text-neutral-800 dark:text-neutral-200 whitespace-nowrap cursor-pointer active:scale-[0.98] transition-all"
                         >
                           +{inc} {hl.stepUnit}
                         </button>
@@ -923,11 +919,11 @@ export const HealthModal: React.FC<HealthModalProps> = ({
               {/* Live Workout Timer Card */}
               <div className="rounded-2xl bg-white dark:bg-[#1C1C1E] p-4 border border-black/[0.06] dark:border-white/[0.08] shadow-xs space-y-3">
                 <div className="flex items-center justify-between">
-                  <div className="flex items-center gap-2 text-emerald-500 font-bold text-sm">
-                    <Activity className="w-4 h-4" />
+                  <div className="flex items-center gap-2 text-neutral-900 dark:text-white font-bold text-sm">
+                    <Activity className="w-4 h-4 text-emerald-500 stroke-[1.75]" />
                     <span>{hl.liveWorkoutTitle}</span>
                   </div>
-                  <span className="text-xs font-mono font-bold text-neutral-900 dark:text-white">
+                  <span className="text-xs font-mono tabular-nums font-bold text-neutral-900 dark:text-white">
                     {String(Math.floor(workoutSec / 60)).padStart(2, '0')}:
                     {String(workoutSec % 60).padStart(2, '0')}
                   </span>
@@ -940,10 +936,10 @@ export const HealthModal: React.FC<HealthModalProps> = ({
                       type="button"
                       disabled={workoutRunning}
                       onClick={() => setWorkoutType(wt)}
-                      className={`px-2.5 py-1 rounded-lg text-xs font-semibold transition-colors ${
+                      className={`px-2.5 py-1 rounded-full text-xs font-semibold transition-colors cursor-pointer ${
                         workoutType.id === wt.id
-                          ? 'bg-emerald-500 text-white'
-                          : 'bg-neutral-100 dark:bg-neutral-800 text-neutral-600 dark:text-neutral-300'
+                          ? 'bg-[#1C1C1E] text-white dark:bg-white dark:text-[#1C1C1E]'
+                          : 'bg-[#F2F2F7] dark:bg-[#2C2C2E] text-neutral-700 dark:text-neutral-300'
                       }`}
                     >
                       {hl.workoutNames[wt.id]}
@@ -958,10 +954,10 @@ export const HealthModal: React.FC<HealthModalProps> = ({
                       triggerHaptic('selection', hapticsEnabled);
                       setWorkoutRunning((r) => !r);
                     }}
-                    className={`flex-1 py-2 rounded-xl text-xs font-bold flex items-center justify-center gap-1.5 ${
+                    className={`flex-1 py-2 rounded-full text-xs font-bold flex items-center justify-center gap-1.5 cursor-pointer active:scale-[0.98] transition-all ${
                       workoutRunning
-                        ? 'bg-amber-500 text-neutral-950'
-                        : 'bg-emerald-500 hover:bg-emerald-600 text-white'
+                        ? 'bg-[#F2F2F7] dark:bg-[#2C2C2E] text-[#FF3B30]'
+                        : 'bg-[var(--ios-accent)] hover:opacity-90 text-white'
                     }`}
                   >
                     {workoutRunning ? <Square className="w-3.5 h-3.5" /> : <Play className="w-3.5 h-3.5" />}
@@ -971,7 +967,7 @@ export const HealthModal: React.FC<HealthModalProps> = ({
                     <button
                       type="button"
                       onClick={finishWorkout}
-                      className="px-4 py-2 rounded-full bg-[var(--ios-accent)] hover:opacity-90 text-white text-xs font-bold cursor-pointer active:scale-[0.98] transition-all"
+                      className="px-4 py-2 rounded-full bg-[#F2F2F7] dark:bg-[#2C2C2E] hover:opacity-90 text-neutral-900 dark:text-white text-xs font-bold cursor-pointer active:scale-[0.98] transition-all"
                     >
                       {hl.finishSaveWorkout}
                     </button>
@@ -1041,7 +1037,7 @@ export const HealthModal: React.FC<HealthModalProps> = ({
                           triggerHaptic('selection', hapticsEnabled);
                           updateToday((d) => ({ ...d, waterMl: d.waterMl + ml }));
                         }}
-                        className="flex-1 py-1.5 rounded-xl bg-sky-500/10 hover:bg-sky-500/20 text-sky-600 dark:text-sky-400 text-xs font-bold"
+                        className="flex-1 py-1.5 rounded-xl bg-[#F2F2F7] dark:bg-[#2C2C2E] hover:opacity-85 text-neutral-800 dark:text-neutral-200 text-xs font-bold cursor-pointer"
                       >
                         +{ml}
                       </button>
@@ -1052,11 +1048,11 @@ export const HealthModal: React.FC<HealthModalProps> = ({
                 {/* Guided 4-4-4-4 Box Breathing */}
                 <div className="rounded-2xl bg-white dark:bg-[#1C1C1E] p-4 border border-black/[0.06] dark:border-white/[0.08] shadow-xs space-y-2.5">
                   <div className="flex items-center justify-between">
-                    <div className="flex items-center gap-1.5 text-teal-500 font-bold text-sm">
-                      <Brain className="w-4 h-4" />
+                    <div className="flex items-center gap-1.5 text-neutral-900 dark:text-white font-bold text-sm">
+                      <Brain className="w-4 h-4 text-[var(--ios-accent)] stroke-[1.75]" />
                       <span>{hl.mindfulnessTitle}</span>
                     </div>
-                    <span className="text-xs font-bold text-neutral-500">
+                    <span className="text-xs font-bold text-neutral-500 tabular-nums">
                       {totalMindfulMins} {hl.minUnit}
                     </span>
                   </div>
@@ -1064,17 +1060,17 @@ export const HealthModal: React.FC<HealthModalProps> = ({
                   {breathingActive ? (
                     <div className="py-1 flex items-center gap-3">
                       <div
-                        className={`w-12 h-12 rounded-full bg-teal-500/20 border-2 border-teal-500 flex items-center justify-center transition-transform duration-1000 ${
+                        className={`w-12 h-12 rounded-full bg-[var(--ios-accent-soft)] border-2 border-[var(--ios-accent)] flex items-center justify-center transition-transform duration-1000 ${
                           breathCyclePos < 8 ? 'scale-110' : 'scale-90'
                         }`}
                       >
-                        <Wind className="w-5 h-5 text-teal-500" />
+                        <Wind className="w-5 h-5 text-[var(--ios-accent)]" />
                       </div>
                       <div className="flex-1">
-                        <div className="text-xs font-bold text-teal-600 dark:text-teal-400">
+                        <div className="text-xs font-bold text-[var(--ios-accent)]">
                           {breathPhase}
                         </div>
-                        <div className="text-[11px] text-neutral-500">{hl.breathRemain(breathingSec)}</div>
+                        <div className="text-[11px] text-neutral-500 tabular-nums">{hl.breathRemain(breathingSec)}</div>
                       </div>
                     </div>
                   ) : (
@@ -1095,10 +1091,10 @@ export const HealthModal: React.FC<HealthModalProps> = ({
                         setBreathingActive(true);
                       }
                     }}
-                    className={`w-full py-2 rounded-xl text-xs font-bold flex items-center justify-center gap-1.5 transition-colors ${
+                    className={`w-full py-2 rounded-full text-xs font-bold flex items-center justify-center gap-1.5 transition-all cursor-pointer active:scale-[0.98] ${
                       breathingActive
-                        ? 'bg-teal-500 text-white'
-                        : 'bg-teal-500/12 hover:bg-teal-500/20 text-teal-600 dark:text-teal-400'
+                        ? 'bg-[#F2F2F7] dark:bg-[#2C2C2E] text-[#FF3B30]'
+                        : 'bg-[var(--ios-accent)] hover:opacity-90 text-white'
                     }`}
                   >
                     <Sparkles className="w-3.5 h-3.5" />
@@ -1124,14 +1120,14 @@ export const HealthModal: React.FC<HealthModalProps> = ({
                     className="text-xs font-semibold text-rose-500 flex items-center gap-0.5"
                   >
                     {showPulsePad ? hl.hrCollapse : hl.hrMeasure}
-                    <ChevronRight className="w-3.5 h-3.5" />
+                    <ChevronRight className="w-3.5 h-3.5 stroke-[1.75] rtl:rotate-180" />
                   </button>
                 </div>
 
                 {latestBpm ? (
                   <div className="flex items-baseline justify-between">
                     <div className="flex items-baseline gap-1.5">
-                      <span className="text-3xl font-extrabold text-neutral-900 dark:text-white">
+                      <span className="text-3xl font-extrabold text-neutral-900 dark:text-white tabular-nums">
                         {latestBpm.bpm}
                       </span>
                       <span className="text-xs font-medium text-neutral-500">
@@ -1153,9 +1149,9 @@ export const HealthModal: React.FC<HealthModalProps> = ({
                     <button
                       type="button"
                       onClick={handleHeartTap}
-                      className="w-full py-3 rounded-xl bg-rose-500/12 hover:bg-rose-500/20 active:scale-[0.98] text-rose-600 dark:text-rose-400 font-bold text-xs flex items-center justify-center gap-2 transition-all"
+                      className="w-full py-3 rounded-xl bg-[#F2F2F7] dark:bg-[#2C2C2E] hover:opacity-85 active:scale-[0.98] text-neutral-900 dark:text-white font-bold text-xs flex items-center justify-center gap-2 transition-all cursor-pointer"
                     >
-                      <Activity className="w-4 h-4 animate-pulse" />
+                      <Activity className="w-4 h-4 text-rose-500 animate-pulse" />
                       {measuredBpm
                         ? hl.hrEstimated(measuredBpm)
                         : hl.hrTapPrompt(tapTimestamps.length)}
@@ -1165,7 +1161,7 @@ export const HealthModal: React.FC<HealthModalProps> = ({
                       <button
                         type="button"
                         onClick={() => saveHeartRate(measuredBpm, 'tap')}
-                        className="w-full py-2 rounded-xl bg-rose-500 text-white text-xs font-bold"
+                        className="w-full py-2 rounded-full bg-[var(--ios-accent)] text-white text-xs font-bold cursor-pointer"
                       >
                         {hl.hrSaveBtn(measuredBpm)}
                       </button>
@@ -1233,7 +1229,7 @@ export const HealthModal: React.FC<HealthModalProps> = ({
                         onClick={() =>
                           updateToday((d) => ({ ...d, spo2: Number(spo2Input) || 98 }))
                         }
-                        className="px-2.5 py-1 rounded-lg bg-sky-500 text-white font-bold shrink-0 cursor-pointer"
+                        className="px-2.5 py-1 rounded-lg bg-[#1C1C1E] dark:bg-white text-white dark:text-[#1C1C1E] font-bold shrink-0 cursor-pointer"
                       >
                         {hl.saveShort}
                       </button>
@@ -1271,7 +1267,7 @@ export const HealthModal: React.FC<HealthModalProps> = ({
                             bpDia: Number(bpDiaInput) || 80,
                           }))
                         }
-                        className="px-2 py-1 rounded-lg bg-rose-500 text-white font-bold shrink-0 cursor-pointer"
+                        className="px-2 py-1 rounded-lg bg-[#1C1C1E] dark:bg-white text-white dark:text-[#1C1C1E] font-bold shrink-0 cursor-pointer"
                       >
                         {hl.saveShort}
                       </button>

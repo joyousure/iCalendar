@@ -57,6 +57,7 @@ import {
 import { TaskInspectorModal } from './TaskInspectorModal';
 import { HabitTrackerPanel } from './HabitTrackerPanel';
 import { TickTickStatsPanel } from './TickTickStatsPanel';
+import { CircleCloseButton } from './IosNavChrome';
 import {
   KanbanGroupMode,
   TickTickKanbanBoard,
@@ -1938,7 +1939,7 @@ export const AgendaView: React.FC<AgendaViewProps> = ({
                   }}
                   className={`flex-1 sm:px-3.5 py-1.5 rounded-[10px] text-xs font-bold transition-all cursor-pointer whitespace-nowrap ${
                     active
-                      ? 'bg-white dark:bg-neutral-800 text-orange-600 dark:text-orange-300 shadow-xs'
+                      ? 'bg-[#1C1C1E] text-white dark:bg-white dark:text-[#1C1C1E] shadow-xs'
                       : 'text-neutral-500 dark:text-neutral-400 hover:text-neutral-800 dark:hover:text-neutral-200'
                   }`}
                 >
@@ -1954,7 +1955,7 @@ export const AgendaView: React.FC<AgendaViewProps> = ({
                 <button
                   type="button"
                   onClick={handleEmptyTrash}
-                  className="h-9 px-2.5 rounded-xl bg-rose-500 hover:bg-rose-600 text-white text-xs font-bold cursor-pointer whitespace-nowrap"
+                  className="h-9 px-3 rounded-full bg-[#F2F2F7] dark:bg-[#2C2C2E] text-[#FF3B30] hover:opacity-85 text-xs font-bold cursor-pointer whitespace-nowrap"
                 >
                   {tt.emptyTrash}
                 </button>
@@ -1971,13 +1972,13 @@ export const AgendaView: React.FC<AgendaViewProps> = ({
                   }
                 }}
                 aria-label={isZh ? '搜索任务' : 'Search tasks'}
-                className={`w-9 h-9 rounded-xl border flex items-center justify-center transition-colors cursor-pointer ${
+                className={`w-9 h-9 rounded-full flex items-center justify-center transition-colors cursor-pointer ${
                   isSearchExpanded || searchQuery
-                    ? 'bg-orange-500/12 border-orange-500/40 text-orange-600 dark:text-orange-300'
-                    : 'border-neutral-200/80 dark:border-white/10 bg-neutral-50/70 dark:bg-white/5 text-neutral-600 dark:text-neutral-300'
+                    ? 'bg-[#1C1C1E] text-white dark:bg-white dark:text-[#1C1C1E]'
+                    : 'bg-black/[0.05] dark:bg-white/[0.08] text-neutral-600 dark:text-neutral-300'
                 }`}
               >
-                <Search className="w-4 h-4" />
+                <Search className="w-4 h-4 stroke-[1.75]" />
               </button>
               <button
                 type="button"
@@ -1986,13 +1987,13 @@ export const AgendaView: React.FC<AgendaViewProps> = ({
                   setSelectedIds(new Set());
                 }}
                 aria-label={isZh ? '批量选择' : 'Batch Select'}
-                className={`w-9 h-9 rounded-xl border flex items-center justify-center transition-colors cursor-pointer ${
+                className={`w-9 h-9 rounded-full flex items-center justify-center transition-colors cursor-pointer ${
                   batchMode
-                    ? 'bg-orange-500 border-transparent text-white'
-                    : 'border-neutral-200/80 dark:border-white/10 bg-neutral-50/70 dark:bg-white/5 text-neutral-600 dark:text-neutral-300'
+                    ? 'bg-[var(--ios-accent)] text-white'
+                    : 'bg-black/[0.05] dark:bg-white/[0.08] text-neutral-600 dark:text-neutral-300'
                 }`}
               >
-                <CheckSquare className="w-4 h-4" />
+                <CheckSquare className="w-4 h-4 stroke-[1.75]" />
               </button>
             </div>
           )}
@@ -2015,7 +2016,7 @@ export const AgendaView: React.FC<AgendaViewProps> = ({
                 }
               }}
               placeholder={isZh ? '搜索任务、#标签、清单或笔记...' : 'Search tasks, #tags, lists...'}
-              className="w-full rounded-xl border border-neutral-200/80 dark:border-white/10 bg-neutral-50/80 dark:bg-white/5 pl-8 pr-8 py-2 text-xs text-neutral-900 dark:text-neutral-100 focus:outline-none focus:border-orange-500"
+              className="w-full rounded-xl border border-black/[0.06] dark:border-white/[0.08] bg-[#F2F2F7] dark:bg-[#2C2C2E] pl-8 pr-8 py-2 text-base sm:text-xs text-neutral-900 dark:text-neutral-100 focus:outline-none focus:ring-2 focus:ring-[var(--ios-accent)]"
             />
             {searchQuery && (
               <button
@@ -2045,7 +2046,7 @@ export const AgendaView: React.FC<AgendaViewProps> = ({
         {workspaceMode === 'tasks' && (
           <div className="space-y-2 pt-0.5">
             <div className="flex items-center justify-between gap-2 flex-wrap">
-              <div className="inline-flex rounded-xl border border-neutral-200/80 dark:border-white/10 bg-neutral-100/70 dark:bg-white/5 p-0.5">
+              <div className="inline-flex rounded-xl border border-black/[0.06] dark:border-white/[0.08] bg-black/[0.04] dark:bg-white/[0.06] p-0.5">
                 {(
                   [
                     { id: 'list', label: tt.viewList, icon: LayoutList },
@@ -2063,11 +2064,11 @@ export const AgendaView: React.FC<AgendaViewProps> = ({
                       onClick={() => setTaskViewMode(v.id)}
                       className={`px-2 sm:px-2.5 py-1 rounded-lg text-[11px] sm:text-xs font-semibold flex items-center gap-1 transition-colors cursor-pointer whitespace-nowrap ${
                         active
-                          ? 'bg-white dark:bg-neutral-800 text-orange-600 dark:text-orange-300 shadow-xs'
+                          ? 'bg-[#1C1C1E] text-white dark:bg-white dark:text-[#1C1C1E] shadow-xs'
                           : 'text-neutral-500 dark:text-neutral-400 hover:text-neutral-800 dark:hover:text-neutral-200'
                       }`}
                     >
-                      <Icon className="w-3.5 h-3.5" />
+                      <Icon className="w-3.5 h-3.5 stroke-[1.75]" />
                       <span>{v.label}</span>
                     </button>
                   );
@@ -2075,8 +2076,8 @@ export const AgendaView: React.FC<AgendaViewProps> = ({
               </div>
 
               <div className="flex items-center gap-1.5">
-                <div className="inline-flex items-center gap-1 rounded-xl border border-neutral-200/80 dark:border-white/10 bg-neutral-50/70 dark:bg-white/5 px-2 py-1 text-[11px] sm:text-xs">
-                  <ArrowUpDown className="w-3 h-3 text-neutral-400" />
+                <div className="inline-flex items-center gap-1 rounded-xl border border-black/[0.06] dark:border-white/[0.08] bg-[#F2F2F7] dark:bg-[#2C2C2E] px-2 py-1 text-[11px] sm:text-xs">
+                  <ArrowUpDown className="w-3 h-3 text-neutral-400 stroke-[1.75]" />
                   <select
                     value={sortMode}
                     onChange={(e) => setSortMode(e.target.value as AgendaSortMode)}
@@ -2089,8 +2090,8 @@ export const AgendaView: React.FC<AgendaViewProps> = ({
                   </select>
                 </div>
 
-                <div className="hidden sm:inline-flex items-center gap-1 rounded-xl border border-neutral-200/80 dark:border-white/10 bg-neutral-50/70 dark:bg-white/5 px-2 py-1 text-xs">
-                  <Zap className="w-3 h-3 text-orange-500" />
+                <div className="hidden sm:inline-flex items-center gap-1 rounded-xl border border-black/[0.06] dark:border-white/[0.08] bg-[#F2F2F7] dark:bg-[#2C2C2E] px-2 py-1 text-xs">
+                  <Zap className="w-3 h-3 text-[var(--ios-accent)] stroke-[1.75]" />
                   <select
                     value={focusPreference}
                     onChange={(e) => setFocusPreference(e.target.value as FocusPreferenceMode)}
@@ -2112,14 +2113,14 @@ export const AgendaView: React.FC<AgendaViewProps> = ({
                       type="button"
                       onClick={() => setIsHabitStripCollapsed((c) => !c)}
                       title={tt.todayHabitsStrip}
-                      className="h-7 px-2 rounded-xl border border-neutral-200/80 dark:border-white/10 bg-neutral-50/70 dark:bg-white/5 flex items-center gap-1 text-[11px] font-semibold text-orange-600 dark:text-orange-400 cursor-pointer"
+                      className="h-7 px-2 rounded-xl border border-black/[0.06] dark:border-white/[0.08] bg-[#F2F2F7] dark:bg-[#2C2C2E] flex items-center gap-1 text-[11px] font-semibold text-[var(--ios-accent)] cursor-pointer"
                     >
-                      <Flame className="w-3 h-3" />
+                      <Flame className="w-3 h-3 stroke-[1.75]" />
                       <span>{todayHabits.length}</span>
                       {isHabitStripCollapsed ? (
-                        <ChevronRight className="w-3 h-3" />
+                        <ChevronRight className="w-3 h-3 stroke-[1.75]" />
                       ) : (
-                        <ChevronDown className="w-3 h-3" />
+                        <ChevronDown className="w-3 h-3 stroke-[1.75]" />
                       )}
                     </button>
                   )}
@@ -2182,7 +2183,7 @@ export const AgendaView: React.FC<AgendaViewProps> = ({
                   <button
                     type="button"
                     onClick={() => setWorkspaceMode('habits')}
-                    className="shrink-0 whitespace-nowrap px-2.5 py-1 rounded-full text-[11px] font-semibold text-orange-600 dark:text-orange-400 hover:bg-orange-500/10 cursor-pointer inline-flex items-center gap-0.5"
+                    className="shrink-0 whitespace-nowrap px-2.5 py-1 rounded-full text-[11px] font-semibold text-[var(--ios-accent)] hover:bg-[var(--ios-accent-soft)] cursor-pointer inline-flex items-center gap-0.5"
                   >
                     <span>{isZh ? '管理' : 'Manage'}</span>
                     <ChevronRight className="w-3 h-3 stroke-[1.75] rtl:rotate-180" />
@@ -2255,8 +2256,8 @@ export const AgendaView: React.FC<AgendaViewProps> = ({
           <section className="md:col-span-8 lg:col-span-9 space-y-3 min-w-0">
             {/* Multi-Select Batch Action Bar */}
             {batchMode && selectedIds.size > 0 && (
-              <div className="rounded-2xl border border-orange-500/40 bg-orange-500/10 p-3 flex flex-wrap items-center justify-between gap-2">
-                <span className="text-xs font-bold text-orange-700 dark:text-orange-300 tabular-nums">
+              <div className="rounded-2xl border border-black/[0.06] dark:border-white/[0.08] bg-white dark:bg-[#1C1C1E] p-3 flex flex-wrap items-center justify-between gap-2">
+                <span className="text-xs font-bold text-[var(--ios-accent)] tabular-nums">
                   {isZh ? `已选中 ${selectedIds.size} 项` : `${selectedIds.size} selected`}
                 </span>
                 <div className="flex items-center gap-1.5 flex-wrap text-xs">
@@ -2573,7 +2574,7 @@ export const AgendaView: React.FC<AgendaViewProps> = ({
                               setMatrixDraggedId(null);
                             }
                           }}
-                          className="rounded-3xl bg-white/95 dark:bg-neutral-900/95 [.amoled-mode_&]:bg-neutral-950 border border-neutral-200/80 dark:border-white/10 p-3.5 space-y-2.5 min-h-[220px]"
+                          className="rounded-2xl bg-white dark:bg-[#1C1C1E] border border-black/[0.06] dark:border-white/[0.08] p-3.5 space-y-2.5 min-h-[220px]"
                         >
                           <div className="flex items-center justify-between">
                             <div className="flex items-center gap-2">
@@ -2642,15 +2643,11 @@ export const AgendaView: React.FC<AgendaViewProps> = ({
                   <span className="text-sm font-extrabold text-neutral-900 dark:text-neutral-100">
                     {tt.workspaceTasks}
                   </span>
-                  <button
-                    type="button"
+                  <CircleCloseButton
                     onClick={closeMobileDrawer}
-                    aria-label="关闭"
-                    data-back={topBackLayer === 'drawer' ? 'true' : undefined}
-                    className="w-8 h-8 rounded-full flex items-center justify-center bg-neutral-100 dark:bg-white/10 text-neutral-600 dark:text-neutral-300 cursor-pointer"
-                  >
-                    <X className="w-4 h-4" />
-                  </button>
+                    ariaLabel="关闭"
+                    dataBack={topBackLayer === 'drawer'}
+                  />
                 </div>
                 <div className="flex-1 min-h-0 overflow-y-auto overscroll-contain p-3 pb-[calc(1.25rem+env(safe-area-inset-bottom))]">
                   {sidebarContent}
@@ -2953,22 +2950,18 @@ export const AgendaView: React.FC<AgendaViewProps> = ({
               setFilterTagText('');
               setIsFilterModalOpen(false);
             }}
-            className="w-full max-w-md rounded-3xl bg-white dark:bg-neutral-900 [.amoled-mode_&]:bg-neutral-950 border border-neutral-200/80 dark:border-white/10 shadow-2xl p-5 space-y-3.5"
+            className="w-full max-w-md rounded-3xl bg-white dark:bg-[#1C1C1E] border border-black/[0.08] dark:border-white/[0.12] shadow-2xl p-5 space-y-3.5"
           >
             <div className="flex items-center justify-between">
               <h3 className="text-base font-extrabold flex items-center gap-2">
-                <SlidersHorizontal className="w-4 h-4 text-orange-500" />
+                <SlidersHorizontal className="w-4 h-4 text-[var(--ios-accent)] stroke-[1.75]" />
                 <span>{tt.newFilter}</span>
               </h3>
-              <button
-                type="button"
+              <CircleCloseButton
                 onClick={() => setIsFilterModalOpen(false)}
-                aria-label="关闭"
-                data-back={topBackLayer === 'modal' ? 'true' : undefined}
-                className="p-1.5 rounded-xl text-neutral-400 hover:bg-neutral-100 dark:hover:bg-white/10 cursor-pointer"
-              >
-                <X className="w-4 h-4" />
-              </button>
+                ariaLabel="关闭"
+                dataBack={topBackLayer === 'modal'}
+              />
             </div>
 
             <input
@@ -2977,7 +2970,7 @@ export const AgendaView: React.FC<AgendaViewProps> = ({
               value={filterName}
               onChange={(e) => setFilterName(e.target.value)}
               placeholder={isZh ? '筛选名称（如：本周工作高优）' : 'Filter name...'}
-              className="w-full rounded-xl border border-neutral-200/80 dark:border-white/10 bg-neutral-50/70 dark:bg-white/5 px-3 py-2 text-xs font-semibold"
+              className="w-full rounded-xl border border-black/[0.06] dark:border-white/[0.08] bg-[#F2F2F7] dark:bg-[#2C2C2E] px-3 py-2 text-base sm:text-xs font-semibold"
             />
 
             <div className="flex items-center gap-2">
@@ -3037,10 +3030,10 @@ export const AgendaView: React.FC<AgendaViewProps> = ({
                           prev.includes(p) ? prev.filter((x) => x !== p) : [...prev, p]
                         )
                       }
-                      className={`px-3 py-1 rounded-lg border text-xs font-semibold cursor-pointer ${
+                      className={`px-3 py-1 rounded-full text-xs font-semibold cursor-pointer ${
                         active
-                          ? 'bg-orange-500/15 border-orange-500 text-orange-600'
-                          : 'border-neutral-200/80 dark:border-white/10 text-neutral-500'
+                          ? 'bg-[#1C1C1E] text-white dark:bg-white dark:text-[#1C1C1E]'
+                          : 'bg-[#F2F2F7] dark:bg-[#2C2C2E] text-neutral-600 dark:text-neutral-300'
                       }`}
                     >
                       {p === 'high'
@@ -3065,20 +3058,20 @@ export const AgendaView: React.FC<AgendaViewProps> = ({
               value={filterTagText}
               onChange={(e) => setFilterTagText(e.target.value)}
               placeholder={isZh ? '包含标签（逗号分隔）' : 'Tags (comma separated)'}
-              className="w-full rounded-xl border border-neutral-200/80 dark:border-white/10 bg-neutral-50/70 dark:bg-white/5 px-3 py-2 text-xs"
+              className="w-full rounded-xl border border-black/[0.06] dark:border-white/[0.08] bg-[#F2F2F7] dark:bg-[#2C2C2E] px-3 py-2 text-base sm:text-xs"
             />
 
             <div className="flex justify-end gap-2 pt-1">
               <button
                 type="button"
                 onClick={() => setIsFilterModalOpen(false)}
-                className="px-4 py-2 rounded-xl border border-neutral-200/80 dark:border-white/10 text-xs font-semibold cursor-pointer"
+                className="px-4 py-2 rounded-full bg-[#F2F2F7] dark:bg-[#2C2C2E] text-xs font-semibold cursor-pointer"
               >
                 {isZh ? '取消' : 'Cancel'}
               </button>
               <button
                 type="submit"
-                className="px-5 py-2 rounded-xl bg-orange-500 text-white text-xs font-bold cursor-pointer"
+                className="px-5 py-2 rounded-full bg-[var(--ios-accent)] text-white text-xs font-bold cursor-pointer"
               >
                 {isZh ? '创建筛选' : 'Save Filter'}
               </button>
@@ -3127,21 +3120,17 @@ export const AgendaView: React.FC<AgendaViewProps> = ({
                 setIsListModalOpen(null);
               }
             }}
-            className="w-full max-w-sm rounded-3xl bg-white dark:bg-neutral-900 [.amoled-mode_&]:bg-neutral-950 border border-neutral-200/80 dark:border-white/10 shadow-2xl p-5 space-y-3.5"
+            className="w-full max-w-sm rounded-3xl bg-white dark:bg-[#1C1C1E] border border-black/[0.08] dark:border-white/[0.12] shadow-2xl p-5 space-y-3.5"
           >
             <div className="flex items-center justify-between">
               <h3 className="text-base font-extrabold">
                 {isListModalOpen === 'list' ? tt.newList : tt.newFolder}
               </h3>
-              <button
-                type="button"
+              <CircleCloseButton
                 onClick={() => setIsListModalOpen(null)}
-                aria-label="关闭"
-                data-back={topBackLayer === 'modal' ? 'true' : undefined}
-                className="p-1.5 rounded-xl text-neutral-400 hover:bg-neutral-100 dark:hover:bg-white/10 cursor-pointer"
-              >
-                <X className="w-4 h-4" />
-              </button>
+                ariaLabel="关闭"
+                dataBack={topBackLayer === 'modal'}
+              />
             </div>
             <input
               type="text"
@@ -3161,7 +3150,7 @@ export const AgendaView: React.FC<AgendaViewProps> = ({
                   ? '文件夹名称...'
                   : 'Folder name...'
               }
-              className="w-full rounded-xl border border-neutral-200/80 dark:border-white/10 bg-neutral-50/70 dark:bg-white/5 px-3 py-2 text-xs font-semibold"
+              className="w-full rounded-xl border border-black/[0.06] dark:border-white/[0.08] bg-[#F2F2F7] dark:bg-[#2C2C2E] px-3 py-2 text-base sm:text-xs font-semibold"
             />
             <div className="flex items-center gap-2">
               {ACCENT_PALETTES.slice(0, 6).map((p) => (
@@ -3182,13 +3171,13 @@ export const AgendaView: React.FC<AgendaViewProps> = ({
               <button
                 type="button"
                 onClick={() => setIsListModalOpen(null)}
-                className="px-4 py-2 rounded-xl border border-neutral-200/80 dark:border-white/10 text-xs font-semibold cursor-pointer"
+                className="px-4 py-2 rounded-full bg-[#F2F2F7] dark:bg-[#2C2C2E] text-xs font-semibold cursor-pointer"
               >
                 {isZh ? '取消' : 'Cancel'}
               </button>
               <button
                 type="submit"
-                className="px-5 py-2 rounded-xl bg-orange-500 text-white text-xs font-bold cursor-pointer"
+                className="px-5 py-2 rounded-full bg-[var(--ios-accent)] text-white text-xs font-bold cursor-pointer"
               >
                 {isZh ? '创建' : 'Create'}
               </button>

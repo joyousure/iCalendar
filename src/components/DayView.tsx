@@ -61,7 +61,7 @@ export const DayView: React.FC<DayViewProps> = ({
               })}
             </h2>
             {isChinese && lunar && (
-              <span className="text-xs px-2 py-0.5 rounded-lg bg-orange-500/12 text-orange-600 dark:text-orange-400 font-bold border border-orange-500/20">
+              <span className="text-xs px-2 py-0.5 rounded-lg bg-black/[0.05] dark:bg-white/[0.08] text-neutral-700 dark:text-neutral-200 font-bold">
                 {lunar.lunarMonthName}{lunar.lunarDayName}
               </span>
             )}
@@ -78,12 +78,12 @@ export const DayView: React.FC<DayViewProps> = ({
             <button
               type="button"
               onClick={() => onOpenWeather?.(dateStr)}
-              className="flex items-center gap-2 px-3.5 py-2 rounded-2xl bg-amber-500/12 dark:bg-amber-500/15 border border-amber-500/25 text-amber-900 dark:text-amber-200 text-xs font-bold hover:bg-amber-500/20 transition-transform active:scale-[0.98] cursor-pointer"
+              className="flex items-center gap-2 px-3.5 py-2 rounded-2xl bg-[#F2F2F7] dark:bg-[#2C2C2E] border border-black/[0.06] dark:border-white/[0.08] text-neutral-900 dark:text-white text-xs font-bold hover:bg-black/[0.08] dark:hover:bg-white/[0.12] transition-transform active:scale-[0.98] cursor-pointer"
               title={ui.weatherBtnTooltip}
             >
               <span className="text-base">{weather.weatherIcon === 'sun' ? '☀️' : weather.weatherIcon === 'cloud-rain' ? '🌧️' : '⛅'}</span>
               <span className="tabular-nums">{getLocalizedWeatherText(weather.weatherCode, settings.language)} · {weather.maxTemp}° / {weather.minTemp}°</span>
-              <span className="text-[10px] text-amber-700/80 dark:text-amber-300/80 font-normal">{ui.weatherAirGood}</span>
+              <span className="text-[10px] text-neutral-500 dark:text-neutral-400 font-normal">{ui.weatherAirGood}</span>
             </button>
           </div>
         )}

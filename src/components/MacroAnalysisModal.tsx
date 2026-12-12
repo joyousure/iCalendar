@@ -1,6 +1,6 @@
 import React, { useState, useEffect, useMemo, useRef } from 'react';
 import { createPortal } from 'react-dom';
-import { X, RefreshCw, ArrowUp, ArrowDown, ChevronRight, Info } from 'lucide-react';
+import { RefreshCw, ArrowUp, ArrowDown, ChevronRight, Info } from 'lucide-react';
 import { Language } from '../types/calendar';
 import {
   MacroIndicator,
@@ -16,6 +16,7 @@ import {
 } from '../utils/financeService';
 import { getExtraLabels, isChineseLocale, isRtlLanguage } from '../utils/i18n';
 import { BACK_PRIORITY, useSystemBackLayer } from '../utils/systemBack';
+import { CircleCloseButton } from './IosNavChrome';
 import type { MacroComparisonMode } from './MacroComparisonModal';
 import { HouseholdMonthlyChangeModal } from './HouseholdMonthlyChangeModal';
 import { ConsumptionExpenditureModal } from './ConsumptionExpenditureModal';
@@ -485,23 +486,17 @@ export const MacroAnalysisModal: React.FC<MacroAnalysisModalProps> = ({
             >
               <RefreshCw className={`w-4 h-4 ${isLoading ? 'animate-spin' : ''}`} />
             </button>
-            <button
-              type="button"
+            <CircleCloseButton
               onClick={onClose}
-              data-back={
+              dataBack={
                 !suspendBackLayer &&
                 !showMonthlyChange &&
                 !showConsumptionExp &&
                 !showRetailContrib &&
                 !showMajorBondYields
-                  ? 'true'
-                  : undefined
               }
-              className="w-8 h-8 sm:w-9 sm:h-9 [@media(max-height:560px)]:w-8 [@media(max-height:560px)]:h-8 rounded-full flex items-center justify-center text-neutral-500 hover:text-neutral-900 dark:hover:text-neutral-100 hover:bg-black/[0.05] dark:hover:bg-white/[0.08] transition-colors cursor-pointer"
-              aria-label="关闭"
-            >
-              <X className="w-4 h-4" />
-            </button>
+              ariaLabel="关闭"
+            />
           </div>
         </div>
 

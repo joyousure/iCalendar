@@ -16,7 +16,6 @@ import {
   getNotePreviewText,
 } from '../utils/notesDb';
 import {
-  X,
   Calendar,
   Plus,
   ChevronRight,
@@ -25,6 +24,7 @@ import {
   StickyNote,
   Gift,
 } from 'lucide-react';
+import { CircleCloseButton } from './IosNavChrome';
 
 interface DateScheduleModalProps {
   isOpen: boolean;
@@ -146,38 +146,31 @@ export const DateScheduleModal: React.FC<DateScheduleModalProps> = ({
               <button
                 type="button"
                 onClick={() => onOpenWeather(dateStr)}
-                className="w-9 h-9 rounded-xl flex items-center justify-center text-amber-500 hover:bg-amber-50 dark:hover:bg-amber-950/40 transition-colors cursor-pointer"
+                className="w-[34px] h-[34px] rounded-full bg-black/[0.06] dark:bg-white/[0.10] hover:bg-black/[0.11] dark:hover:bg-white/[0.16] flex items-center justify-center text-neutral-700 dark:text-neutral-200 transition-colors cursor-pointer"
                 title={ui.weatherBtnTooltip}
                 aria-label={ui.weatherBtnTooltip}
               >
                 <CloudSun className="w-4 h-4" />
               </button>
             )}
-            <button
-              type="button"
-              onClick={onClose}
-              aria-label={t.backButton}
-              className="w-9 h-9 rounded-xl flex items-center justify-center text-neutral-400 hover:text-neutral-700 hover:bg-neutral-100 dark:hover:bg-neutral-800 dark:hover:text-neutral-200 cursor-pointer transition-colors"
-            >
-              <X className="w-5 h-5" />
-            </button>
+            <CircleCloseButton onClick={onClose} ariaLabel={t.backButton} dataBack />
           </div>
         </div>
 
         {/* If Today: Show Day Count & Annual Progress Banner */}
         {isToday && (
-          <div className="p-4 rounded-2xl bg-blue-50/80 dark:bg-blue-950/30 border border-blue-200/80 dark:border-blue-900/40 space-y-2.5">
-            <div className="flex items-center justify-between text-xs font-bold text-blue-900 dark:text-blue-300">
+          <div className="p-4 rounded-2xl bg-[#F2F2F7] dark:bg-[#2C2C2E] border border-black/[0.06] dark:border-white/[0.08] space-y-2.5">
+            <div className="flex items-center justify-between text-xs font-bold text-neutral-900 dark:text-neutral-100">
               <span>{t.annualDayProgress}</span>
-              <span className="font-mono">{dayOfYear} / {totalDaysInYear} {ui.daysUnit} ({yearProgressPercent}%)</span>
+              <span className="font-mono tabular-nums">{dayOfYear} / {totalDaysInYear} {ui.daysUnit} ({yearProgressPercent}%)</span>
             </div>
-            <div className="w-full bg-blue-200 dark:bg-blue-900/60 rounded-full h-2.5 overflow-hidden">
+            <div className="w-full bg-black/[0.08] dark:bg-white/[0.12] rounded-full h-2 overflow-hidden">
               <div
-                className="bg-blue-600 h-2.5 rounded-full transition-all"
+                className="bg-[var(--ios-accent)] h-2 rounded-full transition-all"
                 style={{ width: `${yearProgressPercent}%` }}
               />
             </div>
-            <div className="text-[11px] text-blue-700 dark:text-blue-400 font-medium text-end">
+            <div className="text-[11px] text-neutral-500 dark:text-neutral-400 font-medium text-end">
               {t.annualDaysLeft} {daysLeftInYear} {ui.daysUnit}
             </div>
           </div>
@@ -323,7 +316,7 @@ export const DateScheduleModal: React.FC<DateScheduleModalProps> = ({
                     onClose();
                     onCreateNoteOnDate(dateStr);
                   }}
-                  className="text-amber-600 dark:text-amber-400 hover:underline font-bold cursor-pointer"
+                  className="text-[var(--ios-accent)] hover:underline font-bold cursor-pointer"
                 >
                   + 在此日期新建备忘录
                 </button>
@@ -339,7 +332,7 @@ export const DateScheduleModal: React.FC<DateScheduleModalProps> = ({
                       onClose();
                       onSelectNote?.(n.id);
                     }}
-                    className="w-full text-left p-2.5 rounded-2xl bg-amber-500/8 dark:bg-amber-500/12 border border-amber-500/20 hover:bg-amber-500/15 transition-colors cursor-pointer"
+                    className="w-full text-left p-2.5 rounded-2xl bg-[#F2F2F7] dark:bg-[#2C2C2E] border border-black/[0.06] dark:border-white/[0.08] hover:opacity-90 transition-colors cursor-pointer"
                   >
                     <div className="text-xs font-bold text-neutral-900 dark:text-neutral-100 truncate">
                       {n.title || '无标题备忘录'}

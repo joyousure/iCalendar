@@ -1,6 +1,6 @@
 import React, { useMemo, useState } from 'react';
 import { createPortal } from 'react-dom';
-import { RefreshCw, X } from 'lucide-react';
+import { RefreshCw } from 'lucide-react';
 import { Language } from '../types/calendar';
 import {
   HOUSEHOLD_LOAN_MONTHLY_CHANGE_MAP,
@@ -10,6 +10,7 @@ import {
 } from '../utils/financeService';
 import { isChineseLocale, isRtlLanguage } from '../utils/i18n';
 import { BACK_PRIORITY, useSystemBackLayer } from '../utils/systemBack';
+import { CircleCloseButton } from './IosNavChrome';
 
 interface HouseholdMonthlyChangeModalProps {
   open: boolean;
@@ -470,15 +471,11 @@ export const HouseholdMonthlyChangeModal: React.FC<HouseholdMonthlyChangeModalPr
             >
               <RefreshCw className={`w-4 h-4 ${isSyncing ? 'animate-spin' : ''}`} />
             </button>
-            <button
-              type="button"
+            <CircleCloseButton
               onClick={onClose}
-              data-back="true"
-              className="w-8 h-8 sm:w-9 sm:h-9 [@media(max-height:560px)]:w-8 [@media(max-height:560px)]:h-8 rounded-full flex items-center justify-center text-neutral-500 hover:text-neutral-900 dark:hover:text-neutral-100 hover:bg-black/[0.05] dark:hover:bg-white/[0.08] transition-colors cursor-pointer shrink-0"
-              aria-label="关闭"
-            >
-              <X className="w-4 h-4" />
-            </button>
+              dataBack
+              ariaLabel="关闭"
+            />
           </div>
         </div>
 

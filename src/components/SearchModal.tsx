@@ -1,4 +1,4 @@
-import React, { useState, useMemo } from 'react';
+import React, { useState, useMemo, useEffect } from 'react';
 import { CalendarEvent, EventCategory, AppSettings, Language } from '../types/calendar';
 import { getTranslation, getExtraLabels, isRtlLanguage } from '../utils/i18n';
 import { getLawsI18n } from '../utils/fabModalI18n';
@@ -14,9 +14,19 @@ import {
   JudicialCase,
   matchesArticleNumberQuery,
 } from '../data/lawsData';
+import {
+  SYSTEM_FOLDER_IDS,
+  UnifiedNote,
+  loadAllNotesIdb,
+  getNotePreviewText,
+} from '../utils/notesDb';
+import { syncAndLoadLifeGuideCorpusIdb } from '../utils/offlineDb';
+import { LifeGuideCorpusPack, cleanLifeGuideMarkdown } from '../data/lifeGuideData';
 import { useSearchHistory } from '../utils/searchHistory';
 import { SearchHistoryBar } from './SearchHistoryBar';
 import { LawsInitialTarget } from './LawsModal';
+import type { ToolSubTab } from './ToolsView';
+import { CircleCloseButton } from './IosNavChrome';
 import {
   Search,
   X,
@@ -29,9 +39,13 @@ import {
   Scale,
   Gavel,
   BookOpen,
-  ArrowUpRight,
   ChevronRight,
+  FileText,
+  Compass,
+  Wrench,
 } from 'lucide-react';
+
+export type SpotlightToolTarget = 'worldclock' | 'english' | 'health' | ToolSubTab;
 
 interface SearchModalProps {
   isOpen: boolean;
@@ -41,11 +55,40 @@ interface SearchModalProps {
   settings: AppSettings;
   onSelectEvent: (event: CalendarEvent) => void;
   onSelectLawResult?: (target: Omit<LawsInitialTarget, 'seq'>) => void;
+  onSelectNoteResult?: (noteId: string) => void;
+  onSelectLifeGuideResult?: (entryId: string) => void;
+  onSelectToolResult?: (target: SpotlightToolTarget) => void;
 }
 
 type DateRangePreset = 'all' | 'today' | 'week' | 'month' | 'custom';
 type ReminderFilter = 'all' | 'with' | 'none';
-type SearchScopeTab = 'all' | 'events' | 'laws';
+type SearchScopeTab = 'all' | 'events' | 'notes' | 'laws' | 'lifeguide' | 'tools';
+
+interface SpotlightToolItem {
+  target: SpotlightToolTarget;
+  zhCN: string;
+  zhTW: string;
+  en: string;
+  keywords: string;
+}
+
+const SPOTLIGHT_TOOLS: SpotlightToolItem[] = [
+  { target: 'stocks', zhCN: '股市与能源行情', zhTW: '股市與能源行情', en: 'Markets & Energy', keywords: 'stock equity market gold oil copper wind polymarket 股市 能源 黄金 原油 金属 套利 风向' },
+  { target: 'macro', zhCN: '主要宏观经济指标', zhTW: '主要宏觀經濟指標', en: 'Macro Economy Heatmap', keywords: 'macro cpi pmi gdp inflation 宏观 经济 热力图 指标' },
+  { target: 'forex', zhCN: '实时汇率换算', zhTW: '即時匯率換算', en: 'Live Forex Converter', keywords: 'forex fx currency exchange usd cny eur jpy 汇率 外汇 美元 人民币' },
+  { target: 'speedtest', zhCN: '网络测速', zhTW: '網路測速', en: 'Network Speed Test', keywords: 'speed test ping latency download upload dns ip 网络 测速 延迟 网速' },
+  { target: 'rates', zhCN: '存贷测算', zhTW: '存貸測算', en: 'Loan & Deposit Calculator', keywords: 'loan mortgage deposit rate lpr 房贷 存贷 利率 公积金 组合贷 提前还贷' },
+  { target: 'opinions', zhCN: '权威观点荟萃', zhTW: '權威觀點薈萃', en: 'Opinions Hub', keywords: 'opinions editorial economist ft bloomberg wsj 观点 评论 财经 外刊' },
+  { target: 'life_guide', zhCN: '循证人生指南', zhTW: '循證人生指南', en: 'Life Guide', keywords: 'life guide health wealth habits 人生指南 手册 循证' },
+  { target: 'accounting', zhCN: '极简记账', zhTW: '極簡記帳', en: 'Accounting & Ledger', keywords: 'accounting ledger budget expense income 记账 收支 账本 消费' },
+  { target: 'countdowns', zhCN: '倒数纪念日', zhTW: '倒數紀念日', en: 'Countdowns & Anniversaries', keywords: 'countdown anniversary birthday xmas 倒数日 纪念日 圣诞' },
+  { target: 'calc', zhCN: '日期与生辰计算', zhTW: '日期與生辰計算', en: 'Date & Age Calculator', keywords: 'date calc age zodiac offset 日期 计算 推算 年龄 生辰' },
+  { target: 'notes', zhCN: '备忘录工作区', zhTW: '備忘錄工作區', en: 'Notes Workspace', keywords: 'notes memo checklist 备忘录 笔记 灵感' },
+  { target: 'travel', zhCN: '交通出行查询', zhTW: '交通出行查詢', en: 'Travel & Transit', keywords: 'travel train flight metro transfer 高铁 航班 交通 出行' },
+  { target: 'worldclock', zhCN: '精密世界时钟', zhTW: '精密世界時鐘', en: 'World Clock', keywords: 'world clock timezone dst city 时钟 时区 夏令时 世界时钟' },
+  { target: 'english', zhCN: '雅思英语精研库', zhTW: '雅思英語精研庫', en: 'IELTS English Studio', keywords: 'english ielts vocab nce listening reading 英语 雅思 单词 新概念' },
+  { target: 'health', zhCN: '健康与体征中心', zhTW: '健康與體徵中心', en: 'Health & Vitals', keywords: 'health vitals sleep hydration steps focus 健康 体征 睡眠 喝水' },
+];
 
 const FILTER_LABELS: Record<
   Language,
@@ -59,11 +102,18 @@ const FILTER_LABELS: Record<
     muted: string;
     scopeAll: string;
     scopeEvents: string;
+    scopeNotes: string;
     scopeLaws: string;
+    scopeLifeGuide: string;
+    scopeTools: string;
     lawBranchLabel: string;
     lawsSectionHeading: string;
     eventsSectionHeading: string;
+    notesSectionHeading: string;
+    lifeGuideSectionHeading: string;
+    toolsSectionHeading: string;
     searchAllPlaceholder: string;
+    untitledNote: string;
   }
 > = {
   'zh-CN': {
@@ -74,13 +124,20 @@ const FILTER_LABELS: Record<
     allRem: '全部提醒',
     reminded: '有提醒',
     muted: '无提醒',
-    scopeAll: '全部结果',
+    scopeAll: '全部',
     scopeEvents: '日程待办',
+    scopeNotes: '备忘录',
     scopeLaws: '法律法规',
+    scopeLifeGuide: '人生指南',
+    scopeTools: '工具',
     lawBranchLabel: '法规门类',
     lawsSectionHeading: '法律法规与典型案例',
     eventsSectionHeading: '日程与待办事项',
-    searchAllPlaceholder: '搜索日程、地点、法条号（如 第577条 / 民法 / 刑法）或案例...',
+    notesSectionHeading: '备忘录',
+    lifeGuideSectionHeading: '人生指南条款',
+    toolsSectionHeading: '实用工具与功能直达',
+    searchAllPlaceholder: '聚焦搜索日程、备忘录、法条、人生指南或工具...',
+    untitledNote: '无标题备忘录',
   },
   'zh-TW': {
     anyDate: '全部日期',
@@ -90,13 +147,20 @@ const FILTER_LABELS: Record<
     allRem: '全部提醒',
     reminded: '有提醒',
     muted: '無提醒',
-    scopeAll: '全部結果',
+    scopeAll: '全部',
     scopeEvents: '日程待辦',
+    scopeNotes: '備忘錄',
     scopeLaws: '法律法規',
+    scopeLifeGuide: '人生指南',
+    scopeTools: '工具',
     lawBranchLabel: '法規門類',
     lawsSectionHeading: '法律法規與典型案例',
     eventsSectionHeading: '日程與待辦事項',
-    searchAllPlaceholder: '搜尋日程、地點、法條號（如 第577條 / 民法 / 刑法）或案例...',
+    notesSectionHeading: '備忘錄',
+    lifeGuideSectionHeading: '人生指南條款',
+    toolsSectionHeading: '實用工具與功能直達',
+    searchAllPlaceholder: '聚焦搜尋日程、備忘錄、法條、人生指南或工具...',
+    untitledNote: '無標題備忘錄',
   },
   en: {
     anyDate: 'Any date',
@@ -108,11 +172,18 @@ const FILTER_LABELS: Record<
     muted: 'Muted',
     scopeAll: 'All',
     scopeEvents: 'Events',
-    scopeLaws: 'Laws & Cases',
+    scopeNotes: 'Notes',
+    scopeLaws: 'Laws',
+    scopeLifeGuide: 'Life Guide',
+    scopeTools: 'Tools',
     lawBranchLabel: 'Law Branch',
     lawsSectionHeading: 'Statutes & Judicial Cases',
     eventsSectionHeading: 'Calendar Events',
-    searchAllPlaceholder: 'Search events, locations, statutes, articles or cases...',
+    notesSectionHeading: 'Notes',
+    lifeGuideSectionHeading: 'Life Guide Entries',
+    toolsSectionHeading: 'Tools & Quick Jump',
+    searchAllPlaceholder: 'Spotlight search events, notes, laws, life guide or tools...',
+    untitledNote: 'Untitled Note',
   },
   ja: {
     anyDate: '全期間',
@@ -124,11 +195,18 @@ const FILTER_LABELS: Record<
     muted: '通知なし',
     scopeAll: 'すべて',
     scopeEvents: '予定',
+    scopeNotes: 'メモ',
     scopeLaws: '法令・判例',
+    scopeLifeGuide: '人生ガイド',
+    scopeTools: 'ツール',
     lawBranchLabel: '法分野',
     lawsSectionHeading: '法令・判例',
     eventsSectionHeading: 'カレンダー予定',
-    searchAllPlaceholder: '予定・場所・法令・条文番号・判例を検索...',
+    notesSectionHeading: 'メモ',
+    lifeGuideSectionHeading: '人生ガイド',
+    toolsSectionHeading: 'ツール',
+    searchAllPlaceholder: '予定・メモ・法令・人生ガイド・ツールを検索...',
+    untitledNote: '無題のメモ',
   },
   ko: {
     anyDate: '전체 기간',
@@ -140,11 +218,18 @@ const FILTER_LABELS: Record<
     muted: '알림 없음',
     scopeAll: '전체',
     scopeEvents: '일정',
+    scopeNotes: '메모',
     scopeLaws: '법령·판례',
+    scopeLifeGuide: '인생 가이드',
+    scopeTools: '도구',
     lawBranchLabel: '법령 분류',
     lawsSectionHeading: '법령 및 판례',
     eventsSectionHeading: '캘린더 일정',
-    searchAllPlaceholder: '일정, 장소, 법령, 조문 번호 또는 판례 검색...',
+    notesSectionHeading: '메모',
+    lifeGuideSectionHeading: '인생 가이드',
+    toolsSectionHeading: '도구 바로가기',
+    searchAllPlaceholder: '일정, 메모, 법령, 인생 가이드 또는 도구 검색...',
+    untitledNote: '제목 없는 메모',
   },
   fr: {
     anyDate: 'Toute date',
@@ -156,11 +241,18 @@ const FILTER_LABELS: Record<
     muted: 'Sans rappel',
     scopeAll: 'Tout',
     scopeEvents: 'Agenda',
+    scopeNotes: 'Notes',
     scopeLaws: 'Lois & Arrêts',
+    scopeLifeGuide: 'Guide de vie',
+    scopeTools: 'Outils',
     lawBranchLabel: 'Branche',
     lawsSectionHeading: 'Lois et Jurisprudence',
     eventsSectionHeading: 'Événements',
-    searchAllPlaceholder: 'Rechercher événements, lois, articles ou arrêts...',
+    notesSectionHeading: 'Notes',
+    lifeGuideSectionHeading: 'Guide de vie',
+    toolsSectionHeading: 'Outils',
+    searchAllPlaceholder: 'Rechercher événements, notes, lois, guide ou outils...',
+    untitledNote: 'Note sans titre',
   },
   fa: {
     anyDate: 'همه تاریخ‌ها',
@@ -172,11 +264,18 @@ const FILTER_LABELS: Record<
     muted: 'بدون یادآور',
     scopeAll: 'همه',
     scopeEvents: 'رویدادها',
+    scopeNotes: 'یادداشت‌ها',
     scopeLaws: 'قوانین و آرا',
+    scopeLifeGuide: 'راهنمای زندگی',
+    scopeTools: 'ابزارها',
     lawBranchLabel: 'شاخه حقوقی',
     lawsSectionHeading: 'قوانین و آرای قضایی',
     eventsSectionHeading: 'رویدادهای تقویم',
-    searchAllPlaceholder: 'جستجو در رویدادها، قوانین، مواد یا آرای قضایی...',
+    notesSectionHeading: 'یادداشت‌ها',
+    lifeGuideSectionHeading: 'راهنمای زندگی',
+    toolsSectionHeading: 'ابزارها',
+    searchAllPlaceholder: 'جستجو در رویدادها، یادداشت‌ها، قوانین یا ابزارها...',
+    untitledNote: 'یادداشت بدون عنوان',
   },
   mn: {
     anyDate: 'Бүх огноо',
@@ -188,11 +287,18 @@ const FILTER_LABELS: Record<
     muted: 'Сануулгагүй',
     scopeAll: 'Бүгд',
     scopeEvents: 'Хуваарь',
+    scopeNotes: 'Тэмдэглэл',
     scopeLaws: 'Хууль, жишиг',
+    scopeLifeGuide: 'Амьдралын гарын авлага',
+    scopeTools: 'Хэрэгсэл',
     lawBranchLabel: 'Хуулийн салбар',
     lawsSectionHeading: 'Хууль тогтоомж ба жишиг хэрэг',
     eventsSectionHeading: 'Хуанлийн үйл явдал',
-    searchAllPlaceholder: 'Үйл явдал, хууль, зүйл заалт, жишиг хэрэг хайх...',
+    notesSectionHeading: 'Тэмдэглэл',
+    lifeGuideSectionHeading: 'Амьдралын гарын авлага',
+    toolsSectionHeading: 'Хэрэгслүүд',
+    searchAllPlaceholder: 'Үйл явдал, тэмдэглэл, хууль, хэрэгсэл хайх...',
+    untitledNote: 'Гарчиггүй тэмдэглэл',
   },
   ru: {
     anyDate: 'Любая дата',
@@ -204,11 +310,18 @@ const FILTER_LABELS: Record<
     muted: 'Без напом.',
     scopeAll: 'Все',
     scopeEvents: 'События',
+    scopeNotes: 'Заметки',
     scopeLaws: 'Законы и дела',
+    scopeLifeGuide: 'Гид по жизни',
+    scopeTools: 'Инструменты',
     lawBranchLabel: 'Отрасль',
     lawsSectionHeading: 'Законы и судебная практика',
     eventsSectionHeading: 'События календаря',
-    searchAllPlaceholder: 'Поиск событий, законов, статей или судебных дел...',
+    notesSectionHeading: 'Заметки',
+    lifeGuideSectionHeading: 'Гид по жизни',
+    toolsSectionHeading: 'Инструменты',
+    searchAllPlaceholder: 'Поиск событий, заметок, законов, гида и инструментов...',
+    untitledNote: 'Без названия',
   },
   ug: {
     anyDate: 'بارلىق كۈن',
@@ -220,11 +333,18 @@ const FILTER_LABELS: Record<
     muted: 'ئەسكەرتىش يوق',
     scopeAll: 'ھەممىسى',
     scopeEvents: 'كۈنتەرتىپ',
+    scopeNotes: 'ئەسكەرتمە',
     scopeLaws: 'قانۇن-دېلو',
+    scopeLifeGuide: 'تۇرمۇش قوللانمىسى',
+    scopeTools: 'قوراللار',
     lawBranchLabel: 'قانۇن تۈرى',
     lawsSectionHeading: 'قانۇن-نىزام ۋە تىپىك دېلولار',
     eventsSectionHeading: 'كۈنتەرتىپ ۋە ۋەزىپىلەر',
-    searchAllPlaceholder: 'كۈنتەرتىپ، قانۇن، ماددا نومۇرى ياكى دېلو ئىزدەڭ...',
+    notesSectionHeading: 'ئەسكەرتمىلەر',
+    lifeGuideSectionHeading: 'تۇرمۇش قوللانمىسى',
+    toolsSectionHeading: 'قوراللار',
+    searchAllPlaceholder: 'كۈنتەرتىپ، ئەسكەرتمە، قانۇن ياكى قورال ئىزدەڭ...',
+    untitledNote: 'ماۋزۇسىز ئەسكەرتمە',
   },
 };
 
@@ -240,13 +360,13 @@ const LAW_CATEGORY_ORDER: LawCategory[] = [
 ];
 
 const LAW_TAG_TONE: Record<Exclude<LawCategory, 'all'>, string> = {
-  constitution: 'bg-rose-500/12 text-rose-700 dark:text-rose-300 border-rose-500/30',
-  civil_commercial: 'bg-amber-500/12 text-amber-800 dark:text-amber-300 border-amber-500/30',
-  criminal: 'bg-red-500/12 text-red-700 dark:text-red-300 border-red-500/30',
-  administrative: 'bg-sky-500/12 text-sky-700 dark:text-sky-300 border-sky-500/30',
-  economic_social: 'bg-emerald-500/12 text-emerald-700 dark:text-emerald-300 border-emerald-500/30',
-  procedural: 'bg-violet-500/12 text-violet-700 dark:text-violet-300 border-violet-500/30',
-  cases: 'bg-indigo-500/12 text-indigo-700 dark:text-indigo-300 border-indigo-500/30',
+  constitution: 'bg-black/[0.06] dark:bg-white/[0.10] text-neutral-700 dark:text-neutral-200 border-transparent',
+  civil_commercial: 'bg-black/[0.06] dark:bg-white/[0.10] text-neutral-700 dark:text-neutral-200 border-transparent',
+  criminal: 'bg-black/[0.06] dark:bg-white/[0.10] text-neutral-700 dark:text-neutral-200 border-transparent',
+  administrative: 'bg-black/[0.06] dark:bg-white/[0.10] text-neutral-700 dark:text-neutral-200 border-transparent',
+  economic_social: 'bg-black/[0.06] dark:bg-white/[0.10] text-neutral-700 dark:text-neutral-200 border-transparent',
+  procedural: 'bg-black/[0.06] dark:bg-white/[0.10] text-neutral-700 dark:text-neutral-200 border-transparent',
+  cases: 'bg-black/[0.06] dark:bg-white/[0.10] text-neutral-700 dark:text-neutral-200 border-transparent',
 };
 
 const tokenizeText = (text: string): string[] => {
@@ -301,6 +421,9 @@ export const SearchModal: React.FC<SearchModalProps> = ({
   settings,
   onSelectEvent,
   onSelectLawResult,
+  onSelectNoteResult,
+  onSelectLifeGuideResult,
+  onSelectToolResult,
 }) => {
   const t = getTranslation(settings.language);
   const ui = getExtraLabels(settings.language);
@@ -319,6 +442,31 @@ export const SearchModal: React.FC<SearchModalProps> = ({
   const [customFromDate, setCustomFromDate] = useState<string>(todayStr);
   const [customToDate, setCustomToDate] = useState<string>(todayStr);
   const [reminderFilter, setReminderFilter] = useState<ReminderFilter>('all');
+
+  const [spotlightNotes, setSpotlightNotes] = useState<UnifiedNote[]>([]);
+  const [lifeGuidePack, setLifeGuidePack] = useState<LifeGuideCorpusPack | null>(null);
+
+  useEffect(() => {
+    if (!isOpen) return;
+    let cancelled = false;
+    void loadAllNotesIdb()
+      .then((rows) => {
+        if (!cancelled) {
+          setSpotlightNotes(
+            rows.filter((n) => n.folderId !== SYSTEM_FOLDER_IDS.TRASH && !n.deletedAt)
+          );
+        }
+      })
+      .catch(() => {});
+    void syncAndLoadLifeGuideCorpusIdb()
+      .then((res) => {
+        if (!cancelled && res) setLifeGuidePack(res);
+      })
+      .catch(() => {});
+    return () => {
+      cancelled = true;
+    };
+  }, [isOpen]);
 
   const categoryMap = useMemo(() => {
     const map = new Map<string, EventCategory>();
@@ -386,16 +534,23 @@ export const SearchModal: React.FC<SearchModalProps> = ({
     };
   }, [datePreset, todayStr, customFromDate, customToDate]);
 
+  const hasEventSpecificFilters =
+    selectedCatId !== 'all' || datePreset !== 'all' || reminderFilter !== 'all';
+
   const hasActiveFilter =
     Boolean(query.trim()) ||
-    selectedCatId !== 'all' ||
-    datePreset !== 'all' ||
-    reminderFilter !== 'all' ||
+    hasEventSpecificFilters ||
     lawCategoryFilter !== 'all' ||
-    searchScope === 'laws';
+    searchScope !== 'all';
 
   const filteredEvents = useMemo(() => {
-    if (!hasActiveFilter || searchScope === 'laws' || lawCategoryFilter !== 'all') return [];
+    if (
+      !hasActiveFilter ||
+      (searchScope !== 'all' && searchScope !== 'events') ||
+      lawCategoryFilter !== 'all'
+    ) {
+      return [];
+    }
 
     const q = normalizeSearchText(query);
     let candidateIds: Set<string> | null = null;
@@ -457,14 +612,8 @@ export const SearchModal: React.FC<SearchModalProps> = ({
   ]);
 
   const filteredLawHits = useMemo<LawSearchHit[]>(() => {
-    if (!hasActiveFilter || searchScope === 'events') return [];
-    // If user explicitly picked event filters without a query & didn't ask for laws, avoid noisy empty law matches
-    if (
-      !query.trim() &&
-      lawCategoryFilter === 'all' &&
-      searchScope === 'all' &&
-      (selectedCatId !== 'all' || datePreset !== 'all' || reminderFilter !== 'all')
-    ) {
+    if (!hasActiveFilter || (searchScope !== 'all' && searchScope !== 'laws')) return [];
+    if (!query.trim() && lawCategoryFilter === 'all' && searchScope === 'all' && hasEventSpecificFilters) {
       return [];
     }
 
@@ -545,16 +694,79 @@ export const SearchModal: React.FC<SearchModalProps> = ({
     }
 
     return hits;
-  }, [
-    hasActiveFilter,
-    searchScope,
-    query,
-    lawCategoryFilter,
-    selectedCatId,
-    datePreset,
-    reminderFilter,
-    lawsUi.categories,
-  ]);
+  }, [hasActiveFilter, searchScope, query, lawCategoryFilter, hasEventSpecificFilters, lawsUi.categories]);
+
+  const filteredNotes = useMemo(() => {
+    if (!hasActiveFilter || (searchScope !== 'all' && searchScope !== 'notes')) return [];
+    if (!query.trim() && searchScope === 'all' && (hasEventSpecificFilters || lawCategoryFilter !== 'all')) {
+      return [];
+    }
+    const q = normalizeSearchText(query);
+    return spotlightNotes
+      .filter((n) => {
+        if (!q) return true;
+        const haystack = normalizeSearchText(
+          [n.title, getNotePreviewText(n), ...(n.labels || [])].join(' ')
+        );
+        return haystack.includes(q);
+      })
+      .sort((a, b) => Number(b.pinned) - Number(a.pinned) || b.updatedAt - a.updatedAt)
+      .slice(0, searchScope === 'notes' ? 40 : 12);
+  }, [hasActiveFilter, searchScope, query, spotlightNotes, hasEventSpecificFilters, lawCategoryFilter]);
+
+  const filteredLifeGuideHits = useMemo(() => {
+    if (!hasActiveFilter || (searchScope !== 'all' && searchScope !== 'lifeguide')) return [];
+    if (!lifeGuidePack) return [];
+    if (!query.trim() && searchScope === 'all' && (hasEventSpecificFilters || lawCategoryFilter !== 'all')) {
+      return [];
+    }
+    const q = normalizeSearchText(query);
+    const hits: Array<{ id: string; title: string; chapterTitle: string; summary: string; grade: string }> = [];
+    for (const chapter of lifeGuidePack.chapters) {
+      for (const entry of chapter.entries) {
+        const cleanTitle = cleanLifeGuideMarkdown(entry.title);
+        const cleanGain = cleanLifeGuideMarkdown(entry.gain || '');
+        const cleanNote = cleanLifeGuideMarkdown(entry.note || '');
+        if (!q) {
+          hits.push({
+            id: entry.id,
+            title: cleanTitle,
+            chapterTitle: chapter.title,
+            summary: cleanGain || cleanNote,
+            grade: entry.grade,
+          });
+        } else {
+          const hay = normalizeSearchText(
+            `${cleanTitle} ${cleanGain} ${cleanNote} ${entry.src} ${entry.lens} ${chapter.title}`
+          );
+          if (hay.includes(q)) {
+            hits.push({
+              id: entry.id,
+              title: cleanTitle,
+              chapterTitle: chapter.title,
+              summary: cleanGain || cleanNote,
+              grade: entry.grade,
+            });
+          }
+        }
+        if (hits.length >= (searchScope === 'lifeguide' ? 40 : 12)) return hits;
+      }
+    }
+    return hits;
+  }, [hasActiveFilter, searchScope, lifeGuidePack, query, hasEventSpecificFilters, lawCategoryFilter]);
+
+  const filteredToolHits = useMemo(() => {
+    if (!hasActiveFilter || (searchScope !== 'all' && searchScope !== 'tools')) return [];
+    if (!query.trim() && searchScope === 'all' && (hasEventSpecificFilters || lawCategoryFilter !== 'all')) {
+      return [];
+    }
+    const q = normalizeSearchText(query);
+    return SPOTLIGHT_TOOLS.filter((tool) => {
+      if (!q) return true;
+      const hay = normalizeSearchText(`${tool.zhCN} ${tool.zhTW} ${tool.en} ${tool.keywords}`);
+      return hay.includes(q);
+    });
+  }, [hasActiveFilter, searchScope, query, hasEventSpecificFilters, lawCategoryFilter]);
 
   const getLawTagLabel = (cat: LawCategory): string => {
     if (cat === 'cases') return lawsUi.modes.cases;
@@ -595,7 +807,18 @@ export const SearchModal: React.FC<SearchModalProps> = ({
 
   if (!isOpen) return null;
 
-  const totalResultsCount = filteredEvents.length + filteredLawHits.length;
+  const totalResultsCount =
+    filteredEvents.length +
+    filteredNotes.length +
+    filteredLawHits.length +
+    filteredLifeGuideHits.length +
+    filteredToolHits.length;
+
+  const getToolLabel = (tool: SpotlightToolItem) => {
+    if (settings.language === 'zh-CN') return tool.zhCN;
+    if (settings.language === 'zh-TW') return tool.zhTW;
+    return tool.en;
+  };
 
   return (
     <div
@@ -618,7 +841,7 @@ export const SearchModal: React.FC<SearchModalProps> = ({
           }}
           className="relative"
         >
-          <Search className="w-4 h-4 text-[var(--ios-accent)] absolute start-3.5 top-1/2 -translate-y-1/2 pointer-events-none stroke-[1.75]" />
+          <Search className="w-4 h-4 text-neutral-500 dark:text-neutral-400 absolute start-3.5 top-1/2 -translate-y-1/2 pointer-events-none stroke-[1.75]" />
           <input
             type="text"
             autoFocus
@@ -632,20 +855,18 @@ export const SearchModal: React.FC<SearchModalProps> = ({
             <button
               type="button"
               onClick={() => setQuery('')}
-              className="absolute end-11 top-1/2 -translate-y-1/2 w-8 h-8 rounded-lg flex items-center justify-center text-neutral-400 hover:text-neutral-600 cursor-pointer"
+              className="absolute end-12 top-1/2 -translate-y-1/2 w-7 h-7 rounded-full flex items-center justify-center text-neutral-400 hover:text-neutral-700 dark:hover:text-white cursor-pointer"
               aria-label="Clear search"
             >
               <X className="w-3.5 h-3.5" />
             </button>
           ) : null}
-          <button
-            type="button"
+          <CircleCloseButton
             onClick={onClose}
-            aria-label={t.backButton}
-            className="absolute end-1.5 top-1/2 -translate-y-1/2 w-9 h-9 rounded-xl flex items-center justify-center text-neutral-400 hover:text-neutral-600 hover:bg-neutral-200/60 dark:hover:bg-white/10 cursor-pointer"
-          >
-            <X className="w-4 h-4" />
-          </button>
+            ariaLabel={t.backButton}
+            dataBack
+            className="absolute end-1.5 top-1/2 -translate-y-1/2"
+          />
         </form>
 
         {/* Global Recent Search History */}
@@ -661,13 +882,16 @@ export const SearchModal: React.FC<SearchModalProps> = ({
           compact
         />
 
-        {/* Scope Switcher: All | Events | Laws */}
-        <div className="grid grid-cols-3 gap-1 p-1 rounded-full bg-neutral-100/95 dark:bg-white/[0.07] border border-neutral-200/75 dark:border-white/10 text-xs">
+        {/* Spotlight Scope Switcher */}
+        <div className="flex items-center gap-1.5 overflow-x-auto no-scrollbar mask-fade-x pe-4 p-1 rounded-full bg-black/[0.05] dark:bg-white/[0.08] text-xs">
           {(
             [
               { id: 'all', label: fl.scopeAll },
               { id: 'events', label: fl.scopeEvents },
+              { id: 'notes', label: fl.scopeNotes },
               { id: 'laws', label: fl.scopeLaws },
+              { id: 'lifeguide', label: fl.scopeLifeGuide },
+              { id: 'tools', label: fl.scopeTools },
             ] as const
           ).map((sc) => (
             <button
@@ -675,11 +899,11 @@ export const SearchModal: React.FC<SearchModalProps> = ({
               type="button"
               onClick={() => {
                 setSearchScope(sc.id);
-                if (sc.id === 'events') setLawCategoryFilter('all');
+                if (sc.id !== 'laws' && sc.id !== 'all') setLawCategoryFilter('all');
               }}
-              className={`py-1.5 px-2 rounded-full font-bold transition-all cursor-pointer truncate ${
+              className={`py-1.5 px-3 rounded-full font-bold transition-all cursor-pointer whitespace-nowrap shrink-0 ${
                 searchScope === sc.id
-                  ? 'bg-white dark:bg-neutral-800 text-neutral-950 dark:text-white shadow-2xs'
+                  ? 'bg-[#1C1C1E] text-white dark:bg-white dark:text-[#1C1C1E]'
                   : 'text-neutral-600 dark:text-neutral-300'
               }`}
             >
@@ -688,10 +912,10 @@ export const SearchModal: React.FC<SearchModalProps> = ({
           ))}
         </div>
 
-        {/* Law Category Filter Tags (宪法 / 民商法 / 刑法 / 行政法 / 经济与社会法 / 诉讼程序法 / 典型案例) */}
-        {searchScope !== 'events' && (
-          <div className="flex items-center gap-1.5 overflow-x-auto pb-0.5 scrollbar-none text-[11px]">
-            <Scale className="w-3.5 h-3.5 text-amber-500 shrink-0 me-0.5" />
+        {/* Law Category Filter Tags */}
+        {(searchScope === 'all' || searchScope === 'laws') && (
+          <div className="flex items-center gap-1.5 overflow-x-auto pb-0.5 scrollbar-none mask-fade-x pe-4 text-[11px]">
+            <Scale className="w-3.5 h-3.5 text-neutral-500 dark:text-neutral-400 shrink-0 me-0.5" />
             <span className="text-[10.5px] font-bold text-neutral-400 shrink-0">
               {fl.lawBranchLabel}:
             </span>
@@ -707,10 +931,10 @@ export const SearchModal: React.FC<SearchModalProps> = ({
                       setSearchScope('laws');
                     }
                   }}
-                  className={`px-2.5 py-1 rounded-full font-bold transition-all shrink-0 cursor-pointer border ${
+                  className={`px-2.5 py-1 rounded-full font-bold transition-all shrink-0 cursor-pointer ${
                     active
-                      ? 'bg-amber-600 border-amber-600 text-white shadow-2xs'
-                      : 'bg-white/75 dark:bg-white/[0.06] text-neutral-600 dark:text-neutral-300 border-neutral-200/70 dark:border-white/10 hover:border-amber-400/70'
+                      ? 'bg-[#1C1C1E] text-white dark:bg-white dark:text-[#1C1C1E]'
+                      : 'bg-black/[0.05] dark:bg-white/[0.08] text-[#1C1C1E] dark:text-white'
                   }`}
                 >
                   {getLawTagLabel(cat)}
@@ -720,18 +944,18 @@ export const SearchModal: React.FC<SearchModalProps> = ({
           </div>
         )}
 
-        {/* Event Category & Date Filters (hidden when focusing solely on Laws) */}
-        {searchScope !== 'laws' && (
+        {/* Event Category & Date Filters */}
+        {(searchScope === 'all' || searchScope === 'events') && (
           <>
-            <div className="flex items-center gap-1.5 overflow-x-auto pb-0.5 scrollbar-none text-xs">
-              <Tag className="w-3.5 h-3.5 text-violet-500 shrink-0 me-0.5" />
+            <div className="flex items-center gap-1.5 overflow-x-auto pb-0.5 scrollbar-none mask-fade-x pe-4 text-xs">
+              <Tag className="w-3.5 h-3.5 text-neutral-500 dark:text-neutral-400 shrink-0 me-0.5" />
               <button
                 type="button"
                 onClick={() => setSelectedCatId('all')}
-                className={`px-3 py-1 rounded-xl font-bold transition-all shrink-0 cursor-pointer ${
+                className={`px-3 py-1 rounded-full font-bold transition-all shrink-0 cursor-pointer ${
                   selectedCatId === 'all'
-                    ? 'bg-[var(--ios-accent)] text-white shadow-xs'
-                    : 'bg-[#F2F2F7] dark:bg-[#2C2C2E] text-neutral-600 dark:text-neutral-400 border border-black/[0.06] dark:border-white/[0.08]'
+                    ? 'bg-[#1C1C1E] text-white dark:bg-white dark:text-[#1C1C1E]'
+                    : 'bg-black/[0.05] dark:bg-white/[0.08] text-[#1C1C1E] dark:text-white'
                 }`}
               >
                 {t.allCategories}
@@ -741,25 +965,21 @@ export const SearchModal: React.FC<SearchModalProps> = ({
                   key={cat.id}
                   type="button"
                   onClick={() => setSelectedCatId(cat.id)}
-                  className={`px-3 py-1 rounded-xl font-semibold transition-all shrink-0 cursor-pointer backdrop-blur-md border ${
+                  className={`inline-flex items-center gap-1.5 px-3 py-1 rounded-full font-semibold transition-all shrink-0 cursor-pointer ${
                     selectedCatId === cat.id
-                      ? 'shadow-2xs font-bold'
-                      : 'bg-white/70 dark:bg-white/[0.06] text-neutral-600 dark:text-neutral-400 border-neutral-200/60 dark:border-white/10'
+                      ? 'bg-[#1C1C1E] text-white dark:bg-white dark:text-[#1C1C1E] font-bold'
+                      : 'bg-black/[0.05] dark:bg-white/[0.08] text-[#1C1C1E] dark:text-white'
                   }`}
-                  style={
-                    selectedCatId === cat.id
-                      ? { backgroundColor: `${cat.color}22`, borderColor: `${cat.color}66`, color: cat.color }
-                      : undefined
-                  }
                 >
-                  {getCategoryDisplayName(cat, settings.language)}
+                  <span className="w-2 h-2 rounded-full shrink-0" style={{ backgroundColor: cat.color }} />
+                  <span>{getCategoryDisplayName(cat, settings.language)}</span>
                 </button>
               ))}
             </div>
 
             <div className="flex flex-wrap items-center justify-between gap-2 text-[11px]">
               <div className="flex items-center gap-1 flex-wrap">
-                <Calendar className="w-3.5 h-3.5 text-blue-500 shrink-0 me-0.5" />
+                <Calendar className="w-3.5 h-3.5 text-neutral-500 dark:text-neutral-400 shrink-0 me-0.5" />
                 {(
                   [
                     { id: 'all', label: fl.anyDate },
@@ -773,10 +993,10 @@ export const SearchModal: React.FC<SearchModalProps> = ({
                     key={item.id}
                     type="button"
                     onClick={() => setDatePreset(item.id)}
-                    className={`px-2.5 py-1 rounded-xl font-bold transition-all cursor-pointer ${
+                    className={`px-2.5 py-1 rounded-full font-bold transition-all cursor-pointer ${
                       datePreset === item.id
-                        ? 'bg-blue-600 text-white shadow-2xs'
-                        : 'bg-white/70 dark:bg-white/[0.06] text-neutral-600 dark:text-neutral-300 border border-neutral-200/60 dark:border-white/10'
+                        ? 'bg-[#1C1C1E] text-white dark:bg-white dark:text-[#1C1C1E]'
+                        : 'bg-black/[0.05] dark:bg-white/[0.08] text-[#1C1C1E] dark:text-white'
                     }`}
                   >
                     {item.label}
@@ -785,7 +1005,7 @@ export const SearchModal: React.FC<SearchModalProps> = ({
               </div>
 
               <div className="flex items-center gap-1">
-                <Bell className="w-3.5 h-3.5 text-amber-500 shrink-0 me-0.5" />
+                <Bell className="w-3.5 h-3.5 text-neutral-500 dark:text-neutral-400 shrink-0 me-0.5" />
                 {(
                   [
                     { id: 'all', label: fl.allRem },
@@ -797,10 +1017,10 @@ export const SearchModal: React.FC<SearchModalProps> = ({
                     key={item.id}
                     type="button"
                     onClick={() => setReminderFilter(item.id)}
-                    className={`px-2.5 py-1 rounded-xl font-bold transition-all cursor-pointer ${
+                    className={`px-2.5 py-1 rounded-full font-bold transition-all cursor-pointer ${
                       reminderFilter === item.id
-                        ? 'bg-amber-500 text-white shadow-2xs'
-                        : 'bg-white/70 dark:bg-white/[0.06] text-neutral-600 dark:text-neutral-300 border border-neutral-200/60 dark:border-white/10'
+                        ? 'bg-[#1C1C1E] text-white dark:bg-white dark:text-[#1C1C1E]'
+                        : 'bg-black/[0.05] dark:bg-white/[0.08] text-[#1C1C1E] dark:text-white'
                     }`}
                   >
                     {item.label}
@@ -838,15 +1058,132 @@ export const SearchModal: React.FC<SearchModalProps> = ({
               </div>
             ) : (
               <>
+                {/* Tools & Modules Quick Jump */}
+                {filteredToolHits.length > 0 && (
+                  <div className="space-y-2">
+                    <div className="flex items-center justify-between text-[11px] font-bold text-neutral-500 dark:text-neutral-400 px-0.5">
+                      <span className="inline-flex items-center gap-1.5">
+                        <Wrench className="w-3.5 h-3.5" strokeWidth={1.75} />
+                        <span>{fl.toolsSectionHeading}</span>
+                      </span>
+                      <span className="tabular-nums">{filteredToolHits.length}</span>
+                    </div>
+                    <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
+                      {filteredToolHits.map((tool) => (
+                        <button
+                          key={tool.target}
+                          type="button"
+                          onClick={() => {
+                            commitHistoryIfValid(query);
+                            onSelectToolResult?.(tool.target);
+                            onClose();
+                          }}
+                          className="p-3 rounded-2xl bg-[#F2F2F7] dark:bg-[#2C2C2E] border border-black/[0.06] dark:border-white/[0.08] cursor-pointer flex items-center justify-between gap-2 text-start transition-colors hover:bg-black/[0.06] dark:hover:bg-white/[0.10]"
+                        >
+                          <span className="text-xs font-bold text-neutral-900 dark:text-neutral-100 truncate">
+                            {renderHighlightedTitle(getToolLabel(tool))}
+                          </span>
+                          <ChevronRight className="w-4 h-4 text-neutral-400 shrink-0 rtl:rotate-180" strokeWidth={1.75} />
+                        </button>
+                      ))}
+                    </div>
+                  </div>
+                )}
+
+                {/* Notes Spotlight Hits */}
+                {filteredNotes.length > 0 && (
+                  <div className="space-y-2">
+                    <div className="flex items-center justify-between text-[11px] font-bold text-neutral-500 dark:text-neutral-400 px-0.5">
+                      <span className="inline-flex items-center gap-1.5">
+                        <FileText className="w-3.5 h-3.5" strokeWidth={1.75} />
+                        <span>{fl.notesSectionHeading}</span>
+                      </span>
+                      <span className="tabular-nums">{filteredNotes.length}</span>
+                    </div>
+                    {filteredNotes.map((note) => {
+                      const preview = getNotePreviewText(note);
+                      return (
+                        <button
+                          key={note.id}
+                          type="button"
+                          onClick={() => {
+                            commitHistoryIfValid(query);
+                            onSelectNoteResult?.(note.id);
+                            onClose();
+                          }}
+                          className="w-full p-3.5 rounded-2xl bg-[#F2F2F7] dark:bg-[#2C2C2E] border border-black/[0.06] dark:border-white/[0.08] cursor-pointer flex items-start justify-between gap-3 text-start transition-colors hover:bg-black/[0.06] dark:hover:bg-white/[0.10]"
+                        >
+                          <div className="space-y-1 min-w-0 flex-1">
+                            <div className="text-xs sm:text-[13px] font-bold text-neutral-900 dark:text-neutral-100 truncate">
+                              {renderHighlightedTitle(note.title || fl.untitledNote)}
+                            </div>
+                            {preview && (
+                              <p className="text-[11px] text-neutral-600 dark:text-neutral-300 line-clamp-2 leading-relaxed">
+                                {renderHighlightedTitle(preview)}
+                              </p>
+                            )}
+                          </div>
+                          <ChevronRight className="w-4 h-4 text-neutral-400 shrink-0 mt-1 rtl:rotate-180" strokeWidth={1.75} />
+                        </button>
+                      );
+                    })}
+                  </div>
+                )}
+
+                {/* Life Guide Spotlight Hits */}
+                {filteredLifeGuideHits.length > 0 && (
+                  <div className="space-y-2">
+                    <div className="flex items-center justify-between text-[11px] font-bold text-neutral-500 dark:text-neutral-400 px-0.5">
+                      <span className="inline-flex items-center gap-1.5">
+                        <Compass className="w-3.5 h-3.5" strokeWidth={1.75} />
+                        <span>{fl.lifeGuideSectionHeading}</span>
+                      </span>
+                      <span className="tabular-nums">{filteredLifeGuideHits.length}</span>
+                    </div>
+                    {filteredLifeGuideHits.map((entry) => (
+                      <button
+                        key={entry.id}
+                        type="button"
+                        onClick={() => {
+                          commitHistoryIfValid(query);
+                          onSelectLifeGuideResult?.(entry.id);
+                          onClose();
+                        }}
+                        className="w-full p-3.5 rounded-2xl bg-[#F2F2F7] dark:bg-[#2C2C2E] border border-black/[0.06] dark:border-white/[0.08] cursor-pointer flex items-start justify-between gap-3 text-start transition-colors hover:bg-black/[0.06] dark:hover:bg-white/[0.10]"
+                      >
+                        <div className="space-y-1 min-w-0 flex-1">
+                          <div className="flex items-center gap-1.5 flex-wrap">
+                            <span className="px-2 py-0.5 rounded-full text-[10px] font-bold bg-black/[0.06] dark:bg-white/[0.10] text-neutral-700 dark:text-neutral-200">
+                              {entry.chapterTitle}
+                            </span>
+                            <span className="text-[10.5px] font-bold text-[var(--ios-accent)]">
+                              {entry.grade}
+                            </span>
+                          </div>
+                          <div className="text-xs sm:text-[13px] font-bold text-neutral-900 dark:text-neutral-100">
+                            {renderHighlightedTitle(entry.title)}
+                          </div>
+                          {entry.summary && (
+                            <p className="text-[11px] text-neutral-600 dark:text-neutral-300 line-clamp-2 leading-relaxed">
+                              {renderHighlightedTitle(entry.summary)}
+                            </p>
+                          )}
+                        </div>
+                        <ChevronRight className="w-4 h-4 text-neutral-400 shrink-0 mt-1 rtl:rotate-180" strokeWidth={1.75} />
+                      </button>
+                    ))}
+                  </div>
+                )}
+
                 {/* Laws & Judicial Cases Results */}
                 {filteredLawHits.length > 0 && (
                   <div className="space-y-2">
-                    <div className="flex items-center justify-between text-[11px] font-bold text-amber-700 dark:text-amber-300 px-0.5">
+                    <div className="flex items-center justify-between text-[11px] font-bold text-neutral-500 dark:text-neutral-400 px-0.5">
                       <span className="inline-flex items-center gap-1.5">
-                        <Scale className="w-3.5 h-3.5" />
+                        <Scale className="w-3.5 h-3.5" strokeWidth={1.75} />
                         <span>{fl.lawsSectionHeading}</span>
                       </span>
-                      <span className="tabular-nums opacity-80">{filteredLawHits.length}</span>
+                      <span className="tabular-nums">{filteredLawHits.length}</span>
                     </div>
 
                     {filteredLawHits.map((hit) => {
@@ -877,7 +1214,7 @@ export const SearchModal: React.FC<SearchModalProps> = ({
                                 onClose();
                               }
                             }}
-                            className="p-3.5 rounded-2xl bg-white/80 dark:bg-white/[0.05] backdrop-blur-md border border-neutral-200/75 dark:border-white/10 hover:border-amber-400/70 cursor-pointer flex items-start justify-between gap-3 transition-all"
+                            className="p-3.5 rounded-2xl bg-[#F2F2F7] dark:bg-[#2C2C2E] border border-black/[0.06] dark:border-white/[0.08] cursor-pointer flex items-start justify-between gap-3 transition-colors hover:bg-black/[0.06] dark:hover:bg-white/[0.10]"
                           >
                             <div className="space-y-1.5 min-w-0 flex-1">
                               <div className="flex items-center gap-1.5 flex-wrap">
@@ -888,7 +1225,7 @@ export const SearchModal: React.FC<SearchModalProps> = ({
                                     setLawCategoryFilter(hit.branch);
                                     setSearchScope('laws');
                                   }}
-                                  className={`px-2 py-0.5 rounded-full text-[10px] font-bold border cursor-pointer hover:brightness-95 transition-all inline-flex items-center gap-1 ${branchTone}`}
+                                  className={`px-2 py-0.5 rounded-full text-[10px] font-bold border cursor-pointer transition-all inline-flex items-center gap-1 ${branchTone}`}
                                 >
                                   <BookOpen className="w-2.5 h-2.5" />
                                   <span>{lawsUi.categories[hit.branch]}</span>
@@ -902,14 +1239,14 @@ export const SearchModal: React.FC<SearchModalProps> = ({
                               </div>
                               {hit.matchedArticle && (
                                 <p className="text-[11px] text-neutral-600 dark:text-neutral-300 line-clamp-2 leading-relaxed">
-                                  <span className="font-bold text-amber-700 dark:text-amber-300 me-1">
+                                  <span className="font-bold text-[var(--ios-accent)] me-1">
                                     {hit.matchedArticle.number}
                                   </span>
                                   {renderHighlightedTitle(hit.matchedArticle.content)}
                                 </p>
                               )}
                             </div>
-                            <ArrowUpRight className="w-4 h-4 text-amber-500 shrink-0 mt-1" />
+                            <ChevronRight className="w-4 h-4 text-neutral-400 shrink-0 mt-1 rtl:rotate-180" strokeWidth={1.75} />
                           </div>
                         );
                       }
@@ -933,7 +1270,7 @@ export const SearchModal: React.FC<SearchModalProps> = ({
                               onClose();
                             }
                           }}
-                          className="p-3.5 rounded-2xl bg-white/80 dark:bg-white/[0.05] backdrop-blur-md border border-neutral-200/75 dark:border-white/10 hover:border-indigo-400/70 cursor-pointer flex items-start justify-between gap-3 transition-all"
+                          className="p-3.5 rounded-2xl bg-[#F2F2F7] dark:bg-[#2C2C2E] border border-black/[0.06] dark:border-white/[0.08] cursor-pointer flex items-start justify-between gap-3 transition-colors hover:bg-black/[0.06] dark:hover:bg-white/[0.10]"
                         >
                           <div className="space-y-1.5 min-w-0 flex-1">
                             <div className="flex items-center gap-1.5 flex-wrap">
@@ -944,7 +1281,7 @@ export const SearchModal: React.FC<SearchModalProps> = ({
                                   setLawCategoryFilter('cases');
                                   setSearchScope('laws');
                                 }}
-                                className={`px-2 py-0.5 rounded-full text-[10px] font-bold border cursor-pointer hover:brightness-95 transition-all inline-flex items-center gap-1 ${LAW_TAG_TONE.cases}`}
+                                className={`px-2 py-0.5 rounded-full text-[10px] font-bold border cursor-pointer transition-all inline-flex items-center gap-1 ${LAW_TAG_TONE.cases}`}
                               >
                                 <Gavel className="w-2.5 h-2.5" />
                                 <span>{lawsUi.modes.cases}</span>
@@ -956,7 +1293,7 @@ export const SearchModal: React.FC<SearchModalProps> = ({
                                   setLawCategoryFilter(hit.branch);
                                   setSearchScope('laws');
                                 }}
-                                className={`px-2 py-0.5 rounded-full text-[10px] font-bold border cursor-pointer hover:brightness-95 transition-all ${LAW_TAG_TONE[hit.branch]}`}
+                                className={`px-2 py-0.5 rounded-full text-[10px] font-bold border cursor-pointer transition-all ${LAW_TAG_TONE[hit.branch]}`}
                               >
                                 {lawsUi.categories[hit.branch]}
                               </button>
@@ -971,7 +1308,7 @@ export const SearchModal: React.FC<SearchModalProps> = ({
                               {renderHighlightedTitle(jc.holding)}
                             </p>
                           </div>
-                          <ArrowUpRight className="w-4 h-4 text-indigo-500 shrink-0 mt-1" />
+                          <ChevronRight className="w-4 h-4 text-neutral-400 shrink-0 mt-1 rtl:rotate-180" strokeWidth={1.75} />
                         </div>
                       );
                     })}
@@ -981,12 +1318,12 @@ export const SearchModal: React.FC<SearchModalProps> = ({
                 {/* Calendar Events Results */}
                 {filteredEvents.length > 0 && (
                   <div className="space-y-2">
-                    <div className="flex items-center justify-between text-[11px] font-bold text-blue-600 dark:text-blue-400 px-0.5">
+                    <div className="flex items-center justify-between text-[11px] font-bold text-neutral-500 dark:text-neutral-400 px-0.5">
                       <span className="inline-flex items-center gap-1.5">
-                        <Calendar className="w-3.5 h-3.5" />
+                        <Calendar className="w-3.5 h-3.5" strokeWidth={1.75} />
                         <span>{fl.eventsSectionHeading}</span>
                       </span>
-                      <span className="tabular-nums opacity-80">{filteredEvents.length}</span>
+                      <span className="tabular-nums">{filteredEvents.length}</span>
                     </div>
 
                     {filteredEvents.map((evt) => {
@@ -1002,31 +1339,31 @@ export const SearchModal: React.FC<SearchModalProps> = ({
                             onSelectEvent(evt);
                             onClose();
                           }}
-                          className="p-3.5 rounded-2xl bg-white/75 dark:bg-white/[0.05] backdrop-blur-md border border-neutral-200/70 dark:border-white/10 cursor-pointer hover:border-blue-400/60 dark:hover:border-blue-400/50 flex items-center justify-between gap-3 transition-all"
+                          className="p-3.5 rounded-2xl bg-[#F2F2F7] dark:bg-[#2C2C2E] border border-black/[0.06] dark:border-white/[0.08] cursor-pointer hover:bg-black/[0.06] dark:hover:bg-white/[0.10] flex items-center justify-between gap-3 transition-colors"
                         >
                           <div className="space-y-1 min-w-0 flex-1">
                             <div className="text-xs sm:text-[13px] font-bold text-neutral-900 dark:text-neutral-100 truncate">
                               {renderHighlightedTitle(evt.title)}
                             </div>
                             <div className="flex flex-wrap items-center gap-x-2.5 gap-y-0.5 text-[10.5px] text-neutral-500 dark:text-neutral-400 font-mono tabular-nums">
-                              <span className="inline-flex items-center gap-1 text-blue-600 dark:text-blue-400 font-semibold">
+                              <span className="inline-flex items-center gap-1 text-[var(--ios-accent)] font-semibold">
                                 <Calendar className="w-3 h-3 shrink-0" />
                                 <span>{evt.startDate}</span>
                               </span>
                               {!evt.isAllDay && evt.startTime && (
                                 <span className="inline-flex items-center gap-1">
-                                  <Clock className="w-3 h-3 text-indigo-500 shrink-0" />
+                                  <Clock className="w-3 h-3 shrink-0" />
                                   <span>{evt.startTime}</span>
                                 </span>
                               )}
                               {evt.location && (
                                 <span className="inline-flex items-center gap-1 font-sans">
-                                  <MapPin className="w-3 h-3 text-rose-500 shrink-0" />
+                                  <MapPin className="w-3 h-3 shrink-0" />
                                   <span className="truncate max-w-[140px]">{evt.location}</span>
                                 </span>
                               )}
                               {hasReminder ? (
-                                <span className="inline-flex items-center gap-0.5 text-amber-600 dark:text-amber-400 font-sans">
+                                <span className="inline-flex items-center gap-0.5 font-sans">
                                   <Bell className="w-3 h-3 shrink-0" />
                                   <span>{evt.reminder}</span>
                                 </span>
@@ -1040,14 +1377,10 @@ export const SearchModal: React.FC<SearchModalProps> = ({
 
                           {cat && (
                             <span
-                              className="text-[10px] px-2.5 py-1 rounded-xl font-bold shrink-0 backdrop-blur-md border"
-                              style={{
-                                backgroundColor: `${color}1F`,
-                                borderColor: `${color}4D`,
-                                color,
-                              }}
+                              className="inline-flex items-center gap-1.5 text-[10px] px-2.5 py-1 rounded-full font-bold shrink-0 bg-white dark:bg-[#1C1C1E] border border-black/[0.06] dark:border-white/[0.08] text-neutral-700 dark:text-neutral-200"
                             >
-                              {getCategoryDisplayName(cat, settings.language)}
+                              <span className="w-2 h-2 rounded-full shrink-0" style={{ backgroundColor: color }} />
+                              <span>{getCategoryDisplayName(cat, settings.language)}</span>
                             </span>
                           )}
                         </div>
@@ -1067,4 +1400,3 @@ export const SearchModal: React.FC<SearchModalProps> = ({
     </div>
   );
 };
-

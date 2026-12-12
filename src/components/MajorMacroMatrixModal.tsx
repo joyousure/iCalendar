@@ -1,6 +1,6 @@
 import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
-import { ChevronRight, RefreshCw, X } from 'lucide-react';
+import { ChevronRight, RefreshCw } from 'lucide-react';
 import { Language } from '../types/calendar';
 import {
   DEFAULT_MACRO_INDICATORS,
@@ -27,6 +27,7 @@ import {
 } from '../utils/offlineDb';
 import { isChineseLocale, isRtlLanguage } from '../utils/i18n';
 import { BACK_PRIORITY, useSystemBackLayer } from '../utils/systemBack';
+import { CircleCloseButton } from './IosNavChrome';
 import { MacroAnalysisModal } from './MacroAnalysisModal';
 import { HouseholdLoansModal } from './HouseholdLoansModal';
 import { MacroComparisonModal, MacroComparisonMode } from './MacroComparisonModal';
@@ -390,15 +391,11 @@ export const MajorMacroMatrixModal: React.FC<MajorMacroMatrixModalProps> = ({
           >
             <RefreshCw className={`w-3.5 h-3.5 ${isSyncing ? 'animate-spin' : ''}`} />
           </button>
-          <button
-            type="button"
+          <CircleCloseButton
             onClick={onClose}
-            data-back={!hasInnerModalOpen ? 'true' : undefined}
-            aria-label="关闭"
-            className="w-8 h-8 [@media(max-height:600px)]:w-7 [@media(max-height:600px)]:h-7 rounded-full flex items-center justify-center text-neutral-500 dark:text-neutral-400 hover:text-neutral-950 dark:hover:text-white hover:bg-black/5 dark:hover:bg-white/10 active:scale-[0.98] transition-all cursor-pointer"
-          >
-            <X className="w-4 h-4" />
-          </button>
+            dataBack={!hasInnerModalOpen}
+            ariaLabel="关闭"
+          />
         </div>
       </div>
 

@@ -585,19 +585,17 @@ export const CrossTimezoneSidebar: React.FC<CrossTimezoneSidebarProps> = ({
   if (isCollapsed) {
     return (
       <div
-        className={`fixed ${
-          isRtl
-            ? 'right-2 sm:right-3 [@media(orientation:landscape)_and_(max-height:500px)]:right-[88px]'
-            : 'left-2 sm:left-3 [@media(orientation:landscape)_and_(max-height:500px)]:left-[88px]'
-        } top-[max(56px,calc(env(safe-area-inset-top)+52px))] sm:top-[max(70px,calc(env(safe-area-inset-top)+62px))] [@media(orientation:landscape)_and_(max-height:500px)]:top-[max(46px,calc(env(safe-area-inset-top)+44px))] z-30 animate-fade-in`}
+        className={`absolute ${
+          isRtl ? 'right-2.5 sm:right-4' : 'left-2.5 sm:left-4'
+        } top-2.5 z-30 animate-fade-in`}
       >
         <button
           type="button"
           onClick={() => setIsCollapsed(false)}
           title={titleWithSuffix}
-          className="group flex items-center gap-1.5 ps-2 pe-1.5 py-1.5 rounded-2xl bg-white/82 dark:bg-[#1C1C1E]/84 backdrop-blur-2xl backdrop-saturate-180 border border-black/10 dark:border-white/15 shadow-[0_8px_24px_rgba(0,0,0,0.12),inset_0_1px_0_rgba(255,255,255,0.75)] dark:shadow-[0_10px_28px_rgba(0,0,0,0.45),inset_0_1px_0_rgba(255,255,255,0.16)] hover:border-[var(--ios-accent)]/50 transition-all active:scale-95 cursor-pointer"
+          className="group flex items-center gap-1.5 ps-2 pe-1.5 py-1.5 rounded-2xl bg-white/80 dark:bg-[#1C1C1E]/82 backdrop-blur-2xl backdrop-saturate-[180%] border border-black/[0.08] dark:border-white/[0.14] shadow-[0_8px_24px_rgba(0,0,0,0.12),inset_0_1px_0_rgba(255,255,255,0.75)] dark:shadow-[0_10px_28px_rgba(0,0,0,0.45),inset_0_1px_0_rgba(255,255,255,0.16)] hover:border-[var(--ios-accent)]/50 transition-all active:scale-95 cursor-pointer"
         >
-          <span className={`w-5 h-5 rounded-lg flex items-center justify-center shrink-0 ${isRemoteDaytime ? 'bg-amber-500/15 text-amber-500' : 'bg-indigo-500/15 text-indigo-400'}`}>
+          <span className={`w-5 h-5 rounded-lg flex items-center justify-center shrink-0 bg-black/[0.05] dark:bg-white/[0.08] ${isRemoteDaytime ? 'text-amber-500' : 'text-neutral-600 dark:text-neutral-300'}`}>
             {isRemoteDaytime ? <Sun className="w-3 h-3" /> : <Moon className="w-3 h-3" />}
           </span>
           <div className="text-start leading-none">
@@ -621,20 +619,16 @@ export const CrossTimezoneSidebar: React.FC<CrossTimezoneSidebarProps> = ({
   return (
     <aside
       aria-label={titleWithSuffix}
-      className={`fixed ${
-        isRtl
-          ? 'right-2 sm:right-3 [@media(orientation:landscape)_and_(max-height:500px)]:right-[88px]'
-          : 'left-2 sm:left-3 [@media(orientation:landscape)_and_(max-height:500px)]:left-[88px]'
-      } top-[max(56px,calc(env(safe-area-inset-top)+52px))] sm:top-[max(70px,calc(env(safe-area-inset-top)+62px))] [@media(orientation:landscape)_and_(max-height:500px)]:top-[max(46px,calc(env(safe-area-inset-top)+44px))] z-30 w-[184px] sm:w-[202px] rounded-2xl bg-white/82 dark:bg-[#1C1C1E]/86 backdrop-blur-2xl backdrop-saturate-180 border border-black/10 dark:border-white/15 shadow-[0_12px_30px_rgba(0,0,0,0.14),inset_0_1px_0_rgba(255,255,255,0.75)] dark:shadow-[0_14px_34px_rgba(0,0,0,0.52),inset_0_1px_0_rgba(255,255,255,0.16)] p-2 sm:p-2.5 space-y-1.5 select-none animate-fade-in`}
+      className={`absolute ${
+        isRtl ? 'right-2.5 sm:right-4' : 'left-2.5 sm:left-4'
+      } top-2.5 z-30 w-[184px] sm:w-[202px] rounded-2xl bg-white/80 dark:bg-[#1C1C1E]/84 backdrop-blur-2xl backdrop-saturate-[180%] border border-black/[0.08] dark:border-white/[0.14] shadow-[0_12px_30px_rgba(0,0,0,0.14),inset_0_1px_0_rgba(255,255,255,0.75)] dark:shadow-[0_14px_34px_rgba(0,0,0,0.52),inset_0_1px_0_rgba(255,255,255,0.16)] p-2 sm:p-2.5 space-y-1.5 select-none animate-fade-in`}
     >
       {/* Top Bar: Location Title + World Clock Shortcut + Collapse */}
       <div className="flex items-center justify-between gap-1">
         <div className="min-w-0 flex items-center gap-1.5">
           <span
-            className={`w-6 h-6 rounded-lg flex items-center justify-center shrink-0 ${
-              isRemoteDaytime
-                ? 'bg-amber-500/12 text-amber-500 border border-amber-500/20'
-                : 'bg-indigo-500/12 text-indigo-400 border border-indigo-500/20'
+            className={`w-6 h-6 rounded-lg flex items-center justify-center shrink-0 bg-black/[0.05] dark:bg-white/[0.08] ${
+              isRemoteDaytime ? 'text-amber-500' : 'text-neutral-600 dark:text-neutral-300'
             }`}
           >
             {isRemoteDaytime ? <Sun className="w-3 h-3" /> : <Moon className="w-3 h-3" />}
@@ -656,7 +650,7 @@ export const CrossTimezoneSidebar: React.FC<CrossTimezoneSidebarProps> = ({
             onClick={() => onOpenWorldClock(location.name)}
             title={copy.worldClockBtn}
             aria-label={copy.worldClockBtn}
-            className="w-6 h-6 rounded-md bg-neutral-100/90 dark:bg-white/[0.08] hover:bg-blue-500/15 text-neutral-500 dark:text-neutral-300 hover:text-blue-600 dark:hover:text-blue-400 flex items-center justify-center transition-colors cursor-pointer"
+            className="w-6 h-6 rounded-full bg-black/[0.05] dark:bg-white/[0.08] hover:bg-black/[0.1] dark:hover:bg-white/[0.15] text-neutral-600 dark:text-neutral-300 hover:text-[var(--ios-accent)] flex items-center justify-center transition-colors cursor-pointer"
           >
             <Globe2 className="w-3 h-3" />
           </button>
@@ -664,7 +658,7 @@ export const CrossTimezoneSidebar: React.FC<CrossTimezoneSidebarProps> = ({
             type="button"
             onClick={() => setIsCollapsed(true)}
             aria-label="Collapse timezone sidebar"
-            className="w-6 h-6 rounded-md bg-neutral-100/90 dark:bg-white/[0.08] hover:bg-neutral-200 dark:hover:bg-white/15 text-neutral-500 dark:text-neutral-300 flex items-center justify-center transition-colors cursor-pointer"
+            className="w-6 h-6 rounded-full bg-black/[0.05] dark:bg-white/[0.08] hover:bg-black/[0.1] dark:hover:bg-white/[0.15] text-neutral-600 dark:text-neutral-300 flex items-center justify-center transition-colors cursor-pointer"
           >
             {isRtl ? <ChevronRight className="w-3 h-3" /> : <ChevronLeft className="w-3 h-3" />}
           </button>
@@ -672,7 +666,7 @@ export const CrossTimezoneSidebar: React.FC<CrossTimezoneSidebarProps> = ({
       </div>
 
       {/* Live Remote Clock Hero */}
-      <div className="rounded-xl bg-neutral-100/80 dark:bg-white/[0.05] border border-neutral-200/70 dark:border-white/8 px-2 py-1.5 space-y-0.5">
+      <div className="rounded-xl bg-[#F2F2F7]/90 dark:bg-black/45 border border-black/[0.06] dark:border-white/[0.08] px-2 py-1.5 space-y-0.5">
         <div className="flex items-baseline justify-between gap-1.5">
           <span className="text-base sm:text-lg font-extrabold font-mono tabular-nums tracking-tight text-neutral-950 dark:text-white leading-none">
             {timeFormatter.format(refDate)}
@@ -680,8 +674,8 @@ export const CrossTimezoneSidebar: React.FC<CrossTimezoneSidebarProps> = ({
           <span
             className={`px-1.5 py-[1px] rounded text-[9.5px] font-bold shrink-0 leading-tight ${
               dayOffset.isOffsetDay
-                ? 'bg-blue-500/12 text-blue-600 dark:text-blue-400 border border-blue-500/20'
-                : 'bg-neutral-200/70 dark:bg-white/10 text-neutral-600 dark:text-neutral-300'
+                ? 'bg-[var(--ios-accent-soft)] text-[var(--ios-accent)]'
+                : 'bg-black/[0.06] dark:bg-white/[0.10] text-neutral-600 dark:text-neutral-300'
             }`}
           >
             {dayOffset.text}
@@ -690,7 +684,7 @@ export const CrossTimezoneSidebar: React.FC<CrossTimezoneSidebarProps> = ({
 
         <div className="flex items-center justify-between gap-1 text-[9.5px] text-neutral-500 dark:text-neutral-400">
           <span className="truncate font-medium">{dateFormatter.format(refDate)}</span>
-          <span className="font-semibold text-blue-600 dark:text-blue-400 shrink-0">
+          <span className="font-semibold text-[var(--ios-accent)] shrink-0">
             {offsetSummary}
           </span>
         </div>

@@ -29,6 +29,8 @@ import {
   Sparkles,
 } from 'lucide-react';
 import { AppSettings } from '../types/calendar';
+import { CircleCloseButton } from './IosNavChrome';
+import { ShimmerSkeleton } from './ShimmerSkeleton';
 import { BACK_PRIORITY, useSystemBackLayer } from '../utils/systemBack';
 import {
   exportGlobalLearningAndNotesBackupJson,
@@ -1073,13 +1075,13 @@ export const ExploreLearningView: React.FC<ExploreLearningViewProps> = ({ settin
 
   if (coreError) {
     return (
-      <div className="flex-1 flex items-center justify-center p-6 bg-[#F8FAFC] dark:bg-[#0B0F19]">
-        <div className="max-w-md w-full rounded-2xl bg-white dark:bg-[#111827] border border-rose-200 dark:border-rose-500/30 p-6 text-center space-y-3">
-          <AlertTriangle className="w-9 h-9 text-rose-500 mx-auto" />
-          <h2 className="text-base font-bold text-slate-900 dark:text-slate-100">
+      <div className="flex-1 flex items-center justify-center p-6 bg-[#F2F2F7] dark:bg-black">
+        <div className="max-w-md w-full rounded-2xl bg-white dark:bg-[#1C1C1E] border border-[#FF3B30]/30 p-6 text-center space-y-3">
+          <AlertTriangle className="w-9 h-9 text-[#FF3B30] mx-auto" />
+          <h2 className="text-base font-bold text-neutral-900 dark:text-white">
             本地离线数据包未能就绪
           </h2>
-          <p className="text-xs text-slate-500 dark:text-slate-400">{coreError}</p>
+          <p className="text-xs text-neutral-500 dark:text-neutral-400">{coreError}</p>
         </div>
       </div>
     );
@@ -1087,12 +1089,12 @@ export const ExploreLearningView: React.FC<ExploreLearningViewProps> = ({ settin
 
   if (!coreData) {
     return (
-      <div className="flex-1 flex items-center justify-center p-6 bg-[#F8FAFC] dark:bg-[#0B0F19]">
-        <div className="flex flex-col items-center gap-3 text-center">
-          <div className="w-9 h-9 rounded-full border-2 border-[#15803D] dark:border-[#10B981] border-t-transparent animate-spin" />
-          <div className="text-xs font-semibold text-slate-600 dark:text-slate-300">
+      <div className="flex-1 p-4 sm:p-6 bg-[#F2F2F7] dark:bg-black overflow-y-auto">
+        <div className="max-w-7xl mx-auto space-y-4">
+          <div className="text-xs font-semibold text-neutral-500 dark:text-neutral-400">
             正在加载本地离线 K12 知识图谱...
           </div>
+          <ShimmerSkeleton variant="card-grid" count={4} />
         </div>
       </div>
     );
@@ -1101,7 +1103,7 @@ export const ExploreLearningView: React.FC<ExploreLearningViewProps> = ({ settin
   const activeSubjectMeta = SUBJECT_MAP[selectedSubject];
 
   return (
-    <div className="flex-1 flex flex-col h-full overflow-y-auto bg-[#F2F2F7] dark:bg-black text-neutral-900 dark:text-neutral-100 pb-[calc(env(safe-area-inset-bottom)+80px)]">
+    <div className="flex-1 flex flex-col h-full overflow-y-auto bg-[#F2F2F7] dark:bg-black text-neutral-900 dark:text-neutral-100 pb-[calc(env(safe-area-inset-bottom)+84px)]">
       {/* Toast Notification */}
       {toastMsg && (
         <div
@@ -1117,44 +1119,45 @@ export const ExploreLearningView: React.FC<ExploreLearningViewProps> = ({ settin
       <header className="sticky top-0 z-20 bg-[#F2F2F7]/80 dark:bg-black/80 backdrop-blur-2xl backdrop-saturate-180 border-b border-black/[0.06] dark:border-white/[0.08]">
         <div className="max-w-7xl mx-auto px-3 sm:px-6 pt-[max(0.65rem,var(--safe-top,env(safe-area-inset-top)))] pb-2.5 space-y-2">
           <div className="flex items-center justify-between gap-2">
-            <div className="flex items-center gap-2 min-w-0">
-              <div className="w-8 h-8 rounded-xl bg-[#15803D] dark:bg-[#10B981] text-white dark:text-slate-950 flex items-center justify-center shrink-0">
-                <Compass className="w-4 h-4" />
+            <div className="flex items-center gap-2.5 min-w-0">
+              <div className="w-8 h-8 rounded-xl bg-black/[0.06] dark:bg-white/[0.10] text-neutral-800 dark:text-white flex items-center justify-center shrink-0">
+                <Compass className="w-4 h-4 stroke-[1.75]" />
               </div>
               <div className="min-w-0">
-                <h1 className="text-sm sm:text-base font-extrabold tracking-tight text-slate-900 dark:text-white truncate">
-                  {settings.language.startsWith('zh') ? '探索学习中心' : 'Explore Studio'}
+                <h1 className="text-sm sm:text-base font-extrabold tracking-tight text-neutral-900 dark:text-white truncate">
+                  {settings.language === 'zh-TW'
+                    ? '學習中心'
+                    : settings.language.startsWith('zh')
+                    ? '学习中心'
+                    : 'Learning Studio'}
                 </h1>
-                <p className="text-[11px] text-slate-500 dark:text-slate-400 truncate">
-                  11 学科全阶知识图谱 · 先修溯源诊断 · 本地零网运行
-                </p>
               </div>
             </div>
 
             {/* Compact Right Micro-Badge + Global Backup Trigger */}
             <div className="flex items-center gap-1.5 shrink-0">
-              <div className="hidden xs:flex items-center gap-2 px-2 py-1 rounded-lg bg-white dark:bg-[#111827] border border-slate-200/90 dark:border-slate-800 text-[11px] font-mono tabular-nums">
-                <span className="inline-flex items-center gap-1 text-amber-600 dark:text-amber-400 font-bold">
+              <div className="hidden xs:flex items-center gap-2 px-2.5 py-1 rounded-full bg-white dark:bg-[#1C1C1E] border border-black/[0.06] dark:border-white/[0.08] text-[11px] font-mono tabular-nums">
+                <span className="inline-flex items-center gap-1 text-neutral-700 dark:text-neutral-200 font-bold">
                   <Flame className="w-3 h-3" />
                   {progress.streakDays}d
                 </span>
-                <span className="text-slate-300 dark:text-slate-700">|</span>
-                <span className="inline-flex items-center gap-1 text-[#15803D] dark:text-[#10B981] font-bold">
+                <span className="text-neutral-300 dark:text-neutral-700">|</span>
+                <span className="inline-flex items-center gap-1 text-[var(--ios-accent)] font-bold">
                   <Trophy className="w-3 h-3" />
                   {progress.xp}
                 </span>
               </div>
-              <span className="hidden md:inline-flex items-center gap-1 text-[11px] font-mono text-slate-500 dark:text-slate-400 px-2 py-1 rounded-lg bg-slate-100 dark:bg-slate-800/70">
-                <ShieldCheck className="w-3.5 h-3.5 text-[#15803D] dark:text-[#10B981]" />
+              <span className="hidden md:inline-flex items-center gap-1 text-[11px] font-mono text-neutral-500 dark:text-neutral-400 px-2.5 py-1 rounded-full bg-black/[0.04] dark:bg-white/[0.07] tabular-nums">
+                <ShieldCheck className="w-3.5 h-3.5 text-[#30D158]" />
                 {coreData.topics.length} 考点 · {coreData.questionsIndex.total} 题
               </span>
               <button
                 type="button"
                 onClick={() => void openGlobalBackupModal()}
-                className="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-lg bg-white dark:bg-[#111827] hover:bg-emerald-50 dark:hover:bg-emerald-950/40 border border-slate-200 dark:border-slate-700 text-xs font-bold text-slate-700 dark:text-slate-200 cursor-pointer transition-colors"
+                className="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-full bg-white dark:bg-[#1C1C1E] hover:bg-black/[0.04] dark:hover:bg-white/[0.08] border border-black/[0.06] dark:border-white/[0.08] text-xs font-bold text-neutral-700 dark:text-neutral-200 cursor-pointer transition-colors"
                 title="备份或恢复学习记录、错题本与备忘录"
               >
-                <Download className="w-3.5 h-3.5 text-[#15803D] dark:text-[#10B981]" />
+                <Download className="w-3.5 h-3.5 stroke-[1.75]" />
                 <span>备份</span>
               </button>
             </div>
@@ -1186,11 +1189,11 @@ export const ExploreLearningView: React.FC<ExploreLearningViewProps> = ({ settin
                   onClick={() => setStudioTab(tab.id)}
                   className={`inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full text-xs font-bold whitespace-nowrap shrink-0 transition-colors cursor-pointer ${
                     active
-                      ? 'bg-[#15803D] dark:bg-[#10B981] text-white dark:text-slate-950 shadow-xs'
-                      : 'bg-white dark:bg-[#1C1C1E] text-neutral-600 dark:text-neutral-300 border border-black/[0.06] dark:border-white/[0.08] hover:border-emerald-400/60'
+                      ? 'bg-[#1C1C1E] text-white dark:bg-white dark:text-[#1C1C1E]'
+                      : 'bg-white dark:bg-[#1C1C1E] text-neutral-600 dark:text-neutral-300 border border-black/[0.06] dark:border-white/[0.08]'
                   }`}
                 >
-                  <Icon className="w-3.5 h-3.5" />
+                  <Icon className="w-3.5 h-3.5 stroke-[1.75]" />
                   <span>{tab.label}</span>
                 </button>
               );
@@ -1214,8 +1217,8 @@ export const ExploreLearningView: React.FC<ExploreLearningViewProps> = ({ settin
                     onClick={() => handleSelectSubject(subj.id)}
                     className={`px-3 py-1.5 rounded-full text-xs font-bold whitespace-nowrap shrink-0 transition-all cursor-pointer ${
                       active
-                        ? 'bg-[#15803D]/12 dark:bg-[#10B981]/18 text-[#15803D] dark:text-[#10B981] border border-[#15803D]/40 dark:border-[#10B981]/45'
-                        : 'bg-white dark:bg-[#1C1C1E] text-neutral-600 dark:text-neutral-300 border border-black/[0.06] dark:border-white/[0.08] hover:text-neutral-900 dark:hover:text-white'
+                        ? 'bg-[#1C1C1E] text-white dark:bg-white dark:text-[#1C1C1E]'
+                        : 'bg-white dark:bg-[#1C1C1E] text-neutral-600 dark:text-neutral-300 border border-black/[0.06] dark:border-white/[0.08]'
                     }`}
                   >
                     {subj.shortName}
@@ -1229,14 +1232,14 @@ export const ExploreLearningView: React.FC<ExploreLearningViewProps> = ({ settin
               <div className="flex flex-wrap items-center justify-between gap-2">
                 <div className="min-w-0">
                   <div className="flex items-center gap-2 flex-wrap">
-                    <span className="text-sm font-extrabold text-slate-900 dark:text-white">
+                    <span className="text-sm font-extrabold text-neutral-900 dark:text-white">
                       {activeSubjectMeta.name}
                     </span>
-                    <span className="text-xs text-slate-500 dark:text-slate-400">
+                    <span className="text-xs text-neutral-500 dark:text-neutral-400 tabular-nums">
                       {subjectTopics.length} 考点 · {subjectQuestions.length} 题
                     </span>
                     {isLoadingQuestions && (
-                      <span className="text-[11px] font-medium text-[#15803D] dark:text-[#10B981]">
+                      <span className="text-[11px] font-medium text-[var(--ios-accent)]">
                         分片题库加载中...
                       </span>
                     )}
@@ -1245,7 +1248,7 @@ export const ExploreLearningView: React.FC<ExploreLearningViewProps> = ({ settin
 
                 <div className="flex flex-wrap items-center gap-1.5">
                   {selectedSubject === 'math' && (
-                    <div className="inline-flex rounded-lg bg-slate-100 dark:bg-slate-800/90 p-0.5 border border-slate-200/80 dark:border-slate-700">
+                    <div className="inline-flex rounded-lg bg-black/[0.05] dark:bg-white/[0.08] p-0.5">
                       <button
                         type="button"
                         onClick={() => {
@@ -1254,8 +1257,8 @@ export const ExploreLearningView: React.FC<ExploreLearningViewProps> = ({ settin
                         }}
                         className={`px-2.5 py-1 rounded-md text-[11px] font-bold cursor-pointer transition-colors ${
                           mathEdition === 'renjiao'
-                            ? 'bg-white dark:bg-slate-900 text-[#15803D] dark:text-[#10B981] shadow-2xs'
-                            : 'text-slate-600 dark:text-slate-400'
+                            ? 'bg-[#1C1C1E] text-white dark:bg-white dark:text-[#1C1C1E]'
+                            : 'text-neutral-600 dark:text-neutral-400'
                         }`}
                       >
                         人教版
@@ -1269,8 +1272,8 @@ export const ExploreLearningView: React.FC<ExploreLearningViewProps> = ({ settin
                         }}
                         className={`px-2.5 py-1 rounded-md text-[11px] font-bold cursor-pointer transition-colors ${
                           mathEdition === 'hujiao'
-                            ? 'bg-white dark:bg-slate-900 text-[#15803D] dark:text-[#10B981] shadow-2xs'
-                            : 'text-slate-600 dark:text-slate-400'
+                            ? 'bg-[#1C1C1E] text-white dark:bg-white dark:text-[#1C1C1E]'
+                            : 'text-neutral-600 dark:text-neutral-400'
                         }`}
                       >
                         沪教版(小学数学)
@@ -1281,9 +1284,9 @@ export const ExploreLearningView: React.FC<ExploreLearningViewProps> = ({ settin
                   <button
                     type="button"
                     onClick={() => setIsGradeGridOpen((v) => !v)}
-                    className="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-lg bg-slate-100 dark:bg-slate-800/80 text-slate-700 dark:text-slate-200 text-xs font-bold cursor-pointer"
+                    className="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-full bg-black/[0.05] dark:bg-white/[0.08] text-neutral-700 dark:text-neutral-200 text-xs font-bold cursor-pointer"
                   >
-                    <Layers className="w-3.5 h-3.5 text-[#15803D] dark:text-[#10B981]" />
+                    <Layers className="w-3.5 h-3.5 stroke-[1.75]" />
                     <span>按年级/分册速览</span>
                     {isGradeGridOpen ? (
                       <ChevronUp className="w-3.5 h-3.5" />
@@ -1301,9 +1304,9 @@ export const ExploreLearningView: React.FC<ExploreLearningViewProps> = ({ settin
                         grade: gradeFilter,
                       })
                     }
-                    className="inline-flex items-center gap-1 px-3 py-1.5 rounded-lg bg-[#15803D] dark:bg-[#10B981] text-white dark:text-slate-950 text-xs font-extrabold cursor-pointer"
+                    className="inline-flex items-center gap-1 px-3 py-1.5 rounded-full bg-[var(--ios-accent)] text-white text-xs font-extrabold cursor-pointer"
                   >
-                    <Target className="w-3.5 h-3.5" />
+                    <Target className="w-3.5 h-3.5 stroke-[1.75]" />
                     <span>{gradeFilter === 'all' ? '学科筛查' : '本册筛查'}</span>
                   </button>
                 </div>
@@ -1317,10 +1320,10 @@ export const ExploreLearningView: React.FC<ExploreLearningViewProps> = ({ settin
                       <button
                         type="button"
                         onClick={() => setHujiaoVolumeKeyFilter('all')}
-                        className={`px-3 py-1.5 rounded-full border text-xs font-bold whitespace-nowrap shrink-0 transition-colors cursor-pointer tabular-nums ${
+                        className={`px-3 py-1.5 rounded-full text-xs font-bold whitespace-nowrap shrink-0 transition-colors cursor-pointer tabular-nums ${
                           hujiaoVolumeKeyFilter === 'all'
-                            ? 'bg-emerald-50/90 dark:bg-emerald-950/40 border-[#15803D] dark:border-[#10B981] text-[#15803D] dark:text-[#10B981]'
-                            : 'bg-[#F2F2F7] dark:bg-[#2C2C2E] border-black/[0.06] dark:border-white/[0.08] text-neutral-700 dark:text-neutral-200 hover:border-emerald-400'
+                            ? 'bg-[#1C1C1E] text-white dark:bg-white dark:text-[#1C1C1E]'
+                            : 'bg-[#F2F2F7] dark:bg-[#2C2C2E] text-neutral-700 dark:text-neutral-200'
                         }`}
                       >
                         全部映射 ({hujiaoEntryByTopicId.size})
@@ -1334,10 +1337,10 @@ export const ExploreLearningView: React.FC<ExploreLearningViewProps> = ({ settin
                             key={key}
                             type="button"
                             onClick={() => setHujiaoVolumeKeyFilter(key)}
-                            className={`px-3 py-1.5 rounded-full border text-xs font-bold whitespace-nowrap shrink-0 transition-colors cursor-pointer tabular-nums ${
+                            className={`px-3 py-1.5 rounded-full text-xs font-bold whitespace-nowrap shrink-0 transition-colors cursor-pointer tabular-nums ${
                               active
-                                ? 'bg-emerald-50/90 dark:bg-emerald-950/40 border-[#15803D] dark:border-[#10B981] text-[#15803D] dark:text-[#10B981]'
-                                : 'bg-[#F2F2F7] dark:bg-[#2C2C2E] border-black/[0.06] dark:border-white/[0.08] text-neutral-700 dark:text-neutral-200 hover:border-emerald-400'
+                                ? 'bg-[#1C1C1E] text-white dark:bg-white dark:text-[#1C1C1E]'
+                                : 'bg-[#F2F2F7] dark:bg-[#2C2C2E] text-neutral-700 dark:text-neutral-200'
                             }`}
                           >
                             {vol.label} · {count}
@@ -1366,7 +1369,7 @@ export const ExploreLearningView: React.FC<ExploreLearningViewProps> = ({ settin
                             }}
                             className={`px-2.5 py-1 rounded-full text-[11px] font-bold whitespace-nowrap shrink-0 cursor-pointer ${
                               stageFilter === st.id
-                                ? 'bg-[#15803D] dark:bg-[#10B981] text-white dark:text-slate-950'
+                                ? 'bg-[#1C1C1E] text-white dark:bg-white dark:text-[#1C1C1E]'
                                 : 'bg-[#F2F2F7] dark:bg-[#2C2C2E] text-neutral-600 dark:text-neutral-300'
                             }`}
                           >
@@ -1389,10 +1392,10 @@ export const ExploreLearningView: React.FC<ExploreLearningViewProps> = ({ settin
                                   prev === card.grade ? 'all' : card.grade
                                 )
                               }
-                              className={`px-3 py-1.5 rounded-full border text-xs font-bold whitespace-nowrap shrink-0 inline-flex items-center gap-1.5 transition-colors cursor-pointer tabular-nums ${
+                              className={`px-3 py-1.5 rounded-full text-xs font-bold whitespace-nowrap shrink-0 inline-flex items-center gap-1.5 transition-colors cursor-pointer tabular-nums ${
                                 active
-                                  ? 'bg-emerald-50/90 dark:bg-emerald-950/40 border-[#15803D] dark:border-[#10B981] text-[#15803D] dark:text-[#10B981]'
-                                  : 'bg-[#F2F2F7] dark:bg-[#2C2C2E] border-black/[0.06] dark:border-white/[0.08] text-neutral-700 dark:text-neutral-200 hover:border-emerald-400'
+                                  ? 'bg-[#1C1C1E] text-white dark:bg-white dark:text-[#1C1C1E]'
+                                  : 'bg-[#F2F2F7] dark:bg-[#2C2C2E] text-neutral-700 dark:text-neutral-200'
                               }`}
                             >
                               <span>{formatGradeLabel(selectedSubject, card.grade)}</span>
@@ -1412,13 +1415,13 @@ export const ExploreLearningView: React.FC<ExploreLearningViewProps> = ({ settin
               {/* Search Input + Mobile Pane Switcher */}
               <div className="flex items-center gap-2 pt-1">
                 <div className="relative flex-1">
-                  <Search className="w-3.5 h-3.5 text-slate-400 absolute left-3 top-1/2 -translate-y-1/2 pointer-events-none" />
+                  <Search className="w-3.5 h-3.5 text-neutral-400 absolute left-3 top-1/2 -translate-y-1/2 pointer-events-none" />
                   <input
                     type="text"
                     value={searchQuery}
                     onChange={(e) => setSearchQuery(e.target.value)}
                     placeholder={`在 ${activeSubjectMeta.name} 中搜索知识点、章节或概念...`}
-                    className="w-full pl-8 pr-8 py-2 rounded-xl bg-[#F2F2F7] dark:bg-[#2C2C2E] border border-black/[0.06] dark:border-white/[0.08] text-base sm:text-xs focus:outline-none focus:border-[#15803D] dark:focus:border-[#10B981]"
+                    className="w-full pl-8 pr-8 py-2 rounded-xl bg-[#F2F2F7] dark:bg-[#2C2C2E] border border-black/[0.06] dark:border-white/[0.08] text-base sm:text-xs focus:outline-none focus:ring-2 focus:ring-[var(--ios-accent)]"
                   />
                   {searchQuery && (
                     <button
@@ -1431,13 +1434,13 @@ export const ExploreLearningView: React.FC<ExploreLearningViewProps> = ({ settin
                   )}
                 </div>
 
-                <div className="flex lg:hidden rounded-lg bg-[#F2F2F7] dark:bg-[#2C2C2E] p-0.5 border border-black/[0.06] dark:border-white/[0.08] shrink-0">
+                <div className="flex lg:hidden rounded-lg bg-[#F2F2F7] dark:bg-[#2C2C2E] p-0.5 shrink-0">
                   <button
                     type="button"
                     onClick={() => setMobilePane('outline')}
                     className={`px-2.5 py-1.5 rounded-md text-xs font-bold cursor-pointer ${
                       mobilePane === 'outline'
-                        ? 'bg-white dark:bg-[#1C1C1E] text-[#15803D] dark:text-[#10B981]'
+                        ? 'bg-[#1C1C1E] text-white dark:bg-white dark:text-[#1C1C1E]'
                         : 'text-neutral-500'
                     }`}
                   >
@@ -1448,7 +1451,7 @@ export const ExploreLearningView: React.FC<ExploreLearningViewProps> = ({ settin
                     onClick={() => setMobilePane('stage')}
                     className={`px-2.5 py-1.5 rounded-md text-xs font-bold cursor-pointer ${
                       mobilePane === 'stage'
-                        ? 'bg-white dark:bg-[#1C1C1E] text-[#15803D] dark:text-[#10B981]'
+                        ? 'bg-[#1C1C1E] text-white dark:bg-white dark:text-[#1C1C1E]'
                         : 'text-neutral-500'
                     }`}
                   >
@@ -1519,227 +1522,228 @@ export const ExploreLearningView: React.FC<ExploreLearningViewProps> = ({ settin
                                   key={t.id}
                                   type="button"
                                   onClick={() => handlePickTopic(t.id)}
-                                  className={`ios-list-cv w-full px-3 py-2.5 text-left flex items-center justify-between gap-2 cursor-pointer transition-colors ${
-                                    active
-                                      ? 'bg-emerald-50/90 dark:bg-emerald-950/35'
-                                      : 'hover:bg-black/[0.02] dark:hover:bg-white/[0.03]'
-                                  }`}
-                                >
-                                  <div className="min-w-0 flex items-start gap-2">
-                                    <span
-                                      className={`w-2 h-2 rounded-full mt-1.5 shrink-0 ${MASTERY_META[mastery].dotClass}`}
-                                    />
-                                    <div className="min-w-0">
-                                      <div
-                                        className={`text-xs font-bold truncate ${
-                                          active
-                                            ? 'text-[#15803D] dark:text-[#10B981]'
-                                            : 'text-slate-800 dark:text-slate-200'
-                                        }`}
-                                      >
-                                        {t.name}
-                                      </div>
-                                      <div className="text-[11px] text-slate-400 truncate">
-                                        {t.domain} · {qCount} 题
-                                        {hujiaoNote ? ` · ${hujiaoNote}` : ''}
-                                      </div>
-                                    </div>
-                                  </div>
-                                  <ChevronRight className="w-3.5 h-3.5 text-slate-400 shrink-0" />
-                                </button>
-                              );
-                            })}
-                          </div>
-                        )}
-                      </div>
-                    );
-                  })
-                )}
-              </aside>
-
-              {/* Right Study & Practice Stage */}
-              <section
-                className={`lg:col-span-7 rounded-2xl bg-white dark:bg-[#111827] border border-slate-200/90 dark:border-slate-800 p-4 space-y-4 ${
-                  mobilePane === 'stage' ? 'block' : 'hidden lg:block'
-                }`}
-              >
-                {selectedTopic ? (
-                  <>
-                    <div className="flex flex-wrap items-start justify-between gap-2 pb-3 border-b border-slate-100 dark:border-slate-800">
-                      <div className="min-w-0 space-y-1">
-                        <div className="flex items-center gap-2 text-[11px] font-semibold text-slate-500 dark:text-slate-400">
-                          <span>{SUBJECT_MAP[selectedTopic.subject].name}</span>
-                          <span>·</span>
-                          <span>{formatGradeLabel(selectedTopic.subject, selectedTopic.grade)}</span>
-                          {selectedTopic.semester && (
-                            <>
-                              <span>·</span>
-                              <span>{selectedTopic.semester}册</span>
-                            </>
-                          )}
-                          <span>·</span>
-                          <span
-                            className={
-                              MASTERY_META[progress.masteryMap[selectedTopic.id]?.level || 'unstarted']
-                                .textClass
-                            }
-                          >
-                            {
-                              MASTERY_META[progress.masteryMap[selectedTopic.id]?.level || 'unstarted']
-                                .label
-                            }
-                          </span>
-                        </div>
-                        <h2 className="text-base sm:text-lg font-extrabold text-slate-900 dark:text-white">
-                          {selectedTopic.name}
-                        </h2>
-                        <p className="text-[11px] text-slate-500 dark:text-slate-400">
-                          {selectedTopic.chapter}
-                        </p>
-                      </div>
-
-                      <div className="flex items-center gap-1.5 shrink-0">
-                        <button
-                          type="button"
-                          onClick={() => setTopologyDrawerTopicId(selectedTopic.id)}
-                          className="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-lg bg-emerald-50 dark:bg-emerald-950/50 text-[#15803D] dark:text-[#10B981] border border-emerald-200 dark:border-emerald-800 text-xs font-bold cursor-pointer"
-                        >
-                          <GitBranch className="w-3.5 h-3.5" />
-                          <span>图谱</span>
-                        </button>
-                        <button
-                          type="button"
-                          onClick={() =>
-                            void startDiagnostic({
-                              mode: 'topic_trace',
-                              subject: selectedTopic.subject,
-                              targetTopicId: selectedTopic.id,
-                            })
-                          }
-                          className="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-lg bg-[#15803D] dark:bg-[#10B981] text-white dark:text-slate-950 text-xs font-bold cursor-pointer"
-                        >
-                          <Target className="w-3.5 h-3.5" />
-                          <span>溯源诊断</span>
-                        </button>
-                      </div>
-                    </div>
-
-                    {/* Lesson vs Practice Tabs */}
-                    <div className="flex items-center gap-2 border-b border-slate-100 dark:border-slate-800 pb-2">
-                      <button
-                        type="button"
-                        onClick={() => setTopicDetailTab('lesson')}
-                        className={`px-3 py-1.5 rounded-lg text-xs font-bold cursor-pointer ${
-                          topicDetailTab === 'lesson'
-                            ? 'bg-[#15803D]/12 dark:bg-[#10B981]/20 text-[#15803D] dark:text-[#10B981]'
-                            : 'text-slate-500 dark:text-slate-400'
-                        }`}
-                      >
-                        概念精讲与课标
-                      </button>
-                      <button
-                        type="button"
-                        onClick={() => setTopicDetailTab('practice')}
-                        className={`px-3 py-1.5 rounded-lg text-xs font-bold cursor-pointer ${
-                          topicDetailTab === 'practice'
-                            ? 'bg-[#15803D]/12 dark:bg-[#10B981]/20 text-[#15803D] dark:text-[#10B981]'
-                            : 'text-slate-500 dark:text-slate-400'
-                        }`}
-                      >
-                        刷题过关 ({selectedTopicQuestions.length})
-                      </button>
-                    </div>
-
-                    {topicDetailTab === 'lesson' && (
-                      <div className="space-y-3.5">
-                        <div className="rounded-xl bg-slate-50 dark:bg-slate-900/70 border border-slate-200/70 dark:border-slate-800 p-3.5 space-y-2">
-                          <div className="text-xs font-bold text-[#15803D] dark:text-[#10B981]">
-                            核心概念阐述
-                          </div>
-                          <p className="text-sm leading-relaxed text-slate-800 dark:text-slate-200">
-                            {formatMathExpression(selectedTopic.description)}
-                          </p>
-                        </div>
-
-                        {selectedTopic.mastery_criteria && selectedTopic.mastery_criteria.length > 0 && (
-                          <div className="space-y-1.5">
-                            <div className="text-xs font-bold text-slate-700 dark:text-slate-200">
-                              达标判定标准
-                            </div>
-                            <ul className="space-y-1.5">
-                              {selectedTopic.mastery_criteria.map((c, idx) => (
-                                <li
-                                  key={idx}
-                                  className="flex items-start gap-2 text-xs text-slate-600 dark:text-slate-300"
-                                >
-                                  <CheckCircle2 className="w-3.5 h-3.5 text-[#15803D] dark:text-[#10B981] mt-0.5 shrink-0" />
-                                  <span>{formatMathExpression(c)}</span>
-                                </li>
-                              ))}
-                            </ul>
-                          </div>
-                        )}
-
-                        {selectedTopic.diagnostic_question && (
-                          <div className="rounded-xl border border-emerald-200/80 dark:border-emerald-900/60 bg-emerald-50/40 dark:bg-emerald-950/20 p-3.5 space-y-2">
-                            <div className="flex items-center justify-between">
-                              <span className="text-xs font-bold text-[#15803D] dark:text-[#10B981]">
-                                概念自检小题
-                              </span>
-                              <button
-                                type="button"
-                                onClick={() => setShowTopicDiagAnswer((v) => !v)}
-                                className="text-xs font-bold text-[#15803D] dark:text-[#10B981] hover:underline cursor-pointer"
-                              >
-                                {showTopicDiagAnswer ? '隐藏答案' : '查看参考答案'}
-                              </button>
-                            </div>
-                            <p className="text-xs font-medium text-slate-800 dark:text-slate-200">
-                              {formatMathExpression(selectedTopic.diagnostic_question.question)}
-                            </p>
-                            {showTopicDiagAnswer && (
-                              <div className="text-xs font-bold text-emerald-800 dark:text-emerald-300 pt-1 border-t border-emerald-200/60 dark:border-emerald-800/50">
-                                参考答案：{formatMathExpression(selectedTopic.diagnostic_question.answer)}
-                              </div>
-                            )}
-                          </div>
-                        )}
-
-                        {/* Cross-Subject mathLinks for Physics / Science */}
-                        {selectedTopic.mathLinks && selectedTopic.mathLinks.length > 0 && (
-                          <div className="rounded-xl border border-teal-200 dark:border-teal-900/60 bg-teal-50/40 dark:bg-teal-950/20 p-3.5 space-y-2">
-                            <div className="text-xs font-bold text-teal-800 dark:text-teal-300">
-                              跨学科数学关联先修 (mathLinks)
-                            </div>
-                            <div className="space-y-1.5">
-                              {selectedTopic.mathLinks.map((ml) => {
-                                const mathTopic = topicMap.get(ml.id);
-                                return (
-                                  <button
-                                    key={ml.id}
-                                    type="button"
-                                    onClick={() => setTopologyDrawerTopicId(selectedTopic.id)}
-                                    className="w-full text-left p-2.5 rounded-lg bg-white dark:bg-slate-900/80 border border-teal-200/80 dark:border-teal-800/60 hover:border-[#15803D] transition-colors cursor-pointer"
+                                    className={`ios-list-cv w-full px-3 py-2.5 text-left flex items-center justify-between gap-2 cursor-pointer transition-colors ${
+                                      active
+                                        ? 'bg-black/[0.05] dark:bg-white/[0.10]'
+                                        : 'hover:bg-black/[0.02] dark:hover:bg-white/[0.03]'
+                                    }`}
                                   >
-                                    <div className="flex items-center justify-between gap-2">
-                                      <span className="text-xs font-bold text-slate-900 dark:text-white">
-                                        {mathTopic?.name || ml.id}
-                                      </span>
-                                      <span className="text-[11px] font-semibold text-teal-700 dark:text-teal-300">
-                                        查看数学关联图谱 →
-                                      </span>
+                                    <div className="min-w-0 flex items-start gap-2">
+                                      <span
+                                        className={`w-2 h-2 rounded-full mt-1.5 shrink-0 ${MASTERY_META[mastery].dotClass}`}
+                                      />
+                                      <div className="min-w-0">
+                                        <div
+                                          className={`text-xs font-bold truncate ${
+                                            active
+                                              ? 'text-neutral-900 dark:text-white'
+                                              : 'text-neutral-700 dark:text-neutral-200'
+                                          }`}
+                                        >
+                                          {t.name}
+                                        </div>
+                                        <div className="text-[11px] text-neutral-400 truncate tabular-nums">
+                                          {t.domain} · {qCount} 题
+                                          {hujiaoNote ? ` · ${hujiaoNote}` : ''}
+                                        </div>
+                                      </div>
                                     </div>
-                                    {ml.reason && (
-                                      <p className="text-[11px] text-slate-500 dark:text-slate-400 mt-0.5">
-                                        {ml.reason}
-                                      </p>
-                                    )}
+                                    <ChevronRight className="w-3.5 h-3.5 text-neutral-400 shrink-0" strokeWidth={1.75} />
                                   </button>
                                 );
                               })}
                             </div>
+                          )}
+                        </div>
+                      );
+                    })
+                  )}
+                </aside>
+
+                {/* Right Study & Practice Stage */}
+                <section
+                  className={`lg:col-span-7 rounded-2xl bg-white dark:bg-[#1C1C1E] border border-black/[0.06] dark:border-white/[0.08] p-4 space-y-4 ${
+                    mobilePane === 'stage' ? 'block' : 'hidden lg:block'
+                  }`}
+                >
+                  {selectedTopic ? (
+                    <>
+                      <div className="flex flex-wrap items-start justify-between gap-2 pb-3 border-b border-black/[0.06] dark:border-white/[0.08]">
+                        <div className="min-w-0 space-y-1">
+                          <div className="flex items-center gap-2 text-[11px] font-semibold text-neutral-500 dark:text-neutral-400">
+                            <span>{SUBJECT_MAP[selectedTopic.subject].name}</span>
+                            <span>·</span>
+                            <span>{formatGradeLabel(selectedTopic.subject, selectedTopic.grade)}</span>
+                            {selectedTopic.semester && (
+                              <>
+                                <span>·</span>
+                                <span>{selectedTopic.semester}册</span>
+                              </>
+                            )}
+                            <span>·</span>
+                            <span
+                              className={
+                                MASTERY_META[progress.masteryMap[selectedTopic.id]?.level || 'unstarted']
+                                  .textClass
+                              }
+                            >
+                              {
+                                MASTERY_META[progress.masteryMap[selectedTopic.id]?.level || 'unstarted']
+                                  .label
+                              }
+                            </span>
                           </div>
-                        )}
+                          <h2 className="text-base sm:text-lg font-extrabold text-neutral-900 dark:text-white">
+                            {selectedTopic.name}
+                          </h2>
+                          <p className="text-[11px] text-neutral-500 dark:text-neutral-400">
+                            {selectedTopic.chapter}
+                          </p>
+                        </div>
+
+                        <div className="flex items-center gap-1.5 shrink-0">
+                          <button
+                            type="button"
+                            onClick={() => setTopologyDrawerTopicId(selectedTopic.id)}
+                            className="inline-flex items-center gap-1 px-3 py-1.5 rounded-full bg-black/[0.05] dark:bg-white/[0.08] text-neutral-800 dark:text-white text-xs font-bold cursor-pointer"
+                          >
+                            <GitBranch className="w-3.5 h-3.5 stroke-[1.75]" />
+                            <span>图谱</span>
+                          </button>
+                          <button
+                            type="button"
+                            onClick={() =>
+                              void startDiagnostic({
+                                mode: 'topic_trace',
+                                subject: selectedTopic.subject,
+                                targetTopicId: selectedTopic.id,
+                              })
+                            }
+                            className="inline-flex items-center gap-1 px-3 py-1.5 rounded-full bg-[var(--ios-accent)] text-white text-xs font-bold cursor-pointer"
+                          >
+                            <Target className="w-3.5 h-3.5 stroke-[1.75]" />
+                            <span>溯源诊断</span>
+                          </button>
+                        </div>
+                      </div>
+
+                      {/* Lesson vs Practice Tabs */}
+                      <div className="flex items-center gap-2 border-b border-black/[0.06] dark:border-white/[0.08] pb-2">
+                        <button
+                          type="button"
+                          onClick={() => setTopicDetailTab('lesson')}
+                          className={`px-3 py-1.5 rounded-full text-xs font-bold cursor-pointer ${
+                            topicDetailTab === 'lesson'
+                              ? 'bg-[#1C1C1E] text-white dark:bg-white dark:text-[#1C1C1E]'
+                              : 'text-neutral-500 dark:text-neutral-400'
+                          }`}
+                        >
+                          概念精讲与课标
+                        </button>
+                        <button
+                          type="button"
+                          onClick={() => setTopicDetailTab('practice')}
+                          className={`px-3 py-1.5 rounded-full text-xs font-bold cursor-pointer tabular-nums ${
+                            topicDetailTab === 'practice'
+                              ? 'bg-[#1C1C1E] text-white dark:bg-white dark:text-[#1C1C1E]'
+                              : 'text-neutral-500 dark:text-neutral-400'
+                          }`}
+                        >
+                          刷题过关 ({selectedTopicQuestions.length})
+                        </button>
+                      </div>
+
+                      {topicDetailTab === 'lesson' && (
+                        <div className="space-y-3.5">
+                          <div className="rounded-xl bg-[#F2F2F7] dark:bg-[#2C2C2E] border border-black/[0.06] dark:border-white/[0.08] p-3.5 space-y-2">
+                            <div className="text-xs font-bold text-neutral-500 dark:text-neutral-400">
+                              核心概念阐述
+                            </div>
+                            <p className="text-sm leading-relaxed text-neutral-900 dark:text-neutral-100">
+                              {formatMathExpression(selectedTopic.description)}
+                            </p>
+                          </div>
+
+                          {selectedTopic.mastery_criteria && selectedTopic.mastery_criteria.length > 0 && (
+                            <div className="space-y-1.5">
+                              <div className="text-xs font-bold text-neutral-700 dark:text-neutral-200">
+                                达标判定标准
+                              </div>
+                              <ul className="space-y-1.5">
+                                {selectedTopic.mastery_criteria.map((c, idx) => (
+                                  <li
+                                    key={idx}
+                                    className="flex items-start gap-2 text-xs text-neutral-600 dark:text-neutral-300"
+                                  >
+                                    <CheckCircle2 className="w-3.5 h-3.5 text-[#30D158] mt-0.5 shrink-0" />
+                                    <span>{formatMathExpression(c)}</span>
+                                  </li>
+                                ))}
+                              </ul>
+                            </div>
+                          )}
+
+                          {selectedTopic.diagnostic_question && (
+                            <div className="rounded-xl border border-black/[0.06] dark:border-white/[0.08] bg-[#F2F2F7] dark:bg-[#2C2C2E] p-3.5 space-y-2">
+                              <div className="flex items-center justify-between">
+                                <span className="text-xs font-bold text-neutral-800 dark:text-white">
+                                  概念自检小题
+                                </span>
+                                <button
+                                  type="button"
+                                  onClick={() => setShowTopicDiagAnswer((v) => !v)}
+                                  className="text-xs font-bold text-[var(--ios-accent)] hover:underline cursor-pointer"
+                                >
+                                  {showTopicDiagAnswer ? '隐藏答案' : '查看参考答案'}
+                                </button>
+                              </div>
+                              <p className="text-xs font-medium text-neutral-800 dark:text-neutral-200">
+                                {formatMathExpression(selectedTopic.diagnostic_question.question)}
+                              </p>
+                              {showTopicDiagAnswer && (
+                                <div className="text-xs font-bold text-[#15803D] dark:text-[#32D74B] pt-1 border-t border-black/[0.06] dark:border-white/[0.08]">
+                                  参考答案：{formatMathExpression(selectedTopic.diagnostic_question.answer)}
+                                </div>
+                              )}
+                            </div>
+                          )}
+
+                          {/* Cross-Subject mathLinks for Physics / Science */}
+                          {selectedTopic.mathLinks && selectedTopic.mathLinks.length > 0 && (
+                            <div className="rounded-xl border border-black/[0.06] dark:border-white/[0.08] bg-[#F2F2F7] dark:bg-[#2C2C2E] p-3.5 space-y-2">
+                              <div className="text-xs font-bold text-neutral-700 dark:text-neutral-200">
+                                跨学科数学关联先修 (mathLinks)
+                              </div>
+                              <div className="space-y-1.5">
+                                {selectedTopic.mathLinks.map((ml) => {
+                                  const mathTopic = topicMap.get(ml.id);
+                                  return (
+                                    <button
+                                      key={ml.id}
+                                      type="button"
+                                      onClick={() => setTopologyDrawerTopicId(selectedTopic.id)}
+                                      className="w-full text-left p-2.5 rounded-lg bg-white dark:bg-[#1C1C1E] border border-black/[0.06] dark:border-white/[0.08] hover:border-[var(--ios-accent)] transition-colors cursor-pointer"
+                                    >
+                                      <div className="flex items-center justify-between gap-2">
+                                        <span className="text-xs font-bold text-neutral-900 dark:text-white">
+                                          {mathTopic?.name || ml.id}
+                                        </span>
+                                        <span className="inline-flex items-center gap-0.5 text-[11px] font-semibold text-[var(--ios-accent)]">
+                                          <span>查看数学关联图谱</span>
+                                          <ChevronRight className="w-3.5 h-3.5" strokeWidth={1.75} />
+                                        </span>
+                                      </div>
+                                      {ml.reason && (
+                                        <p className="text-[11px] text-neutral-500 dark:text-neutral-400 mt-0.5">
+                                          {ml.reason}
+                                        </p>
+                                      )}
+                                    </button>
+                                  );
+                                })}
+                              </div>
+                            </div>
+                          )}
 
                         {selectedTopic.standards && selectedTopic.standards.length > 0 && (
                           <div className="space-y-1.5">
@@ -1896,246 +1900,246 @@ export const ExploreLearningView: React.FC<ExploreLearningViewProps> = ({ settin
                                     }
                                     className="flex-1 px-3 py-2 rounded-xl bg-[#F2F2F7] dark:bg-[#2C2C2E] border border-black/[0.06] dark:border-white/[0.08] text-base sm:text-sm font-mono focus:outline-none focus:border-[#15803D] dark:focus:border-[#10B981]"
                                   />
-                                  <button
-                                    type="button"
-                                    disabled={!practiceInput.trim()}
-                                    onClick={() => handleSubmitPractice()}
-                                    className="px-4 py-2 rounded-xl bg-[#15803D] dark:bg-[#10B981] disabled:opacity-45 text-white dark:text-slate-950 text-xs font-extrabold cursor-pointer shrink-0"
-                                  >
-                                    提交核验
-                                  </button>
-                                </div>
-                              )}
-                            </div>
-
-                            {practiceFeedback?.submitted && (
-                              <div
-                                className={`p-3.5 rounded-xl border space-y-1.5 ${
-                                  practiceFeedback.isCorrect
-                                    ? 'bg-emerald-50/80 dark:bg-emerald-950/30 border-emerald-300 dark:border-emerald-800'
-                                    : 'bg-rose-50/80 dark:bg-rose-950/30 border-rose-300 dark:border-rose-800'
-                                }`}
+                              <button
+                                type="button"
+                                disabled={!practiceInput.trim()}
+                                onClick={() => handleSubmitPractice()}
+                                className="px-4 py-2 rounded-xl bg-[var(--ios-accent)] disabled:opacity-45 text-white text-xs font-extrabold cursor-pointer shrink-0"
                               >
-                                <div className="flex items-center justify-between text-xs font-extrabold">
-                                  <span
-                                    className={
-                                      practiceFeedback.isCorrect
-                                        ? 'text-[#15803D] dark:text-[#10B981]'
-                                        : 'text-rose-700 dark:text-rose-300'
-                                    }
-                                  >
-                                    {practiceFeedback.isCorrect
-                                      ? `回答正确 (+${practiceFeedback.xpGained} XP)`
-                                      : `回答有误 · 标准答案：${formatMathExpression(
-                                          currentPracticeQuestion.answer
-                                        )}`}
-                                  </span>
-                                </div>
-                                {currentPracticeQuestion.explanation && (
-                                  <p className="text-xs text-slate-600 dark:text-slate-300 leading-relaxed">
-                                    {formatMathExpression(currentPracticeQuestion.explanation)}
-                                  </p>
-                                )}
-                              </div>
-                            )}
+                                提交核验
+                              </button>
+                            </div>
+                          )}
+                        </div>
 
-                            <button
-                              type="button"
-                              onClick={() => setShowPracticeHint((v) => !v)}
-                              className="inline-flex items-center gap-1 text-xs font-semibold text-slate-500 hover:text-[#15803D] cursor-pointer"
-                            >
-                              <Lightbulb className="w-3.5 h-3.5" />
-                              <span>{showPracticeHint ? '收起解析提示' : '查看解析提示'}</span>
-                            </button>
-                            {showPracticeHint && currentPracticeQuestion.explanation && (
-                              <div className="p-3 rounded-xl bg-amber-50/70 dark:bg-amber-950/20 border border-amber-200 dark:border-amber-800/50 text-xs text-slate-700 dark:text-slate-200">
+                        {practiceFeedback?.submitted && (
+                          <div
+                            className={`p-3.5 rounded-xl border space-y-1.5 ${
+                              practiceFeedback.isCorrect
+                                ? 'bg-emerald-50/80 dark:bg-emerald-950/30 border-emerald-300 dark:border-emerald-800'
+                                : 'bg-rose-50/80 dark:bg-rose-950/30 border-rose-300 dark:border-rose-800'
+                            }`}
+                          >
+                            <div className="flex items-center justify-between text-xs font-extrabold">
+                              <span
+                                className={
+                                  practiceFeedback.isCorrect
+                                    ? 'text-[#15803D] dark:text-[#10B981]'
+                                    : 'text-rose-700 dark:text-rose-300'
+                                }
+                              >
+                                {practiceFeedback.isCorrect
+                                  ? `回答正确 (+${practiceFeedback.xpGained} XP)`
+                                  : `回答有误 · 标准答案：${formatMathExpression(
+                                      currentPracticeQuestion.answer
+                                    )}`}
+                              </span>
+                            </div>
+                            {currentPracticeQuestion.explanation && (
+                              <p className="text-xs text-neutral-600 dark:text-neutral-300 leading-relaxed">
                                 {formatMathExpression(currentPracticeQuestion.explanation)}
-                              </div>
+                              </p>
                             )}
+                          </div>
+                        )}
+
+                        <button
+                          type="button"
+                          onClick={() => setShowPracticeHint((v) => !v)}
+                          className="inline-flex items-center gap-1 text-xs font-semibold text-neutral-500 hover:text-[var(--ios-accent)] cursor-pointer"
+                        >
+                          <Lightbulb className="w-3.5 h-3.5" />
+                          <span>{showPracticeHint ? '收起解析提示' : '查看解析提示'}</span>
+                        </button>
+                        {showPracticeHint && currentPracticeQuestion.explanation && (
+                          <div className="p-3 rounded-xl bg-[#F2F2F7] dark:bg-[#2C2C2E] border border-black/[0.06] dark:border-white/[0.08] text-xs text-neutral-700 dark:text-neutral-200">
+                            {formatMathExpression(currentPracticeQuestion.explanation)}
                           </div>
                         )}
                       </div>
                     )}
-                  </>
-                ) : (
-                  <div className="py-12 text-center text-xs text-slate-400">
-                    请从左侧目录选择一个知识点开始研习
                   </div>
                 )}
-              </section>
-            </div>
-          </>
-        )}
-
-        {/* ==================== TAB 2: ADAPTIVE PREREQUISITE DIAGNOSTIC & BATTLE REPORT ==================== */}
-        {studioTab === 'diagnose' && (
-          <div className="space-y-3">
-            {/* Demo Mode Sandbox Top Banner */}
-            {(diagSession?.isDemoMode || diagReport?.isDemoMode) && (
-              <div className="rounded-xl bg-amber-50 dark:bg-amber-950/40 border border-amber-300 dark:border-amber-600/50 px-3.5 py-2.5 flex items-center justify-between gap-2">
-                <div className="flex items-center gap-2 text-xs font-extrabold text-amber-800 dark:text-amber-300">
-                  <Sparkles className="w-4 h-4 shrink-0" />
-                  <span>演示模式（不保存进度）</span>
-                </div>
-                <button
-                  type="button"
-                  onClick={() => {
-                    setDiagSession(null);
-                    setDiagReport(null);
-                    setDiagStepFeedback(null);
-                  }}
-                  className="px-2.5 py-1 rounded-lg bg-amber-600 text-white text-xs font-bold cursor-pointer shrink-0"
-                >
-                  退出演示
-                </button>
+              </>
+            ) : (
+              <div className="py-12 text-center text-xs text-neutral-400">
+                请从左侧目录选择一个知识点开始研习
               </div>
             )}
+          </section>
+        </div>
+      </>
+    )}
 
-            {/* SETUP PHASE */}
-            {!diagSession && !diagReport && (
-              <section className="rounded-2xl bg-white dark:bg-[#111827] border border-slate-200/90 dark:border-slate-800 p-4 sm:p-5 space-y-4">
-                <div className="flex flex-wrap items-center justify-between gap-2">
-                  <div>
-                    <h2 className="text-base font-extrabold text-slate-900 dark:text-white">
-                      自适应先修溯源诊断引擎
-                    </h2>
-                    <p className="text-xs text-slate-500 dark:text-slate-400 mt-0.5">
-                      首题失分自动复测同考点，双题失利即沿先修图谱向低年级逐级溯源定位根因（单轮封顶 {MAX_DIAGNOSTIC_QUESTIONS} 题）
-                    </p>
-                  </div>
-                  <button
-                    type="button"
-                    onClick={() =>
-                      void startDiagnostic({
-                        mode: 'grade_screen',
-                        subject: diagSubject,
-                        grade: diagGrade,
-                        isDemoMode: true,
-                      })
-                    }
-                    className="inline-flex items-center gap-1.5 px-3 py-2 rounded-xl bg-amber-500/15 hover:bg-amber-500/25 border border-amber-400/50 text-amber-800 dark:text-amber-300 text-xs font-extrabold cursor-pointer"
-                  >
-                    <Play className="w-3.5 h-3.5" />
-                    <span>演示模式</span>
-                  </button>
-                </div>
+    {/* ==================== TAB 2: ADAPTIVE PREREQUISITE DIAGNOSTIC & BATTLE REPORT ==================== */}
+    {studioTab === 'diagnose' && (
+      <div className="space-y-3">
+        {/* Demo Mode Sandbox Top Banner */}
+        {(diagSession?.isDemoMode || diagReport?.isDemoMode) && (
+          <div className="rounded-xl bg-white dark:bg-[#1C1C1E] border border-black/[0.08] dark:border-white/[0.10] px-3.5 py-2.5 flex items-center justify-between gap-2">
+            <div className="flex items-center gap-2 text-xs font-extrabold text-neutral-800 dark:text-neutral-200">
+              <Sparkles className="w-4 h-4 shrink-0 text-[var(--ios-accent)]" />
+              <span>演示模式（不保存进度）</span>
+            </div>
+            <button
+              type="button"
+              onClick={() => {
+                setDiagSession(null);
+                setDiagReport(null);
+                setDiagStepFeedback(null);
+              }}
+              className="px-2.5 py-1 rounded-full bg-black/[0.06] dark:bg-white/[0.10] text-[#FF3B30] text-xs font-bold cursor-pointer shrink-0"
+            >
+              退出演示
+            </button>
+          </div>
+        )}
 
-                {/* 3 Diagnostic Modes */}
-                <div className="grid grid-cols-1 sm:grid-cols-3 gap-2">
-                  {(
-                    [
-                      {
-                        id: 'grade_screen',
-                        title: '当前分册快速筛查',
-                        desc: '按学科与年级抽样筛查薄弱项并向上游溯源',
-                      },
-                      {
-                        id: 'topic_trace',
-                        title: '指定知识点溯源',
-                        desc: '锁定单个疑难考点，深度追踪前置先修链路',
-                      },
-                      {
-                        id: 'blind_review',
-                        title: '本机盲区复测',
-                        desc: '聚合错题本与低熟练度节点进行定向复测',
-                      },
-                    ] as const
-                  ).map((m) => (
-                    <button
-                      key={m.id}
-                      type="button"
-                      onClick={() => setDiagMode(m.id)}
-                      className={`text-left p-3 rounded-xl border transition-colors cursor-pointer ${
-                        diagMode === m.id
-                          ? 'bg-emerald-50/90 dark:bg-emerald-950/35 border-[#15803D] dark:border-[#10B981]'
-                          : 'bg-slate-50 dark:bg-slate-900/60 border-slate-200 dark:border-slate-800'
-                      }`}
-                    >
-                      <div className="text-xs font-extrabold text-slate-900 dark:text-white">
-                        {m.title}
-                      </div>
-                      <div className="text-[11px] text-slate-500 dark:text-slate-400 mt-0.5">
-                        {m.desc}
-                      </div>
-                    </button>
-                  ))}
-                </div>
+        {/* SETUP PHASE */}
+        {!diagSession && !diagReport && (
+          <section className="rounded-2xl bg-white dark:bg-[#1C1C1E] border border-black/[0.06] dark:border-white/[0.08] p-4 sm:p-5 space-y-4">
+            <div className="flex flex-wrap items-center justify-between gap-2">
+              <div>
+                <h2 className="text-base font-extrabold text-neutral-900 dark:text-white">
+                  自适应先修溯源诊断引擎
+                </h2>
+                <p className="text-xs text-neutral-500 dark:text-neutral-400 mt-0.5">
+                  首题失分自动复测同考点，双题失利即沿先修图谱向低年级逐级溯源定位根因（单轮封顶 {MAX_DIAGNOSTIC_QUESTIONS} 题）
+                </p>
+              </div>
+              <button
+                type="button"
+                onClick={() =>
+                  void startDiagnostic({
+                    mode: 'grade_screen',
+                    subject: diagSubject,
+                    grade: diagGrade,
+                    isDemoMode: true,
+                  })
+                }
+                className="inline-flex items-center gap-1.5 px-3 py-2 rounded-full bg-black/[0.05] dark:bg-white/[0.08] text-neutral-800 dark:text-white text-xs font-extrabold cursor-pointer"
+              >
+                <Play className="w-3.5 h-3.5" />
+                <span>演示模式</span>
+              </button>
+            </div>
 
-                {/* Subject & Grade / Topic Pickers */}
-                <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
-                  <div className="space-y-1.5">
-                    <label className="text-xs font-bold text-slate-600 dark:text-slate-300">
-                      诊断学科
-                    </label>
-                    <select
-                      value={diagSubject}
-                      onChange={(e) => {
-                        setDiagSubject(e.target.value as TaxonomySubject);
-                        setDiagGrade('all');
-                        setDiagTargetTopicId('');
-                      }}
-                      className="w-full px-3 py-2 rounded-xl bg-slate-50 dark:bg-slate-900 border border-slate-200 dark:border-slate-700 text-xs font-bold"
-                    >
-                      {SUBJECT_CATALOG.map((s) => (
-                        <option key={s.id} value={s.id}>
-                          {s.name}
-                        </option>
-                      ))}
-                    </select>
-                  </div>
-
-                  {diagMode === 'grade_screen' && (
-                    <div className="space-y-1.5">
-                      <label className="text-xs font-bold text-slate-600 dark:text-slate-300">
-                        年级 / 分册范围
-                      </label>
-                      <select
-                        value={diagGrade === 'all' ? 'all' : String(diagGrade)}
-                        onChange={(e) =>
-                          setDiagGrade(e.target.value === 'all' ? 'all' : Number(e.target.value))
-                        }
-                        className="w-full px-3 py-2 rounded-xl bg-slate-50 dark:bg-slate-900 border border-slate-200 dark:border-slate-700 text-xs font-bold"
-                      >
-                        <option value="all">全部年级（综合摸底）</option>
-                        {diagAvailableGrades.map((g) => (
-                          <option key={g} value={String(g)}>
-                            {formatGradeLabel(diagSubject, g)}
-                          </option>
-                        ))}
-                      </select>
-                    </div>
-                  )}
-
-                  {diagMode === 'topic_trace' && (
-                    <div className="space-y-1.5">
-                      <label className="text-xs font-bold text-slate-600 dark:text-slate-300">
-                        目标溯源知识点
-                      </label>
-                      <select
-                        value={diagTargetTopicId || diagSubjectTopics[0]?.id || ''}
-                        onChange={(e) => setDiagTargetTopicId(e.target.value)}
-                        className="w-full px-3 py-2 rounded-xl bg-slate-50 dark:bg-slate-900 border border-slate-200 dark:border-slate-700 text-xs font-bold"
-                      >
-                        {diagSubjectTopics.map((t) => (
-                          <option key={t.id} value={t.id}>
-                            [{formatGradeLabel(diagSubject, t.grade)}] {t.name}
-                          </option>
-                        ))}
-                      </select>
-                    </div>
-                  )}
-                </div>
-
+            {/* 3 Diagnostic Modes */}
+            <div className="grid grid-cols-1 sm:grid-cols-3 gap-2">
+              {(
+                [
+                  {
+                    id: 'grade_screen',
+                    title: '当前分册快速筛查',
+                    desc: '按学科与年级抽样筛查薄弱项并向上游溯源',
+                  },
+                  {
+                    id: 'topic_trace',
+                    title: '指定知识点溯源',
+                    desc: '锁定单个疑难考点，深度追踪前置先修链路',
+                  },
+                  {
+                    id: 'blind_review',
+                    title: '本机盲区复测',
+                    desc: '聚合错题本与低熟练度节点进行定向复测',
+                  },
+                ] as const
+              ).map((m) => (
                 <button
+                  key={m.id}
                   type="button"
-                  onClick={() => void startDiagnostic()}
-                  className="w-full sm:w-auto px-5 py-2.5 rounded-xl bg-[#15803D] dark:bg-[#10B981] text-white dark:text-slate-950 text-xs font-extrabold inline-flex items-center justify-center gap-1.5 cursor-pointer"
+                  onClick={() => setDiagMode(m.id)}
+                  className={`text-left p-3 rounded-xl border transition-colors cursor-pointer ${
+                    diagMode === m.id
+                      ? 'bg-[#1C1C1E] text-white dark:bg-white dark:text-[#1C1C1E] border-transparent'
+                      : 'bg-[#F2F2F7] dark:bg-[#2C2C2E] border-black/[0.06] dark:border-white/[0.08] text-neutral-900 dark:text-white'
+                  }`}
                 >
-                  <Target className="w-4 h-4" />
-                  <span>开始自适应诊断测评</span>
+                  <div className="text-xs font-extrabold">
+                    {m.title}
+                  </div>
+                  <div className={`text-[11px] mt-0.5 ${diagMode === m.id ? 'opacity-80' : 'text-neutral-500 dark:text-neutral-400'}`}>
+                    {m.desc}
+                  </div>
                 </button>
-              </section>
-            )}
+              ))}
+            </div>
+
+            {/* Subject & Grade / Topic Pickers */}
+            <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+              <div className="space-y-1.5">
+                <label className="text-xs font-bold text-neutral-600 dark:text-neutral-300">
+                  诊断学科
+                </label>
+                <select
+                  value={diagSubject}
+                  onChange={(e) => {
+                    setDiagSubject(e.target.value as TaxonomySubject);
+                    setDiagGrade('all');
+                    setDiagTargetTopicId('');
+                  }}
+                  className="w-full px-3 py-2 rounded-xl bg-[#F2F2F7] dark:bg-[#2C2C2E] border border-black/[0.06] dark:border-white/[0.08] text-base sm:text-xs font-bold"
+                >
+                  {SUBJECT_CATALOG.map((s) => (
+                    <option key={s.id} value={s.id}>
+                      {s.name}
+                    </option>
+                  ))}
+                </select>
+              </div>
+
+              {diagMode === 'grade_screen' && (
+                <div className="space-y-1.5">
+                  <label className="text-xs font-bold text-neutral-600 dark:text-neutral-300">
+                    年级 / 分册范围
+                  </label>
+                  <select
+                    value={diagGrade === 'all' ? 'all' : String(diagGrade)}
+                    onChange={(e) =>
+                      setDiagGrade(e.target.value === 'all' ? 'all' : Number(e.target.value))
+                    }
+                    className="w-full px-3 py-2 rounded-xl bg-[#F2F2F7] dark:bg-[#2C2C2E] border border-black/[0.06] dark:border-white/[0.08] text-base sm:text-xs font-bold"
+                  >
+                    <option value="all">全部年级（综合摸底）</option>
+                    {diagAvailableGrades.map((g) => (
+                      <option key={g} value={String(g)}>
+                        {formatGradeLabel(diagSubject, g)}
+                      </option>
+                    ))}
+                  </select>
+                </div>
+              )}
+
+              {diagMode === 'topic_trace' && (
+                <div className="space-y-1.5">
+                  <label className="text-xs font-bold text-neutral-600 dark:text-neutral-300">
+                    目标溯源知识点
+                  </label>
+                  <select
+                    value={diagTargetTopicId || diagSubjectTopics[0]?.id || ''}
+                    onChange={(e) => setDiagTargetTopicId(e.target.value)}
+                    className="w-full px-3 py-2 rounded-xl bg-[#F2F2F7] dark:bg-[#2C2C2E] border border-black/[0.06] dark:border-white/[0.08] text-base sm:text-xs font-bold"
+                  >
+                    {diagSubjectTopics.map((t) => (
+                      <option key={t.id} value={t.id}>
+                        [{formatGradeLabel(diagSubject, t.grade)}] {t.name}
+                      </option>
+                    ))}
+                  </select>
+                </div>
+              )}
+            </div>
+
+            <button
+              type="button"
+              onClick={() => void startDiagnostic()}
+              className="w-full sm:w-auto px-5 py-2.5 rounded-full bg-[var(--ios-accent)] text-white text-xs font-extrabold inline-flex items-center justify-center gap-1.5 cursor-pointer"
+            >
+              <Target className="w-4 h-4 stroke-[1.75]" />
+              <span>开始自适应诊断测评</span>
+            </button>
+          </section>
+        )}
 
             {/* RUNNING DIAGNOSTIC QUESTION */}
             {diagSession && diagSession.currentQuestion && (
@@ -2356,7 +2360,7 @@ export const ExploreLearningView: React.FC<ExploreLearningViewProps> = ({ settin
                       <button
                         type="button"
                         onClick={() => void handleGenerate7DayPlan(diagReport)}
-                        className="inline-flex items-center gap-1 px-3 py-1.5 rounded-lg bg-[#15803D] dark:bg-[#10B981] text-white dark:text-slate-950 text-xs font-extrabold cursor-pointer"
+                        className="inline-flex items-center gap-1 px-3 py-1.5 rounded-full bg-[var(--ios-accent)] text-white text-xs font-extrabold cursor-pointer"
                       >
                         <CalendarCheck2 className="w-3.5 h-3.5" />
                         <span>生成 7 天补漏计划</span>
@@ -2613,16 +2617,16 @@ export const ExploreLearningView: React.FC<ExploreLearningViewProps> = ({ settin
 
         {/* ==================== TAB 3: MISTAKE BOOK ==================== */}
         {studioTab === 'mistakes' && (
-          <section className="rounded-2xl bg-white dark:bg-[#111827] border border-slate-200/90 dark:border-slate-800 p-4 space-y-3">
+          <section className="rounded-2xl bg-white dark:bg-[#1C1C1E] border border-black/[0.06] dark:border-white/[0.08] p-4 space-y-3">
             <div className="flex flex-wrap items-center justify-between gap-2">
-              <div className="flex items-center gap-1.5 overflow-x-auto no-scrollbar">
+              <div className="flex items-center gap-1.5 overflow-x-auto no-scrollbar mask-fade-x">
                 <button
                   type="button"
                   onClick={() => setMistakeSubjectFilter('all')}
-                  className={`px-2.5 py-1 rounded-lg text-xs font-bold cursor-pointer shrink-0 ${
+                  className={`px-3 py-1 rounded-full text-xs font-bold cursor-pointer shrink-0 ${
                     mistakeSubjectFilter === 'all'
-                      ? 'bg-[#15803D] dark:bg-[#10B981] text-white dark:text-slate-950'
-                      : 'bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300'
+                      ? 'bg-[#1C1C1E] text-white dark:bg-white dark:text-[#1C1C1E]'
+                      : 'bg-black/[0.05] dark:bg-white/[0.08] text-neutral-600 dark:text-neutral-300'
                   }`}
                 >
                   全部 ({progress.mistakes.length})
@@ -2634,10 +2638,10 @@ export const ExploreLearningView: React.FC<ExploreLearningViewProps> = ({ settin
                     key={s.id}
                     type="button"
                     onClick={() => setMistakeSubjectFilter(s.id)}
-                    className={`px-2.5 py-1 rounded-lg text-xs font-bold cursor-pointer shrink-0 ${
+                    className={`px-3 py-1 rounded-full text-xs font-bold cursor-pointer shrink-0 ${
                       mistakeSubjectFilter === s.id
-                        ? 'bg-[#15803D] dark:bg-[#10B981] text-white dark:text-slate-950'
-                        : 'bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300'
+                        ? 'bg-[#1C1C1E] text-white dark:bg-white dark:text-[#1C1C1E]'
+                        : 'bg-black/[0.05] dark:bg-white/[0.08] text-neutral-600 dark:text-neutral-300'
                     }`}
                   >
                     {s.shortName}
@@ -2663,7 +2667,7 @@ export const ExploreLearningView: React.FC<ExploreLearningViewProps> = ({ settin
                         subject: safeSubj,
                       });
                     }}
-                    className="px-3 py-1.5 rounded-lg bg-[#15803D] dark:bg-[#10B981] text-white dark:text-slate-950 text-xs font-bold cursor-pointer"
+                    className="px-3 py-1.5 rounded-full bg-[var(--ios-accent)] text-white text-xs font-bold cursor-pointer"
                   >
                     盲区复测
                   </button>
@@ -2671,7 +2675,7 @@ export const ExploreLearningView: React.FC<ExploreLearningViewProps> = ({ settin
                 <button
                   type="button"
                   onClick={() => void openGlobalBackupModal()}
-                  className="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-lg bg-slate-100 dark:bg-slate-800 text-xs font-bold cursor-pointer"
+                  className="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-full bg-black/[0.05] dark:bg-white/[0.08] text-xs font-bold cursor-pointer"
                 >
                   <Download className="w-3.5 h-3.5" />
                   <span>JSON 备份</span>
@@ -2684,7 +2688,7 @@ export const ExploreLearningView: React.FC<ExploreLearningViewProps> = ({ settin
                       setProgress((prev) => ({ ...prev, mistakes: [] }));
                       flashToast('已清空错题本');
                     }}
-                    className="px-2.5 py-1.5 rounded-lg bg-rose-50 dark:bg-rose-950/40 text-rose-700 dark:text-rose-300 text-xs font-bold cursor-pointer"
+                    className="px-2.5 py-1.5 rounded-full bg-black/[0.05] dark:bg-white/[0.08] text-[#FF3B30] text-xs font-bold cursor-pointer"
                   >
                     清空
                   </button>
@@ -2970,27 +2974,22 @@ export const ExploreLearningView: React.FC<ExploreLearningViewProps> = ({ settin
         >
           <div
             onClick={(e) => e.stopPropagation()}
-            className="w-full sm:max-w-3xl max-h-[90vh] flex flex-col rounded-t-3xl sm:rounded-2xl bg-[#F8FAFC] dark:bg-[#0B0F19] border border-slate-200 dark:border-slate-800 shadow-2xl overflow-hidden"
+            className="w-full sm:max-w-3xl max-h-[90vh] flex flex-col rounded-t-3xl sm:rounded-2xl bg-[#F2F2F7] dark:bg-black border border-black/[0.08] dark:border-white/[0.1] shadow-2xl overflow-hidden animate-modal-sheet"
           >
-            <div className="px-4 py-3 bg-white dark:bg-[#111827] border-b border-slate-200 dark:border-slate-800 flex items-center justify-between gap-2 shrink-0">
+            <div className="px-4 py-3 bg-white dark:bg-[#1C1C1E] border-b border-black/[0.06] dark:border-white/[0.08] flex items-center justify-between gap-2 shrink-0">
               <div className="min-w-0">
-                <div className="text-[11px] font-bold text-[#15803D] dark:text-[#10B981]">
+                <div className="text-[11px] font-bold text-neutral-500 dark:text-neutral-400">
                   先修知识局部拓扑 · {SUBJECT_MAP[drawerCenterTopic.subject].name}
                 </div>
-                <h3 className="text-sm font-extrabold text-slate-900 dark:text-white truncate">
+                <h3 className="text-sm font-extrabold text-neutral-900 dark:text-white truncate">
                   {drawerCenterTopic.name}
                 </h3>
               </div>
-              <button
-                type="button"
-                data-back="true"
-                aria-label="关闭"
-                title="关闭"
+              <CircleCloseButton
                 onClick={() => setTopologyDrawerTopicId(null)}
-                className="w-9 h-9 rounded-xl bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 dark:hover:bg-slate-700 text-slate-600 dark:text-slate-300 flex items-center justify-center cursor-pointer shrink-0 transition-colors"
-              >
-                <X className="w-4 h-4 stroke-[2.2]" />
-              </button>
+                ariaLabel="关闭"
+                dataBack={!isBackupModalOpen}
+              />
             </div>
 
             <div className="flex-1 overflow-y-auto p-4 space-y-4">
@@ -3148,34 +3147,29 @@ export const ExploreLearningView: React.FC<ExploreLearningViewProps> = ({ settin
         >
           <div
             onClick={(e) => e.stopPropagation()}
-            className="w-full sm:max-w-lg max-h-[90vh] overflow-y-auto rounded-t-3xl sm:rounded-2xl bg-white dark:bg-[#111827] border border-slate-200 dark:border-slate-800 p-4 sm:p-5 space-y-4 shadow-2xl"
+            className="w-full sm:max-w-lg max-h-[90vh] overflow-y-auto rounded-t-3xl sm:rounded-2xl bg-white dark:bg-[#1C1C1E] border border-black/[0.08] dark:border-white/[0.1] p-4 sm:p-5 space-y-4 shadow-2xl animate-modal-sheet"
           >
             <div className="flex items-center justify-between gap-2">
               <div>
-                <h3 className="text-sm font-extrabold text-slate-900 dark:text-white">
+                <h3 className="text-sm font-extrabold text-neutral-900 dark:text-white">
                   全局数据 JSON 备份与恢复
                 </h3>
-                <p className="text-[11px] text-slate-500 dark:text-slate-400">
+                <p className="text-[11px] text-neutral-500 dark:text-neutral-400">
                   含学习中心进度/诊断战报/错题本与全部备忘录（Android 9–15 UTF-8 分块安全导出）
                 </p>
               </div>
-              <button
-                type="button"
-                data-back="true"
-                aria-label="关闭"
-                title="关闭"
+              <CircleCloseButton
                 onClick={() => setIsBackupModalOpen(false)}
-                className="p-1.5 rounded-lg text-slate-400 hover:bg-slate-100 dark:hover:bg-slate-800 cursor-pointer"
-              >
-                <X className="w-4 h-4" />
-              </button>
+                ariaLabel="关闭"
+                dataBack
+              />
             </div>
 
             {backupStatusMsg && (
               <div
                 className={`p-3 rounded-xl text-xs font-bold border ${
                   backupStatusMsg.type === 'ok'
-                    ? 'bg-emerald-50 dark:bg-emerald-950/35 border-emerald-300 dark:border-emerald-800 text-[#15803D] dark:text-[#10B981]'
+                    ? 'bg-emerald-50 dark:bg-emerald-950/35 border-emerald-300 dark:border-emerald-800 text-[#15803D] dark:text-[#32D74B]'
                     : 'bg-rose-50 dark:bg-rose-950/35 border-rose-300 dark:border-rose-800 text-rose-700 dark:text-rose-300'
                 }`}
               >
@@ -3189,9 +3183,9 @@ export const ExploreLearningView: React.FC<ExploreLearningViewProps> = ({ settin
                   type="button"
                   disabled={backupBusy}
                   onClick={() => void handleExportGlobalBackup()}
-                  className="py-2.5 px-3 rounded-xl bg-[#15803D] dark:bg-[#10B981] text-white dark:text-slate-950 text-xs font-extrabold inline-flex items-center justify-center gap-1.5 cursor-pointer disabled:opacity-50"
+                  className="py-2.5 px-3 rounded-full bg-[var(--ios-accent)] text-white text-xs font-extrabold inline-flex items-center justify-center gap-1.5 cursor-pointer disabled:opacity-50"
                 >
-                  <Download className="w-4 h-4" />
+                  <Download className="w-4 h-4 stroke-[1.75]" />
                   <span>导出全局 .json 备份</span>
                 </button>
                 <button
@@ -3204,7 +3198,7 @@ export const ExploreLearningView: React.FC<ExploreLearningViewProps> = ({ settin
                       text: ok ? '已复制完整全局备份 JSON 到剪贴板' : '复制失败，请手动全选下方复制',
                     });
                   }}
-                  className="py-2.5 px-3 rounded-xl bg-slate-100 dark:bg-slate-800 text-slate-800 dark:text-slate-100 text-xs font-bold cursor-pointer disabled:opacity-50"
+                  className="py-2.5 px-3 rounded-full bg-black/[0.05] dark:bg-white/[0.08] text-neutral-800 dark:text-neutral-100 text-xs font-bold cursor-pointer disabled:opacity-50"
                 >
                   复制 JSON 到剪贴板
                 </button>
@@ -3232,7 +3226,7 @@ export const ExploreLearningView: React.FC<ExploreLearningViewProps> = ({ settin
                     setRestoreJsonText(picked.text);
                     await handleImportGlobalFromText(picked.text);
                   }}
-                  className="px-3 py-1.5 rounded-full bg-[var(--ios-accent)] text-white text-xs font-bold inline-flex items-center gap-1 cursor-pointer"
+                  className="px-3 py-1.5 rounded-full bg-black/[0.05] dark:bg-white/[0.08] text-neutral-900 dark:text-white text-xs font-bold inline-flex items-center gap-1 cursor-pointer"
                 >
                   <Upload className="w-3.5 h-3.5" />
                   <span>选择 .json 文件</span>
@@ -3249,7 +3243,7 @@ export const ExploreLearningView: React.FC<ExploreLearningViewProps> = ({ settin
                 type="button"
                 disabled={backupBusy || !restoreJsonText.trim()}
                 onClick={() => void handleImportGlobalFromText(restoreJsonText)}
-                className="w-full py-2.5 rounded-xl bg-[#15803D] dark:bg-[#10B981] disabled:opacity-45 text-white dark:text-slate-950 text-xs font-extrabold cursor-pointer"
+                className="w-full py-2.5 rounded-full bg-[var(--ios-accent)] disabled:opacity-45 text-white text-xs font-extrabold cursor-pointer"
               >
                 校验 Schema 并导入恢复
               </button>

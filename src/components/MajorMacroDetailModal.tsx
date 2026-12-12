@@ -1,6 +1,6 @@
 import React, { useEffect, useMemo, useState } from 'react';
 import { createPortal } from 'react-dom';
-import { ChevronRight, Info, X } from 'lucide-react';
+import { ChevronRight, Info } from 'lucide-react';
 import { Language } from '../types/calendar';
 import {
   MajorMacroDetailAnalysis,
@@ -13,6 +13,7 @@ import {
 import { isChineseLocale, isRtlLanguage } from '../utils/i18n';
 import { getExtraLabels } from '../utils/i18nExtra';
 import { BACK_PRIORITY, useSystemBackLayer } from '../utils/systemBack';
+import { CircleCloseButton } from './IosNavChrome';
 
 interface MajorMacroDetailModalProps {
   open: boolean;
@@ -335,15 +336,11 @@ export const MajorMacroDetailModal: React.FC<MajorMacroDetailModalProps> = ({
               ))}
             </div>
 
-            <button
-              type="button"
+            <CircleCloseButton
               onClick={onCloseAll}
-              data-back="true"
-              className="w-8 h-8 rounded-full flex items-center justify-center text-neutral-500 hover:text-neutral-900 dark:hover:text-neutral-100 hover:bg-black/[0.05] dark:hover:bg-white/[0.08] transition-colors cursor-pointer shrink-0"
-              aria-label="关闭"
-            >
-              <X className="w-4 h-4" />
-            </button>
+              dataBack
+              ariaLabel="关闭"
+            />
           </div>
         </div>
 

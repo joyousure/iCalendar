@@ -25,6 +25,7 @@ import {
   useBodyScrollLock,
   usePortalThemeSync,
 } from '../utils/portalLayer';
+import { CircleCloseButton } from './IosNavChrome';
 import {
   Search,
   RefreshCw,
@@ -1240,26 +1241,17 @@ export const WorldClockModal: React.FC<WorldClockModalProps> = ({
       onTouchEnd={handleTouchEnd}
       className="fixed inset-0 z-50 flex flex-col pt-[env(safe-area-inset-top)] pb-[env(safe-area-inset-bottom)] bg-[#F2F2F7] dark:bg-black text-neutral-900 dark:text-white select-none overflow-hidden animate-modal-sheet font-sans transition-colors"
     >
-      {/* Subtle Theme-Adaptive Ambient Background Glow */}
-      <div className="pointer-events-none fixed inset-0 overflow-hidden">
-        <div className="absolute -top-36 left-1/2 -translate-x-1/2 w-[480px] h-[260px] rounded-full bg-sky-400/12 dark:bg-blue-600/8 blur-[120px]" />
-        <div className="absolute bottom-0 right-1/4 w-[340px] h-[220px] rounded-full bg-orange-300/12 dark:bg-indigo-500/8 blur-[110px]" />
-      </div>
-
       {/* Scrollable Main Area */}
-      <div className="flex-1 overflow-y-auto overscroll-contain relative px-3.5 sm:px-6 pt-3 sm:pt-5 pb-[calc(env(safe-area-inset-bottom)+80px)] max-w-5xl mx-auto w-full z-10 space-y-3.5 sm:space-y-4">
+      <div className="flex-1 overflow-y-auto overscroll-contain relative px-3.5 sm:px-6 pt-3 sm:pt-5 pb-[calc(env(safe-area-inset-bottom)+84px)] max-w-5xl mx-auto w-full z-10 space-y-3.5 sm:space-y-4">
         {/* ==================== HERO PRECISION CLOCK CARD ==================== */}
         <div className="rounded-2xl bg-white dark:bg-[#1C1C1E] border border-black/[0.06] dark:border-white/[0.08] overflow-hidden shadow-xs dark:shadow-none relative z-10">
-          <button
-            type="button"
-            data-back={isSearchModalOpen ? undefined : 'true'}
+          <CircleCloseButton
+            dataBack={!isSearchModalOpen}
             onClick={onClose}
-            className="absolute top-3 end-3 sm:top-4 sm:end-4 z-20 w-9 h-9 rounded-full bg-neutral-100/85 dark:bg-white/10 [.amoled-mode_&]:bg-white/[0.08] border border-neutral-200/80 dark:border-white/12 hover:bg-neutral-200/90 dark:hover:bg-white/20 active:scale-95 flex items-center justify-center text-neutral-600 dark:text-neutral-300 hover:text-neutral-950 dark:hover:text-white transition-all cursor-pointer"
+            ariaLabel="关闭"
             title="关闭 (Esc)"
-            aria-label="关闭"
-          >
-            <X className="w-4 h-4 sm:w-[18px] sm:h-[18px] stroke-[2.2]" />
-          </button>
+            className="absolute top-3 end-3 sm:top-4 sm:end-4 z-20"
+          />
 
           <div className="px-4 sm:px-8 pt-5 sm:pt-6 pb-4.5 sm:pb-5 flex flex-col items-center">
             {/* Full Date Header */}
@@ -1527,12 +1519,8 @@ export const WorldClockModal: React.FC<WorldClockModalProps> = ({
                       <span className="inline-flex items-center gap-1 text-[10px] sm:text-[10.5px] font-medium tabular-nums whitespace-nowrap">
                         <span
                           className={
-                            dayDelta === 1
-                              ? 'px-1.5 py-[1px] rounded-full bg-amber-500/12 text-amber-700 dark:bg-amber-400/18 dark:text-amber-300 font-semibold'
-                              : dayDelta === -1
-                              ? 'px-1.5 py-[1px] rounded-full bg-indigo-500/12 text-indigo-700 dark:bg-indigo-400/18 dark:text-indigo-300 font-semibold'
-                              : isCrossDay
-                              ? 'px-1.5 py-[1px] rounded-full bg-neutral-500/12 text-neutral-600 dark:text-neutral-300 font-semibold'
+                            isCrossDay
+                              ? 'px-1.5 py-[1px] rounded-full bg-[var(--ios-accent-soft)] text-[var(--ios-accent)] font-semibold'
                               : 'text-neutral-500 dark:text-neutral-400'
                           }
                         >
@@ -1554,7 +1542,7 @@ export const WorldClockModal: React.FC<WorldClockModalProps> = ({
                         }}
                         aria-label={isPinned ? `取消置顶 ${getCityShortName(c, settings.language)}` : `置顶 ${getCityShortName(c, settings.language)}`}
                         title={isPinned ? '取消星标置顶' : '星标置顶到最前'}
-                        className={`w-6 h-6 -me-1 rounded-full flex items-center justify-center transition-colors cursor-pointer shrink-0 ${
+                        className={`relative w-6 h-6 -me-1 rounded-full flex items-center justify-center transition-colors cursor-pointer shrink-0 after:content-[''] after:absolute after:-inset-2 after:rounded-full ${
                           isPinned
                             ? 'text-amber-500 dark:text-amber-400 hover:bg-amber-500/10'
                             : 'text-neutral-300 dark:text-neutral-600 hover:text-neutral-600 dark:hover:text-neutral-300 hover:bg-black/[0.04] dark:hover:bg-white/[0.08]'
@@ -1730,16 +1718,12 @@ export const WorldClockModal: React.FC<WorldClockModalProps> = ({
                   )}
                 </div>
 
-                <button
-                  type="button"
-                  data-back={isSearchModalOpen ? 'true' : undefined}
+                <CircleCloseButton
+                  dataBack={isSearchModalOpen}
                   onClick={closeSearchModal}
-                  aria-label="关闭"
+                  ariaLabel="关闭"
                   title="关闭"
-                  className="w-9 h-9 rounded-full bg-neutral-100 dark:bg-white/[0.1] hover:bg-neutral-200 dark:hover:bg-white/[0.18] text-neutral-600 dark:text-neutral-300 flex items-center justify-center transition-colors cursor-pointer shrink-0"
-                >
-                  <X className="w-4 h-4 stroke-[2.2]" />
-                </button>
+                />
               </div>
 
               {/* Search History */}
@@ -1835,8 +1819,8 @@ export const WorldClockModal: React.FC<WorldClockModalProps> = ({
                           <span
                             className={`inline-flex items-center gap-1 px-2.5 py-1 rounded-full text-[11px] font-semibold whitespace-nowrap ${
                               isOnBoard
-                                ? 'bg-emerald-500/12 text-emerald-700 dark:bg-emerald-400/18 dark:text-emerald-300'
-                                : 'bg-blue-600 text-white dark:bg-blue-500'
+                                ? 'bg-emerald-500/12 text-emerald-700 dark:bg-[#30D158]/15 dark:text-[#32D74B]'
+                                : 'bg-[var(--ios-accent)] text-white'
                             }`}
                           >
                             {isOnBoard ? (

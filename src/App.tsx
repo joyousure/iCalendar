@@ -49,8 +49,20 @@ import {
 } from './utils/systemBack';
 import { runSharedTransition, sharedTransitionStyle } from './utils/viewTransitions';
 import { isSmartTvEnvironment, useSpatialNavigation } from './utils/spatialNavigation';
-import { BellRing, Check, Clock, RotateCcw, X } from 'lucide-react';
+import {
+  BellRing,
+  Calendar as CalendarIcon,
+  Check,
+  Clock,
+  GraduationCap,
+  Heart,
+  Plus,
+  RotateCcw,
+  Scale,
+  X,
+} from 'lucide-react';
 import { SystemBackEdgeIndicator } from './components/SystemBackEdgeIndicator';
+import { ModuleErrorBoundary } from './components/ModuleErrorBoundary';
 
 // Eager Core Components
 import { Header } from './components/Header';
@@ -148,6 +160,44 @@ export function App() {
   const [showRootBackHint, setShowRootBackHint] = useState(false);
   const rootBackTimerRef = useRef<number | null>(null);
 
+  // Calendar Floating "+" Quick-Create State
+  const [isCalendarFabMenuOpen, setIsCalendarFabMenuOpen] = useState(false);
+  const calendarFabRef = useRef<HTMLDivElement | null>(null);
+  const calendarFabHoldTimerRef = useRef<number | null>(null);
+  const calendarFabStartRef = useRef<{ x: number; y: number } | null>(null);
+  const suppressCalendarFabClickRef = useRef(false);
+
+  const clearCalendarFabHold = useCallback(() => {
+    if (calendarFabHoldTimerRef.current !== null) {
+      window.clearTimeout(calendarFabHoldTimerRef.current);
+      calendarFabHoldTimerRef.current = null;
+    }
+  }, []);
+
+  useEffect(() => {
+    return () => clearCalendarFabHold();
+  }, [clearCalendarFabHold]);
+
+  useSystemBackLayer(
+    isCalendarFabMenuOpen,
+    () => setIsCalendarFabMenuOpen(false),
+    BACK_PRIORITY.MENU_POPOVER,
+    'calendar-fab-quick-menu'
+  );
+
+  useEffect(() => {
+    if (!isCalendarFabMenuOpen) return;
+    const handleClickOutside = (e: MouseEvent) => {
+      if (calendarFabRef.current && !calendarFabRef.current.contains(e.target as Node)) {
+        setIsCalendarFabMenuOpen(false);
+      }
+    };
+    document.addEventListener('mousedown', handleClickOutside);
+    return () => {
+      document.removeEventListener('mousedown', handleClickOutside);
+    };
+  }, [isCalendarFabMenuOpen]);
+
   const [isWorldClockOpen, setIsWorldClockOpen] = useState(false);
   const [worldClockInitialCity, setWorldClockInitialCity] = useState<string | undefined>(undefined);
   const [miniFocusRequest, setMiniFocusRequest] = useState<{ taskId?: string; seq: number } | null>(null);
@@ -156,10 +206,10 @@ export function App() {
     seq: number;
     noteIntent?: NoteOpenIntent;
     articleId?: string;
+    lifeGuideEntryId?: string;
   } | null>(null);
   const [keepNotesInitialIntent, setKeepNotesInitialIntent] = useState<NoteOpenIntent | null>(null);
   const [toolsResetSeq, setToolsResetSeq] = useState(0);
-  const [isToolsFabHidden, setIsToolsFabHidden] = useState(false);
   const [isToolsDetailActive, setIsToolsDetailActive] = useState(false);
   const [isAgendaKeyboardOpen, setIsAgendaKeyboardOpen] = useState(false);
   const [isRefreshingAll, setIsRefreshingAll] = useState(false);
@@ -167,6 +217,7 @@ export function App() {
   const syncToastTimerRef = useRef<number | null>(null);
   const hasAppliedThemeRef = useRef(false);
   const themeTransitionTimerRef = useRef<number | null>(null);
+  const t = useMemo(() => getTranslation(settings.language), [settings.language]);
   const ui = useMemo(() => getExtraLabels(settings.language), [settings.language]);
 
   const [undoEntry, setUndoEntry] = useState<{
@@ -1619,7 +1670,6 @@ export function App() {
           onPrev={handlePrev}
           onNext={handleNext}
           onToday={handleToday}
-          onNewEvent={() => handleNewEvent()}
           onOpenSearch={() => setIsSearchModalOpen(true)}
           onOpenSettings={() => handleTabChange('settings')}
           onOpenPrivacy={() => setIsPrivacyModalOpen(true)}
@@ -1644,7 +1694,7 @@ export function App() {
         >
         <Suspense fallback={null}>
         {mainTab === 'calendar' && (
-          <>
+          <ModuleErrorBoundary moduleName={t.navCalendar || 'Calendar'}>
             {viewMode === 'day' && (
               <DayView
                 currentDate={currentDate}
@@ -1716,81 +1766,90 @@ export function App() {
                 }}
               />
             )}
-          </>
+          </ModuleErrorBoundary>
         )}
 
         {/* Tab 2: To-Do / Agenda View (TickTick Pro) */}
         {mainTab === 'agenda' && (
-          <AgendaView
-            currentDate={currentDate}
-            events={events}
-            categories={categories}
-            settings={settings}
-            onSelectEvent={handleSelectEvent}
-            onNewEvent={() => handleNewEvent()}
-            onUpdateEvents={handleUpdateEventsWithUndo}
-            onUpdateEventsDirect={setEvents}
-            onUpdateCategories={handleUpdateCategoriesWithUndo}
-            onNavigateToDate={(dStr) => {
-              triggerHaptic('selection', hapticsEnabled);
-              setCurrentDate(parseDate(dStr));
-              setViewMode('month');
-              handleTabChange('calendar');
-            }}
-            onStartFocusInTab={(taskId) => openMiniFocusForTask(taskId)}
-            miniFocusRequest={miniFocusRequest}
-            onKeyboardOpenChange={setIsAgendaKeyboardOpen}
-          />
+          <ModuleErrorBoundary moduleName={t.navAgenda || 'Agenda'}>
+            <AgendaView
+              currentDate={currentDate}
+              events={events}
+              categories={categories}
+              settings={settings}
+              onSelectEvent={handleSelectEvent}
+              onNewEvent={() => handleNewEvent()}
+              onUpdateEvents={handleUpdateEventsWithUndo}
+              onUpdateEventsDirect={setEvents}
+              onUpdateCategories={handleUpdateCategoriesWithUndo}
+              onNavigateToDate={(dStr) => {
+                triggerHaptic('selection', hapticsEnabled);
+                setCurrentDate(parseDate(dStr));
+                setViewMode('month');
+                handleTabChange('calendar');
+              }}
+              onStartFocusInTab={(taskId) => openMiniFocusForTask(taskId)}
+              miniFocusRequest={miniFocusRequest}
+              onKeyboardOpenChange={setIsAgendaKeyboardOpen}
+            />
+          </ModuleErrorBoundary>
         )}
 
         {/* Tab 3: Khan Academy-Inspired Explore Learning Studio */}
-        {mainTab === 'explore' && <ExploreLearningView settings={settings} />}
+        {mainTab === 'explore' && (
+          <ModuleErrorBoundary moduleName={t.navFocus || 'Explore'}>
+            <ExploreLearningView settings={settings} />
+          </ModuleErrorBoundary>
+        )}
 
         {/* Tab 4: Tools (Contains Countdowns, Stock Indices, Metals, PMI/CPI, Date Calculators) */}
         {mainTab === 'tools' && (
-          <ToolsView
-            settings={settings}
-            events={events}
-            countdowns={countdowns}
-            onUpdateEvent={handleUpsertEventFromTools}
-            onUpdateCountdowns={handleUpdateCountdownsWithUndo}
-            onOpenWeather={() => handleOpenWeather()}
-            onNavigateToCalendar={() => handleTabChange('calendar')}
-            onOpenSettings={() => handleTabChange('settings')}
-            requestedSubTab={requestedToolTab}
-            toolsResetSeq={toolsResetSeq}
-            onSuppressFabChange={setIsToolsFabHidden}
-            onDetailModeChange={setIsToolsDetailActive}
-          />
+          <ModuleErrorBoundary moduleName={t.navTools || 'Tools'}>
+            <ToolsView
+              settings={settings}
+              events={events}
+              countdowns={countdowns}
+              onUpdateEvent={handleUpsertEventFromTools}
+              onUpdateCountdowns={handleUpdateCountdownsWithUndo}
+              onOpenWeather={() => handleOpenWeather()}
+              onNavigateToCalendar={() => handleTabChange('calendar')}
+              onOpenSettings={() => handleTabChange('settings')}
+              requestedSubTab={requestedToolTab}
+              toolsResetSeq={toolsResetSeq}
+              onDetailModeChange={setIsToolsDetailActive}
+            />
+          </ModuleErrorBoundary>
         )}
 
         {/* Tab 5: Settings */}
         {mainTab === 'settings' && (
-          <SettingsView
-            settings={settings}
-            onUpdateSettings={setSettings}
-            categories={categories}
-            onUpdateCategories={handleUpdateCategoriesWithUndo}
-            events={events}
-            onUpdateEvents={handleUpdateEventsWithUndo}
-            onResetSampleEvents={handleResetSampleEvents}
-            currentYear={currentDate.getFullYear()}
-            onBack={() => triggerSystemBack('button')}
-            onRefreshAll={handleRefreshAll}
-            isRefreshingAll={isRefreshingAll}
-          />
+          <ModuleErrorBoundary moduleName={t.settingsTitle || 'Settings'}>
+            <SettingsView
+              settings={settings}
+              onUpdateSettings={setSettings}
+              categories={categories}
+              onUpdateCategories={handleUpdateCategoriesWithUndo}
+              events={events}
+              onUpdateEvents={handleUpdateEventsWithUndo}
+              onResetSampleEvents={handleResetSampleEvents}
+              currentYear={currentDate.getFullYear()}
+              onBack={() => triggerSystemBack('button')}
+              onRefreshAll={handleRefreshAll}
+              isRefreshingAll={isRefreshingAll}
+            />
+          </ModuleErrorBoundary>
         )}
         </Suspense>
         </div>
-      </main>
 
-      {/* Auto Cross-Timezone Floating Left Sidebar (Calendar page when location differs from system country/timezone) */}
-      <CrossTimezoneSidebar
-        location={weatherLocation}
-        settings={settings}
-        isCalendarActive={mainTab === 'calendar'}
-        onOpenWorldClock={handleOpenWorldClock}
-      />
+        {/* Auto Cross-Timezone Floating Sidebar inside calendar main */}
+        <CrossTimezoneSidebar
+          location={weatherLocation}
+          settings={settings}
+          isCalendarActive={mainTab === 'calendar'}
+          onOpenWorldClock={handleOpenWorldClock}
+        />
+      </main>
 
       {/* Global 30-Second Floating Undo Overlay (Top-Center iOS 27.2 Liquid Glass Capsule) */}
       {undoEntry && (
@@ -1841,36 +1900,129 @@ export function App() {
       <BottomDock
         currentTab={mainTab}
         onTabChange={handleTabChange}
-        onNewEvent={() => handleNewEvent()}
-        onOpenKeepNotes={() => {
-          setKeepNotesInitialIntent(null);
-          setIsKeepNotesModalOpen(true);
-        }}
-        onOpenHealth={() => setIsHealthModalOpen(true)}
-        onOpenLaws={() => setIsLawsModalOpen(true)}
-        onOpenExplore={() => setIsExploreModalOpen(true)}
-        hideFab={
-          mainTab !== 'calendar' ||
-          isToolsFabHidden ||
-          isEventModalOpen ||
-          isSettingsModalOpen ||
-          isVoiceModalOpen ||
-          isSearchModalOpen ||
-          isKeepNotesModalOpen ||
-          isHealthModalOpen ||
-          isLawsModalOpen ||
-          isExploreModalOpen ||
-          isWeatherModalOpen ||
-          isWorldClockOpen ||
-          isDateScheduleModalOpen ||
-          isDetailModalOpen ||
-          isPrivacyModalOpen
-        }
         hideDock={shouldHideDock}
         settings={settings}
       />
 
-      {/* Top Due Note Reminder Banner (Google Keep Alarm Sync) */}
+      {/* Calendar Floating "+" Action Button (Short tap: New Event | Long press: Quick Menu) */}
+      {mainTab === 'calendar' && !shouldHideDock && (
+        <div
+          ref={calendarFabRef}
+          className="fixed end-4 sm:end-6 bottom-[calc(env(safe-area-inset-bottom)+84px)] [@media(orientation:landscape)_and_(max-height:500px)]:bottom-[calc(env(safe-area-inset-bottom)+16px)] z-30"
+        >
+          {isCalendarFabMenuOpen && (
+            <div
+              role="menu"
+              aria-label={t.createEvent}
+              className="absolute end-0 bottom-full mb-2.5 w-44 rounded-2xl bg-white/92 dark:bg-[#1C1C1E]/92 backdrop-blur-2xl backdrop-saturate-[180%] border border-black/[0.08] dark:border-white/[0.14] shadow-[0_14px_38px_rgba(0,0,0,0.16),inset_0_1px_0_rgba(255,255,255,0.75)] dark:shadow-[0_16px_44px_rgba(0,0,0,0.58),inset_0_1px_0_rgba(255,255,255,0.16)] p-1.5 animate-fade-in space-y-0.5"
+            >
+              {[
+                {
+                  id: 'event',
+                  label: t.createEvent,
+                  icon: CalendarIcon,
+                  action: () => handleNewEvent(),
+                },
+                {
+                  id: 'laws',
+                  label: ui.fabLaws,
+                  icon: Scale,
+                  action: () => setIsLawsModalOpen(true),
+                },
+                {
+                  id: 'health',
+                  label: ui.fabHealth,
+                  icon: Heart,
+                  action: () => setIsHealthModalOpen(true),
+                },
+                {
+                  id: 'explore',
+                  label: ui.fabExplore,
+                  icon: GraduationCap,
+                  action: () => setIsExploreModalOpen(true),
+                },
+              ].map((item) => {
+                const Icon = item.icon;
+                return (
+                  <button
+                    key={item.id}
+                    type="button"
+                    role="menuitem"
+                    onClick={() => {
+                      triggerHaptic('selection', hapticsEnabled);
+                      setIsCalendarFabMenuOpen(false);
+                      item.action();
+                    }}
+                    className="w-full flex items-center gap-2.5 px-3 py-2 rounded-xl text-xs font-semibold text-neutral-900 dark:text-white hover:bg-black/[0.05] dark:hover:bg-white/[0.08] transition-colors cursor-pointer"
+                  >
+                    <Icon className="w-4 h-4 text-neutral-600 dark:text-neutral-300 shrink-0 stroke-[1.75]" />
+                    <span className="truncate">{item.label}</span>
+                  </button>
+                );
+              })}
+            </div>
+          )}
+
+          <button
+            type="button"
+            onPointerDown={(e) => {
+              if (e.pointerType === 'mouse' && e.button !== 0) return;
+              clearCalendarFabHold();
+              suppressCalendarFabClickRef.current = false;
+              calendarFabStartRef.current = { x: e.clientX, y: e.clientY };
+              calendarFabHoldTimerRef.current = window.setTimeout(() => {
+                calendarFabHoldTimerRef.current = null;
+                suppressCalendarFabClickRef.current = true;
+                triggerHaptic('selection', hapticsEnabled);
+                setIsCalendarFabMenuOpen(true);
+              }, 360);
+            }}
+            onPointerMove={(e) => {
+              if (!calendarFabStartRef.current || calendarFabHoldTimerRef.current === null) return;
+              if (
+                Math.hypot(
+                  e.clientX - calendarFabStartRef.current.x,
+                  e.clientY - calendarFabStartRef.current.y
+                ) > 10
+              ) {
+                clearCalendarFabHold();
+              }
+            }}
+            onPointerUp={() => {
+              clearCalendarFabHold();
+              calendarFabStartRef.current = null;
+            }}
+            onPointerCancel={() => {
+              clearCalendarFabHold();
+              calendarFabStartRef.current = null;
+            }}
+            onContextMenu={(e) => e.preventDefault()}
+            onClick={() => {
+              if (suppressCalendarFabClickRef.current) {
+                suppressCalendarFabClickRef.current = false;
+                return;
+              }
+              if (isCalendarFabMenuOpen) {
+                setIsCalendarFabMenuOpen(false);
+                return;
+              }
+              triggerHaptic('selection', hapticsEnabled);
+              handleNewEvent();
+            }}
+            aria-label={t.createEvent}
+            title={t.createEvent}
+            aria-expanded={isCalendarFabMenuOpen}
+            aria-haspopup="menu"
+            className={`min-w-[44px] min-h-[44px] w-11 h-11 rounded-full bg-[var(--ios-accent)] hover:opacity-95 text-white shadow-lg flex items-center justify-center active:scale-95 transition-all cursor-pointer touch-none select-none ${
+              isCalendarFabMenuOpen ? 'rotate-45' : ''
+            }`}
+          >
+            <Plus className="w-5 h-5" />
+          </button>
+        </div>
+      )}
+
+      {/* Top Due Note Reminder Banner (iOS 27.2 Liquid Glass Capsule) */}
       {dueNoteReminders.length > 0 && (() => {
         const topReminder = dueNoteReminders[0];
         const remDate = topReminder.reminderAt ? new Date(topReminder.reminderAt) : null;
@@ -1884,14 +2036,14 @@ export function App() {
         return (
           <div
             role="alert"
-            className="fixed top-[max(0.75rem,var(--safe-top,env(safe-area-inset-top)))] left-1/2 -translate-x-1/2 z-[140] w-[min(94vw,460px)] rounded-2xl bg-amber-50/96 dark:bg-[#2E2514]/96 text-neutral-900 dark:text-neutral-100 backdrop-blur-2xl border border-amber-300/80 dark:border-amber-500/40 shadow-[0_14px_38px_rgba(0,0,0,0.22)] px-3.5 py-2.5 flex items-center justify-between gap-2.5 animate-fade-in"
+            className="fixed top-[max(0.75rem,var(--safe-top,env(safe-area-inset-top)))] left-1/2 -translate-x-1/2 z-[140] w-[min(94vw,460px)] rounded-2xl bg-white/86 dark:bg-[#1C1C1E]/88 text-neutral-900 dark:text-[#F5F5F7] backdrop-blur-2xl backdrop-saturate-[180%] border border-black/[0.08] dark:border-white/[0.14] shadow-[0_14px_38px_rgba(0,0,0,0.18),inset_0_1px_0_rgba(255,255,255,0.75)] dark:shadow-[0_16px_44px_rgba(0,0,0,0.55),inset_0_1px_0_rgba(255,255,255,0.16)] px-3.5 py-2.5 flex items-center justify-between gap-2.5 animate-fade-in"
           >
             <button
               type="button"
               onClick={() => handleOpenNoteById(topReminder.id)}
               className="flex items-center gap-2.5 min-w-0 flex-1 text-left cursor-pointer"
             >
-              <span className="w-8 h-8 rounded-xl bg-amber-500/20 text-amber-700 dark:text-amber-300 flex items-center justify-center shrink-0">
+              <span className="w-8 h-8 rounded-xl bg-black/[0.06] dark:bg-white/[0.10] text-[var(--ios-accent)] flex items-center justify-center shrink-0">
                 <BellRing className="w-4 h-4" />
               </span>
               <div className="min-w-0 flex-1">
@@ -1900,7 +2052,7 @@ export function App() {
                     {topReminder.title || '备忘录提醒'}
                   </span>
                   {dueNoteReminders.length > 1 && (
-                    <span className="text-[10px] font-bold font-mono tabular-nums text-amber-700 dark:text-amber-300 shrink-0">
+                    <span className="text-[10px] font-bold font-mono tabular-nums text-[var(--ios-accent)] shrink-0">
                       +{dueNoteReminders.length - 1}
                     </span>
                   )}
@@ -1916,7 +2068,7 @@ export function App() {
                 type="button"
                 disabled={noteReminderActionBusy}
                 onClick={() => void handleSnoozeNoteReminder(topReminder)}
-                className="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-xl bg-white/85 dark:bg-white/10 hover:bg-white dark:hover:bg-white/15 border border-black/10 dark:border-white/15 text-[11px] font-bold text-neutral-800 dark:text-neutral-100 transition-colors cursor-pointer disabled:opacity-50"
+                className="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-full bg-black/[0.05] dark:bg-white/[0.08] hover:bg-black/[0.09] dark:hover:bg-white/[0.14] text-[11px] font-bold text-neutral-800 dark:text-neutral-100 transition-colors cursor-pointer disabled:opacity-50"
               >
                 <Clock className="w-3 h-3" />
                 <span>推迟 1 小时</span>
@@ -1925,7 +2077,7 @@ export function App() {
                 type="button"
                 disabled={noteReminderActionBusy}
                 onClick={() => void handleCompleteNoteReminder(topReminder)}
-                className="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-xl bg-amber-500 hover:bg-amber-600 text-white text-[11px] font-bold shadow-xs transition-colors cursor-pointer disabled:opacity-50"
+                className="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-full bg-[var(--ios-accent)] hover:opacity-90 text-white text-[11px] font-bold transition-all cursor-pointer disabled:opacity-50"
               >
                 <Check className="w-3 h-3" />
                 <span>完成</span>
@@ -2075,6 +2227,28 @@ export function App() {
               setIsSearchModalOpen(false);
               setLawsInitialTarget({ ...target, seq: Date.now() });
               setIsLawsModalOpen(true);
+            }}
+            onSelectNoteResult={(noteId) => {
+              setIsSearchModalOpen(false);
+              handleOpenNoteById(noteId);
+            }}
+            onSelectLifeGuideResult={(entryId) => {
+              setIsSearchModalOpen(false);
+              setRequestedToolTab({ tab: 'life_guide', seq: Date.now(), lifeGuideEntryId: entryId });
+              handleTabChange('tools');
+            }}
+            onSelectToolResult={(target) => {
+              setIsSearchModalOpen(false);
+              if (target === 'worldclock') {
+                setIsWorldClockOpen(true);
+              } else if (target === 'english') {
+                setIsExploreModalOpen(true);
+              } else if (target === 'health') {
+                setIsHealthModalOpen(true);
+              } else {
+                setRequestedToolTab({ tab: target, seq: Date.now() });
+                handleTabChange('tools');
+              }
             }}
           />
         )}

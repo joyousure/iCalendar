@@ -50,6 +50,7 @@ import {
 } from '../utils/offlineDb';
 import { saveFileToDevice, pickFileFromDevice } from '../utils/fileTransfer';
 import { createExcerptNoteFromArticle } from '../utils/notesDb';
+import { CircleBackButton } from './IosNavChrome';
 
 interface OpinionsHubPanelProps {
   closeButton: React.ReactNode;
@@ -1706,16 +1707,11 @@ export const OpinionsHubPanel: React.FC<OpinionsHubPanelProps> = ({
                   <div className="flex items-center gap-2 min-w-0">
                     {/* Mobile Fullscreen Back to Directory */}
                     {isMobileFullscreenReader && (
-                      <button
-                        type="button"
-                        data-back="true"
-                        aria-label="关闭"
+                      <CircleBackButton
+                        dataBack
+                        ariaLabel="返回目录"
                         onClick={handleExitMobileReader}
-                        className="inline-flex items-center gap-1 py-1 pr-2 text-xs font-semibold text-stone-800 dark:text-stone-200 shrink-0 cursor-pointer"
-                      >
-                        <ChevronLeft className="w-4 h-4" />
-                        <span>目录</span>
-                      </button>
+                      />
                     )}
 
                     {/* Split/Desktop Catalog Collapse Toggle */}

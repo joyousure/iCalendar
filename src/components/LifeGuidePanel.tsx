@@ -12,7 +12,6 @@ import {
   ClipboardCheck,
   BookOpen,
   ListTodo,
-  ChevronLeft,
   ArrowRight,
   ExternalLink,
   RefreshCw,
@@ -50,10 +49,12 @@ import {
   syncAndLoadLifeGuideCorpusIdb,
   syncAndLoadLifeGuideDocsIdb,
 } from '../utils/offlineDb';
+import { CircleBackButton } from './IosNavChrome';
 
 interface LifeGuidePanelProps {
   closeButton: React.ReactNode;
   onToast: (msg: string) => void;
+  initialEntryRequest?: { id: string; seq: number } | null;
 }
 
 type GuideMode = 'explore' | 'selfcheck' | 'docs' | 'saved';
@@ -77,6 +78,7 @@ function toggleInArray<T>(arr: T[], item: T): T[] {
 export const LifeGuidePanel: React.FC<LifeGuidePanelProps> = ({
   closeButton,
   onToast,
+  initialEntryRequest = null,
 }) => {
   const [corpus, setCorpus] = useState<LifeGuideCorpusPack | null>(null);
   const [docsPack, setDocsPack] = useState<LifeGuideDocsPack | null>(null);
@@ -119,6 +121,7 @@ export const LifeGuidePanel: React.FC<LifeGuidePanelProps> = ({
   const [selfcheckView, setSelfcheckView] = useState<'questions' | 'report'>('questions');
 
   const hydratedRef = useRef(false);
+  const appliedEntrySeqRef = useRef<number | null>(null);
 
   // Hydrate offline corpus, docs, and user progress strictly from IndexedDB (auto-seeding if first open)
   useEffect(() => {
@@ -216,6 +219,18 @@ export const LifeGuidePanel: React.FC<LifeGuidePanelProps> = ({
     for (const e of allEntries) map.set(e.id, e);
     return map;
   }, [allEntries]);
+
+  useEffect(() => {
+    if (!initialEntryRequest?.id || appliedEntrySeqRef.current === initialEntryRequest.seq) return;
+    const target = entryById.get(initialEntryRequest.id);
+    if (!target) return;
+    appliedEntrySeqRef.current = initialEntryRequest.seq;
+    setMode('explore');
+    setExploreResultsOpen(true);
+    setSelectedEntryId(target.id);
+    setMobilePane('reader');
+    setActiveTermMeaning(null);
+  }, [initialEntryRequest, entryById]);
 
   const entryBySecAndN = useMemo(() => {
     const map = new Map<string, LifeGuideEntry>();
@@ -1221,14 +1236,11 @@ export const LifeGuidePanel: React.FC<LifeGuidePanelProps> = ({
                       {/* Reader Action Toolbar */}
                       <div className="px-4 py-2 border-b border-stone-200/80 dark:border-white/10 flex items-center justify-between gap-2 shrink-0">
                         <div className="flex items-center gap-2 min-w-0">
-                          <button
-                            type="button"
+                          <CircleBackButton
                             onClick={() => setMobilePane('list')}
-                            className="lg:hidden inline-flex items-center gap-1 text-xs font-medium text-stone-700 dark:text-stone-200 hover:underline shrink-0 cursor-pointer"
-                          >
-                            <ChevronLeft className="w-4 h-4" />
-                            <span>目录</span>
-                          </button>
+                            ariaLabel="返回目录"
+                            className="lg:hidden"
+                          />
                           <span className="text-xs text-stone-500 dark:text-stone-400 truncate tabular-nums">
                             第 {activeEntry.sec} 节 · {chapterBySec.get(activeEntry.sec)?.title} · 第 {activeEntry.n} 条
                           </span>
@@ -1946,14 +1958,11 @@ export const LifeGuidePanel: React.FC<LifeGuidePanelProps> = ({
                 {activeDoc && (
                   <>
                     <div className="px-4 py-2 border-b border-black/[0.06] dark:border-white/10 flex items-center justify-between gap-2 shrink-0">
-                      <button
-                        type="button"
+                      <CircleBackButton
                         onClick={() => setMobilePane('list')}
-                        className="lg:hidden inline-flex items-center gap-1 text-xs font-medium text-stone-700 dark:text-stone-200 hover:underline cursor-pointer"
-                      >
-                        <ChevronLeft className="w-4 h-4" />
-                        <span>专题目录</span>
-                      </button>
+                        ariaLabel="返回专题目录"
+                        className="lg:hidden"
+                      />
                       <span className="text-xs text-stone-500 dark:text-stone-400 truncate">
                         按时间先后与操作场景整理 · 点击条目指路可直达循证依据
                       </span>

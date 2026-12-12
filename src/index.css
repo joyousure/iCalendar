@@ -240,6 +240,21 @@
   animation: radialItemPop 0.22s cubic-bezier(0.22, 1, 0.36, 1) both;
 }
 
+@keyframes dockDropletStretch {
+  0% {
+    transform: scaleX(1.16) scaleY(0.92);
+  }
+  58% {
+    transform: scaleX(0.96) scaleY(1.03);
+  }
+  100% {
+    transform: scaleX(1) scaleY(1);
+  }
+}
+.animate-dock-droplet {
+  animation: dockDropletStretch 320ms cubic-bezier(0.34, 1.45, 0.64, 1) both;
+}
+
 @keyframes syncHaloPulse {
   0% {
     opacity: 0.72;
@@ -339,6 +354,7 @@ html[data-transition-dir="tab"]::view-transition-new(main-content-pane) {
   .animate-view-enter,
   .animate-tool-expand,
   .animate-radial-item,
+  .animate-dock-droplet,
   .animate-sync-halo,
   .animate-wm-settle,
   .animate-wheel-spin {

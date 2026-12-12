@@ -44,6 +44,7 @@ import {
   RefreshCw,
   HardDrive,
 } from 'lucide-react';
+import { CircleCloseButton } from './IosNavChrome';
 import { AppSettings } from '../types/calendar';
 import { triggerHaptic } from '../utils/haptics';
 import { isRtlLanguage } from '../utils/i18n';
@@ -1280,17 +1281,17 @@ export const ExploreEnglishModal: React.FC<ExploreEnglishModalProps> = ({
       <div
         dir={isRtl ? 'rtl' : 'ltr'}
         onClick={(e) => e.stopPropagation()}
-        className="w-full sm:max-w-5xl lg:max-w-6xl xl:max-w-7xl h-[calc(100dvh-1rem-env(safe-area-inset-top)-env(safe-area-inset-bottom))] max-h-[calc(100dvh-1rem-env(safe-area-inset-top)-env(safe-area-inset-bottom))] sm:h-[92vh] sm:max-h-[calc(100dvh-2rem-env(safe-area-inset-top)-env(safe-area-inset-bottom))] flex flex-col bg-[#F2F2F7] dark:bg-black rounded-t-3xl sm:rounded-2xl border border-black/[0.08] dark:border-white/[0.08] shadow-2xl overflow-hidden animate-modal-sheet"
+        className="w-full sm:max-w-5xl lg:max-w-6xl xl:max-w-7xl h-[calc(100dvh-1rem-env(safe-area-inset-top)-env(safe-area-inset-bottom))] max-h-[calc(100dvh-1rem-env(safe-area-inset-top)-env(safe-area-inset-bottom))] sm:h-[92vh] sm:max-h-[calc(100dvh-2rem-env(safe-area-inset-top)-env(safe-area-inset-bottom))] flex flex-col bg-[#F2F2F7] dark:bg-black rounded-t-[28px] sm:rounded-[28px] border border-black/[0.08] dark:border-white/[0.08] shadow-2xl overflow-hidden animate-modal-sheet"
       >
         {/* Studio Liquid Glass Masthead */}
         <header className="shrink-0 px-4 sm:px-6 py-3 bg-white/80 dark:bg-[#1C1C1E]/85 backdrop-blur-2xl backdrop-saturate-180 border-b border-black/[0.06] dark:border-white/[0.08] flex items-center justify-between gap-3">
           <div className="flex items-center gap-3 min-w-0">
-            <div className="w-9 h-9 rounded-xl bg-indigo-600 text-white flex items-center justify-center shrink-0">
-              <Compass className="w-4.5 h-4.5" />
+            <div className="w-9 h-9 rounded-xl bg-[var(--ios-accent)] text-white flex items-center justify-center shrink-0">
+              <Compass className="w-4.5 h-4.5" strokeWidth={1.75} />
             </div>
             <div className="min-w-0">
               <div className="flex items-center gap-2.5 min-w-0">
-                <h2 className="text-sm sm:text-base font-bold tracking-tight text-slate-900 dark:text-slate-100 truncate">
+                <h2 className="text-sm sm:text-base font-bold tracking-tight text-neutral-900 dark:text-[#F5F5F7] truncate">
                   {vaultUi.headerTitle}
                 </h2>
                 <span
@@ -1298,13 +1299,13 @@ export const ExploreEnglishModal: React.FC<ExploreEnglishModalProps> = ({
                   className={`hidden md:inline-flex items-center gap-1 text-[11px] font-medium shrink-0 ${
                     !isOnline || settings.offlineMode
                       ? 'text-emerald-700 dark:text-emerald-400'
-                      : 'text-sky-700 dark:text-sky-400'
+                      : 'text-[var(--ios-accent)]'
                   }`}
                 >
                   {!isOnline || settings.offlineMode ? (
-                    <WifiOff className="w-3 h-3 shrink-0" />
+                    <WifiOff className="w-3 h-3 shrink-0" strokeWidth={1.75} />
                   ) : (
-                    <ShieldCheck className="w-3 h-3 shrink-0" />
+                    <ShieldCheck className="w-3 h-3 shrink-0" strokeWidth={1.75} />
                   )}
                   <span>
                     {!isOnline || settings.offlineMode
@@ -1313,18 +1314,18 @@ export const ExploreEnglishModal: React.FC<ExploreEnglishModalProps> = ({
                   </span>
                 </span>
               </div>
-              <p className="text-[11px] text-slate-500 dark:text-slate-400 truncate">
+              <p className="text-[11px] text-neutral-500 dark:text-neutral-400 truncate">
                 {vaultUi.headerSubtitle}
               </p>
             </div>
           </div>
 
           <div className="flex items-center gap-2 shrink-0">
-            <div className="hidden sm:flex items-center gap-2 px-2.5 py-1 rounded-lg bg-slate-100 dark:bg-slate-800/80 border border-slate-200/80 dark:border-slate-700/80 text-xs font-semibold tabular-nums">
-              <Award className="w-3.5 h-3.5 text-amber-600 dark:text-amber-400 shrink-0" />
-              <span className="text-slate-900 dark:text-slate-100">{progress.xp} XP</span>
-              <span className="text-slate-300 dark:text-slate-600">/</span>
-              <span className="text-indigo-600 dark:text-indigo-400">
+            <div className="hidden sm:flex items-center gap-2 px-2.5 py-1 rounded-full bg-black/[0.05] dark:bg-white/[0.08] text-xs font-semibold tabular-nums">
+              <Award className="w-3.5 h-3.5 text-neutral-600 dark:text-neutral-300 shrink-0" strokeWidth={1.75} />
+              <span className="text-neutral-900 dark:text-[#F5F5F7]">{progress.xp} XP</span>
+              <span className="text-neutral-300 dark:text-neutral-600">/</span>
+              <span className="text-[var(--ios-accent)]">
                 {progress.masteredIds.length}/{mergedVocabPool.length}
               </span>
             </div>
@@ -1336,40 +1337,32 @@ export const ExploreEnglishModal: React.FC<ExploreEnglishModalProps> = ({
                   stopAllExploreSpeech();
                   setIsPlayingAudio(false);
                 }}
-                className="min-h-[34px] px-2.5 rounded-lg bg-rose-600 hover:bg-rose-700 text-white text-[11px] font-semibold inline-flex items-center gap-1.5 cursor-pointer whitespace-nowrap shrink-0"
+                className="min-h-[34px] px-2.5 rounded-full bg-rose-600 hover:bg-rose-700 text-white text-[11px] font-semibold inline-flex items-center gap-1.5 cursor-pointer whitespace-nowrap shrink-0"
               >
                 <Square className="w-3 h-3 fill-current" />
                 <span>{audioUi.stopSpeechBtn}</span>
               </button>
             )}
 
-            <div className="hidden sm:flex items-center rounded-lg border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800/60 p-0.5 text-[11px] font-semibold">
+            <div className="hidden sm:flex items-center rounded-full bg-black/[0.05] dark:bg-white/[0.08] p-0.5 text-[11px] font-semibold">
               <button
                 type="button"
                 onClick={() => setAccent((a) => (a === 'en-GB' ? 'en-US' : 'en-GB'))}
-                className="px-2 py-1 rounded-md hover:bg-white dark:hover:bg-slate-700 text-slate-700 dark:text-slate-200 cursor-pointer whitespace-nowrap transition-colors"
+                className="px-2.5 py-1 rounded-full hover:bg-white dark:hover:bg-[#2C2C2E] text-neutral-700 dark:text-neutral-200 cursor-pointer whitespace-nowrap transition-colors"
               >
                 {accent === 'en-GB' ? ui.accentUk : ui.accentUs}
               </button>
-              <span className="w-px h-3.5 bg-slate-200 dark:bg-slate-700" aria-hidden="true" />
+              <span className="w-px h-3.5 bg-black/[0.08] dark:bg-white/[0.12]" aria-hidden="true" />
               <button
                 type="button"
                 onClick={() => setSpeechRate((r) => (r < 0.9 ? 0.96 : 0.82))}
-                className="px-2 py-1 rounded-md hover:bg-white dark:hover:bg-slate-700 text-slate-700 dark:text-slate-200 cursor-pointer tabular-nums whitespace-nowrap transition-colors"
+                className="px-2.5 py-1 rounded-full hover:bg-white dark:hover:bg-[#2C2C2E] text-neutral-700 dark:text-neutral-200 cursor-pointer tabular-nums whitespace-nowrap transition-colors"
               >
                 {speechRate < 0.9 ? ui.speedSlow : ui.speedNormal}
               </button>
             </div>
 
-            <button
-              type="button"
-              data-back="true"
-              onClick={onClose}
-              className="w-9 h-9 rounded-full flex items-center justify-center text-neutral-500 hover:text-neutral-900 dark:text-neutral-400 dark:hover:text-neutral-100 hover:bg-black/5 dark:hover:bg-white/10 cursor-pointer shrink-0 transition-colors"
-              aria-label={ui.close}
-            >
-              <X className="w-5 h-5" />
-            </button>
+            <CircleCloseButton onClick={onClose} ariaLabel={ui.close} dataBack />
           </div>
         </header>
 
@@ -1403,18 +1396,19 @@ export const ExploreEnglishModal: React.FC<ExploreEnglishModalProps> = ({
                   }}
                   className={`min-h-[42px] px-2.5 sm:px-3 border-b-2 flex items-center gap-1.5 text-xs transition-colors cursor-pointer tabular-nums whitespace-nowrap shrink-0 ${
                     isActive
-                      ? 'border-indigo-600 dark:border-indigo-400 text-indigo-700 dark:text-indigo-300 font-bold'
-                      : 'border-transparent text-slate-500 dark:text-slate-400 font-medium hover:text-slate-900 dark:hover:text-slate-200'
+                      ? 'border-[#1C1C1E] dark:border-white text-[#1C1C1E] dark:text-white font-bold'
+                      : 'border-transparent text-neutral-500 dark:text-neutral-400 font-medium hover:text-neutral-900 dark:hover:text-neutral-100'
                   }`}
                 >
                   <Icon
                     className={`w-3.5 h-3.5 shrink-0 ${
-                      tab.id === 'favorites' && totalFavoritesCount > 0 ? 'text-amber-500' : ''
+                      tab.id === 'favorites' && totalFavoritesCount > 0 ? 'text-[var(--ios-accent)]' : ''
                     }`}
+                    strokeWidth={1.75}
                   />
                   <span>{tab.label}</span>
                   {tab.id === 'favorites' && totalFavoritesCount > 0 && (
-                    <span className="text-[11px] font-semibold text-slate-400 dark:text-slate-500">
+                    <span className="text-[11px] font-semibold text-neutral-400 dark:text-neutral-500">
                       ({totalFavoritesCount})
                     </span>
                   )}
@@ -1424,8 +1418,8 @@ export const ExploreEnglishModal: React.FC<ExploreEnglishModalProps> = ({
           </nav>
 
           {/* Band Filter + Mobile Audio Quick Controls */}
-          <div className="flex items-center justify-between gap-2 py-1.5 lg:py-0 border-t border-slate-100 dark:border-slate-800/80 lg:border-t-0 shrink-0">
-            <div className="inline-flex items-center rounded-lg bg-slate-100 dark:bg-slate-800/80 p-0.5 border border-slate-200/70 dark:border-slate-700/70">
+          <div className="flex items-center justify-between gap-2 py-1.5 lg:py-0 border-t border-black/[0.06] dark:border-white/[0.08] lg:border-t-0 shrink-0">
+            <div className="inline-flex items-center rounded-full bg-black/[0.05] dark:bg-white/[0.08] p-0.5">
               {(
                 [
                   { id: 'ALL', label: ui.allBands },
@@ -1443,10 +1437,10 @@ export const ExploreEnglishModal: React.FC<ExploreEnglishModalProps> = ({
                     setVocabIndex(0);
                     setListenIndex(0);
                   }}
-                  className={`px-2 py-1 rounded-md text-[11px] font-semibold text-center transition-colors cursor-pointer tabular-nums whitespace-nowrap ${
+                  className={`px-2.5 py-1 rounded-full text-[11px] font-semibold text-center transition-colors cursor-pointer tabular-nums whitespace-nowrap ${
                     bandFilter === opt.id
-                      ? 'bg-white dark:bg-slate-900 text-slate-950 dark:text-white font-bold shadow-xs'
-                      : 'text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white'
+                      ? 'bg-[#1C1C1E] text-white dark:bg-white dark:text-[#1C1C1E] font-bold'
+                      : 'text-neutral-600 dark:text-neutral-300 hover:text-neutral-900 dark:hover:text-white'
                   }`}
                 >
                   {opt.label}
@@ -1458,14 +1452,14 @@ export const ExploreEnglishModal: React.FC<ExploreEnglishModalProps> = ({
               <button
                 type="button"
                 onClick={() => setAccent((a) => (a === 'en-GB' ? 'en-US' : 'en-GB'))}
-                className="px-2 py-1 rounded-md bg-slate-100 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-[11px] font-semibold text-slate-700 dark:text-slate-200 cursor-pointer whitespace-nowrap"
+                className="px-2.5 py-1 rounded-full bg-black/[0.05] dark:bg-white/[0.08] text-[11px] font-semibold text-neutral-700 dark:text-neutral-200 cursor-pointer whitespace-nowrap"
               >
                 {accent === 'en-GB' ? ui.accentUk : ui.accentUs}
               </button>
               <button
                 type="button"
                 onClick={() => setSpeechRate((r) => (r < 0.9 ? 0.96 : 0.82))}
-                className="px-2 py-1 rounded-md bg-slate-100 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-[11px] font-semibold text-slate-700 dark:text-slate-200 cursor-pointer tabular-nums whitespace-nowrap"
+                className="px-2.5 py-1 rounded-full bg-black/[0.05] dark:bg-white/[0.08] text-[11px] font-semibold text-neutral-700 dark:text-neutral-200 cursor-pointer tabular-nums whitespace-nowrap"
               >
                 {speechRate < 0.9 ? ui.speedSlow : ui.speedNormal}
               </button>
@@ -1495,17 +1489,17 @@ export const ExploreEnglishModal: React.FC<ExploreEnglishModalProps> = ({
           {activeTab === 'roadmap' && (
             <div className="space-y-5">
               {/* Studio Study Overview Bar */}
-              <div className="p-4 sm:p-5 rounded-xl bg-white dark:bg-[#1C1C1E] border border-slate-200 dark:border-slate-800">
+              <div className="p-4 sm:p-5 rounded-2xl bg-white dark:bg-[#1C1C1E] border border-black/[0.06] dark:border-white/[0.08]">
                 <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
                   <div className="min-w-0 space-y-1">
-                    <div className="text-[11px] font-semibold uppercase tracking-wider text-indigo-600 dark:text-indigo-400">
+                    <div className="text-[11px] font-semibold uppercase tracking-wider text-[var(--ios-accent)]">
                       {ui.todayProgressLabel}
                     </div>
                     <div className="flex items-baseline gap-2.5 flex-wrap">
-                      <h3 className="text-lg sm:text-xl font-bold tracking-tight text-slate-900 dark:text-slate-100 tabular-nums">
+                      <h3 className="text-lg sm:text-xl font-bold tracking-tight text-neutral-900 dark:text-[#F5F5F7] tabular-nums">
                         {dailyDoneCount} / 5 {isZh ? '核心模块已打卡' : 'Core Modules'}
                       </h3>
-                      <span className="text-xs text-slate-500 dark:text-slate-400 tabular-nums">
+                      <span className="text-xs text-neutral-500 dark:text-neutral-400 tabular-nums">
                         {vaultUi.vaultTotalSummary(
                           mergedVocabPool.length,
                           progress.masteredIds.length,
@@ -1516,18 +1510,18 @@ export const ExploreEnglishModal: React.FC<ExploreEnglishModalProps> = ({
                   </div>
                   <div className="flex items-center gap-4 shrink-0 tabular-nums">
                     <div className="text-end">
-                      <div className="text-2xl font-bold tracking-tight text-indigo-600 dark:text-indigo-400">
+                      <div className="text-2xl font-bold tracking-tight text-[var(--ios-accent)]">
                         {overallPercent}%
                       </div>
-                      <div className="text-[11px] text-slate-500 dark:text-slate-400">
+                      <div className="text-[11px] text-neutral-500 dark:text-neutral-400">
                         {ui.masteredWordsLabel} {progress.masteredIds.length}/{mergedVocabPool.length}
                       </div>
                     </div>
                   </div>
                 </div>
-                <div className="mt-3.5 h-1.5 w-full rounded-full bg-slate-100 dark:bg-slate-800 overflow-hidden">
+                <div className="mt-3.5 h-1.5 w-full rounded-full bg-black/[0.06] dark:bg-white/[0.08] overflow-hidden">
                   <div
-                    className="h-full bg-indigo-600 dark:bg-indigo-500 rounded-full transition-all duration-300"
+                    className="h-full bg-[var(--ios-accent)] rounded-full transition-all duration-300"
                     style={{ width: `${overallPercent}%` }}
                   />
                 </div>
@@ -1654,31 +1648,31 @@ export const ExploreEnglishModal: React.FC<ExploreEnglishModalProps> = ({
                               setCardFlipped(false);
                               setActiveTab('vocab');
                             }}
-                            className="p-3.5 rounded-xl bg-white dark:bg-[#1C1C1E] border border-slate-200 dark:border-slate-800 hover:border-indigo-400 dark:hover:border-indigo-500 text-start transition-colors cursor-pointer flex flex-col justify-between gap-2.5"
+                            className="p-3.5 rounded-2xl bg-white dark:bg-[#1C1C1E] border border-black/[0.06] dark:border-white/[0.08] hover:border-black/[0.15] dark:hover:border-white/[0.18] text-start transition-colors cursor-pointer flex flex-col justify-between gap-2.5"
                           >
                             <div className="space-y-1">
                               <div className="flex items-center justify-between gap-2">
-                                <span className="text-xs font-bold text-slate-900 dark:text-slate-100 truncate">
+                                <span className="text-xs font-bold text-neutral-900 dark:text-[#F5F5F7] truncate">
                                   {isZh ? tr.nameZh : tr.nameEn}
                                 </span>
-                                <span className="text-[10px] font-mono font-semibold text-indigo-600 dark:text-indigo-400 shrink-0">
+                                <span className="text-[10px] font-mono font-semibold text-neutral-500 dark:text-neutral-400 shrink-0">
                                   {tr.cefr}
                                 </span>
                               </div>
-                              <p className="text-[11px] text-slate-500 dark:text-slate-400 line-clamp-2 leading-snug">
+                              <p className="text-[11px] text-neutral-500 dark:text-neutral-400 line-clamp-2 leading-snug">
                                 {isZh ? tr.subtitleZh : tr.subtitleEn}
                               </p>
                             </div>
                             <div className="space-y-1">
-                              <div className="flex items-center justify-between text-[11px] font-medium text-slate-500 dark:text-slate-400 tabular-nums">
+                              <div className="flex items-center justify-between text-[11px] font-medium text-neutral-500 dark:text-neutral-400 tabular-nums">
                                 <span>
                                   {masteredCount} / {trackItems.length}
                                 </span>
                                 <span>{pct}%</span>
                               </div>
-                              <div className="h-1 w-full rounded-full bg-slate-100 dark:bg-slate-800 overflow-hidden">
+                              <div className="h-1 w-full rounded-full bg-black/[0.06] dark:bg-white/[0.08] overflow-hidden">
                                 <div
-                                  className="h-full bg-indigo-600 dark:bg-indigo-500 rounded-full transition-all"
+                                  className="h-full bg-[var(--ios-accent)] rounded-full transition-all"
                                   style={{ width: `${pct}%` }}
                                 />
                               </div>
@@ -1692,10 +1686,10 @@ export const ExploreEnglishModal: React.FC<ExploreEnglishModalProps> = ({
                   {/* openIELTS 4-Stage Zero-Cost Prep Roadmap */}
                   <section className="space-y-3">
                     <div>
-                      <h4 className="text-sm font-bold text-slate-900 dark:text-slate-100">
+                      <h4 className="text-sm font-bold text-neutral-900 dark:text-[#F5F5F7]">
                         {vaultUi.openIeltsPlanTitle}
                       </h4>
-                      <p className="text-xs text-slate-500 dark:text-slate-400 mt-0.5">
+                      <p className="text-xs text-neutral-500 dark:text-neutral-400 mt-0.5">
                         {vaultUi.openIeltsPlanSubtitle}
                       </p>
                     </div>
@@ -1703,28 +1697,28 @@ export const ExploreEnglishModal: React.FC<ExploreEnglishModalProps> = ({
                       {OPEN_IELTS_STUDY_PLAN.map((stage) => (
                         <div
                           key={stage.id}
-                          className="p-4 rounded-xl bg-white dark:bg-[#1C1C1E] border border-slate-200 dark:border-slate-800 flex flex-col justify-between gap-3"
+                          className="p-4 rounded-2xl bg-white dark:bg-[#1C1C1E] border border-black/[0.06] dark:border-white/[0.08] flex flex-col justify-between gap-3"
                         >
                           <div className="space-y-1.5">
                             <div className="flex items-center justify-between gap-2">
-                              <span className="text-[11px] font-semibold text-indigo-600 dark:text-indigo-400 tabular-nums">
+                              <span className="text-[11px] font-semibold text-neutral-500 dark:text-neutral-400 tabular-nums">
                                 {isZh ? stage.durationZh : stage.durationEn}
                               </span>
                               <button
                                 type="button"
                                 onClick={() => setActiveTab(stage.targetTab)}
-                                className="px-2.5 py-1 rounded-lg bg-indigo-600 hover:bg-indigo-700 text-white text-[11px] font-semibold cursor-pointer transition-colors"
+                                className="px-2.5 py-1 rounded-full bg-black/[0.05] dark:bg-white/[0.08] hover:bg-[#1C1C1E] hover:text-white dark:hover:bg-white dark:hover:text-[#1C1C1E] text-neutral-900 dark:text-[#F5F5F7] text-[11px] font-semibold cursor-pointer transition-colors"
                               >
                                 {vaultUi.openIeltsGoBtn}
                               </button>
                             </div>
-                            <div className="text-xs font-bold text-slate-900 dark:text-slate-100">
+                            <div className="text-xs font-bold text-neutral-900 dark:text-[#F5F5F7]">
                               {isZh ? stage.titleZh : stage.titleEn}
                             </div>
-                            <p className="text-[11px] text-slate-600 dark:text-slate-300 leading-relaxed">
+                            <p className="text-[11px] text-neutral-600 dark:text-neutral-300 leading-relaxed">
                               {isZh ? stage.focusZh : stage.focusEn}
                             </p>
-                            <ul className="space-y-1 ps-4 list-disc text-[11px] text-slate-500 dark:text-slate-400">
+                            <ul className="space-y-1 ps-4 list-disc text-[11px] text-neutral-500 dark:text-neutral-400">
                               {(isZh ? stage.checklistZh : stage.checklistEn).map((chk, idx) => (
                                 <li key={idx}>{chk}</li>
                               ))}
@@ -1739,15 +1733,15 @@ export const ExploreEnglishModal: React.FC<ExploreEnglishModalProps> = ({
                 {/* Right Control & Analytics Rail (5 cols) */}
                 <div className="lg:col-span-5 space-y-5">
                   {/* Official IELTS Overall Band Calculator */}
-                  <section className="p-4 rounded-xl bg-white dark:bg-[#1C1C1E] border border-slate-200 dark:border-slate-800 space-y-3.5">
+                  <section className="p-4 rounded-2xl bg-white dark:bg-[#1C1C1E] border border-black/[0.06] dark:border-white/[0.08] space-y-3.5">
                     <div className="flex items-center justify-between gap-2">
                       <div className="flex items-center gap-2 min-w-0">
-                        <Calculator className="w-4 h-4 text-indigo-600 dark:text-indigo-400 shrink-0" />
-                        <h4 className="text-xs sm:text-sm font-bold text-slate-900 dark:text-slate-100 truncate">
+                        <Calculator className="w-4 h-4 text-neutral-600 dark:text-neutral-300 shrink-0" strokeWidth={1.75} />
+                        <h4 className="text-xs sm:text-sm font-bold text-neutral-900 dark:text-[#F5F5F7] truncate">
                           {extra.bandCalcTitle}
                         </h4>
                       </div>
-                      <div className="px-2.5 py-1 rounded-lg bg-indigo-50 dark:bg-indigo-950/60 border border-indigo-200 dark:border-indigo-800 text-indigo-700 dark:text-indigo-300 text-xs font-bold tabular-nums shrink-0">
+                      <div className="px-2.5 py-1 rounded-full bg-black/[0.05] dark:bg-white/[0.08] text-neutral-900 dark:text-[#F5F5F7] text-xs font-bold tabular-nums shrink-0">
                         {extra.bandCalcOverall}: {overallCalculatedBand.toFixed(1)}
                       </div>
                     </div>
@@ -1976,17 +1970,17 @@ export const ExploreEnglishModal: React.FC<ExploreEnglishModalProps> = ({
                   {/* Offline Capacity & Reference Repo IndexedDB Sync */}
                   <section className="p-4 rounded-xl bg-white dark:bg-[#1C1C1E] border border-slate-200 dark:border-slate-800 space-y-3">
                     <div className="flex items-start gap-2.5">
-                      <Database className="w-4 h-4 text-indigo-600 dark:text-indigo-400 shrink-0 mt-0.5" />
+                      <Database className="w-4 h-4 text-neutral-600 dark:text-neutral-300 shrink-0 mt-0.5" strokeWidth={1.75} />
                       <div className="min-w-0 space-y-1 flex-1">
-                        <h4 className="text-xs sm:text-sm font-bold text-slate-900 dark:text-slate-100">
+                        <h4 className="text-xs sm:text-sm font-bold text-neutral-900 dark:text-[#F5F5F7]">
                           {isZh
                             ? 'IndexedDB 离线容量与开源英语库同步'
                             : 'IndexedDB Offline Vault & Repo Sync'}
                         </h4>
-                        <div className="flex flex-wrap items-center gap-x-2 gap-y-0.5 text-[11px] text-slate-500 dark:text-slate-400 tabular-nums">
+                        <div className="flex flex-wrap items-center gap-x-2 gap-y-0.5 text-[11px] text-neutral-500 dark:text-neutral-400 tabular-nums">
                           <span>
                             {isZh ? '本地容量' : 'IDB Stored'}:{' '}
-                            <strong className="text-slate-800 dark:text-slate-200">
+                            <strong className="text-neutral-800 dark:text-neutral-200">
                               {formatStorageBytes(storageReport?.englishBytes ?? 0)}
                             </strong>
                           </span>
@@ -2020,7 +2014,7 @@ export const ExploreEnglishModal: React.FC<ExploreEnglishModalProps> = ({
                       type="button"
                       onClick={handleHarvestEnglishRepos}
                       disabled={isSyncingOffline}
-                      className="w-full min-h-[38px] px-3.5 py-2 rounded-lg bg-indigo-600 hover:bg-indigo-700 disabled:opacity-60 text-white text-xs font-semibold inline-flex items-center justify-center gap-1.5 cursor-pointer transition-colors"
+                      className="w-full min-h-[40px] px-3.5 py-2 rounded-full bg-[var(--ios-accent)] hover:opacity-90 disabled:opacity-60 text-white text-xs font-bold inline-flex items-center justify-center gap-1.5 cursor-pointer transition-opacity"
                     >
                       <RefreshCw className={`w-3.5 h-3.5 ${isSyncingOffline ? 'animate-spin' : ''}`} />
                       <span>
@@ -2114,9 +2108,9 @@ export const ExploreEnglishModal: React.FC<ExploreEnglishModalProps> = ({
           {activeTab === 'vocab' && (
             <div className="grid grid-cols-1 lg:grid-cols-12 gap-5 items-start">
               {/* Left Deck & Filter Control Rail (4 cols) */}
-              <aside className="lg:col-span-4 space-y-3 bg-white dark:bg-[#1C1C1E] rounded-xl border border-slate-200 dark:border-slate-800 p-3.5 sm:p-4">
+              <aside className="lg:col-span-4 space-y-3 bg-white dark:bg-[#1C1C1E] rounded-2xl border border-black/[0.06] dark:border-white/[0.08] p-3.5 sm:p-4">
                 {/* Practice Mode Switcher */}
-                <div className="grid grid-cols-3 p-0.5 rounded-lg bg-slate-100 dark:bg-slate-800 border border-slate-200/80 dark:border-slate-700/80">
+                <div className="grid grid-cols-3 p-0.5 rounded-full bg-black/[0.05] dark:bg-white/[0.08]">
                   {(
                     [
                       { id: 'cards', label: ui.vocabModes.cards, icon: Layers },
@@ -2135,10 +2129,10 @@ export const ExploreEnglishModal: React.FC<ExploreEnglishModalProps> = ({
                           setSpellingInput('');
                           setListenPickedId(null);
                         }}
-                        className={`min-h-[36px] px-1.5 rounded-md text-[11px] font-semibold flex items-center justify-center gap-1 transition-colors cursor-pointer whitespace-nowrap ${
+                        className={`min-h-[34px] px-1.5 rounded-full text-[11px] font-semibold flex items-center justify-center gap-1 transition-colors cursor-pointer whitespace-nowrap ${
                           vocabMode === mode.id
-                            ? 'bg-white dark:bg-[#1C1C1E] text-slate-950 dark:text-white font-bold shadow-xs'
-                            : 'text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white'
+                            ? 'bg-[#1C1C1E] text-white dark:bg-white dark:text-[#1C1C1E] font-bold'
+                            : 'text-neutral-600 dark:text-neutral-300 hover:text-neutral-900 dark:hover:text-white'
                         }`}
                       >
                         <Icon className="w-3.5 h-3.5 shrink-0" />
@@ -2155,9 +2149,9 @@ export const ExploreEnglishModal: React.FC<ExploreEnglishModalProps> = ({
                       e.preventDefault();
                       if (vocabQuery.trim().length >= 2) vocabSearchHistory.recordQuery(vocabQuery);
                     }}
-                    className="flex items-center gap-2 bg-slate-50 dark:bg-[#2C2C2E] rounded-lg px-3 min-h-[38px] border border-slate-200 dark:border-slate-700 focus-within:border-indigo-500"
+                    className="flex items-center gap-2 bg-[#F2F2F7] dark:bg-[#2C2C2E] rounded-xl px-3 min-h-[38px] border border-transparent dark:border-white/[0.08] focus-within:ring-2 focus-within:ring-[var(--ios-accent)]"
                   >
-                    <Search className="w-3.5 h-3.5 text-slate-400 shrink-0" />
+                    <Search className="w-3.5 h-3.5 text-neutral-400 shrink-0" />
                     <input
                       type="text"
                       value={vocabQuery}
@@ -2169,7 +2163,7 @@ export const ExploreEnglishModal: React.FC<ExploreEnglishModalProps> = ({
                         if (vocabQuery.trim().length >= 2) vocabSearchHistory.recordQuery(vocabQuery);
                       }}
                       placeholder={ui.vocabSearchPlaceholder}
-                      className="flex-1 bg-transparent text-base sm:text-xs text-slate-900 dark:text-slate-100 placeholder:text-slate-400 focus:outline-none"
+                      className="flex-1 bg-transparent text-base sm:text-xs text-neutral-900 dark:text-[#F5F5F7] placeholder:text-neutral-400 focus:outline-none"
                     />
                     {vocabQuery && (
                       <button
@@ -2178,7 +2172,7 @@ export const ExploreEnglishModal: React.FC<ExploreEnglishModalProps> = ({
                           setVocabQuery('');
                           setVocabIndex(0);
                         }}
-                        className="p-1 text-slate-400 hover:text-slate-700 dark:hover:text-slate-200 cursor-pointer"
+                        className="p-1 text-neutral-400 hover:text-neutral-700 dark:hover:text-neutral-200 cursor-pointer"
                       >
                         <X className="w-3.5 h-3.5" />
                       </button>
@@ -2200,7 +2194,7 @@ export const ExploreEnglishModal: React.FC<ExploreEnglishModalProps> = ({
 
                 {/* Track Selector */}
                 <div className="space-y-1.5">
-                  <div className="text-[11px] font-semibold uppercase tracking-wider text-slate-400">
+                  <div className="text-[11px] font-semibold uppercase tracking-wider text-neutral-400">
                     {vaultUi.vaultDirectoryTitle}
                   </div>
                   <div className="flex flex-wrap gap-1">
@@ -2212,10 +2206,10 @@ export const ExploreEnglishModal: React.FC<ExploreEnglishModalProps> = ({
                         setVocabIndex(0);
                         setCardFlipped(false);
                       }}
-                      className={`px-2 py-1 rounded-md text-[11px] font-semibold border transition-colors cursor-pointer tabular-nums ${
+                      className={`px-2.5 py-1 rounded-full text-[11px] font-semibold transition-colors cursor-pointer tabular-nums ${
                         vocabTrack === 'ALL'
-                          ? 'bg-slate-900 dark:bg-slate-100 text-white dark:text-slate-900 border-slate-900 dark:border-slate-100'
-                          : 'bg-slate-50 dark:bg-slate-800/70 border-slate-200 dark:border-slate-700 text-slate-600 dark:text-slate-300 hover:border-indigo-400'
+                          ? 'bg-[#1C1C1E] dark:bg-white text-white dark:text-[#1C1C1E]'
+                          : 'bg-black/[0.05] dark:bg-white/[0.08] text-neutral-600 dark:text-neutral-300'
                       }`}
                     >
                       {vaultUi.allTracksLabel} ({mergedVocabPool.length})
@@ -2233,10 +2227,10 @@ export const ExploreEnglishModal: React.FC<ExploreEnglishModalProps> = ({
                             setVocabIndex(0);
                             setCardFlipped(false);
                           }}
-                          className={`px-2 py-1 rounded-md text-[11px] font-semibold border transition-colors cursor-pointer tabular-nums ${
+                          className={`px-2.5 py-1 rounded-full text-[11px] font-semibold transition-colors cursor-pointer tabular-nums ${
                             active
-                              ? 'bg-indigo-600 border-indigo-600 text-white'
-                              : 'bg-slate-50 dark:bg-slate-800/70 border-slate-200 dark:border-slate-700 text-slate-600 dark:text-slate-300 hover:border-indigo-400'
+                              ? 'bg-[#1C1C1E] dark:bg-white text-white dark:text-[#1C1C1E]'
+                              : 'bg-black/[0.05] dark:bg-white/[0.08] text-neutral-600 dark:text-neutral-300'
                           }`}
                         >
                           {vaultUi.trackShortNames[tr.id]} ({cnt})
@@ -2250,7 +2244,7 @@ export const ExploreEnglishModal: React.FC<ExploreEnglishModalProps> = ({
                 <div className="space-y-1">
                   <label
                     htmlFor="vocab-topic-select"
-                    className="block text-[11px] font-semibold uppercase tracking-wider text-slate-400"
+                    className="block text-[11px] font-semibold uppercase tracking-wider text-neutral-400"
                   >
                     {ui.allGroups}
                   </label>
@@ -2262,7 +2256,7 @@ export const ExploreEnglishModal: React.FC<ExploreEnglishModalProps> = ({
                       setVocabIndex(0);
                       setCardFlipped(false);
                     }}
-                    className="w-full min-h-[36px] px-2.5 rounded-lg bg-slate-50 dark:bg-[#2C2C2E] border border-slate-200 dark:border-slate-700 text-xs font-medium text-slate-800 dark:text-slate-200 focus:outline-none focus:border-indigo-500 cursor-pointer"
+                    className="w-full min-h-[38px] px-3 rounded-xl bg-[#F2F2F7] dark:bg-[#2C2C2E] border border-transparent dark:border-white/[0.08] text-base sm:text-xs font-medium text-neutral-800 dark:text-neutral-200 focus:outline-none focus:ring-2 focus:ring-[var(--ios-accent)] cursor-pointer"
                   >
                     <option value="ALL">{ui.allGroups}</option>
                     {vocabGroups.map(([key, label]) => (

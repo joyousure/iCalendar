@@ -38,6 +38,7 @@ import { saveFileToDevice } from '../utils/fileTransfer';
 import { copyTextToClipboardSafe } from '../utils/safeBackup';
 import { BACK_PRIORITY, useSystemBackLayer } from '../utils/systemBack';
 import { triggerHaptic } from '../utils/haptics';
+import { CircleCloseButton } from './IosNavChrome';
 import {
   deleteAccountingBudgetIdb,
   deleteAccountingTransactionIdb,
@@ -1560,16 +1561,11 @@ export const AccountingPanel: React.FC<AccountingPanelProps> = ({
         </div>
 
         {/* Page Top-Right Close Button (owns data-back ONLY when overlays are closed) */}
-        <button
-          type="button"
-          data-back={hasModalOverlay ? undefined : 'true'}
+        <CircleCloseButton
+          dataBack={!hasModalOverlay}
           onClick={onClose}
-          aria-label="关闭"
-          title="关闭"
-          className="w-9 h-9 rounded-full bg-[#F2F2F7] dark:bg-[#2C2C2E] hover:bg-neutral-200/80 dark:hover:bg-white/15 border border-black/[0.06] dark:border-white/[0.08] text-neutral-600 dark:text-neutral-300 hover:text-neutral-950 dark:hover:text-white flex items-center justify-center transition-all active:scale-95 cursor-pointer shrink-0"
-        >
-          <X className="w-4 h-4 stroke-[2.2]" />
-        </button>
+          ariaLabel="关闭"
+        />
       </div>
 
       {/* Responsive Workspace Body */}
@@ -1751,15 +1747,11 @@ export const AccountingPanel: React.FC<AccountingPanelProps> = ({
                   <span>智能识别账单</span>
                 </button>
               </div>
-              <button
-                type="button"
-                data-back="true"
+              <CircleCloseButton
+                dataBack
                 onClick={closeDrawer}
-                aria-label="关闭"
-                className="w-8 h-8 rounded-full bg-[#F2F2F7] dark:bg-[#2C2C2E] text-neutral-600 dark:text-neutral-300 flex items-center justify-center cursor-pointer active:scale-95"
-              >
-                <X className="w-4 h-4" />
-              </button>
+                ariaLabel="关闭"
+              />
             </div>
 
             {/* Independently Scrollable Form Body (Does NOT trigger swipe-down close) */}
@@ -1994,15 +1986,11 @@ export const AccountingPanel: React.FC<AccountingPanelProps> = ({
                     : `当前视图：${selectedMonth}（未单独调整的月份自动继承默认预算）`}
                 </p>
               </div>
-              <button
-                type="button"
-                data-back={!isDrawerOpen ? 'true' : undefined}
+              <CircleCloseButton
+                dataBack={!isDrawerOpen}
                 onClick={() => setIsBudgetSheetOpen(false)}
-                aria-label="关闭"
-                className="w-8 h-8 rounded-full bg-[#F2F2F7] dark:bg-[#2C2C2E] text-neutral-600 dark:text-neutral-300 flex items-center justify-center cursor-pointer active:scale-95"
-              >
-                <X className="w-4 h-4" />
-              </button>
+                ariaLabel="关闭"
+              />
             </div>
 
             <div className="flex items-baseline gap-2 px-4 py-3 rounded-2xl bg-[#F2F2F7] dark:bg-[#2C2C2E] border border-black/[0.06] dark:border-white/[0.08] focus-within:border-emerald-500">

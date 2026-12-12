@@ -15,8 +15,8 @@ import {
   ListTodo,
   ShieldAlert,
   ArrowUpRight,
-  X,
 } from 'lucide-react';
+import { CircleCloseButton } from './IosNavChrome';
 
 interface PomodoroTimerProps {
   events: CalendarEvent[];
@@ -151,15 +151,11 @@ export const PomodoroTimer: React.FC<PomodoroTimerProps> = ({
               </button>
             )}
             {onCloseSheet && (
-              <button
-                type="button"
+              <CircleCloseButton
                 onClick={onCloseSheet}
-                aria-label="关闭"
-                data-back={isTopBackLayer ? 'true' : undefined}
-                className="w-9 h-9 rounded-full flex items-center justify-center bg-neutral-100 dark:bg-white/10 text-neutral-600 dark:text-neutral-300 hover:bg-neutral-200 dark:hover:bg-white/15 cursor-pointer"
-              >
-                <X className="w-4 h-4" />
-              </button>
+                ariaLabel="关闭"
+                dataBack={isTopBackLayer}
+              />
             )}
           </div>
         </div>
