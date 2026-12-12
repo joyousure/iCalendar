@@ -1,6 +1,6 @@
 {
   "ok": true,
-  "syncedAt": 1797015570450,
+  "syncedAt": 1797037315599,
   "sourcesUsed": [
     "Federal Reserve",
     "CNBC Economy",
@@ -11,22 +11,22 @@
     {
       "media": "Federal Reserve",
       "title": "Federal Reserve Board issues enforcement actions with former employee of BancFirst, former employee of Bank of Hawaii, and former employee of Frost Bank",
-      "pubDate": "2026-12-11"
+      "pubDate": "2026-12-12"
     },
     {
       "media": "Federal Reserve",
       "title": "Agencies issue final rules to modernize the regulatory capital framework and maintain the strength of the banking system",
-      "pubDate": "2026-12-11"
+      "pubDate": "2026-12-12"
     },
     {
       "media": "Federal Reserve",
       "title": "Federal Reserve issues FOMC statement",
-      "pubDate": "2026-12-11"
+      "pubDate": "2026-12-12"
     },
     {
       "media": "Federal Reserve",
       "title": "Federal Reserve Board and Federal Open Market Committee release economic projections from the December 8-9 FOMC meeting",
-      "pubDate": "2026-12-11"
+      "pubDate": "2026-12-12"
     },
     {
       "media": "CNBC Economy",
@@ -50,22 +50,22 @@
     },
     {
       "media": "Google Business",
-      "title": "U.S. hemp THC restrictions take effect after shoppers rush to stock up - CNBC",
+      "title": "Principal Financial 401(k)s remain inaccessible for 9th straight day. Some customers are suing. - CBS News",
       "pubDate": "2026-12-11"
     },
     {
       "media": "Google Business",
-      "title": "Customers locked out of their retirement accounts for more than a week after cyber incident at major 401(k) provider - CNN",
+      "title": "Jensen Huang unveils sweeping plan to combat Nvidia chip diversion - Axios",
       "pubDate": "2026-12-11"
     },
     {
       "media": "Google Business",
-      "title": "Nvidia Stock Has Almost Erased Its Huang Bump. What Happens Next. - Barron's",
+      "title": "Maryland becomes first state to declare emergency over cyberattacks targeting government agencies - AP News",
       "pubDate": "2026-12-11"
     },
     {
       "media": "Google Business",
-      "title": "Oil falls after US House vote to curb Iran war, Netanyahu ouster - Reuters",
+      "title": "Beshear signs executive order protecting Kentucky hemp industry as federal ban begins - WHAS11",
       "pubDate": "2026-12-11"
     }
   ]
