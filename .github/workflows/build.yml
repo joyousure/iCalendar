@@ -1,0 +1,190 @@
+name: Build Android APK
+
+on:
+  push:
+    branches: [main, master]
+    paths-ignore: ['public/data/**', '**.md']
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: build-android-${{ github.ref }}
+  cancel-in-progress: true
+
+env:
+  GRADLE_OPTS: "-Dorg.gradle.jvmargs=-Xmx3072m -XX:+UseParallelGC -Dfile.encoding=UTF-8"
+
+jobs:
+  build-android:
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Setup Node.js 22
+        uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+          cache: 'npm'
+
+      - name: Setup Java 21 (Temurin)
+        uses: actions/setup-java@v4
+        with:
+          distribution: 'temurin'
+          java-version: '21'
+
+      - name: Setup Android SDK (API 35 / Build-Tools 35)
+        run: |
+          mkdir -p "$ANDROID_HOME/licenses"
+          printf "\n24333f8a63b6825ea9c5514f83c2829b004d1fee" > "$ANDROID_HOME/licenses/android-sdk-license"
+          printf "\n84831b9409646a918e30573bab4c9c91346d8abd" > "$ANDROID_HOME/licenses/android-sdk-preview-license"
+          SDKMANAGER="$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager"
+          if [ ! -f "$SDKMANAGER" ]; then
+            SDKMANAGER=$(find "$ANDROID_HOME" -name "sdkmanager" | head -n 1)
+          fi
+          echo "Using sdkmanager: $SDKMANAGER"
+          "$SDKMANAGER" --install "platforms;android-35" "build-tools;35.0.0" "platform-tools"
+
+      - name: Cache Gradle dependencies
+        uses: actions/cache@v4
+        with:
+          path: |
+            ~/.gradle/caches
+            ~/.gradle/wrapper
+          key: gradle-${{ runner.os }}-${{ hashFiles('package-lock.json', 'capacitor.config.json') }}
+          restore-keys: |
+            gradle-${{ runner.os }}-
+
+      - name: Install npm dependencies
+        run: npm ci --legacy-peer-deps || npm install --legacy-peer-deps
+
+      - name: Cleanup legacy duplicates & Verify architecture
+        run: |
+          rm -rf src/data/k12 src/data/lifeGuideBook.json src/data/lifeGuideDocs.json src/data/macroOfflineArchive2016.json src/data/openIeltsData.ts
+          node scripts/verify-arch.mjs
+          npx tsc --noEmit
+
+      - name: Build Capacitor Web Assets
+        run: npm run build:cap
+
+      - name: Install ephemeral Capacitor Android packages
+        run: npm install --no-save --legacy-peer-deps @capacitor/core@^7 @capacitor/cli@^7 @capacitor/android@^7 @capacitor/app@^7
+
+      - name: Generate and Sync Capacitor Android Project
+        run: |
+          rm -rf android
+          npx cap add android
+          npx cap sync android
+
+      - name: Restore Icons, App Name & Configure Android SDK 35
+        run: |
+          if [ -d "resources/android-res" ]; then
+            cp -r resources/android-res/* android/app/src/main/res/
+          elif [ -f "public/pwa-512x512.png" ]; then
+            rm -rf android/app/src/main/res/mipmap-anydpi-v26
+            declare -A DENSITIES=( ["mdpi"]=48 ["hdpi"]=72 ["xhdpi"]=96 ["xxhdpi"]=144 ["xxxhdpi"]=192 )
+            for key in "${!DENSITIES[@]}"; do
+              DIR="android/app/src/main/res/mipmap-${key}"
+              SIZE="${DENSITIES[$key]}"
+              if [ -d "$DIR" ]; then
+                if command -v convert >/dev/null 2>&1; then
+                  convert public/pwa-512x512.png -resize "${SIZE}x${SIZE}" "$DIR/ic_launcher.png"
+                  convert public/pwa-512x512.png -resize "${SIZE}x${SIZE}" "$DIR/ic_launcher_round.png"
+                else
+                  cp public/pwa-512x512.png "$DIR/ic_launcher.png"
+                  cp public/pwa-512x512.png "$DIR/ic_launcher_round.png"
+                fi
+              fi
+            done
+          fi
+
+          STRINGS_FILE="android/app/src/main/res/values/strings.xml"
+          if [ -f "$STRINGS_FILE" ]; then
+            sed -i 's/SmartCalendar/iCalendar/g' "$STRINGS_FILE"
+          fi
+
+          VARS_FILE="android/variables.gradle"
+          if [ -f "$VARS_FILE" ]; then
+            sed -i 's/compileSdkVersion = [0-9]*/compileSdkVersion = 35/g' "$VARS_FILE"
+            sed -i 's/targetSdkVersion = [0-9]*/targetSdkVersion = 35/g' "$VARS_FILE"
+            sed -i 's/minSdkVersion = [0-9]*/minSdkVersion = 24/g' "$VARS_FILE"
+          fi
+
+          MANIFEST="android/app/src/main/AndroidManifest.xml"
+          if [ -f "$MANIFEST" ]; then
+            node -e '
+              const fs = require("fs");
+              const manifestPath = "android/app/src/main/AndroidManifest.xml";
+              let xml = fs.readFileSync(manifestPath, "utf8");
+              xml = xml.replace(/\s*android:screenOrientation="[^"]*"/g, "");
+
+              const appAttrs = [
+                ["android:largeHeap", "true"],
+                ["android:hardwareAccelerated", "true"],
+                ["android:usesCleartextTraffic", "true"],
+                ["android:resizeableActivity", "true"],
+                ["android:enableOnBackInvokedCallback", "false"],
+              ];
+              for (const [attr, val] of appAttrs) {
+                if (!xml.includes(attr)) {
+                  xml = xml.replace("<application", `<application ${attr}="${val}"`);
+                }
+              }
+
+              const permissions = [
+                "android.permission.INTERNET",
+                "android.permission.ACCESS_NETWORK_STATE",
+                "android.permission.RECORD_AUDIO",
+                "android.permission.MODIFY_AUDIO_SETTINGS",
+                "android.permission.POST_NOTIFICATIONS",
+                "android.permission.SCHEDULE_EXACT_ALARM",
+                "android.permission.USE_EXACT_ALARM",
+              ];
+              for (const perm of permissions) {
+                if (!xml.includes(perm)) {
+                  xml = xml.replace(
+                    "<application",
+                    `    <uses-permission android:name="${perm}" />\n    <application`
+                  );
+                }
+              }
+
+              fs.writeFileSync(manifestPath, xml, "utf8");
+            '
+          fi
+
+      - name: Compile Debug APK (Gradle 8.11+ / Java 21)
+        run: |
+          cd android
+          chmod +x gradlew
+          ./gradlew assembleDebug --no-daemon --build-cache --stacktrace
+
+      - name: Rename, Verify & Summarize APK Artifact
+        id: meta
+        run: |
+          APP_VER=$(node -p "try { require('./package.json').version || '1.0.0' } catch(e) { '1.0.0' }")
+          BUILD_DATE=$(TZ='Asia/Shanghai' date +'%Y%m%d')
+          ORIG_APK=$(find android/app/build/outputs/apk/debug -name "*.apk" | head -n 1)
+          test -f "$ORIG_APK"
+          NEW_APK="android/app/build/outputs/apk/debug/iCalendar_debug_${BUILD_DATE}.apk"
+          mv "$ORIG_APK" "$NEW_APK"
+
+          APK_SIZE_BYTES=$(stat -c%s "$NEW_APK")
+          test "$APK_SIZE_BYTES" -gt 1048576
+          APK_SIZE=$(du -h "$NEW_APK" 2>/dev/null | cut -f1)
+          echo "apk_path=${NEW_APK}" >> "$GITHUB_OUTPUT"
+          echo "build_date=${BUILD_DATE}" >> "$GITHUB_OUTPUT"
+
+          echo -e "### Android APK Build Summary\n- **Status**: Success\n- **App ID**: \`com.joyousure.icalendar\`\n- **App Name**: \`iCalendar\`\n- **Version**: \`${APP_VER}\`\n- **Build Date**: \`${BUILD_DATE}\`\n- **Build Run**: \`#${{ github.run_number }}\`\n- **APK File**: \`iCalendar_debug_${BUILD_DATE}.apk\` (${APK_SIZE})" >> "$GITHUB_STEP_SUMMARY"
+
+      - name: Upload Debug APK Artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: iCalendar_debug_${{ steps.meta.outputs.build_date }}
+          path: ${{ steps.meta.outputs.apk_path }}
+          if-no-files-found: error
+          retention-days: 14
