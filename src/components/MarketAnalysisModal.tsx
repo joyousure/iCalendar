@@ -1,4 +1,4 @@
-import React, { useState, useEffect, useMemo, useRef } from 'react';
+import React, { useState, useEffect, useMemo, useRef, useCallback } from 'react';
 import { createPortal } from 'react-dom';
 import { RefreshCw, ArrowUp, ArrowDown, Info } from 'lucide-react';
 import { Language } from '../types/calendar';
@@ -67,12 +67,17 @@ export const MarketAnalysisModal: React.FC<MarketAnalysisModalProps> = ({
     };
   }, [quote, timeframe]);
 
-  useSystemBackLayer(
+  const unregisterBackSync = useSystemBackLayer(
     Boolean(quote),
     onClose,
     BACK_PRIORITY.NESTED_MODAL,
     'market-analysis-modal'
   );
+
+  const handleClose = useCallback(() => {
+    unregisterBackSync();
+    onClose();
+  }, [unregisterBackSync, onClose]);
 
   const tfLabels: Record<TimeframeKey, string> = useMemo(() => {
     const map: Record<Language, Record<TimeframeKey, string>> = {
@@ -237,7 +242,7 @@ export const MarketAnalysisModal: React.FC<MarketAnalysisModalProps> = ({
     <div
       className="fixed inset-0 z-50 flex items-center justify-center overflow-y-auto px-2.5 sm:px-5 pt-[max(1.15rem,calc(env(safe-area-inset-top)+0.6rem))] pb-[max(1.15rem,calc(env(safe-area-inset-bottom)+0.6rem))] sm:pt-[max(1.5rem,calc(env(safe-area-inset-top)+0.75rem))] sm:pb-[max(1.5rem,calc(env(safe-area-inset-bottom)+0.75rem))] [@media(max-height:560px)]:py-2.5 [@media(max-height:560px)]:px-3 bg-black/55 backdrop-blur-md select-none animate-modal-backdrop"
       onClick={(e) => {
-        if (e.target === e.currentTarget) onClose();
+        if (e.target === e.currentTarget) handleClose();
       }}
     >
       <div
@@ -272,7 +277,7 @@ export const MarketAnalysisModal: React.FC<MarketAnalysisModalProps> = ({
             )}
             <CircleCloseButton
               dataBack
-              onClick={onClose}
+              onClick={handleClose}
               ariaLabel="关闭"
             />
           </div>

@@ -1,4 +1,4 @@
-import { useEffect, useId, useRef, useSyncExternalStore } from 'react';
+import { useCallback, useEffect, useId, useRef, useSyncExternalStore } from 'react';
 import { triggerHaptic } from './haptics';
 import { consumeBackThrottle } from './portalLayer';
 
@@ -28,6 +28,23 @@ export const BACK_PRIORITY = {
   INNER_OVERLAY: 70,
 } as const;
 
+interface CapacitorAppPluginBridge {
+  addListener?: (
+    eventName: 'backButton' | 'appStateChange',
+    listenerFunc: (event: { canGoBack?: boolean; isActive?: boolean }) => void
+  ) => Promise<{ remove: () => Promise<void> | void }> | { remove: () => Promise<void> | void };
+  exitApp?: () => Promise<void> | void;
+}
+
+interface CapacitorRuntimeBridge {
+  isNativePlatform?: () => boolean;
+  getPlatform?: () => string;
+  registerPlugin?: (name: string) => CapacitorAppPluginBridge;
+  Plugins?: {
+    App?: CapacitorAppPluginBridge;
+  };
+}
+
 const SENTINEL_KEY = '__calendarAppBackSentinel';
 const SWIPE_EDGE_PX = 28;
 const SWIPE_COMMIT_PX = 72;
@@ -41,9 +58,15 @@ const swipeListeners = new Set<(state: EdgeSwipeVisualState) => void>();
 
 let suppressPopCount = 0;
 let suppressResetTimer: number | null = null;
-let releaseSentinelTimer: number | null = null;
 let postPopResyncTimer: number | null = null;
 let lastMouseBackTs = 0;
+let lastUnifiedBackAt = 0;
+let lastRootBackAt = 0;
+let keepSentinelArmed = true;
+
+let hostInitialized = false;
+let capacitorListenerBound = false;
+let capacitorListenerBinding = false;
 
 let hostOptions: { hapticsEnabled: boolean; isRtl: boolean } = {
   hapticsEnabled: true,
@@ -85,13 +108,6 @@ function emitSwipeVisual(next: EdgeSwipeVisualState): void {
   });
 }
 
-function clearReleaseTimer(): void {
-  if (releaseSentinelTimer !== null && typeof window !== 'undefined') {
-    window.clearTimeout(releaseSentinelTimer);
-    releaseSentinelTimer = null;
-  }
-}
-
 function clearPostPopTimer(): void {
   if (postPopResyncTimer !== null && typeof window !== 'undefined') {
     window.clearTimeout(postPopResyncTimer);
@@ -102,7 +118,8 @@ function clearPostPopTimer(): void {
 function isSentinelArmed(): boolean {
   if (typeof window === 'undefined') return false;
   try {
-    return Boolean((window.history.state as Record<string, unknown> | null)?.[SENTINEL_KEY]);
+    const state = window.history.state as Record<string, unknown> | null;
+    return Boolean(state && (state.appSentinel || state[SENTINEL_KEY]));
   } catch {
     return false;
   }
@@ -114,39 +131,34 @@ function armSentinel(): void {
   try {
     const prevState =
       window.history.state && typeof window.history.state === 'object'
-        ? (window.history.state as Record<string, unknown>)
+        ? { ...(window.history.state as Record<string, unknown>) }
         : {};
-    window.history.pushState({ ...prevState, [SENTINEL_KEY]: true }, '');
+    delete prevState.appSentinelAnchor;
+    window.history.pushState(
+      { ...prevState, appSentinel: true, [SENTINEL_KEY]: true },
+      ''
+    );
   } catch {}
 }
 
-function scheduleSentinelRelease(): void {
+function ensureInitialHistorySentinel(): void {
   if (typeof window === 'undefined') return;
-  clearReleaseTimer();
-  releaseSentinelTimer = window.setTimeout(() => {
-    releaseSentinelTimer = null;
-    if (layers.size > 0) return;
-    if (!isSentinelArmed()) return;
-
-    try {
-      const prevState =
+  keepSentinelArmed = true;
+  try {
+    if (window.history.length <= 1 || !isSentinelArmed()) {
+      const baseState =
         window.history.state && typeof window.history.state === 'object'
           ? { ...(window.history.state as Record<string, unknown>) }
           : {};
-      delete prevState[SENTINEL_KEY];
-      window.history.replaceState(prevState, '');
-    } catch {}
-  }, 64);
-}
-
-function syncHistorySentinel(): void {
-  if (typeof window === 'undefined') return;
-  if (layers.size > 0) {
-    clearReleaseTimer();
-    armSentinel();
-  } else {
-    scheduleSentinelRelease();
-  }
+      delete baseState.appSentinel;
+      delete baseState[SENTINEL_KEY];
+      window.history.replaceState({ ...baseState, appSentinelAnchor: true }, '');
+      window.history.pushState(
+        { ...baseState, appSentinel: true, [SENTINEL_KEY]: true },
+        ''
+      );
+    }
+  } catch {}
 }
 
 function schedulePostPopResync(): void {
@@ -154,10 +166,29 @@ function schedulePostPopResync(): void {
   clearPostPopTimer();
   postPopResyncTimer = window.setTimeout(() => {
     postPopResyncTimer = null;
-    if (layers.size > 0) {
+    if (keepSentinelArmed && !isSentinelArmed()) {
       armSentinel();
     }
   }, 48);
+}
+
+function resolveCapacitorAppPlugin(): CapacitorAppPluginBridge | null {
+  if (typeof window === 'undefined') return null;
+  const w = window as unknown as { Capacitor?: CapacitorRuntimeBridge };
+  const cap = w.Capacitor;
+  if (!cap) return null;
+  if (cap.Plugins?.App?.addListener) {
+    return cap.Plugins.App;
+  }
+  if (cap.isNativePlatform?.() && typeof cap.registerPlugin === 'function') {
+    try {
+      const registered = cap.registerPlugin('App');
+      if (registered?.addListener) {
+        return registered;
+      }
+    } catch {}
+  }
+  return cap.Plugins?.App ?? null;
 }
 
 export function getTopSystemBackLayer(): SystemBackLayer | null {
@@ -176,7 +207,8 @@ export function registerSystemBackLayer(layer: Omit<SystemBackLayer, 'seq'>): vo
     existing.priority = layer.priority;
     existing.label = layer.label;
     notifyStackListeners();
-    syncHistorySentinel();
+    keepSentinelArmed = true;
+    armSentinel();
     return;
   }
 
@@ -185,14 +217,16 @@ export function registerSystemBackLayer(layer: Omit<SystemBackLayer, 'seq'>): vo
     seq: nextSeq++,
   });
   notifyStackListeners();
-  syncHistorySentinel();
+  keepSentinelArmed = true;
+  armSentinel();
 }
 
 export function unregisterSystemBackLayer(id: string): void {
   if (!layers.has(id)) return;
   layers.delete(id);
   notifyStackListeners();
-  syncHistorySentinel();
+  keepSentinelArmed = true;
+  armSentinel();
 }
 
 export type SystemBackTriggerSource =
@@ -208,6 +242,7 @@ export function triggerSystemBack(source: SystemBackTriggerSource = 'button'): b
   if (!top) return false;
   if (!consumeBackThrottle(150)) return true;
 
+  lastUnifiedBackAt = Date.now();
   layers.delete(top.id);
   notifyStackListeners();
 
@@ -218,13 +253,311 @@ export function triggerSystemBack(source: SystemBackTriggerSource = 'button'): b
   try {
     top.handler();
   } finally {
+    keepSentinelArmed = true;
     if (source === 'popstate') {
+      armSentinel();
       schedulePostPopResync();
     } else {
-      syncHistorySentinel();
+      armSentinel();
     }
   }
   return true;
+}
+
+function handleRootOrLayerBack(source: SystemBackTriggerSource | 'native'): boolean {
+  const now = Date.now();
+  if (now - lastUnifiedBackAt < 150) {
+    return true;
+  }
+
+  if (canSystemBack()) {
+    lastRootBackAt = 0;
+    triggerSystemBack(source === 'native' ? 'popstate' : source);
+    return true;
+  }
+
+  lastUnifiedBackAt = now;
+  if (lastRootBackAt > 0 && now - lastRootBackAt < 2000) {
+    lastRootBackAt = 0;
+    return false;
+  }
+
+  lastRootBackAt = now;
+  keepSentinelArmed = true;
+  armSentinel();
+  schedulePostPopResync();
+  window.dispatchEvent(new CustomEvent('app-system-back-at-root'));
+  return true;
+}
+
+function ensureCapacitorBackListener(): void {
+  if (typeof window === 'undefined') return;
+  if (capacitorListenerBound || capacitorListenerBinding) return;
+
+  const capApp = resolveCapacitorAppPlugin();
+  if (!capApp?.addListener) return;
+
+  capacitorListenerBinding = true;
+  const register = async () => {
+    try {
+      await Promise.resolve(
+        capApp.addListener!('backButton', ({ canGoBack }: { canGoBack?: boolean } = {}) => {
+          void canGoBack;
+          const intercepted = handleRootOrLayerBack('native');
+          if (!intercepted) {
+            void Promise.resolve(capApp.exitApp?.()).catch(() => {});
+          }
+        })
+      );
+      capacitorListenerBound = true;
+    } catch {
+      capacitorListenerBound = false;
+    } finally {
+      capacitorListenerBinding = false;
+    }
+  };
+  void register();
+}
+
+export function initSystemBack(): void {
+  if (typeof window === 'undefined') return;
+
+  ensureInitialHistorySentinel();
+  ensureCapacitorBackListener();
+
+  if (hostInitialized) return;
+  hostInitialized = true;
+
+  const handlePopState = () => {
+    if (suppressPopCount > 0) {
+      suppressPopCount -= 1;
+      if (suppressResetTimer !== null) {
+        window.clearTimeout(suppressResetTimer);
+        suppressResetTimer = null;
+      }
+      keepSentinelArmed = true;
+      armSentinel();
+      schedulePostPopResync();
+      return;
+    }
+
+    const now = Date.now();
+    if (now - lastUnifiedBackAt < 150) {
+      keepSentinelArmed = true;
+      armSentinel();
+      schedulePostPopResync();
+      return;
+    }
+
+    const intercepted = handleRootOrLayerBack('popstate');
+    if (intercepted) {
+      keepSentinelArmed = true;
+      armSentinel();
+      schedulePostPopResync();
+      return;
+    }
+
+    // Double-press back at Calendar root within 2000ms:
+    const capApp = resolveCapacitorAppPlugin();
+    if (capApp?.exitApp) {
+      keepSentinelArmed = true;
+      armSentinel();
+      void Promise.resolve(capApp.exitApp()).catch(() => {});
+    } else {
+      // Allow browser/PWA exit on intentional second back press
+      keepSentinelArmed = false;
+      clearPostPopTimer();
+    }
+  };
+
+  const handleHardwareBackButton = (e: Event) => {
+    e.preventDefault?.();
+    e.stopPropagation?.();
+    const intercepted = handleRootOrLayerBack('native');
+    if (!intercepted) {
+      const capApp = resolveCapacitorAppPlugin();
+      void Promise.resolve(capApp?.exitApp?.()).catch(() => {});
+    }
+  };
+
+  (window as unknown as {
+    __handleSystemBack?: () => boolean;
+    __canAppSystemBack?: () => boolean;
+  }).__handleSystemBack = () => handleRootOrLayerBack('native');
+  (window as unknown as {
+    __canAppSystemBack?: () => boolean;
+  }).__canAppSystemBack = () => canSystemBack();
+
+  const handleKeyDown = (e: KeyboardEvent) => {
+    if (e.defaultPrevented || e.isComposing) return;
+
+    const target = e.target as HTMLElement | null;
+    const tag = (target?.tagName || '').toUpperCase();
+    const isEditable =
+      tag === 'INPUT' ||
+      tag === 'TEXTAREA' ||
+      Boolean(target?.isContentEditable);
+
+    if (e.key === 'BrowserBack') {
+      e.preventDefault();
+      e.stopPropagation();
+      const intercepted = handleRootOrLayerBack('keyboard');
+      if (!intercepted) {
+        const capApp = resolveCapacitorAppPlugin();
+        void Promise.resolve(capApp?.exitApp?.()).catch(() => {});
+      }
+      return;
+    }
+
+    const isAltBack =
+      e.altKey &&
+      !e.ctrlKey &&
+      !e.metaKey &&
+      !e.shiftKey &&
+      (hostOptions.isRtl ? e.key === 'ArrowRight' : e.key === 'ArrowLeft');
+    if (isAltBack && !isEditable) {
+      if (canSystemBack()) {
+        e.preventDefault();
+        e.stopPropagation();
+        triggerSystemBack('keyboard');
+      }
+      return;
+    }
+
+    if (e.key === 'Escape') {
+      if (tag === 'SELECT' || target?.closest('[data-no-escape-back="true"]')) {
+        return;
+      }
+      if (canSystemBack()) {
+        e.preventDefault();
+        e.stopPropagation();
+        triggerSystemBack('escape');
+      }
+    }
+  };
+
+  const handleMouseBack = (e: MouseEvent) => {
+    if (e.button !== 3) return;
+    if (!canSystemBack()) return;
+    const now = Date.now();
+    e.preventDefault();
+    if (now - lastMouseBackTs < 80) return;
+    lastMouseBackTs = now;
+    triggerSystemBack('mouse');
+  };
+
+  // Edge-swipe gesture state
+  let tracking = false;
+  let lockedSwipe = false;
+  let wasReady = false;
+  let startX = 0;
+  let startY = 0;
+  let startTs = 0;
+  let lastDx = 0;
+
+  const resetSwipe = () => {
+    if (lockedSwipe || currentSwipeVisual.active) {
+      emitSwipeVisual({
+        active: false,
+        progress: 0,
+        ready: false,
+        isRtl: hostOptions.isRtl,
+        y: startY || 240,
+      });
+    }
+    tracking = false;
+    lockedSwipe = false;
+    wasReady = false;
+    lastDx = 0;
+  };
+
+  const handleTouchStart = (e: TouchEvent) => {
+    if (e.touches.length !== 1 || !canSystemBack()) {
+      tracking = false;
+      return;
+    }
+    const touch = e.touches[0];
+    const target = e.target as Element | null;
+    if (target?.closest('canvas, [data-no-back-swipe="true"], input[type="range"]')) {
+      tracking = false;
+      return;
+    }
+
+    const nearEdge = hostOptions.isRtl
+      ? touch.clientX >= window.innerWidth - SWIPE_EDGE_PX
+      : touch.clientX <= SWIPE_EDGE_PX;
+
+    if (!nearEdge) {
+      tracking = false;
+      return;
+    }
+
+    tracking = true;
+    lockedSwipe = false;
+    wasReady = false;
+    startX = touch.clientX;
+    startY = touch.clientY;
+    startTs = Date.now();
+    lastDx = 0;
+  };
+
+  const handleTouchMove = (e: TouchEvent) => {
+    if (!tracking || e.touches.length !== 1) return;
+    const touch = e.touches[0];
+    const dx = hostOptions.isRtl ? startX - touch.clientX : touch.clientX - startX;
+    const dy = Math.abs(touch.clientY - startY);
+
+    if (!lockedSwipe) {
+      if (dx < 0 || (dx < 14 && dy > 16)) {
+        tracking = false;
+        return;
+      }
+      if (dx >= 14 && dx > dy * 1.15) {
+        lockedSwipe = true;
+      } else {
+        return;
+      }
+    }
+
+    lastDx = Math.max(0, dx);
+    const ready = lastDx >= SWIPE_COMMIT_PX;
+    if (ready && !wasReady) {
+      triggerHaptic('selection', hostOptions.hapticsEnabled);
+    }
+    wasReady = ready;
+
+    emitSwipeVisual({
+      active: true,
+      progress: Math.min(1, lastDx / SWIPE_COMMIT_PX),
+      ready,
+      isRtl: hostOptions.isRtl,
+      y: Math.max(72, Math.min(window.innerHeight - 72, touch.clientY)),
+    });
+  };
+
+  const handleTouchEnd = () => {
+    if (!tracking) return;
+    const elapsed = Date.now() - startTs;
+    const shouldCommit =
+      lockedSwipe &&
+      (lastDx >= SWIPE_COMMIT_PX || (lastDx >= SWIPE_FLING_PX && elapsed <= SWIPE_FLING_MS));
+    resetSwipe();
+    if (shouldCommit) {
+      triggerSystemBack('swipe');
+    }
+  };
+
+  document.addEventListener('backbutton', handleHardwareBackButton);
+  document.addEventListener('deviceready', ensureCapacitorBackListener);
+  window.addEventListener('load', ensureCapacitorBackListener);
+  window.addEventListener('popstate', handlePopState);
+  window.addEventListener('keydown', handleKeyDown, true);
+  window.addEventListener('auxclick', handleMouseBack, true);
+  window.addEventListener('mouseup', handleMouseBack, true);
+  window.addEventListener('touchstart', handleTouchStart, { passive: true });
+  window.addEventListener('touchmove', handleTouchMove, { passive: true });
+  window.addEventListener('touchend', handleTouchEnd, { passive: true });
+  window.addEventListener('touchcancel', resetSwipe, { passive: true });
 }
 
 export function subscribeSystemBack(listener: () => void): () => void {
@@ -268,7 +601,7 @@ export function useSystemBackLayer(
   priority: number = BACK_PRIORITY.MODAL,
   idPrefix: string = 'layer',
   label?: string
-): void {
+): () => void {
   const reactId = useId();
   const layerId = `${idPrefix}:${reactId}`;
   const handlerRef = useRef(onBack);
@@ -291,278 +624,19 @@ export function useSystemBackLayer(
       unregisterSystemBackLayer(layerId);
     };
   }, [active, layerId, priority, label]);
+
+  return useCallback(() => {
+    unregisterSystemBackLayer(layerId);
+  }, [layerId]);
 }
 
 /**
- * Mount once at the root App level to attach global popstate, keyboard,
- * mouse back-button, and leading-edge touch swipe-back handlers.
+ * Syncs runtime haptics/RTL options and ensures global system back listeners are armed.
  */
 export function useSystemBackHost(options: { hapticsEnabled: boolean; isRtl: boolean }): void {
   hostOptions = options;
 
   useEffect(() => {
-    if (typeof window === 'undefined') return;
-
-    // Continuously arm history sentinel so APK/WebView hardware back returns within the app
-    armSentinel();
-    let lastRootBackAt = 0;
-
-    const handleRootOrLayerBack = (source: SystemBackTriggerSource): boolean => {
-      if (canSystemBack()) {
-        lastRootBackAt = 0;
-        triggerSystemBack(source);
-        return true;
-      }
-      const now = Date.now();
-      if (now - lastRootBackAt < 2000) {
-        lastRootBackAt = 0;
-        return false;
-      }
-      lastRootBackAt = now;
-      schedulePostPopResync();
-      window.dispatchEvent(new CustomEvent('app-system-back-at-root'));
-      return true;
-    };
-
-    const handlePopState = () => {
-      if (suppressPopCount > 0) {
-        suppressPopCount -= 1;
-        if (suppressResetTimer !== null) {
-          window.clearTimeout(suppressResetTimer);
-          suppressResetTimer = null;
-        }
-        schedulePostPopResync();
-        return;
-      }
-
-      if (canSystemBack()) {
-        lastRootBackAt = 0;
-        triggerSystemBack('popstate');
-      } else {
-        const now = Date.now();
-        if (now - lastRootBackAt >= 2000) {
-          lastRootBackAt = now;
-          schedulePostPopResync();
-          window.dispatchEvent(new CustomEvent('app-system-back-at-root'));
-        }
-      }
-    };
-
-    const handleHardwareBackButton = (e: Event) => {
-      if (handleRootOrLayerBack('popstate')) {
-        e.preventDefault?.();
-        e.stopPropagation?.();
-      }
-    };
-
-    (window as unknown as {
-      __handleSystemBack?: () => boolean;
-      __canAppSystemBack?: () => boolean;
-    }).__handleSystemBack = () => handleRootOrLayerBack('popstate');
-    (window as unknown as {
-      __canAppSystemBack?: () => boolean;
-    }).__canAppSystemBack = () => canSystemBack();
-
-    document.addEventListener('backbutton', handleHardwareBackButton);
-
-    let capacitorBackHandle: { remove: () => Promise<void> | void } | null = null;
-    let disposed = false;
-    const capApp = window.Capacitor?.Plugins?.App;
-    if (capApp?.addListener) {
-      const registerCapBack = async () => {
-        try {
-          const handle = await Promise.resolve(
-            capApp.addListener!('backButton', () => {
-              const handled = handleRootOrLayerBack('popstate');
-              if (!handled) {
-                void Promise.resolve(capApp.exitApp?.()).catch(() => {});
-              }
-            })
-          );
-          if (disposed) {
-            void Promise.resolve(handle?.remove?.()).catch(() => {});
-          } else {
-            capacitorBackHandle = handle || null;
-          }
-        } catch {}
-      };
-      void registerCapBack();
-    }
-
-    const handleKeyDown = (e: KeyboardEvent) => {
-      if (e.defaultPrevented || e.isComposing) return;
-
-      const target = e.target as HTMLElement | null;
-      const tag = (target?.tagName || '').toUpperCase();
-      const isEditable =
-        tag === 'INPUT' ||
-        tag === 'TEXTAREA' ||
-        Boolean(target?.isContentEditable);
-
-      if (e.key === 'BrowserBack') {
-        e.preventDefault();
-        e.stopPropagation();
-        handleRootOrLayerBack('keyboard');
-        return;
-      }
-
-      const isAltBack = e.altKey && !e.ctrlKey && !e.metaKey && !e.shiftKey &&
-        (hostOptions.isRtl ? e.key === 'ArrowRight' : e.key === 'ArrowLeft');
-      if (isAltBack && !isEditable) {
-        if (canSystemBack()) {
-          e.preventDefault();
-          e.stopPropagation();
-          triggerSystemBack('keyboard');
-        }
-        return;
-      }
-
-      if (e.key === 'Escape') {
-        if (tag === 'SELECT' || target?.closest('[data-no-escape-back="true"]')) {
-          return;
-        }
-        if (canSystemBack()) {
-          e.preventDefault();
-          e.stopPropagation();
-          triggerSystemBack('escape');
-        }
-      }
-    };
-
-    const handleMouseBack = (e: MouseEvent) => {
-      if (e.button !== 3) return;
-      if (!canSystemBack()) return;
-      const now = Date.now();
-      e.preventDefault();
-      if (now - lastMouseBackTs < 80) return;
-      lastMouseBackTs = now;
-      triggerSystemBack('mouse');
-    };
-
-    // Edge-swipe gesture state
-    let tracking = false;
-    let lockedSwipe = false;
-    let wasReady = false;
-    let startX = 0;
-    let startY = 0;
-    let startTs = 0;
-    let lastDx = 0;
-
-    const resetSwipe = () => {
-      if (lockedSwipe || currentSwipeVisual.active) {
-        emitSwipeVisual({
-          active: false,
-          progress: 0,
-          ready: false,
-          isRtl: hostOptions.isRtl,
-          y: startY || 240,
-        });
-      }
-      tracking = false;
-      lockedSwipe = false;
-      wasReady = false;
-      lastDx = 0;
-    };
-
-    const handleTouchStart = (e: TouchEvent) => {
-      if (e.touches.length !== 1 || !canSystemBack()) {
-        tracking = false;
-        return;
-      }
-      const touch = e.touches[0];
-      const target = e.target as Element | null;
-      if (target?.closest('canvas, [data-no-back-swipe="true"], input[type="range"]')) {
-        tracking = false;
-        return;
-      }
-
-      const nearEdge = hostOptions.isRtl
-        ? touch.clientX >= window.innerWidth - SWIPE_EDGE_PX
-        : touch.clientX <= SWIPE_EDGE_PX;
-
-      if (!nearEdge) {
-        tracking = false;
-        return;
-      }
-
-      tracking = true;
-      lockedSwipe = false;
-      wasReady = false;
-      startX = touch.clientX;
-      startY = touch.clientY;
-      startTs = Date.now();
-      lastDx = 0;
-    };
-
-    const handleTouchMove = (e: TouchEvent) => {
-      if (!tracking || e.touches.length !== 1) return;
-      const touch = e.touches[0];
-      const dx = hostOptions.isRtl ? startX - touch.clientX : touch.clientX - startX;
-      const dy = Math.abs(touch.clientY - startY);
-
-      if (!lockedSwipe) {
-        if (dx < 0 || (dx < 14 && dy > 16)) {
-          tracking = false;
-          return;
-        }
-        if (dx >= 14 && dx > dy * 1.15) {
-          lockedSwipe = true;
-        } else {
-          return;
-        }
-      }
-
-      lastDx = Math.max(0, dx);
-      const ready = lastDx >= SWIPE_COMMIT_PX;
-      if (ready && !wasReady) {
-        triggerHaptic('selection', hostOptions.hapticsEnabled);
-      }
-      wasReady = ready;
-
-      emitSwipeVisual({
-        active: true,
-        progress: Math.min(1, lastDx / SWIPE_COMMIT_PX),
-        ready,
-        isRtl: hostOptions.isRtl,
-        y: Math.max(72, Math.min(window.innerHeight - 72, touch.clientY)),
-      });
-    };
-
-    const handleTouchEnd = () => {
-      if (!tracking) return;
-      const elapsed = Date.now() - startTs;
-      const shouldCommit =
-        lockedSwipe &&
-        (lastDx >= SWIPE_COMMIT_PX || (lastDx >= SWIPE_FLING_PX && elapsed <= SWIPE_FLING_MS));
-      resetSwipe();
-      if (shouldCommit) {
-        triggerSystemBack('swipe');
-      }
-    };
-
-    window.addEventListener('popstate', handlePopState);
-    window.addEventListener('keydown', handleKeyDown, true);
-    window.addEventListener('auxclick', handleMouseBack, true);
-    window.addEventListener('mouseup', handleMouseBack, true);
-    window.addEventListener('touchstart', handleTouchStart, { passive: true });
-    window.addEventListener('touchmove', handleTouchMove, { passive: true });
-    window.addEventListener('touchend', handleTouchEnd, { passive: true });
-    window.addEventListener('touchcancel', resetSwipe, { passive: true });
-
-    return () => {
-      disposed = true;
-      void Promise.resolve(capacitorBackHandle?.remove?.()).catch(() => {});
-      clearReleaseTimer();
-      clearPostPopTimer();
-      document.removeEventListener('backbutton', handleHardwareBackButton);
-      window.removeEventListener('popstate', handlePopState);
-      window.removeEventListener('keydown', handleKeyDown, true);
-      window.removeEventListener('auxclick', handleMouseBack, true);
-      window.removeEventListener('mouseup', handleMouseBack, true);
-      window.removeEventListener('touchstart', handleTouchStart);
-      window.removeEventListener('touchmove', handleTouchMove);
-      window.removeEventListener('touchend', handleTouchEnd);
-      window.removeEventListener('touchcancel', resetSwipe);
-    };
+    initSystemBack();
   }, []);
 }

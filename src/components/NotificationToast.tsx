@@ -2,6 +2,7 @@ import React from 'react';
 import { ActiveNotification, Language } from '../types/calendar';
 import { getTranslation } from '../utils/i18n';
 import { Bell, X } from 'lucide-react';
+import { getSharedAudioContext } from '../utils/ambientAudio';
 
 interface NotificationToastProps {
   notifications: ActiveNotification[];
@@ -10,24 +11,10 @@ interface NotificationToastProps {
   language: Language;
 }
 
-let sharedReminderCtx: AudioContext | null = null;
-
-function getReminderAudioContext(): AudioContext | null {
-  if (typeof window === 'undefined') return null;
-  if (sharedReminderCtx) return sharedReminderCtx;
-  const AudioCtx = window.AudioContext || window.webkitAudioContext;
-  if (!AudioCtx) return null;
-  sharedReminderCtx = new AudioCtx();
-  return sharedReminderCtx;
-}
-
 export function playReminderSound(): void {
   try {
-    const ctx = getReminderAudioContext();
+    const ctx = getSharedAudioContext();
     if (!ctx) return;
-    if (ctx.state === 'suspended') {
-      ctx.resume().catch(() => {});
-    }
     const osc = ctx.createOscillator();
     const gain = ctx.createGain();
     osc.type = 'sine';

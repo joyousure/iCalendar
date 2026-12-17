@@ -1,4 +1,4 @@
-import React, { useState, useEffect, useMemo, useRef } from 'react';
+import React, { useState, useEffect, useMemo, useRef, useCallback } from 'react';
 import { createPortal } from 'react-dom';
 import { RefreshCw, ArrowUp, ArrowDown, ChevronRight, Info } from 'lucide-react';
 import { Language } from '../types/calendar';
@@ -299,12 +299,17 @@ export const MacroAnalysisModal: React.FC<MacroAnalysisModalProps> = ({
     }
   };
 
-  useSystemBackLayer(
+  const unregisterBackSync = useSystemBackLayer(
     Boolean(indicator) && !suspendBackLayer,
     onClose,
     backPriority ?? (isNested ? BACK_PRIORITY.INNER_OVERLAY : BACK_PRIORITY.NESTED_MODAL),
     'macro-analysis-modal'
   );
+
+  const handleClose = useCallback(() => {
+    unregisterBackSync();
+    onClose();
+  }, [unregisterBackSync, onClose]);
 
   if (!indicator) return null;
 
@@ -452,7 +457,7 @@ export const MacroAnalysisModal: React.FC<MacroAnalysisModalProps> = ({
     <div
       className={`fixed inset-0 ${zIndexClass || (isNested ? 'z-[60]' : 'z-50')} flex items-center justify-center overflow-y-auto px-2.5 sm:px-5 pt-[max(1.15rem,calc(env(safe-area-inset-top)+0.6rem))] pb-[max(1.15rem,calc(env(safe-area-inset-bottom)+0.6rem))] sm:pt-[max(1.5rem,calc(env(safe-area-inset-top)+0.75rem))] sm:pb-[max(1.5rem,calc(env(safe-area-inset-bottom)+0.75rem))] [@media(max-height:560px)]:py-2.5 [@media(max-height:560px)]:px-3 bg-black/55 backdrop-blur-md select-none animate-modal-backdrop`}
       onClick={(e) => {
-        if (e.target === e.currentTarget) onClose();
+        if (e.target === e.currentTarget) handleClose();
       }}
     >
       <div
@@ -487,7 +492,7 @@ export const MacroAnalysisModal: React.FC<MacroAnalysisModalProps> = ({
               <RefreshCw className={`w-4 h-4 ${isLoading ? 'animate-spin' : ''}`} />
             </button>
             <CircleCloseButton
-              onClick={onClose}
+              onClick={handleClose}
               dataBack={
                 !suspendBackLayer &&
                 !showMonthlyChange &&

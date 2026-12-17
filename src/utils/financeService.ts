@@ -1,5 +1,6 @@
 import { Language } from '../types/calendar';
-import { fetchWithTimeout, isNativeCapacitor, nativeHttpGetText } from './network';
+import { fetchJsonp, fetchWithTimeout, isNativeCapacitor, nativeHttpGetJson, nativeHttpGetText } from './network';
+export { fetchJsonp };
 import {
   MACRO_OFFLINE_ARCHIVE,
   MACRO_BASELINE_2016_2026,
@@ -2631,12 +2632,11 @@ export async function fetchLiveBenchmarkRates(forceRefresh: boolean = false): Pr
     }
   } catch {}
 
-  // 2. Fallback: Eastmoney DataCenter RPTA_WEB_RATE (CORS *)
+  // 2. Fallback: Eastmoney DataCenter RPTA_WEB_RATE (JSONP / native HTTP)
   try {
-    const [res, big4Res] = await Promise.all([
-      fetchWithTimeout(
+    const [json, big4Res] = await Promise.all([
+      fetchEastmoneyDataCenterJson<{ result?: { data?: Array<Record<string, unknown>> } }>(
         `https://datacenter-web.eastmoney.com/api/data/v1/get?reportName=RPTA_WEB_RATE&columns=ALL&pageSize=2&sortColumns=TRADE_DATE&sortTypes=-1${cbQuery}`,
-        { cache: 'no-store' },
         6500
       ),
       big4Promise,
@@ -2646,8 +2646,7 @@ export async function fetchLiveBenchmarkRates(forceRefresh: boolean = false): Pr
         ? big4Res.consensusRates
         : cached.depositRates || DEFAULT_DEPOSIT_RATES;
 
-    if (res.ok) {
-      const json = await res.json();
+    if (json) {
       const rows = Array.isArray(json?.result?.data) ? json.result.data : [];
       if (rows.length > 0) {
         const latest = rows[0];
@@ -2794,7 +2793,7 @@ export interface MacroChartSeries {
   isLive: boolean;
 }
 
-const MACRO_CACHE_KEY = 'live_macro_indicators_v7';
+const MACRO_CACHE_KEY = 'live_macro_indicators_v8';
 const MACRO_CHART_MEM_CACHE = new Map<string, { ts: number; data: MacroChartSeries }>();
 
 function parsePublishedMacroNumber(raw: unknown): number | null {
@@ -2832,24 +2831,24 @@ export const DEFAULT_MACRO_INDICATORS: MacroIndicator[] = (() => {
       title: 'CPI 居民消费价格指数',
       officialName: '中国居民消费价格指数 (CPI 同比)',
       code: 'CPI (YoY)',
-      latestVal: '+0.7%',
-      numericValue: 0.7,
+      latestVal: '+0.6%',
+      numericValue: 0.6,
       unit: '%',
       signed: true,
       decimals: 1,
-      changeMoM: '0.0% (持平)',
-      changeYoY: '+0.7%',
+      changeMoM: '-0.2%',
+      changeYoY: '+0.6%',
       statusTag: '温和复苏',
       statusColor: 'text-purple-600 bg-purple-500/10 border-purple-500/20',
-      statPeriod: '2026年10月',
-      publishDate: '2026年11月09日',
-      updateDate: '2026年11月09日',
+      statPeriod: '2026年11月',
+      publishDate: '2026年12月09日',
+      updateDate: '2026年12月09日',
       source: '国家统计局',
       summary: '核心 CPI 运行平稳，食品及文旅服务消费保持韧性。',
       benchmarkValue: 2.0,
       benchmarkLabel: '温和通胀锚',
       secondaryLabel: '城市 / 农村同比',
-      secondaryVal: '+0.7% / +0.7%',
+      secondaryVal: '+0.7% / +0.6%',
       isLive: false,
       history: mapRecordToHistory(MACRO_OFFLINE_ARCHIVE.core.cpi, 1),
     },
@@ -2882,24 +2881,24 @@ export const DEFAULT_MACRO_INDICATORS: MacroIndicator[] = (() => {
       title: 'PPI 工业生产者出厂价格',
       officialName: '中国工业生产者出厂价格指数 (PPI 同比)',
       code: 'PPI (YoY)',
-      latestVal: '+5.7%',
-      numericValue: 5.7,
+      latestVal: '+5.3%',
+      numericValue: 5.3,
       unit: '%',
       signed: true,
       decimals: 1,
-      changeMoM: '+0.7 个百分点',
-      changeYoY: '+5.7%',
+      changeMoM: '-0.4 个百分点',
+      changeYoY: '+5.3%',
       statusTag: '延续回升态势',
       statusColor: 'text-indigo-600 bg-indigo-500/10 border-indigo-500/20',
-      statPeriod: '2026年10月',
-      publishDate: '2026年11月09日',
-      updateDate: '2026年11月09日',
+      statPeriod: '2026年11月',
+      publishDate: '2026年12月09日',
+      updateDate: '2026年12月09日',
       source: '国家统计局',
-      summary: '受国际大宗商品及国内工业需求改善带动，工业品出厂价格同比上行。',
+      summary: '受国际大宗商品及国内工业需求改善带动，工业品出厂价格同比维持高位。',
       benchmarkValue: 0,
       benchmarkLabel: '零增长轴',
       secondaryLabel: '当月定基指数',
-      secondaryVal: '105.7',
+      secondaryVal: '105.3',
       isLive: false,
       history: mapRecordToHistory(MACRO_OFFLINE_ARCHIVE.core.ppi, 1),
     },
@@ -2934,22 +2933,22 @@ export const DEFAULT_MACRO_INDICATORS: MacroIndicator[] = (() => {
       title: 'TSF 社会融资规模存量',
       officialName: '中国社会融资规模存量同比增速 (TSF YoY)',
       code: 'TSF Stock YoY',
-      latestVal: '469.16 万亿',
-      numericValue: 469.16,
+      latestVal: '470.67 万亿',
+      numericValue: 470.67,
       unit: ' 万亿',
       signed: false,
       decimals: 2,
-      changeMoM: '+0.1 个百分点',
-      changeYoY: '+7.2%',
+      changeMoM: '-0.2 个百分点',
+      changeYoY: '+7.0%',
       statusTag: '信用平稳扩张',
       statusColor: 'text-emerald-600 bg-emerald-500/10 border-emerald-500/20',
-      statPeriod: '2026年10月',
-      publishDate: '2026年11月13日',
-      updateDate: '2026年11月13日',
+      statPeriod: '2026年11月',
+      publishDate: '2026年12月14日',
+      updateDate: '2026年12月14日',
       source: '中国人民银行',
-      summary: '政府债券发行与企业中长期信贷形成双轮驱动，2026年10月末社融存量达469.16万亿元、同比增长7.2%（环比上月+0.1个百分点；9月末468.17万亿元/+7.1%，8月末464.80万亿元/+7.2%）；走势图按社融存量同比增速(%)展示（2016至今）。',
+      summary: '政府债券发行与企业中长期信贷形成双轮驱动，2026年11月末社融存量达470.67万亿元、同比增长7.0%（环比上月-0.2个百分点；10月末469.16万亿元/+7.2%，9月末468.17万亿元/+7.1%）；走势图按社融存量同比增速(%)展示（2016至今）。',
       secondaryLabel: '存量规模 / 同比',
-      secondaryVal: '469.16 万亿 / +7.2%',
+      secondaryVal: '470.67 万亿 / +7.0%',
       isLive: false,
       history: mapRecordToHistory(MACRO_OFFLINE_ARCHIVE.core.tsfStockWanYi, 2),
       yoyHistory: mapRecordToHistory(MACRO_OFFLINE_ARCHIVE.core.tsfStockYoY, 1),
@@ -3035,22 +3034,22 @@ export const DEFAULT_MACRO_INDICATORS: MacroIndicator[] = (() => {
       title: 'RSCG 社会消费品零售总额',
       officialName: '中国社会消费品零售总额同比增速 (RSCG YoY)',
       code: 'RSCG · 社零同比',
-      latestVal: '4.65 万亿',
-      numericValue: 4.65,
+      latestVal: '4.41 万亿',
+      numericValue: 4.41,
       unit: ' 万亿',
       signed: false,
       decimals: 2,
-      changeMoM: '同比 +0.4%',
-      changeYoY: '+0.4%',
+      changeMoM: '同比 +0.5%',
+      changeYoY: '+0.5%',
       statusTag: '消费平稳运行',
       statusColor: 'text-orange-600 bg-orange-500/10 border-orange-500/20',
-      statPeriod: '2026年10月',
-      publishDate: '2026年11月16日',
-      updateDate: '2026年11月16日',
+      statPeriod: '2026年11月',
+      publishDate: '2026年12月15日',
+      updateDate: '2026年12月15日',
       source: '国家统计局官方发布 · 离线校准库',
       summary: '商品零售与餐饮文旅消费保持韧性。',
       secondaryLabel: '年内累计总额',
-      secondaryVal: '41.65 万亿',
+      secondaryVal: '46.06 万亿',
       isLive: false,
       history: mapRecordToHistory(MACRO_OFFLINE_ARCHIVE.core.rscgYoY, 1),
       yoyHistory: mapRecordToHistory(MACRO_OFFLINE_ARCHIVE.core.rscgYoY, 1),
@@ -3060,20 +3059,20 @@ export const DEFAULT_MACRO_INDICATORS: MacroIndicator[] = (() => {
       title: '青年失业率 (16-24岁不含在校生)',
       officialName: '16-24岁青年调查失业率 (不含在校生)',
       code: 'Youth Unemployment',
-      latestVal: '15.3%',
-      numericValue: 15.3,
+      latestVal: '16.7%',
+      numericValue: 16.7,
       unit: '%',
       signed: false,
       decimals: 1,
-      changeMoM: '-0.4 个百分点',
-      changeYoY: '-1.8 个百分点',
-      statusTag: '季节性高点回落',
+      changeMoM: '+1.4 个百分点',
+      changeYoY: '-0.8 个百分点',
+      statusTag: '就业承压观察',
       statusColor: 'text-rose-600 bg-rose-500/10 border-rose-500/20',
-      statPeriod: '2026年10月',
-      publishDate: '2026年11月16日',
-      updateDate: '2026年11月16日',
+      statPeriod: '2026年11月',
+      publishDate: '2026年12月16日',
+      updateDate: '2026年12月16日',
       source: '国家统计局劳动力调查',
-      summary: '随秋季招聘季推进及新质生产力岗位吸纳增强，毕业季后的青年失业率稳步回落。',
+      summary: '随四季度就业季推进及新质生产力岗位吸纳，青年调查失业率动态监测中。',
       benchmarkValue: 15.0,
       benchmarkLabel: '季节观察线',
       isLive: false,
@@ -3110,18 +3109,18 @@ export const DEFAULT_MACRO_INDICATORS: MacroIndicator[] = (() => {
       title: '主要宏观经济指标 13个月景气热力矩阵',
       officialName: '中国主要宏观经济指标月度景气热力图',
       code: 'Macro Matrix',
-      latestVal: '18项指标',
-      numericValue: 18,
+      latestVal: '20项指标',
+      numericValue: 20,
       unit: '项',
       signed: false,
       decimals: 0,
       changeMoM: '含社融 · 国债收益',
-      changeYoY: '2025.10–2026.10',
+      changeYoY: '2025.11–2026.11',
       statusTag: '13个月热力矩阵',
       statusColor: 'text-rose-600 bg-rose-500/10 border-rose-500/20',
-      statPeriod: '2026年10月',
-      publishDate: '2026年11月16日',
-      updateDate: '2026年11月16日',
+      statPeriod: '2026年11月',
+      publishDate: '2026年12月15日',
+      updateDate: '2026年12月15日',
       source: '国家统计局 · 央行 · 海关总署 · 中债',
       summary: '按各指标自身近一年均值着色，覆盖生产就业、消费、投资、外贸、物价、房地产、社会融资与国债收益八大板块（双击任意分项均可进入2016至今深度分析）。',
       isLive: false,
@@ -3887,6 +3886,263 @@ interface TriSourceEnvelope {
   };
 }
 
+function stripMarkupTags(raw: string): string {
+  return String(raw || '')
+    .replace(/<!\[CDATA\[([\s\S]*?)\]\]>/g, '$1')
+    .replace(/<[^>]+>/g, ' ')
+    .replace(/&nbsp;/gi, ' ')
+    .replace(/&amp;/gi, '&')
+    .replace(/&lt;/gi, '<')
+    .replace(/&gt;/gi, '>')
+    .replace(/&quot;/gi, '"')
+    .replace(/&#39;|&apos;/gi, "'")
+    .replace(/\s+/g, ' ')
+    .trim();
+}
+
+async function fetchEastmoneyDataCenterJson<T = unknown>(
+  url: string,
+  timeoutMs: number = 6500
+): Promise<T | null> {
+  if (typeof window !== 'undefined' && typeof document !== 'undefined') {
+    const jsonpData = await fetchJsonp<T>(url, 'callback', timeoutMs);
+    if (jsonpData !== null && jsonpData !== undefined) {
+      return jsonpData;
+    }
+  }
+  if (isNativeCapacitor()) {
+    const nativeJson = await nativeHttpGetJson<T>(url, { timeoutMs });
+    if (nativeJson !== null) return nativeJson;
+  }
+  try {
+    const res = await fetchWithTimeout(url, { cache: 'no-store' }, timeoutMs);
+    if (!res.ok) return null;
+    return (await res.json()) as T;
+  } catch {
+    return null;
+  }
+}
+
+interface EastmoneyGjzbPayload {
+  fai: Map<string, number>;
+  mfgInv: Map<string, number>;
+  infraInv: Map<string, number>;
+  privInv: Map<string, number>;
+  exports: Map<string, number>;
+  imports: Map<string, number>;
+  urbanUnemp: Map<string, number>;
+  tsfStockYoY: Map<string, number>;
+}
+
+function normalizeGjzbPeriodKey(rawDate: unknown): string {
+  const s = String(rawDate || '').trim();
+  const m = s.match(/(\d{4})[-/.年](\d{1,2})/);
+  if (!m) return '';
+  return `${m[1]}-${m[2].padStart(2, '0')}`;
+}
+
+function parseGjzbNumberCell(raw: unknown): number | null {
+  if (typeof raw === 'number') return Number.isFinite(raw) ? raw : null;
+  if (typeof raw !== 'string') return null;
+  const cleaned = raw.replace(/[,%\s亿万亿美元人民币]/g, '').trim();
+  if (!cleaned || cleaned === '-') return null;
+  const n = Number(cleaned);
+  return Number.isFinite(n) ? n : null;
+}
+
+async function fetchEastmoneyGjzbJsonp(cbQuery: string): Promise<EastmoneyGjzbPayload> {
+  const out: EastmoneyGjzbPayload = {
+    fai: new Map(),
+    mfgInv: new Map(),
+    infraInv: new Map(),
+    privInv: new Map(),
+    exports: new Map(),
+    imports: new Map(),
+    urbanUnemp: new Map(),
+    tsfStockYoY: new Map(),
+  };
+
+  const fetchMkt = async (mkt: number): Promise<unknown[]> => {
+    const url = `https://datainterface.eastmoney.com/EM_DataCenter/JS.aspx?type=GJZB&sty=ZGZB&mkt=${mkt}&p=1&ps=15${cbQuery}`;
+    const raw = await fetchJsonp<unknown>(url, 'cb', 5500);
+    if (Array.isArray(raw)) return raw;
+    if (raw && typeof raw === 'object' && Array.isArray((raw as { data?: unknown[] }).data)) {
+      return (raw as { data: unknown[] }).data;
+    }
+    if (isNativeCapacitor()) {
+      const txt = await nativeHttpGetText(url, { timeoutMs: 5500 });
+      if (txt) {
+        try {
+          const stripped = txt.trim().replace(/^[a-zA-Z0-9_]+\(/, '').replace(/\);?$/, '');
+          const parsed = JSON.parse(stripped);
+          if (Array.isArray(parsed)) return parsed;
+        } catch {}
+      }
+    }
+    return [];
+  };
+
+  const extractRowCells = (row: unknown): string[] => {
+    if (typeof row === 'string') return row.split(',').map((s) => s.trim());
+    if (Array.isArray(row)) return row.map((v) => String(v ?? '').trim());
+    if (row && typeof row === 'object') {
+      return Object.values(row as Record<string, unknown>).map((v) => String(v ?? '').trim());
+    }
+    return [];
+  };
+
+  await Promise.allSettled([
+    // mkt=12: Fixed Asset Investment cumulative YoY
+    (async () => {
+      const rows = await fetchMkt(12);
+      rows.forEach((row) => {
+        const cells = extractRowCells(row);
+        const pk = normalizeGjzbPeriodKey(cells[0]);
+        if (!pk || pk < '2016-01') return;
+        const pctCandidates = cells
+          .slice(1)
+          .map(parseGjzbNumberCell)
+          .filter((v): v is number => v !== null && v >= -45 && v <= 60);
+        if (pctCandidates.length >= 1) {
+          const v = Number(pctCandidates[0].toFixed(1));
+          out.fai.set(pk, v);
+          if (pk.endsWith('-02')) out.fai.set(`${pk.slice(0, 4)}-01~02`, v);
+        }
+        if (row && typeof row === 'object' && !Array.isArray(row)) {
+          const rec = row as Record<string, unknown>;
+          for (const [k, rawV] of Object.entries(rec)) {
+            const val = parseGjzbNumberCell(rawV);
+            if (val === null || val < -45 || val > 60) continue;
+            const rounded = Number(val.toFixed(1));
+            if (/MANUFACTUR|MFG|制造/i.test(k)) out.mfgInv.set(pk, rounded);
+            else if (/INFRA|基建/i.test(k)) out.infraInv.set(pk, rounded);
+            else if (/PRIV|民间/i.test(k)) out.privInv.set(pk, rounded);
+          }
+        }
+      });
+    })(),
+    // mkt=6: Customs monthly YoY (filter out absolute amounts)
+    (async () => {
+      const rows = await fetchMkt(6);
+      rows.forEach((row) => {
+        const cells = extractRowCells(row);
+        const pk = normalizeGjzbPeriodKey(cells[0]);
+        if (!pk || pk < '2016-01') return;
+        const yoyVals = cells
+          .slice(1)
+          .map(parseGjzbNumberCell)
+          .filter((v): v is number => v !== null && v >= -65 && v <= 180 && Math.abs(v) < 500);
+        if (yoyVals.length >= 2) {
+          out.exports.set(pk, Number(yoyVals[0].toFixed(1)));
+          out.imports.set(pk, Number(yoyVals[1].toFixed(1)));
+        }
+      });
+    })(),
+    // mkt=19: Urban Surveyed Unemployment Rate (3.0 <= val <= 8.5)
+    (async () => {
+      const rows = await fetchMkt(19);
+      rows.forEach((row) => {
+        const cells = extractRowCells(row);
+        const pk = normalizeGjzbPeriodKey(cells[0]);
+        if (!pk || pk < '2016-01') return;
+        const uVal = cells
+          .slice(1)
+          .map(parseGjzbNumberCell)
+          .find((v): v is number => v !== null && v >= 3.0 && v <= 8.5);
+        if (typeof uVal === 'number') {
+          const rounded = Number(uVal.toFixed(1));
+          out.urbanUnemp.set(pk, rounded);
+          if (pk.endsWith('-02')) out.urbanUnemp.set(`${pk.slice(0, 4)}-01~02`, rounded);
+        }
+      });
+    })(),
+    // mkt=7: TSF stock YoY (-5 <= val <= 35)
+    (async () => {
+      const rows = await fetchMkt(7);
+      rows.forEach((row) => {
+        if (row && typeof row === 'object' && !Array.isArray(row)) {
+          const rec = row as Record<string, unknown>;
+          const pk = normalizeGjzbPeriodKey(rec.REPORT_DATE || rec.DATATIME || Object.values(rec)[0]);
+          if (!pk || pk < '2016-01') return;
+          for (const [k, rawV] of Object.entries(rec)) {
+            if (!/TSF|SOC|STOCK_YOY|社融.*同比/i.test(k)) continue;
+            const v = parseGjzbNumberCell(rawV);
+            if (v !== null && v >= -5 && v <= 35) {
+              const rounded = Number(v.toFixed(1));
+              out.tsfStockYoY.set(pk, rounded);
+              if (pk.endsWith('-02')) out.tsfStockYoY.set(`${pk.slice(0, 4)}-01~02`, rounded);
+            }
+          }
+          return;
+        }
+        const cells = extractRowCells(row);
+        const pk = normalizeGjzbPeriodKey(cells[0]);
+        if (!pk || pk < '2016-01') return;
+        const pctVals = cells
+          .slice(1)
+          .map((c) => (/%/.test(c) ? parseGjzbNumberCell(c) : null))
+          .filter((v): v is number => v !== null && v >= -5 && v <= 35);
+        if (pctVals.length > 0) {
+          const val = pctVals[pctVals.length - 1];
+          const rounded = Number(val.toFixed(1));
+          out.tsfStockYoY.set(pk, rounded);
+          if (pk.endsWith('-02')) out.tsfStockYoY.set(`${pk.slice(0, 4)}-01~02`, rounded);
+        }
+      });
+    })(),
+  ]);
+
+  return out;
+}
+
+interface WallstreetCnMacroFlash {
+  headline: string;
+  pubDate: string;
+  items: Array<{ title: string; pubDate: string }>;
+}
+
+async function fetchWallstreetCnMacroUpdates(): Promise<WallstreetCnMacroFlash | null> {
+  const urls = [
+    'https://api-one-wscn.awtmt.com/apiv1/content/lives?channel=global-channel&limit=20',
+    'https://api-one-wscn.awtmt.com/apiv1/content/lives?channel=macro-channel&limit=20',
+  ];
+  const collected: Array<{ title: string; pubDate: string; ts: number }> = [];
+
+  await Promise.allSettled(
+    urls.map(async (url) => {
+      let json: { data?: { items?: Array<{ title?: string; content_text?: string; display_time?: number }> } } | null = null;
+      try {
+        const res = await fetchWithTimeout(url, { cache: 'no-store' }, 5500);
+        if (res.ok) {
+          json = await res.json();
+        }
+      } catch {}
+      if (!json && isNativeCapacitor()) {
+        json = await nativeHttpGetJson(url, { timeoutMs: 5500 });
+      }
+      const items = Array.isArray(json?.data?.items) ? json.data.items : [];
+      items.forEach((it) => {
+        const title = stripMarkupTags(it?.title || it?.content_text || '');
+        if (!title) return;
+        const tsSec = typeof it?.display_time === 'number' ? it.display_time : Math.floor(Date.now() / 1000);
+        const pubDate = new Date(tsSec * 1000).toISOString().slice(0, 10);
+        collected.push({ title, pubDate, ts: tsSec });
+      });
+    })
+  );
+
+  if (collected.length === 0) return null;
+  collected.sort((a, b) => b.ts - a.ts);
+  const macroFocused =
+    collected.find((it) => /(CPI|PPI|PMI|GDP|社融|社零|工业增加值|统计局|央行|降息|降准|国债|Fed|FOMC|通胀|出口|进口|失业率)/i.test(it.title)) ||
+    collected[0];
+  return {
+    headline: macroFocused.title,
+    pubDate: macroFocused.pubDate,
+    items: collected.slice(0, 12).map(({ title, pubDate }) => ({ title, pubDate })),
+  };
+}
+
 let triSourceInFlight: Promise<TriSourceEnvelope | null> | null = null;
 
 export async function fetchTriSourceMacroEnvelope(forceRefresh: boolean = false): Promise<TriSourceEnvelope | null> {
@@ -3924,9 +4180,9 @@ function buildReconciledSourceLabel(baseAgency: string, _channels: TriSourceChan
 
 /**
  * Tri-Source Authoritative Macro Collection & Reconciliation:
- * Channel 1: Official sources (NBS / PBoC / MoF / US Treasury via server proxy + direct Eastmoney statistical mirrors)
- * Channel 2: 第一财经 (Yicai)
- * Channel 3: 华尔街日报中文网 (WSJ Chinese)
+ * Channel 1: Official sources (Eastmoney DataCenter + GJZB via CORS-free JSONP + server tri-source proxy on web)
+ * Channel 2: 华尔街见闻 (CORS-enabled JSON API) & 第一财经 (scraped into cloud macro.json)
+ * Channel 3: Cloud jsDelivr CDN macro.json -> local ./data/macro.json fallback
  */
 export async function fetchLiveMacroIndicators(forceRefresh: boolean = false): Promise<MacroIndicator[]> {
   if (forceRefresh) {
@@ -3943,18 +4199,18 @@ export async function fetchLiveMacroIndicators(forceRefresh: boolean = false): P
     second: '2-digit',
   });
 
-  // Launch tri-source backend pipeline in parallel with direct CORS official channels
+  // Launch tri-source backend pipeline in parallel with CORS-free JSONP official channels & WSCN
   const triSourcePromise = fetchTriSourceMacroEnvelope(forceRefresh);
+  const gjzbPromise = fetchEastmoneyGjzbJsonp(cbQuery);
+  const wscnPromise = fetchWallstreetCnMacroUpdates();
 
   const cpiPromise = (async () => {
     try {
-      const res = await fetchWithTimeout(
+      const json = await fetchEastmoneyDataCenterJson<{ result?: { data?: Array<Record<string, unknown>> } }>(
         `https://datacenter-web.eastmoney.com/api/data/v1/get?reportName=RPT_ECONOMY_CPI&columns=REPORT_DATE,TIME,NATIONAL_SAME,NATIONAL_SEQUENTIAL,CITY_SAME,RURAL_SAME&pageSize=140&sortColumns=REPORT_DATE&sortTypes=-1${cbQuery}`,
-        { cache: 'no-store' },
         7000
       );
-      if (!res.ok) return;
-      const json = await res.json();
+      if (!json) return;
       const rows = (Array.isArray(json?.result?.data) ? json.result.data : []).filter(
         (r: Record<string, unknown>) =>
           String(r.REPORT_DATE || '').slice(0, 7) >= '2016-01' &&
@@ -3970,8 +4226,8 @@ export async function fetchLiveMacroIndicators(forceRefresh: boolean = false): P
       const target = base.find((i) => i.id === 'cpi');
       if (!target || yoy === null || yoy < -4 || yoy > 10) return;
 
-      const periodStr = formatChineseMonth(latest.REPORT_DATE, latest.TIME);
-      const relDateStr = resolveMacroReleaseDate('cpi', latest.REPORT_DATE);
+      const periodStr = formatChineseMonth(String(latest.REPORT_DATE || ''), String(latest.TIME || ''));
+      const relDateStr = resolveMacroReleaseDate('cpi', String(latest.REPORT_DATE || ''));
 
       target.numericValue = Number(yoy.toFixed(1));
       target.latestVal = formatSignedMetric(yoy, 1, '%', true);
@@ -4005,13 +4261,11 @@ export async function fetchLiveMacroIndicators(forceRefresh: boolean = false): P
 
   const ppiPromise = (async () => {
     try {
-      const res = await fetchWithTimeout(
+      const json = await fetchEastmoneyDataCenterJson<{ result?: { data?: Array<Record<string, unknown>> } }>(
         `https://datacenter-web.eastmoney.com/api/data/v1/get?reportName=RPT_ECONOMY_PPI&columns=REPORT_DATE,TIME,BASE,BASE_SAME&pageSize=140&sortColumns=REPORT_DATE&sortTypes=-1${cbQuery}`,
-        { cache: 'no-store' },
         7000
       );
-      if (!res.ok) return;
-      const json = await res.json();
+      if (!json) return;
       const rows = (Array.isArray(json?.result?.data) ? json.result.data : []).filter(
         (r: Record<string, unknown>) =>
           String(r.REPORT_DATE || '').slice(0, 7) >= '2016-01' &&
@@ -4028,8 +4282,8 @@ export async function fetchLiveMacroIndicators(forceRefresh: boolean = false): P
       if (!target || yoy === null || yoy < -12 || yoy > 20) return;
 
       const momPctDelta = prevYoy !== null ? yoy - prevYoy : 0;
-      const periodStr = formatChineseMonth(latest.REPORT_DATE, latest.TIME);
-      const relDateStr = resolveMacroReleaseDate('ppi', latest.REPORT_DATE);
+      const periodStr = formatChineseMonth(String(latest.REPORT_DATE || ''), String(latest.TIME || ''));
+      const relDateStr = resolveMacroReleaseDate('ppi', String(latest.REPORT_DATE || ''));
 
       target.numericValue = Number(yoy.toFixed(1));
       target.latestVal = formatSignedMetric(yoy, 1, '%', true);
@@ -4059,13 +4313,11 @@ export async function fetchLiveMacroIndicators(forceRefresh: boolean = false): P
 
   const pmiPromise = (async () => {
     try {
-      const res = await fetchWithTimeout(
+      const json = await fetchEastmoneyDataCenterJson<{ result?: { data?: Array<Record<string, unknown>> } }>(
         `https://datacenter-web.eastmoney.com/api/data/v1/get?reportName=RPT_ECONOMY_PMI&columns=REPORT_DATE,TIME,MAKE_INDEX,NMAKE_INDEX&pageSize=140&sortColumns=REPORT_DATE&sortTypes=-1${cbQuery}`,
-        { cache: 'no-store' },
         7000
       );
-      if (!res.ok) return;
-      const json = await res.json();
+      if (!json) return;
       const rows = (Array.isArray(json?.result?.data) ? json.result.data : []).filter(
         (r: Record<string, unknown>) =>
           String(r.REPORT_DATE || '').slice(0, 7) >= '2016-01' &&
@@ -4085,8 +4337,8 @@ export async function fetchLiveMacroIndicators(forceRefresh: boolean = false): P
       const prevYearPmi = prevYear ? parsePublishedMacroNumber(prevYear.MAKE_INDEX) : null;
       const momDiff = prevPmi !== null ? pmi - prevPmi : 0;
       const yoyDiff = prevYearPmi !== null ? pmi - prevYearPmi : 0;
-      const periodStr = formatChineseMonth(latest.REPORT_DATE, latest.TIME);
-      const relDateStr = resolveMacroReleaseDate('pmi', latest.REPORT_DATE);
+      const periodStr = formatChineseMonth(String(latest.REPORT_DATE || ''), String(latest.TIME || ''));
+      const relDateStr = resolveMacroReleaseDate('pmi', String(latest.REPORT_DATE || ''));
 
       target.numericValue = Number(pmi.toFixed(1));
       target.latestVal = `${pmi.toFixed(1)}%`;
@@ -4115,13 +4367,11 @@ export async function fetchLiveMacroIndicators(forceRefresh: boolean = false): P
 
   const rscgPromise = (async () => {
     try {
-      const res = await fetchWithTimeout(
+      const json = await fetchEastmoneyDataCenterJson<{ result?: { data?: Array<Record<string, unknown>> } }>(
         `https://datacenter-web.eastmoney.com/api/data/v1/get?reportName=RPT_ECONOMY_TOTAL_RETAIL&columns=REPORT_DATE,TIME,RETAIL_TOTAL,RETAIL_TOTAL_SAME,RETAIL_TOTAL_ACCUMULATE&pageSize=140&sortColumns=REPORT_DATE&sortTypes=-1${cbQuery}`,
-        { cache: 'no-store' },
         7000
       );
-      if (!res.ok) return;
-      const json = await res.json();
+      if (!json) return;
       const rows = (Array.isArray(json?.result?.data) ? json.result.data : []).filter(
         (r: Record<string, unknown>) =>
           String(r.REPORT_DATE || '').slice(0, 7) >= '2016-01' &&
@@ -4137,7 +4387,7 @@ export async function fetchLiveMacroIndicators(forceRefresh: boolean = false): P
       if (!target || totalYi === null || totalYi <= 0) return;
 
       const totalTrillion = Number((totalYi / 10000).toFixed(2));
-      const periodStr = formatChineseMonth(latest.REPORT_DATE, latest.TIME);
+      const periodStr = formatChineseMonth(String(latest.REPORT_DATE || ''), String(latest.TIME || ''));
       const cleanDate = String(latest.REPORT_DATE || '').slice(0, 7);
       const [yStr, mStr] = cleanDate.split('-');
       const yy = parseInt(yStr, 10);
@@ -4175,13 +4425,11 @@ export async function fetchLiveMacroIndicators(forceRefresh: boolean = false): P
 
   const treasuryPromise = (async () => {
     try {
-      const res = await fetchWithTimeout(
+      const json = await fetchEastmoneyDataCenterJson<{ result?: { data?: Array<Record<string, unknown>> } }>(
         `https://datacenter-web.eastmoney.com/api/data/v1/get?reportName=RPTA_WEB_TREASURYYIELD&columns=SOLAR_DATE,EMM00166462,EMM00166466,EMM00166469,EMG00001306,EMG00001310,EMG00001312&pageSize=1400&sortColumns=SOLAR_DATE&sortTypes=-1${cbQuery}`,
-        { cache: 'no-store' },
         7000
       );
-      if (!res.ok) return;
-      const json = await res.json();
+      if (!json) return;
       const rows = (Array.isArray(json?.result?.data) ? json.result.data : []).filter(
         (r: Record<string, unknown>) => String(r.SOLAR_DATE || '').slice(0, 10) >= '2016-01-01'
       );
@@ -4288,10 +4536,34 @@ export async function fetchLiveMacroIndicators(forceRefresh: boolean = false): P
     } catch {}
   })();
 
-  const [triEnvelope] = await Promise.all([
+  const [triEnvelope, gjzbData, wscnFlash] = await Promise.all([
     triSourcePromise,
+    gjzbPromise,
+    wscnPromise,
     Promise.allSettled([cpiPromise, ppiPromise, pmiPromise, rscgPromise, treasuryPromise]),
   ]);
+
+  if (gjzbData && gjzbData.tsfStockYoY.size > 0) {
+    const tsfTarget = base.find((i) => i.id === 'tsf');
+    const latestGjzbTsf = Array.from(gjzbData.tsfStockYoY.entries())
+      .filter(([pk]) => /^\d{4}-\d{2}$/.test(pk))
+      .sort(([a], [b]) => a.localeCompare(b))
+      .pop();
+    if (tsfTarget && latestGjzbTsf) {
+      const [latestPk, latestVal] = latestGjzbTsf;
+      if (!tsfTarget.statPeriod || latestPk >= '2026-11') {
+        tsfTarget.changeYoY = formatSignedMetric(latestVal, 1, '%', true);
+        tsfTarget.isLive = true;
+      }
+    }
+  }
+  if (wscnFlash) {
+    const majorMacroTarget = base.find((i) => i.id === 'major_macro');
+    if (majorMacroTarget) {
+      majorMacroTarget.isLive = true;
+      majorMacroTarget.syncedAt = nowStr;
+    }
+  }
 
   // Reconcile server-side tri-source fallback & multi-media corroboration
   if (triEnvelope) {
@@ -4451,7 +4723,7 @@ export async function fetchLiveMacroIndicators(forceRefresh: boolean = false): P
       tsfTarget.secondaryLabel = '存量规模 / 同比';
       tsfTarget.secondaryVal = `${latestStock.toFixed(2)} 万亿 / ${tsfTarget.changeYoY}`;
 
-      const latestPeriod = latestYoYEntry?.period || latestStockEntry?.period || '2026-10';
+      const latestPeriod = latestYoYEntry?.period || latestStockEntry?.period || '2026-11';
       tsfTarget.statPeriod = formatChineseMonth(latestPeriod);
       if (liveTsf?.releaseDate) {
         tsfTarget.publishDate = liveTsf.releaseDate;
@@ -4903,12 +5175,11 @@ export async function fetchMacroChartSeries(
         ? 1250
         : 2800;
     try {
-      const res = await fetch(
+      const json = await fetchEastmoneyDataCenterJson<{ result?: { data?: Array<Record<string, unknown>> } }>(
         `https://datacenter-web.eastmoney.com/api/data/v1/get?reportName=RPTA_WEB_TREASURYYIELD&columns=SOLAR_DATE,${field},${secField}&pageSize=${dayCount}&sortColumns=SOLAR_DATE&sortTypes=-1${cbQuery}`,
-        { cache: 'no-store' }
+        6500
       );
-      if (res.ok) {
-        const json = await res.json();
+      if (json) {
         const rows = Array.isArray(json?.result?.data) ? json.result.data : [];
         const validRows = [...rows]
           .reverse()
@@ -5016,12 +5287,11 @@ export async function fetchMacroChartSeries(
         : MACRO_OFFLINE_ARCHIVE.core.rscgYoY;
 
     try {
-      const res = await fetch(
+      const json = await fetchEastmoneyDataCenterJson<{ result?: { data?: Array<Record<string, unknown>> } }>(
         `https://datacenter-web.eastmoney.com/api/data/v1/get?reportName=${cfg.report}&columns=${cfg.cols}&pageSize=${Math.max(140, pageSize)}&sortColumns=REPORT_DATE&sortTypes=-1${cbQuery}`,
-        { cache: 'no-store' }
+        6500
       );
-      if (res.ok) {
-        const json = await res.json();
+      if (json) {
         const rows = Array.isArray(json?.result?.data) ? json.result.data : [];
         if (rows.length >= 2) {
           const pointByPeriod = new Map<string, MacroChartPoint>();
@@ -5137,13 +5407,11 @@ export async function fetchMacroChartSeries(
     } catch {}
   } else if (indicator.id === 'm1_row') {
     try {
-      const m1Res = await fetchWithTimeout(
+      const json = await fetchEastmoneyDataCenterJson<{ result?: { data?: Array<Record<string, unknown>> } }>(
         `https://datacenter-web.eastmoney.com/api/data/v1/get?reportName=RPT_ECONOMY_CURRENCY_SUPPLY&columns=REPORT_DATE,TIME,CURRENCY_SAME&pageSize=${Math.max(140, pageSize)}&sortColumns=REPORT_DATE&sortTypes=-1${cbQuery}`,
-        { cache: 'no-store' },
         6500
       );
-      if (m1Res.ok) {
-        const json = await m1Res.json();
+      if (json) {
         const rows = Array.isArray(json?.result?.data) ? json.result.data : [];
         const pointByPeriod = new Map<string, MacroChartPoint>();
         const m1Baseline = MACRO_BASELINE_2016_2026.series.m1_row || {};
@@ -5269,6 +5537,7 @@ const DEFAULT_PMI_COMPARISON_ROWS: Array<{ period: string; official: number; spG
   { period: '2026-08', official: 49.8, spGlobal: 50.6 },
   { period: '2026-09', official: 50.1, spGlobal: 51.0 },
   { period: '2026-10', official: 49.3, spGlobal: 50.8 },
+  { period: '2026-11', official: 49.4, spGlobal: 50.9 },
 ];
 
 function buildMonthlyPmiFallback(monthCount: number): Array<{ period: string; official: number; spGlobal: number }> {
@@ -5312,13 +5581,11 @@ export async function fetchPmiComparisonSeries(
   const cbQuery = forceRefresh ? `&_utc=${Date.now()}` : '';
 
   try {
-    const res = await fetchWithTimeout(
+    const json = await fetchEastmoneyDataCenterJson<{ result?: { data?: Array<Record<string, unknown>> } }>(
       `https://datacenter-web.eastmoney.com/api/data/v1/get?reportName=RPT_ECONOMY_PMI&columns=REPORT_DATE,MAKE_INDEX&pageSize=${monthCount}&sortColumns=REPORT_DATE&sortTypes=-1${cbQuery}`,
-      { cache: 'no-store' },
       6000
     );
-    if (res.ok) {
-      const json = await res.json();
+    if (json) {
       const apiRows = Array.isArray(json?.result?.data) ? json.result.data : [];
       if (apiRows.length >= 6) {
         const officialByPeriod = new Map<string, number>();
@@ -5341,7 +5608,7 @@ export async function fetchPmiComparisonSeries(
         Array.from(officialByPeriod.keys())
           .sort()
           .forEach((pk) => {
-            if (!existingSet.has(pk) && pk > (rows[rows.length - 1]?.period || '2026-10')) {
+            if (!existingSet.has(pk) && pk > (rows[rows.length - 1]?.period || '2026-11')) {
               rows.push({
                 period: pk,
                 official: officialByPeriod.get(pk)!,
@@ -5372,11 +5639,11 @@ export async function fetchPmiComparisonSeries(
     timeframe,
     points,
     threshold: 50.0,
-    officialLatest: last?.primaryValue ?? 49.3,
-    privateLatest: last?.secondaryValue ?? 50.8,
+    officialLatest: last?.primaryValue ?? 49.4,
+    privateLatest: last?.secondaryValue ?? 50.9,
     spreadLatest: last?.spread ?? 1.5,
     isLiveOfficial,
-    updatedAt: last?.fullTimeLabel ?? '2026年10月',
+    updatedAt: last?.fullTimeLabel ?? '2026年11月',
   };
 }
 
@@ -5423,6 +5690,7 @@ const PPI_CPI_ANCHORS: Array<{ period: string; ppi: number; cpi: number }> = [
   { period: '2026-08', ppi: 3.8, cpi: 0.8 },
   { period: '2026-09', ppi: 5.0, cpi: 0.9 },
   { period: '2026-10', ppi: 5.7, cpi: 0.7 },
+  { period: '2026-11', ppi: 5.3, cpi: 0.6 },
 ];
 
 function buildMonthlyPpiCpiFallback(monthsCount: number): MacroDualPoint[] {
@@ -5496,21 +5764,18 @@ export async function fetchPpiCpiComparisonSeries(
   const cbQuery = forceRefresh ? `&_utc=${Date.now()}` : '';
 
   try {
-    const [cpiRes, ppiRes] = await Promise.all([
-      fetchWithTimeout(
+    const [cpiJson, ppiJson] = await Promise.all([
+      fetchEastmoneyDataCenterJson<{ result?: { data?: Array<Record<string, unknown>> } }>(
         `https://datacenter-web.eastmoney.com/api/data/v1/get?reportName=RPT_ECONOMY_CPI&columns=REPORT_DATE,NATIONAL_SAME&pageSize=${monthCount}&sortColumns=REPORT_DATE&sortTypes=-1${cbQuery}`,
-        { cache: 'no-store' },
         6000
       ),
-      fetchWithTimeout(
+      fetchEastmoneyDataCenterJson<{ result?: { data?: Array<Record<string, unknown>> } }>(
         `https://datacenter-web.eastmoney.com/api/data/v1/get?reportName=RPT_ECONOMY_PPI&columns=REPORT_DATE,BASE_SAME&pageSize=${monthCount}&sortColumns=REPORT_DATE&sortTypes=-1${cbQuery}`,
-        { cache: 'no-store' },
         6000
       ),
     ]);
 
-    if (cpiRes.ok && ppiRes.ok) {
-      const [cpiJson, ppiJson] = await Promise.all([cpiRes.json(), ppiRes.json()]);
+    if (cpiJson && ppiJson) {
       const cpiRows = Array.isArray(cpiJson?.result?.data) ? cpiJson.result.data : [];
       const ppiRows = Array.isArray(ppiJson?.result?.data) ? ppiJson.result.data : [];
       const cpiMap = new Map<string, number>();
@@ -5553,11 +5818,11 @@ export async function fetchPpiCpiComparisonSeries(
   return {
     timeframe,
     points,
-    ppiLatest: last?.primaryValue ?? 5.7,
-    cpiLatest: last?.secondaryValue ?? 0.7,
-    scissorsLatest: last?.spread ?? 5.0,
+    ppiLatest: last?.primaryValue ?? 5.3,
+    cpiLatest: last?.secondaryValue ?? 0.6,
+    scissorsLatest: last?.spread ?? 4.7,
     isLive,
-    updatedAt: last?.fullTimeLabel ?? '2026年10月',
+    updatedAt: last?.fullTimeLabel ?? '2026年11月',
   };
 }
 
@@ -5636,13 +5901,11 @@ export async function fetchIndustrialRetailComparisonSeries(
   const monthTarget = timeframe === '1Y' ? 12 : timeframe === '2Y' ? 24 : timeframe === '5Y' ? 60 : getMonthsSince2016();
 
   try {
-    const res = await fetchWithTimeout(
+    const json = await fetchEastmoneyDataCenterJson<{ result?: { data?: Array<Record<string, unknown>> } }>(
       `https://datacenter-web.eastmoney.com/api/data/v1/get?reportName=RPT_ECONOMY_TOTAL_RETAIL&columns=REPORT_DATE,RETAIL_TOTAL_SAME&pageSize=${Math.max(18, monthTarget)}&sortColumns=REPORT_DATE&sortTypes=-1${cbQuery}`,
-      { cache: 'no-store' },
       6000
     );
-    if (res.ok) {
-      const json = await res.json();
+    if (json) {
       const apiRows = Array.isArray(json?.result?.data) ? json.result.data : [];
       if (apiRows.length >= 4) {
         apiRows.forEach((r: Record<string, unknown>) => {
@@ -5681,10 +5944,10 @@ export async function fetchIndustrialRetailComparisonSeries(
     const matrixMap = new Map(matrixPoints.map((p) => [p.periodKey, p]));
     const archiveInd = MACRO_OFFLINE_ARCHIVE.majorMacroSeries.ind_va || {};
     const archiveRetail = MACRO_OFFLINE_ARCHIVE.majorMacroSeries.retail_sales || {};
-    const firstMatrixKey = matrix.periodKeys[0] || '2025-10';
-    const lastMatrixKey = matrix.periodKeys[matrix.periodKeys.length - 1] || '2026-10';
+    const firstMatrixKey = matrix.periodKeys[0] || '2025-11';
+    const lastMatrixKey = matrix.periodKeys[matrix.periodKeys.length - 1] || '2026-11';
     const lastYear = parseInt(lastMatrixKey.slice(0, 4), 10) || 2026;
-    const lastMonth = lastMatrixKey.includes('~02') ? 2 : parseInt(lastMatrixKey.slice(5, 7), 10) || 10;
+    const lastMonth = lastMatrixKey.includes('~02') ? 2 : parseInt(lastMatrixKey.slice(5, 7), 10) || 11;
 
     const indAnchors = [
       ...IND_RETAIL_2016_ANCHORS.map((a) => ({ period: a.period, value: a.ind })),
@@ -5769,12 +6032,12 @@ export async function fetchIndustrialRetailComparisonSeries(
   return {
     timeframe,
     points,
-    industrialLatest: last?.primaryValue ?? 4.8,
-    retailLatest: last?.secondaryValue ?? 0.4,
-    spreadLatest: last?.spread ?? 4.4,
+    industrialLatest: last?.primaryValue ?? 4.6,
+    retailLatest: last?.secondaryValue ?? 0.5,
+    spreadLatest: last?.spread ?? 4.1,
     avgSpread,
     isLiveRetail,
-    updatedAt: last?.fullTimeLabel ?? '2026年10月',
+    updatedAt: last?.fullTimeLabel ?? '2026年11月',
   };
 }
 
@@ -6211,19 +6474,17 @@ export async function fetchTsfSectorSeries(
   let isLive = false;
   const cbQuery = forceRefresh ? `&_utc=${Date.now()}` : '';
 
-  const [directRes, triEnvelope] = await Promise.all([
-    fetchWithTimeout(
+  const [directJson, triEnvelope] = await Promise.all([
+    fetchEastmoneyDataCenterJson<{ result?: { data?: Array<Record<string, unknown>> } }>(
       `https://datacenter-web.eastmoney.com/api/data/v1/get?reportName=RPT_ECONOMY_RMB_LOAN&columns=REPORT_DATE,RMB_LOAN,RMB_LOAN_SAME&pageSize=6&sortColumns=REPORT_DATE&sortTypes=-1${cbQuery}`,
-      { cache: 'no-store' },
       5000
     ).catch(() => null),
     fetchTriSourceMacroEnvelope(forceRefresh),
   ]);
 
-  if (directRes && directRes.ok) {
+  if (directJson) {
     try {
-      const json = await directRes.json();
-      const apiRows = Array.isArray(json?.result?.data) ? json.result.data : [];
+      const apiRows = Array.isArray(directJson?.result?.data) ? directJson.result.data : [];
       if (apiRows.length >= 1) isLive = true;
     } catch {}
   }
@@ -6309,13 +6570,11 @@ export async function fetchBondYieldComparisonSeries(
   const cbQuery = forceRefresh ? `&_utc=${Date.now()}` : '';
 
   try {
-    const res = await fetchWithTimeout(
+    const json = await fetchEastmoneyDataCenterJson<{ result?: { data?: Array<Record<string, unknown>> } }>(
       `https://datacenter-web.eastmoney.com/api/data/v1/get?reportName=RPTA_WEB_TREASURYYIELD&columns=SOLAR_DATE,EMM00166466,EMG00001310&pageSize=${dayCount}&sortColumns=SOLAR_DATE&sortTypes=-1${cbQuery}`,
-      { cache: 'no-store' },
       6500
     );
-    if (res.ok) {
-      const json = await res.json();
+    if (json) {
       const rows = Array.isArray(json?.result?.data) ? json.result.data : [];
       const validRows = [...rows]
         .reverse()
@@ -6349,8 +6608,8 @@ export async function fetchBondYieldComparisonSeries(
   } catch {}
 
   const last = points[points.length - 1];
-  const cnLatest = last?.primaryValue ?? 1.79;
-  const usLatest = last?.secondaryValue ?? 4.12;
+  const cnLatest = last?.primaryValue ?? 1.60;
+  const usLatest = last?.secondaryValue ?? 4.94;
   const spreadBpLatest = Math.round((cnLatest - usLatest) * 100);
 
   return {
@@ -6360,7 +6619,7 @@ export async function fetchBondYieldComparisonSeries(
     usLatest,
     spreadBpLatest,
     isLive,
-    updatedAt: last?.fullTimeLabel ?? '2026年10月',
+    updatedAt: last?.fullTimeLabel ?? '2026年11月',
   };
 }
 
@@ -6437,7 +6696,7 @@ export interface MajorMacroMatrixDataset {
   groups: MajorMacroGroup[];
 }
 
-const MAJOR_MACRO_MATRIX_CACHE_KEY = 'major_macro_matrix_v8';
+const MAJOR_MACRO_MATRIX_CACHE_KEY = 'major_macro_matrix_v9';
 const EXPECTED_MACRO_ROW_COUNT = 20;
 const ANNUAL_STANDARD_COLUMNS = ['1-2月', '3月', '4月', '5月', '6月', '7月', '8月', '9月', '10月', '11月', '12月'];
 const ANNUAL_STANDARD_MONTH_SUFFIXES = ['01~02', '03', '04', '05', '06', '07', '08', '09', '10', '11', '12'];
@@ -6714,26 +6973,26 @@ const BASE_MAJOR_MACRO_GROUPS: MajorMacroGroup[] = [
       {
         id: 'ind_va',
         name: '规上工业增加值',
-        values: [4.9, 4.8, 5.2, 6.3, 5.7, 4.1, 4.5, 5.3, 4.5, 5.2, 5.5, 4.8],
+        values: [4.8, 5.2, 6.3, 5.7, 4.1, 4.5, 5.3, 4.5, 5.2, 5.5, 4.8, 4.6],
         signed: true,
         decimals: 1,
-        momDelta: -0.7,
+        momDelta: -0.2,
       },
       {
         id: 'mfg_pmi',
         name: '制造业PMI',
-        values: [49.0, 49.2, 50.1, 49.0, 50.4, 50.3, 50.0, 50.3, 49.2, 49.8, 50.1, 49.3],
+        values: [49.2, 50.1, 49.0, 50.4, 50.3, 50.0, 50.3, 49.2, 49.8, 50.1, 49.3, 49.4],
         signed: false,
         decimals: 1,
-        momDelta: -0.8,
+        momDelta: 0.1,
       },
       {
         id: 'urban_unemp',
         name: '城镇调查失业率',
-        values: [5.1, 5.1, 5.1, 5.3, 5.4, 5.2, 5.1, 5.0, 5.2, 5.3, 5.2, 5.1],
+        values: [5.1, 5.1, 5.3, 5.4, 5.2, 5.1, 5.0, 5.2, 5.3, 5.2, 5.1, 5.1],
         signed: false,
         decimals: 1,
-        momDelta: -0.1,
+        momDelta: 0.0,
         invertColor: true,
       },
     ],
@@ -6747,10 +7006,10 @@ const BASE_MAJOR_MACRO_GROUPS: MajorMacroGroup[] = [
       {
         id: 'retail_sales',
         name: '社会消费品零售',
-        values: [2.9, 1.3, 0.9, 2.8, 1.7, 0.2, -0.6, 1.0, 0.6, 0.4, 1.1, 0.4],
+        values: [1.3, 0.9, 2.8, 1.7, 0.2, -0.6, 1.0, 0.6, 0.4, 1.1, 0.4, 0.5],
         signed: true,
         decimals: 1,
-        momDelta: -0.7,
+        momDelta: 0.1,
       },
     ],
   },
@@ -6763,16 +7022,16 @@ const BASE_MAJOR_MACRO_GROUPS: MajorMacroGroup[] = [
       {
         id: 'fai',
         name: '固定资产投资',
-        values: [-1.7, -2.6, -3.8, 1.8, 1.7, -1.6, -4.1, -5.7, -6.7, -7.2, -7.2, -8.1],
+        values: [-2.6, -3.8, 1.8, 1.7, -1.6, -4.1, -5.7, -6.7, -7.2, -7.2, -8.1, -8.9],
         signed: true,
         decimals: 1,
-        momDelta: -0.9,
+        momDelta: -0.8,
         badge: 'low',
       },
       {
         id: 'mfg_inv',
         name: '制造业投资',
-        values: [2.7, 1.9, 0.6, 3.1, 4.1, 1.2, -0.4, -1.2, -1.7, -2.3, -2.1, -2.9],
+        values: [1.9, 0.6, 3.1, 4.1, 1.2, -0.4, -1.2, -1.7, -2.3, -2.1, -2.9, -3.7],
         signed: true,
         decimals: 1,
         momDelta: -0.8,
@@ -6781,7 +7040,7 @@ const BASE_MAJOR_MACRO_GROUPS: MajorMacroGroup[] = [
       {
         id: 'infra_inv',
         name: '基建投资',
-        values: [-0.1, -1.1, -2.2, 11.4, 8.9, 4.3, 0.6, -2.4, -3.6, -4.0, -4.2, -5.1],
+        values: [-1.1, -2.2, 11.4, 8.9, 4.3, 0.6, -2.4, -3.6, -4.0, -4.2, -5.1, -6.0],
         signed: true,
         decimals: 1,
         momDelta: -0.9,
@@ -6790,10 +7049,10 @@ const BASE_MAJOR_MACRO_GROUPS: MajorMacroGroup[] = [
       {
         id: 'priv_inv',
         name: '民间投资',
-        values: [-4.5, -5.3, -6.4, -2.6, -2.2, -5.2, -7.1, -8.5, -9.4, -10.1, -10.4, -11.4],
+        values: [-5.3, -6.4, -2.6, -2.2, -5.2, -7.1, -8.5, -9.4, -10.1, -10.4, -11.4, -12.1],
         signed: true,
         decimals: 1,
-        momDelta: -1.0,
+        momDelta: -0.7,
         badge: 'low',
       },
     ],
@@ -6807,18 +7066,19 @@ const BASE_MAJOR_MACRO_GROUPS: MajorMacroGroup[] = [
       {
         id: 'exports',
         name: '出口额',
-        values: [-0.8, 5.7, 6.6, 19.2, 9.0, 9.3, 13.8, 20.8, 17.8, 18.6, 29.6, 28.7],
+        values: [5.7, 6.6, 19.2, 9.0, 9.3, 13.8, 20.8, 17.8, 18.6, 29.6, 28.7, 30.2],
         signed: true,
         decimals: 1,
-        momDelta: -0.9,
+        momDelta: 1.5,
+        badge: 'high',
       },
       {
         id: 'imports',
         name: '进口额',
-        values: [1.4, 1.7, 5.7, 17.1, 13.7, 21.6, 21.5, 29.4, 21.2, 21.7, 24.6, 34.7],
+        values: [1.7, 5.7, 17.1, 13.7, 21.6, 21.5, 29.4, 21.2, 21.7, 24.6, 34.7, 41.8],
         signed: true,
         decimals: 1,
-        momDelta: 10.1,
+        momDelta: 7.1,
         badge: 'high',
       },
     ],
@@ -6832,28 +7092,27 @@ const BASE_MAJOR_MACRO_GROUPS: MajorMacroGroup[] = [
       {
         id: 'cpi_row',
         name: 'CPI',
-        values: [0.2, 0.7, 0.8, 0.8, 1.0, 1.2, 1.2, 1.0, 0.5, 0.8, 0.9, 0.7],
+        values: [0.7, 0.8, 1.3, 1.0, 1.2, 1.2, 1.0, 0.5, 0.8, 0.9, 0.7, 0.6],
         signed: true,
         decimals: 1,
-        momDelta: -0.2,
+        momDelta: -0.1,
       },
       {
         id: 'core_cpi_row',
         name: '核心CPI',
-        values: [1.2, 1.2, 1.2, 1.3, 1.1, 1.2, 1.1, 1.0, 0.9, 1.0, 1.0, 0.8],
+        values: [1.2, 1.2, 1.3, 1.1, 1.2, 1.1, 1.0, 0.9, 1.0, 1.0, 0.8, 0.8],
         signed: true,
         decimals: 1,
-        momDelta: -0.2,
+        momDelta: 0.0,
         badge: 'low',
       },
       {
         id: 'ppi_row',
         name: 'PPI',
-        values: [-2.1, -2.2, -1.9, -1.2, 0.5, 2.8, 3.9, 4.1, 3.5, 3.8, 5.0, 5.7],
+        values: [-2.2, -1.9, -0.9, 0.5, 2.8, 3.9, 4.1, 3.5, 3.8, 5.0, 5.7, 5.3],
         signed: true,
         decimals: 1,
-        momDelta: 0.7,
-        badge: 'high',
+        momDelta: -0.4,
       },
     ],
   },
@@ -6866,27 +7125,27 @@ const BASE_MAJOR_MACRO_GROUPS: MajorMacroGroup[] = [
       {
         id: 're_dev_inv',
         name: '房地产开发投资',
-        values: [-14.7, -15.9, -17.2, -11.1, -11.2, -13.7, -16.2, -18.0, -19.2, -19.9, -20.6, -21.6],
+        values: [-15.9, -17.2, -11.1, -11.2, -13.7, -16.2, -18.0, -19.2, -19.9, -20.6, -21.6, -22.1],
         signed: true,
         decimals: 1,
-        momDelta: -1.0,
+        momDelta: -0.5,
         badge: 'low',
       },
       {
         id: 'housing_starts',
         name: '房屋新开工面积',
-        values: [-19.8, -20.5, -20.4, -23.1, -20.3, -22.0, -22.6, -23.4, -24.0, -24.8, -24.9, -24.4],
+        values: [-20.5, -20.4, -23.1, -20.3, -22.0, -22.6, -23.4, -24.0, -24.8, -24.9, -24.4, -24.8],
         signed: true,
         decimals: 1,
-        momDelta: 0.5,
+        momDelta: -0.4,
       },
       {
         id: 'home_sales',
         name: '商品房销售面积',
-        values: [-6.8, -7.8, -8.7, -13.5, -10.4, -10.2, -10.8, -11.6, -11.8, -12.1, -13.2, -13.7],
+        values: [-7.8, -8.7, -13.5, -10.4, -10.2, -10.8, -11.6, -11.8, -12.1, -13.2, -13.7, -14.6],
         signed: true,
         decimals: 1,
-        momDelta: -0.5,
+        momDelta: -0.9,
         badge: 'low',
       },
     ],
@@ -6900,18 +7159,19 @@ const BASE_MAJOR_MACRO_GROUPS: MajorMacroGroup[] = [
       {
         id: 'tsf_row',
         name: '社融存量',
-        values: [8.5, 8.5, 8.3, 8.2, 7.9, 7.8, 7.7, 7.4, 7.4, 7.2, 7.1, 7.2],
+        values: [8.5, 8.3, 8.2, 7.9, 7.8, 7.7, 7.4, 7.4, 7.2, 7.1, 7.2, 7.0],
         signed: true,
         decimals: 1,
-        momDelta: 0.1,
+        momDelta: -0.2,
+        badge: 'low',
       },
       {
         id: 'm1_row',
         name: 'M1',
-        values: [6.2, 4.9, 3.8, 5.9, 5.1, 5.0, 5.5, 4.0, 4.0, 4.1, 3.2, 4.4],
+        values: [4.9, 3.8, 5.9, 5.1, 5.0, 5.5, 4.0, 4.0, 4.1, 3.2, 4.4, 4.2],
         signed: true,
         decimals: 1,
-        momDelta: 1.2,
+        momDelta: -0.2,
       },
     ],
   },
@@ -6924,18 +7184,19 @@ const BASE_MAJOR_MACRO_GROUPS: MajorMacroGroup[] = [
       {
         id: 'cn1y_row',
         name: '1年期国债',
-        values: [1.40, 1.42, 1.36, 1.36, 1.27, 1.26, 1.23, 1.25, 1.26, 1.25, 1.27, 1.25],
+        values: [1.42, 1.36, 1.36, 1.27, 1.26, 1.23, 1.25, 1.26, 1.25, 1.27, 1.25, 1.20],
         signed: false,
         decimals: 2,
-        momDelta: -0.02,
+        momDelta: -0.05,
+        badge: 'low',
       },
       {
         id: 'cn10y_row',
         name: '10年期国债',
-        values: [1.80, 1.84, 1.85, 1.78, 1.82, 1.75, 1.71, 1.73, 1.71, 1.69, 1.68, 1.65],
+        values: [1.84, 1.85, 1.78, 1.82, 1.75, 1.71, 1.73, 1.71, 1.69, 1.68, 1.65, 1.58],
         signed: false,
         decimals: 2,
-        momDelta: -0.03,
+        momDelta: -0.07,
         badge: 'low',
       },
     ],
@@ -6945,17 +7206,16 @@ const BASE_MAJOR_MACRO_GROUPS: MajorMacroGroup[] = [
 export const MAJOR_MACRO_MATRIX_DATA: MajorMacroMatrixDataset = (() => {
   const draft: MajorMacroMatrixDataset = {
     sourceLine: '数据来源：国家统计局 · 央行 · 海关总署 · 中债',
-    headlineNote: '单位：%，PMI为指数；10月PPI和进口升至13个月新高，投资四项与核心CPI/国债收益率创新低',
+    headlineNote: '单位：%，PMI为指数；11月出口与进口创新高，投资四项与社融/国债收益率延续下行',
     regimeSummary: '',
     ruleNote: '色阶按自身走势着色，失业率越低越偏红；M1与国债1-2月取2月值',
     activeSpan: 'trailing13m',
     yearGroups: [
-      { year: '2025年', colSpan: 3 },
-      { year: '2026年', colSpan: 9 },
+      { year: '2025年', colSpan: 2 },
+      { year: '2026年', colSpan: 10 },
     ],
-    columns: ['10月', '11月', '12月', '1-2月', '3月', '4月', '5月', '6月', '7月', '8月', '9月', '10月'],
+    columns: ['11月', '12月', '1-2月', '3月', '4月', '5月', '6月', '7月', '8月', '9月', '10月', '11月'],
     periodKeys: [
-      '2025-10',
       '2025-11',
       '2025-12',
       '2026-01~02',
@@ -6967,6 +7227,7 @@ export const MAJOR_MACRO_MATRIX_DATA: MajorMacroMatrixDataset = (() => {
       '2026-08',
       '2026-09',
       '2026-10',
+      '2026-11',
     ],
     highlightColIndex: 11,
     isLive: false,
@@ -7293,9 +7554,24 @@ async function fetchCloudJsonDirect(url: string, timeoutMs = 6000): Promise<Cros
 }
 
 async function fetchCrossBorderMacroJson(forceRefresh: boolean): Promise<CrossBorderMacroPayload | null> {
-  const q = forceRefresh ? `?_t=${Date.now()}` : '';
+  const cloudQ = forceRefresh ? `?_t=${Date.now()}` : `?_t=${Math.floor(Date.now() / 60000)}`;
+  // Source 3 primary: jsDelivr CDN cloud macro.json (mobile CORS-friendly & CDN-accelerated)
+  const primary = await fetchCloudJsonDirect(
+    `https://cdn.jsdelivr.net/gh/joyousure/iCalendar@data/macro.json${cloudQ}`,
+    5000
+  );
+  if (primary && (primary.ok || primary.series || primary.headlines)) {
+    return primary;
+  }
+
+  // Fallback to bundled ./data/macro.json offline/same-origin asset
+  const localQ = forceRefresh ? `?_t=${Date.now()}` : '';
   try {
-    const localRes = await fetchWithTimeout(`./data/macro.json${q}`, { cache: forceRefresh ? 'no-store' : 'default' }, 8000);
+    const localRes = await fetchWithTimeout(
+      `./data/macro.json${localQ}`,
+      { cache: forceRefresh ? 'no-store' : 'default' },
+      5000
+    );
     if (localRes.ok) {
       const localJson = (await localRes.json()) as CrossBorderMacroPayload;
       const hasSeries = Boolean(localJson?.series && Object.keys(localJson.series).length > 0);
@@ -7305,30 +7581,14 @@ async function fetchCrossBorderMacroJson(forceRefresh: boolean): Promise<CrossBo
       }
     }
   } catch {}
-
-  const cloudQ = forceRefresh ? `?_t=${Date.now()}` : `?_t=${Math.floor(Date.now() / 60000)}`;
-  const primary = await fetchCloudJsonDirect(
-    `https://cdn.jsdelivr.net/gh/joyousure/iCalendar@data/macro.json${cloudQ}`,
-    8000
-  );
-  if (primary && (primary.ok || primary.series || primary.headlines)) {
-    return primary;
-  }
-  const fallback = await fetchCloudJsonDirect(
-    `https://raw.githubusercontent.com/joyousure/iCalendar/data/macro.json${cloudQ}`,
-    8000
-  );
-  if (fallback && (fallback.ok || fallback.series || fallback.headlines)) {
-    return fallback;
-  }
   return null;
 }
 
 /**
  * Multi-source concurrent incremental calibration & priority-guarded IDB merge:
- * Priority ① Official sources (NBS / PBOC / ChinaBond via triEnvelope + direct Eastmoney statistical mirrors)
- * Priority ② Domestic financial media mirrors (Eastmoney DataCenter / Sina)
- * Priority ③ Cloud cross-border calibration JSON (jsDelivr -> raw.githubusercontent macro.json / Reuters / Bloomberg / WSJ)
+ * Source ① Official sources (Eastmoney DataCenter + GJZB via CORS-free JSONP, plus server triEnvelope on web)
+ * Source ② Domestic authoritative media (WallstreetCN CORS JSON API + Yicai scraped via cloud)
+ * Source ③ Cloud cross-border calibration JSON (jsDelivr CDN -> local ./data/macro.json fallback)
  * Only finite numbers overwrite/update; never overwrites valid official data with empty/null/stale values.
  */
 export async function fetchLiveMajorMacroMatrix(
@@ -7346,27 +7606,38 @@ export async function fetchLiveMajorMacroMatrix(
   const liveSynced = new Set<string>();
 
   const cpiMap = new Map<string, number>();
+  const coreCpiMap = new Map<string, number>();
   const ppiMap = new Map<string, number>();
   const pmiMap = new Map<string, number>();
   const retailMap = new Map<string, number>();
   const indVaMap = new Map<string, number>();
+  const urbanUnempMap = new Map<string, number>();
+  const faiMap = new Map<string, number>();
+  const mfgInvMap = new Map<string, number>();
+  const infraInvMap = new Map<string, number>();
+  const privInvMap = new Map<string, number>();
+  const exportsMap = new Map<string, number>();
+  const importsMap = new Map<string, number>();
+  const reDevMap = new Map<string, number>();
+  const housingStartsMap = new Map<string, number>();
+  const homeSalesMap = new Map<string, number>();
+  const tsfMap = new Map<string, number>();
   const m1Map = new Map<string, number>();
   const cn10yMap = new Map<string, number>();
   const cn1yMap = new Map<string, number>();
 
-  const [triEnvelope, cloudMacro] = await Promise.all([
+  const [triEnvelope, gjzbData, wscnFlash, cloudMacro] = await Promise.all([
     fetchTriSourceMacroEnvelope(forceRefresh),
+    fetchEastmoneyGjzbJsonp(cbQuery),
+    fetchWallstreetCnMacroUpdates(),
     fetchCrossBorderMacroJson(forceRefresh),
     Promise.allSettled([
       (async () => {
         try {
-          const res = await fetchWithTimeout(
+          const json = await fetchEastmoneyDataCenterJson<{ result?: { data?: Array<Record<string, unknown>> } }>(
             `https://datacenter-web.eastmoney.com/api/data/v1/get?reportName=RPT_ECONOMY_CPI&columns=REPORT_DATE,NATIONAL_SAME&pageSize=24&sortColumns=REPORT_DATE&sortTypes=-1${cbQuery}`,
-            { cache: 'no-store' },
             6500
           );
-          if (!res.ok) return;
-          const json = await res.json();
           const rows = Array.isArray(json?.result?.data) ? json.result.data : [];
           rows.forEach((r: Record<string, unknown>) => {
             const pk = String(r.REPORT_DATE || '').slice(0, 7);
@@ -7381,13 +7652,10 @@ export async function fetchLiveMajorMacroMatrix(
       })(),
       (async () => {
         try {
-          const res = await fetchWithTimeout(
+          const json = await fetchEastmoneyDataCenterJson<{ result?: { data?: Array<Record<string, unknown>> } }>(
             `https://datacenter-web.eastmoney.com/api/data/v1/get?reportName=RPT_ECONOMY_PPI&columns=REPORT_DATE,BASE_SAME&pageSize=24&sortColumns=REPORT_DATE&sortTypes=-1${cbQuery}`,
-            { cache: 'no-store' },
             6500
           );
-          if (!res.ok) return;
-          const json = await res.json();
           const rows = Array.isArray(json?.result?.data) ? json.result.data : [];
           rows.forEach((r: Record<string, unknown>) => {
             const pk = String(r.REPORT_DATE || '').slice(0, 7);
@@ -7402,13 +7670,10 @@ export async function fetchLiveMajorMacroMatrix(
       })(),
       (async () => {
         try {
-          const res = await fetchWithTimeout(
+          const json = await fetchEastmoneyDataCenterJson<{ result?: { data?: Array<Record<string, unknown>> } }>(
             `https://datacenter-web.eastmoney.com/api/data/v1/get?reportName=RPT_ECONOMY_PMI&columns=REPORT_DATE,MAKE_INDEX&pageSize=24&sortColumns=REPORT_DATE&sortTypes=-1${cbQuery}`,
-            { cache: 'no-store' },
             6500
           );
-          if (!res.ok) return;
-          const json = await res.json();
           const rows = Array.isArray(json?.result?.data) ? json.result.data : [];
           rows.forEach((r: Record<string, unknown>) => {
             const pk = String(r.REPORT_DATE || '').slice(0, 7);
@@ -7423,13 +7688,10 @@ export async function fetchLiveMajorMacroMatrix(
       })(),
       (async () => {
         try {
-          const res = await fetchWithTimeout(
+          const json = await fetchEastmoneyDataCenterJson<{ result?: { data?: Array<Record<string, unknown>> } }>(
             `https://datacenter-web.eastmoney.com/api/data/v1/get?reportName=RPT_ECONOMY_TOTAL_RETAIL&columns=REPORT_DATE,RETAIL_TOTAL_SAME&pageSize=24&sortColumns=REPORT_DATE&sortTypes=-1${cbQuery}`,
-            { cache: 'no-store' },
             6500
           );
-          if (!res.ok) return;
-          const json = await res.json();
           const rows = Array.isArray(json?.result?.data) ? json.result.data : [];
           rows.forEach((r: Record<string, unknown>) => {
             const pk = String(r.REPORT_DATE || '').slice(0, 7);
@@ -7444,13 +7706,10 @@ export async function fetchLiveMajorMacroMatrix(
       })(),
       (async () => {
         try {
-          const res = await fetchWithTimeout(
+          const json = await fetchEastmoneyDataCenterJson<{ result?: { data?: Array<Record<string, unknown>> } }>(
             `https://datacenter-web.eastmoney.com/api/data/v1/get?reportName=RPT_ECONOMY_INDUS_GROW&columns=REPORT_DATE,BASE_SAME&pageSize=24&sortColumns=REPORT_DATE&sortTypes=-1${cbQuery}`,
-            { cache: 'no-store' },
             6500
           );
-          if (!res.ok) return;
-          const json = await res.json();
           const rows = Array.isArray(json?.result?.data) ? json.result.data : [];
           rows.forEach((r: Record<string, unknown>) => {
             const pk = String(r.REPORT_DATE || '').slice(0, 7);
@@ -7465,13 +7724,34 @@ export async function fetchLiveMajorMacroMatrix(
       })(),
       (async () => {
         try {
-          const res = await fetchWithTimeout(
-            `https://datacenter-web.eastmoney.com/api/data/v1/get?reportName=RPT_ECONOMY_CURRENCY_SUPPLY&columns=REPORT_DATE,CURRENCY_SAME&pageSize=24&sortColumns=REPORT_DATE&sortTypes=-1${cbQuery}`,
-            { cache: 'no-store' },
+          const json = await fetchEastmoneyDataCenterJson<{ result?: { data?: Array<Record<string, unknown>> } }>(
+            `https://datacenter-web.eastmoney.com/api/data/v1/get?reportName=RPT_ECONOMY_CUSTOMS&columns=REPORT_DATE,EXIT_BASE_SAME,IMPORT_BASE_SAME&pageSize=24&sortColumns=REPORT_DATE&sortTypes=-1${cbQuery}`,
             6500
           );
-          if (!res.ok) return;
-          const json = await res.json();
+          const rows = Array.isArray(json?.result?.data) ? json.result.data : [];
+          rows.forEach((r: Record<string, unknown>) => {
+            const pk = String(r.REPORT_DATE || '').slice(0, 7);
+            const expV = parsePublishedMacroNumber(r.EXIT_BASE_SAME);
+            const impV = parsePublishedMacroNumber(r.IMPORT_BASE_SAME);
+            if (pk && expV !== null && expV >= -65 && expV <= 180) {
+              const rExp = Number(expV.toFixed(1));
+              exportsMap.set(pk, rExp);
+              if (pk.endsWith('-02')) exportsMap.set(`${pk.slice(0, 4)}-01~02`, rExp);
+            }
+            if (pk && impV !== null && impV >= -65 && impV <= 180) {
+              const rImp = Number(impV.toFixed(1));
+              importsMap.set(pk, rImp);
+              if (pk.endsWith('-02')) importsMap.set(`${pk.slice(0, 4)}-01~02`, rImp);
+            }
+          });
+        } catch {}
+      })(),
+      (async () => {
+        try {
+          const json = await fetchEastmoneyDataCenterJson<{ result?: { data?: Array<Record<string, unknown>> } }>(
+            `https://datacenter-web.eastmoney.com/api/data/v1/get?reportName=RPT_ECONOMY_CURRENCY_SUPPLY&columns=REPORT_DATE,CURRENCY_SAME&pageSize=24&sortColumns=REPORT_DATE&sortTypes=-1${cbQuery}`,
+            6500
+          );
           const rows = Array.isArray(json?.result?.data) ? json.result.data : [];
           rows.forEach((r: Record<string, unknown>) => {
             const pk = String(r.REPORT_DATE || '').slice(0, 7);
@@ -7486,15 +7766,11 @@ export async function fetchLiveMajorMacroMatrix(
       })(),
       (async () => {
         try {
-          const res = await fetchWithTimeout(
+          const json = await fetchEastmoneyDataCenterJson<{ result?: { data?: Array<Record<string, unknown>> } }>(
             `https://datacenter-web.eastmoney.com/api/data/v1/get?reportName=RPTA_WEB_TREASURYYIELD&columns=SOLAR_DATE,EMM00166466,EMM00588704&pageSize=360&sortColumns=SOLAR_DATE&sortTypes=-1${cbQuery}`,
-            { cache: 'no-store' },
             6500
           );
-          if (!res.ok) return;
-          const json = await res.json();
           const rows = Array.isArray(json?.result?.data) ? json.result.data : [];
-          // Ascending order so month-end trading day wins cleanly
           rows
             .slice()
             .sort((a: Record<string, unknown>, b: Record<string, unknown>) =>
@@ -7521,7 +7797,17 @@ export async function fetchLiveMajorMacroMatrix(
     ]),
   ]);
 
-  const tsfMap = new Map<string, number>();
+  // Merge Eastmoney GJZB JSONP readings (mkt=12/6/19/7) when valid and missing from datacenter-web
+  if (gjzbData) {
+    gjzbData.fai.forEach((v, k) => { if (!faiMap.has(k)) faiMap.set(k, v); });
+    gjzbData.mfgInv.forEach((v, k) => { if (!mfgInvMap.has(k)) mfgInvMap.set(k, v); });
+    gjzbData.infraInv.forEach((v, k) => { if (!infraInvMap.has(k)) infraInvMap.set(k, v); });
+    gjzbData.privInv.forEach((v, k) => { if (!privInvMap.has(k)) privInvMap.set(k, v); });
+    gjzbData.exports.forEach((v, k) => { if (!exportsMap.has(k)) exportsMap.set(k, v); });
+    gjzbData.imports.forEach((v, k) => { if (!importsMap.has(k)) importsMap.set(k, v); });
+    gjzbData.urbanUnemp.forEach((v, k) => { if (!urbanUnempMap.has(k)) urbanUnempMap.set(k, v); });
+    gjzbData.tsfStockYoY.forEach((v, k) => { if (!tsfMap.has(k)) tsfMap.set(k, v); });
+  }
 
   // Collect priority-staged updates for openAppDB() macro_indicators store
   const idbBatch: Array<{
@@ -7545,13 +7831,37 @@ export async function fetchLiveMajorMacroMatrix(
     });
   };
 
-  // Tier 3 (Cloud/Static macro.json fallback — lowest live tier, never overwrites domestic/official)
+  // Source 3 (Cloud CDN macro.json / local fallback — lowest live tier, maps all 20 matrix series)
   if (cloudMacro?.series && typeof cloudMacro.series === 'object') {
     const cloudMapPairs: Array<[string, string, Map<string, number>, number]> = [
+      ['ind_va', 'ind_va', indVaMap, 1],
+      ['cn_ind_va', 'ind_va', indVaMap, 1],
+      ['mfg_pmi', 'mfg_pmi', pmiMap, 1],
+      ['cn_mfg_pmi', 'mfg_pmi', pmiMap, 1],
+      ['urban_unemp', 'urban_unemp', urbanUnempMap, 1],
+      ['retail_sales', 'retail_sales', retailMap, 1],
+      ['cn_retail_yoy', 'retail_sales', retailMap, 1],
+      ['fai', 'fai', faiMap, 1],
+      ['mfg_inv', 'mfg_inv', mfgInvMap, 1],
+      ['infra_inv', 'infra_inv', infraInvMap, 1],
+      ['priv_inv', 'priv_inv', privInvMap, 1],
+      ['exports', 'exports', exportsMap, 1],
+      ['imports', 'imports', importsMap, 1],
+      ['cpi_row', 'cpi_row', cpiMap, 1],
       ['cn_cpi_yoy', 'cpi_row', cpiMap, 1],
-      ['cn_10y_yield', 'cn10y_row', cn10yMap, 2],
-      ['cn_1y_yield', 'cn1y_row', cn1yMap, 2],
+      ['core_cpi_row', 'core_cpi_row', coreCpiMap, 1],
+      ['ppi_row', 'ppi_row', ppiMap, 1],
+      ['cn_ppi_yoy', 'ppi_row', ppiMap, 1],
+      ['re_dev_inv', 're_dev_inv', reDevMap, 1],
+      ['housing_starts', 'housing_starts', housingStartsMap, 1],
+      ['home_sales', 'home_sales', homeSalesMap, 1],
+      ['tsf_row', 'tsf_row', tsfMap, 1],
+      ['m1_row', 'm1_row', m1Map, 1],
       ['cn_m1_yoy', 'm1_row', m1Map, 1],
+      ['cn10y_row', 'cn10y_row', cn10yMap, 2],
+      ['cn_10y_yield', 'cn10y_row', cn10yMap, 2],
+      ['cn1y_row', 'cn1y_row', cn1yMap, 2],
+      ['cn_1y_yield', 'cn1y_row', cn1yMap, 2],
     ];
     cloudMapPairs.forEach(([cloudKey, rowId, targetMap, dec]) => {
       const rawSeries = (cloudMacro.series as Record<string, unknown>)?.[cloudKey];
@@ -7570,7 +7880,7 @@ export async function fetchLiveMajorMacroMatrix(
             periodKey: pk,
             value: rounded,
             origin: 'cloud_macro',
-            sourceLabel: 'Cloud FRED/Macro Mirror',
+            sourceLabel: 'Cloud Macro CDN',
           });
           if (!targetMap.has(pk)) {
             targetMap.set(pk, rounded);
@@ -7581,12 +7891,24 @@ export async function fetchLiveMajorMacroMatrix(
     });
   }
 
-  // Tier 2 (Eastmoney DataCenter mirrors)
+  // Tier 2 (Eastmoney DataCenter + GJZB mirrors)
   pushMapToBatch('ind_va', indVaMap, 'domestic_mirror', '东财/国家统计局');
   pushMapToBatch('cpi_row', cpiMap, 'domestic_mirror', '东财/国家统计局');
+  pushMapToBatch('core_cpi_row', coreCpiMap, 'domestic_mirror', '东财/国家统计局');
   pushMapToBatch('ppi_row', ppiMap, 'domestic_mirror', '东财/国家统计局');
   pushMapToBatch('mfg_pmi', pmiMap, 'domestic_mirror', '东财/国家统计局');
+  pushMapToBatch('urban_unemp', urbanUnempMap, 'domestic_mirror', '东财/国家统计局');
   pushMapToBatch('retail_sales', retailMap, 'domestic_mirror', '东财/国家统计局');
+  pushMapToBatch('fai', faiMap, 'domestic_mirror', '东财/国家统计局');
+  pushMapToBatch('mfg_inv', mfgInvMap, 'domestic_mirror', '东财/国家统计局');
+  pushMapToBatch('infra_inv', infraInvMap, 'domestic_mirror', '东财/国家统计局');
+  pushMapToBatch('priv_inv', privInvMap, 'domestic_mirror', '东财/国家统计局');
+  pushMapToBatch('exports', exportsMap, 'domestic_mirror', '东财/海关总署');
+  pushMapToBatch('imports', importsMap, 'domestic_mirror', '东财/海关总署');
+  pushMapToBatch('re_dev_inv', reDevMap, 'domestic_mirror', '东财/国家统计局');
+  pushMapToBatch('housing_starts', housingStartsMap, 'domestic_mirror', '东财/国家统计局');
+  pushMapToBatch('home_sales', homeSalesMap, 'domestic_mirror', '东财/国家统计局');
+  pushMapToBatch('tsf_row', tsfMap, 'domestic_mirror', '东财/中国人民银行');
   pushMapToBatch('m1_row', m1Map, 'domestic_mirror', '东财/中国人民银行');
   pushMapToBatch('cn10y_row', cn10yMap, 'domestic_mirror', '东财/中债估值中心');
   pushMapToBatch('cn1y_row', cn1yMap, 'domestic_mirror', '东财/中债估值中心');
@@ -7639,16 +7961,23 @@ export async function fetchLiveMajorMacroMatrix(
   }
   const mergedIdbRecords = await loadAllMacroIndicatorsIdb();
 
-  // Check if official NBS/Customs indicators have published a newer month beyond base ('2026-10')
+  // Check if official NBS/Customs indicators have published a newer month beyond base ('2026-11')
   const latestPublished = Array.from(
-    new Set([...cpiMap.keys(), ...ppiMap.keys(), ...pmiMap.keys(), ...indVaMap.keys(), ...retailMap.keys()])
+    new Set([
+      ...cpiMap.keys(),
+      ...ppiMap.keys(),
+      ...pmiMap.keys(),
+      ...indVaMap.keys(),
+      ...retailMap.keys(),
+      ...exportsMap.keys(),
+    ])
   )
     .filter((k) => /^\d{4}-\d{2}$/.test(k))
     .sort()
     .pop();
 
-  if (latestPublished && latestPublished > '2026-10') {
-    let cursor = '2026-10';
+  if (latestPublished && latestPublished > '2026-11') {
+    let cursor = '2026-11';
     let guard = 0;
     while (cursor < latestPublished && guard < 4) {
       guard += 1;
@@ -7701,10 +8030,21 @@ export async function fetchLiveMajorMacroMatrix(
   };
 
   applySeriesMap('ind_va', indVaMap);
-  applySeriesMap('cpi_row', cpiMap);
-  applySeriesMap('ppi_row', ppiMap);
   applySeriesMap('mfg_pmi', pmiMap);
+  applySeriesMap('urban_unemp', urbanUnempMap);
   applySeriesMap('retail_sales', retailMap);
+  applySeriesMap('fai', faiMap);
+  applySeriesMap('mfg_inv', mfgInvMap);
+  applySeriesMap('infra_inv', infraInvMap);
+  applySeriesMap('priv_inv', privInvMap);
+  applySeriesMap('exports', exportsMap);
+  applySeriesMap('imports', importsMap);
+  applySeriesMap('cpi_row', cpiMap);
+  applySeriesMap('core_cpi_row', coreCpiMap);
+  applySeriesMap('ppi_row', ppiMap);
+  applySeriesMap('re_dev_inv', reDevMap);
+  applySeriesMap('housing_starts', housingStartsMap);
+  applySeriesMap('home_sales', homeSalesMap);
   applySeriesMap('tsf_row', tsfMap);
   applySeriesMap('m1_row', m1Map);
   applySeriesMap('cn10y_row', cn10yMap);
@@ -7715,13 +8055,15 @@ export async function fetchLiveMajorMacroMatrix(
   const evalResult = buildMatrixEvaluation(base, 'trailing13m');
   base.headlineNote = evalResult.headlineNote;
   base.regimeSummary = evalResult.regimeSummary;
-  if (cloudMacro?.headlines && cloudMacro.headlines.length > 0) {
+  if (wscnFlash?.headline) {
+    base.intlHeadlineNote = `华尔街见闻: ${wscnFlash.headline}`;
+  } else if (cloudMacro?.headlines && cloudMacro.headlines.length > 0) {
     const topHead = cloudMacro.headlines[0];
     if (topHead?.title) {
       base.intlHeadlineNote = `${topHead.media || 'Macro'}: ${topHead.title}`;
     }
   }
-  base.isLive = liveSynced.size > 0;
+  base.isLive = liveSynced.size > 0 || Boolean(wscnFlash);
   base.liveSyncedRowIds = Array.from(liveSynced);
   base.syncedAt = new Date(nowUtc).toLocaleTimeString([], {
     hour12: false,
@@ -7845,7 +8187,7 @@ function resolveMajorMacroRowPointMap(
 }
 
 function getLatestMatrixMonthKey(dataset: MajorMacroMatrixDataset): string {
-  const lastRaw = dataset.periodKeys[dataset.periodKeys.length - 1] || '2026-10';
+  const lastRaw = dataset.periodKeys[dataset.periodKeys.length - 1] || '2026-11';
   const normalizedLast = lastRaw.includes('~02') ? `${lastRaw.slice(0, 4)}-02` : lastRaw;
   if (dataset.activeSpan && dataset.activeSpan !== 'trailing13m') {
     return normalizedLast > '2026-11' ? normalizedLast : '2026-11';
@@ -7860,7 +8202,7 @@ export function buildMajorMacroDetailSeries(
 ): MajorMacroDetailSeries {
   const archiveMap = getArchiveMonthlySeriesMap(row.id);
   const liveMap = resolveMajorMacroRowPointMap(row, dataset);
-  const archiveMaxKey = Array.from(archiveMap.keys()).sort().pop() || '2026-10';
+  const archiveMaxKey = Array.from(archiveMap.keys()).sort().pop() || '2026-11';
   const matrixMaxKey = getLatestMatrixMonthKey(dataset);
   const latestKey = archiveMaxKey > matrixMaxKey ? archiveMaxKey : matrixMaxKey;
   const latestYear = parseInt(latestKey.slice(0, 4), 10) || 2026;
@@ -7921,7 +8263,7 @@ export function buildMajorMacroDetailSeries(
         val = archiveMap.get(periodKey)!;
       } else if (isJanFebMergedPt && archiveMap.has(`${yr}-01~02`)) {
         val = archiveMap.get(`${yr}-01~02`)!;
-      } else if (periodKey > '2026-10') {
+      } else if (periodKey > '2026-11') {
         points.push({
           periodKey,
           year: yr,
@@ -8459,9 +8801,9 @@ export function buildMatrixAnalysisBundle(
 
   const statPeriodStr = latestPt
     ? `${latestPt.year}年${latestPt.labelZh}`
-    : '2026年10月';
+    : '2026年11月';
 
-  const latestPeriodKey = latestPt?.periodKey || '2026-10';
+  const latestPeriodKey = latestPt?.periodKey || '2026-11';
   const [lpY, lpM] = latestPeriodKey.split('-').map(Number);
   const pubDateObj = new Date(lpY || 2026, lpM || 10, foundGroup.id === 'trade' ? 7 : 16);
   const publishDateStr = `${pubDateObj.getFullYear()}年${String(pubDateObj.getMonth() + 1).padStart(2, '0')}月${String(pubDateObj.getDate()).padStart(2, '0')}日`;
@@ -9310,6 +9652,16 @@ const RETAIL_WATERFALL_RECENT_EXACT: Record<
     below_quota: 1.36,
     rscg_yoy: 0.4,
   },
+  '2026-11': {
+    auto: -2.06,
+    comm_equip: 0.49,
+    grain_oil_food: 0.31,
+    tobacco_liquor: 0.15,
+    other_12_above: 0.18,
+    above_catering: 0.06,
+    below_quota: 1.37,
+    rscg_yoy: 0.5,
+  },
 };
 
 function interpolateHistoricalRetailValues(
@@ -9443,11 +9795,11 @@ export async function fetchRetailContributionMonthlyList(
     });
   }
 
-  // Generate 2016-01~02 through 2026-10 monthly series
+  // Generate 2016-01~02 through 2026-11 monthly series
   const periodKeys: string[] = [];
   for (let y = 2016; y <= 2026; y++) {
     periodKeys.push(`${y}-01~02`);
-    const maxM = y === 2026 ? 10 : 12;
+    const maxM = y === 2026 ? 11 : 12;
     for (let m = 3; m <= maxM; m++) {
       periodKeys.push(`${y}-${String(m).padStart(2, '0')}`);
     }
@@ -9674,13 +10026,11 @@ export async function fetchMajorBondYieldMonthlyList(
   const cbQuery = forceRefresh ? `&_utc=${Date.now()}` : '';
 
   try {
-    const res = await fetchWithTimeout(
+    const json = await fetchEastmoneyDataCenterJson<{ result?: { data?: Array<Record<string, unknown>> } }>(
       `https://datacenter-web.eastmoney.com/api/data/v1/get?reportName=RPTA_WEB_TREASURYYIELD&columns=SOLAR_DATE,EMM00166466,EMG00001310&pageSize=2800&sortColumns=SOLAR_DATE&sortTypes=-1${cbQuery}`,
-      { cache: 'no-store' },
       6000
     );
-    if (res.ok) {
-      const json = await res.json();
+    if (json) {
       const rows = Array.isArray(json?.result?.data) ? json.result.data : [];
       rows.forEach((r: Record<string, unknown>) => {
         const ym = String(r.SOLAR_DATE || '').slice(0, 7);

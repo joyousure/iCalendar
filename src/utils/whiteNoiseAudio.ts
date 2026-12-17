@@ -1,7 +1,7 @@
 // Pure Web Audio API Synthesizer for 100% Offline White Noise & Finish Chimes
 // Zero external asset requests, zero CDN failures, shared singleton AudioContext
 
-import { getSharedAudioContext } from './ambientAudio';
+import { getSharedAudioContext, peekSharedAudioContext } from './ambientAudio';
 
 export type WhiteNoiseType = 'none' | 'rain' | 'waves' | 'forest' | 'campfire' | 'cafe';
 
@@ -11,15 +11,21 @@ class WhiteNoiseEngine {
   private filterNode: BiquadFilterNode | null = null;
   private lfoNode: OscillatorNode | null = null;
   private lfoGainNode: GainNode | null = null;
+  private currentType: WhiteNoiseType = 'none';
   private isRunning = false;
   private volume = 0.5;
+  private cachedNoiseBuffer: AudioBuffer | null = null;
+  private cachedSampleRate = 0;
 
   private initContext(): AudioContext | null {
     return getSharedAudioContext();
   }
 
-  // Create a 5-second buffer of pink/brownian noise
+  // Create & cache a 5-second buffer of pink/brownian noise for the singleton AudioContext
   private createNoiseBuffer(ctx: AudioContext): AudioBuffer {
+    if (this.cachedNoiseBuffer && this.cachedSampleRate === ctx.sampleRate) {
+      return this.cachedNoiseBuffer;
+    }
     const bufferSize = ctx.sampleRate * 5;
     const buffer = ctx.createBuffer(1, bufferSize, ctx.sampleRate);
     const data = buffer.getChannelData(0);
@@ -36,44 +42,58 @@ class WhiteNoiseEngine {
       data[i] = (b0 + b1 + b2 + b3 + b4 + b5 + b6 + white * 0.5362) * 0.11;
       b6 = white * 0.115926;
     }
+    this.cachedNoiseBuffer = buffer;
+    this.cachedSampleRate = ctx.sampleRate;
     return buffer;
   }
 
   public setVolume(vol: number) {
     this.volume = Math.max(0, Math.min(1, vol));
-    const ctx = getSharedAudioContext();
-    if (this.gainNode && ctx) {
+    const ctx = peekSharedAudioContext();
+    if (this.gainNode && ctx && ctx.state !== 'closed') {
       this.gainNode.gain.setTargetAtTime(this.volume * 0.6, ctx.currentTime, 0.05);
     }
   }
 
   public stop() {
-    if (!this.isRunning) return;
-    try {
-      if (this.noiseSource) {
+    if (this.noiseSource) {
+      try {
         this.noiseSource.stop();
+      } catch {}
+      try {
         this.noiseSource.disconnect();
-        this.noiseSource = null;
-      }
-      if (this.lfoNode) {
+      } catch {}
+      this.noiseSource = null;
+    }
+    if (this.lfoNode) {
+      try {
         this.lfoNode.stop();
+      } catch {}
+      try {
         this.lfoNode.disconnect();
-        this.lfoNode = null;
-      }
-      if (this.lfoGainNode) {
+      } catch {}
+      this.lfoNode = null;
+    }
+    if (this.lfoGainNode) {
+      try {
         this.lfoGainNode.disconnect();
-        this.lfoGainNode = null;
-      }
-      if (this.filterNode) {
+      } catch {}
+      this.lfoGainNode = null;
+    }
+    if (this.filterNode) {
+      try {
         this.filterNode.disconnect();
-        this.filterNode = null;
-      }
-      if (this.gainNode) {
+      } catch {}
+      this.filterNode = null;
+    }
+    if (this.gainNode) {
+      try {
         this.gainNode.disconnect();
-        this.gainNode = null;
-      }
-    } catch {}
+      } catch {}
+      this.gainNode = null;
+    }
     this.isRunning = false;
+    this.currentType = 'none';
   }
 
   public play(type: WhiteNoiseType) {
@@ -82,11 +102,20 @@ class WhiteNoiseEngine {
       return;
     }
 
+    if (this.isRunning && this.currentType === type && this.gainNode) {
+      const ctx = this.initContext();
+      if (ctx) {
+        this.setVolume(this.volume);
+      }
+      return;
+    }
+
     const ctx = this.initContext();
     if (!ctx) return;
 
     this.stop();
     this.isRunning = true;
+    this.currentType = type;
 
     const noiseBuffer = this.createNoiseBuffer(ctx);
     const source = ctx.createBufferSource();

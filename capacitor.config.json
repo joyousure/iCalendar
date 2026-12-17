@@ -1,6 +1,6 @@
 {
   "appId": "com.smartcalendar.assistant",
-  "appName": "SmartCalendar",
+  "appName": "iCalendar",
   "webDir": "dist",
   "plugins": {
     "CapacitorHttp": {

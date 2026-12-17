@@ -16,11 +16,11 @@ import { addDaysToDateStr, getTickTickLabels } from '../utils/ticktickEngine';
 import { toDateString } from '../utils/dateUtils';
 import {
   blurActiveElement,
-  consumeBackThrottle,
   useBodyScrollLock,
   usePortalThemeSync,
   useSheetSwipeDownClose,
 } from '../utils/portalLayer';
+import { BACK_PRIORITY, useSystemBackLayer } from '../utils/systemBack';
 import { CircleCloseButton } from './IosNavChrome';
 import {
   X,
@@ -247,33 +247,33 @@ export const TaskInspectorModal: React.FC<TaskInspectorModalProps> = ({
     isPinned,
   ]);
 
+  const unregisterBackSync = useSystemBackLayer(
+    isLayerOpen,
+    onClose,
+    BACK_PRIORITY.MODAL + 3,
+    'task-inspector-modal'
+  );
+
+  const handleCloseSync = useCallback(() => {
+    unregisterBackSync();
+    onClose();
+  }, [unregisterBackSync, onClose]);
+
   const saveAndCloseRef = useRef<() => void>(() => {});
   saveAndCloseRef.current = () => {
+    unregisterBackSync();
     const built = handleBuildUpdated();
     if (built) onSave(built);
     onClose();
   };
 
   const handleDirectSaveAndClose = useCallback(() => {
-    if (!consumeBackThrottle(150)) return;
     saveAndCloseRef.current();
   }, []);
 
   const swipe = useSheetSwipeDownClose(isLayerOpen, () => {
     saveAndCloseRef.current();
   });
-
-  useEffect(() => {
-    if (!isOpen) return;
-    const onKeyDown = (e: KeyboardEvent) => {
-      if (e.key === 'Escape') {
-        if (!consumeBackThrottle(150)) return;
-        onClose();
-      }
-    };
-    window.addEventListener('keydown', onKeyDown);
-    return () => window.removeEventListener('keydown', onKeyDown);
-  }, [isOpen, onClose]);
 
   if (!isOpen || !event) return null;
 
@@ -432,7 +432,7 @@ export const TaskInspectorModal: React.FC<TaskInspectorModalProps> = ({
               type="button"
               onClick={() => {
                 onDuplicate(handleBuildUpdated() || event);
-                onClose();
+                handleCloseSync();
               }}
               title={tt.duplicateTask}
               className="p-2 rounded-xl text-neutral-400 hover:text-neutral-700 dark:hover:text-neutral-200 hover:bg-neutral-100 dark:hover:bg-white/10 transition-colors cursor-pointer"
@@ -443,7 +443,7 @@ export const TaskInspectorModal: React.FC<TaskInspectorModalProps> = ({
               type="button"
               onClick={() => {
                 onToggleWontDo(handleBuildUpdated() || event);
-                onClose();
+                handleCloseSync();
               }}
               title={event.isWontDo ? tt.reopenTask : tt.markWontDo}
               className={`p-2 rounded-xl transition-colors cursor-pointer ${
@@ -461,7 +461,7 @@ export const TaskInspectorModal: React.FC<TaskInspectorModalProps> = ({
                     type="button"
                     onClick={() => {
                       onRestoreFromTrash(event.id);
-                      onClose();
+                      handleCloseSync();
                     }}
                     title={tt.restoreTask}
                     className="p-2 rounded-xl text-emerald-600 hover:bg-emerald-500/10 transition-colors cursor-pointer"
@@ -474,7 +474,7 @@ export const TaskInspectorModal: React.FC<TaskInspectorModalProps> = ({
                     type="button"
                     onClick={() => {
                       onPermanentDelete(event.id);
-                      onClose();
+                      handleCloseSync();
                     }}
                     title={isZh ? '彻底删除' : 'Delete Forever'}
                     className="p-2 rounded-xl text-rose-600 hover:bg-rose-500/10 transition-colors cursor-pointer"
@@ -488,7 +488,7 @@ export const TaskInspectorModal: React.FC<TaskInspectorModalProps> = ({
                 type="button"
                 onClick={() => {
                   onDeleteToTrash(event.id);
-                  onClose();
+                  handleCloseSync();
                 }}
                 title={isZh ? '移至垃圾桶' : 'Move to Trash'}
                 className="p-2 rounded-xl text-neutral-400 hover:text-rose-600 hover:bg-rose-500/10 transition-colors cursor-pointer"
@@ -1042,7 +1042,7 @@ export const TaskInspectorModal: React.FC<TaskInspectorModalProps> = ({
                 onClick={() => {
                   onSave(handleBuildUpdated() || event);
                   onStartFocus(event.id);
-                  onClose();
+                  handleCloseSync();
                 }}
                 className="min-h-[40px] px-3.5 rounded-xl border border-rose-500/35 bg-rose-500/10 hover:bg-rose-500/15 text-xs font-bold text-rose-600 dark:text-rose-300 flex items-center gap-1.5 cursor-pointer whitespace-nowrap"
               >
@@ -1056,7 +1056,7 @@ export const TaskInspectorModal: React.FC<TaskInspectorModalProps> = ({
                 onClick={() => {
                   onSave(handleBuildUpdated() || event);
                   onNavigateToDate(startDate);
-                  onClose();
+                  handleCloseSync();
                 }}
                 className="min-h-[40px] px-3 rounded-xl border border-neutral-200/80 dark:border-white/10 hover:bg-neutral-100 dark:hover:bg-white/10 text-xs font-semibold text-neutral-700 dark:text-neutral-200 flex items-center gap-1 cursor-pointer whitespace-nowrap"
               >

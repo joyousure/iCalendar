@@ -274,23 +274,14 @@ export const SELFCHECK_GROUPS: SelfCheckGroup[] = [
   },
 ];
 
-import { loadJsonAsset } from '../utils/assetLoader';
+import { loadLifeGuideJsonAsset } from '../utils/assetLoader';
 
-let cachedCorpus: LifeGuideCorpusPack | null = null;
-let cachedDocs: LifeGuideDocsPack | null = null;
-
-export async function loadBuiltInLifeGuideCorpus(): Promise<LifeGuideCorpusPack> {
-  if (cachedCorpus) return cachedCorpus;
-  const data = await loadJsonAsset<LifeGuideCorpusPack>('data/life-guide/lifeGuideBook.json');
-  cachedCorpus = data;
-  return data;
+export function loadBuiltInLifeGuideCorpus(): Promise<LifeGuideCorpusPack> {
+  return loadLifeGuideJsonAsset<LifeGuideCorpusPack>('lifeGuideBook.json');
 }
 
-export async function loadBuiltInLifeGuideDocs(): Promise<LifeGuideDocsPack> {
-  if (cachedDocs) return cachedDocs;
-  const data = await loadJsonAsset<LifeGuideDocsPack>('data/life-guide/lifeGuideDocs.json');
-  cachedDocs = data;
-  return data;
+export function loadBuiltInLifeGuideDocs(): Promise<LifeGuideDocsPack> {
+  return loadLifeGuideJsonAsset<LifeGuideDocsPack>('lifeGuideDocs.json');
 }
 
 export function cleanLifeGuideMarkdown(raw: string): string {

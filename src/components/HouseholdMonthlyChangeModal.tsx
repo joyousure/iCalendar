@@ -1,4 +1,4 @@
-import React, { useMemo, useState } from 'react';
+import React, { useCallback, useMemo, useState } from 'react';
 import { createPortal } from 'react-dom';
 import { RefreshCw } from 'lucide-react';
 import { Language } from '../types/calendar';
@@ -90,12 +90,17 @@ export const HouseholdMonthlyChangeModal: React.FC<HouseholdMonthlyChangeModalPr
   const [liveTick, setLiveTick] = useState(0);
   const [isSyncing, setIsSyncing] = useState(false);
 
-  useSystemBackLayer(
+  const unregisterBackSync = useSystemBackLayer(
     open,
     onClose,
-    BACK_PRIORITY.INNER_OVERLAY + 10,
+    BACK_PRIORITY.INNER_OVERLAY + 20,
     'household-monthly-change-modal'
   );
+
+  const handleClose = useCallback(() => {
+    unregisterBackSync();
+    onClose();
+  }, [unregisterBackSync, onClose]);
 
   const series: HouseholdMonthlyChangeSeries | null = useMemo(() => {
     void liveTick;
@@ -419,7 +424,7 @@ export const HouseholdMonthlyChangeModal: React.FC<HouseholdMonthlyChangeModalPr
     <div
       className="fixed inset-0 z-[70] flex items-center justify-center overflow-y-auto px-2.5 sm:px-5 pt-[max(1.15rem,calc(env(safe-area-inset-top)+0.6rem))] pb-[max(1.15rem,calc(env(safe-area-inset-bottom)+0.6rem))] sm:pt-[max(1.5rem,calc(env(safe-area-inset-top)+0.75rem))] sm:pb-[max(1.5rem,calc(env(safe-area-inset-bottom)+0.75rem))] [@media(max-height:560px)]:py-2.5 [@media(max-height:560px)]:px-3 bg-black/60 backdrop-blur-md select-none animate-modal-backdrop"
       onClick={(e) => {
-        if (e.target === e.currentTarget) onClose();
+        if (e.target === e.currentTarget) handleClose();
       }}
     >
       <div
@@ -472,7 +477,7 @@ export const HouseholdMonthlyChangeModal: React.FC<HouseholdMonthlyChangeModalPr
               <RefreshCw className={`w-4 h-4 ${isSyncing ? 'animate-spin' : ''}`} />
             </button>
             <CircleCloseButton
-              onClick={onClose}
+              onClick={handleClose}
               dataBack
               ariaLabel="关闭"
             />

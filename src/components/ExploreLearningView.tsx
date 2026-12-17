@@ -35,6 +35,7 @@ const ExploreEnglishModal = lazy(() =>
 import { AppSettings } from '../types/calendar';
 import { CircleCloseButton } from './IosNavChrome';
 import { ShimmerSkeleton } from './ShimmerSkeleton';
+import { ModuleErrorBoundary } from './ModuleErrorBoundary';
 import { BACK_PRIORITY, useSystemBackLayer } from '../utils/systemBack';
 import {
   exportGlobalLearningAndNotesBackupJson,
@@ -1269,15 +1270,17 @@ export const ExploreLearningView: React.FC<ExploreLearningViewProps> = ({
 
       {studioTab === 'ielts' ? (
         <div className="flex-1 min-h-0 flex flex-col overflow-hidden">
-          <Suspense fallback={<ShimmerSkeleton variant="card-grid" count={4} className="p-4" />}>
-            <ExploreEnglishModal
-              isOpen
-              onClose={() => setStudioTab('learn')}
-              settings={settings}
-              embedded
-              hideEmbeddedHeader
-            />
-          </Suspense>
+          <ModuleErrorBoundary moduleName="雅思英语精研">
+            <Suspense fallback={<ShimmerSkeleton variant="card-grid" count={4} className="p-4" />}>
+              <ExploreEnglishModal
+                isOpen
+                onClose={() => setStudioTab('learn')}
+                settings={settings}
+                embedded
+                hideEmbeddedHeader
+              />
+            </Suspense>
+          </ModuleErrorBoundary>
         </div>
       ) : (
       <div className="max-w-7xl w-full mx-auto px-3 sm:px-6 pt-3 space-y-3">

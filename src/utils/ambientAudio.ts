@@ -7,27 +7,53 @@ import { AmbientSoundType } from '../types/calendar';
 
 let sharedAudioCtx: AudioContext | null = null;
 
+declare global {
+  var __icalSharedAudioCtx: AudioContext | undefined;
+}
+
+/**
+ * Returns the existing global AudioContext singleton without creating a new one.
+ */
+export function peekSharedAudioContext(): AudioContext | null {
+  if (typeof window === 'undefined') return null;
+  const existing = sharedAudioCtx || globalThis.__icalSharedAudioCtx || null;
+  if (existing && existing.state !== 'closed') {
+    sharedAudioCtx = existing;
+    return existing;
+  }
+  return null;
+}
+
 /**
  * Global AudioContext singleton for Android/iOS WebView (respects the 6-context hardware cap)
  * and safely resumes on user gestures.
  */
 export function getSharedAudioContext(): AudioContext | null {
   if (typeof window === 'undefined') return null;
-  if (!sharedAudioCtx || sharedAudioCtx.state === 'closed') {
+  let ctx = peekSharedAudioContext();
+  if (!ctx) {
     const AudioCtx = window.AudioContext || window.webkitAudioContext;
     if (!AudioCtx) return null;
-    sharedAudioCtx = new AudioCtx();
+    try {
+      ctx = new AudioCtx();
+      sharedAudioCtx = ctx;
+      globalThis.__icalSharedAudioCtx = ctx;
+    } catch {
+      return null;
+    }
   }
-  if (sharedAudioCtx.state === 'suspended') {
-    sharedAudioCtx.resume().catch(() => {});
+  if (ctx.state === 'suspended' || (ctx.state as string) === 'interrupted') {
+    ctx.resume().catch(() => {});
   }
-  return sharedAudioCtx;
+  return ctx;
 }
 
 class AmbientAudioEngine {
   private currentType: AmbientSoundType = 'none';
   private gainNode: GainNode | null = null;
   private activeNodes: (AudioNode | number)[] = [];
+  private cachedNoiseBuffer: AudioBuffer | null = null;
+  private cachedSampleRate = 0;
 
   private initContext(): AudioContext | null {
     return getSharedAudioContext();
@@ -35,7 +61,10 @@ class AmbientAudioEngine {
 
   public setSound(type: AmbientSoundType, volume: number = 0.5) {
     if (type === this.currentType && this.gainNode) {
-      this.setVolume(volume);
+      const ctx = this.initContext();
+      if (ctx) {
+        this.setVolume(volume);
+      }
       return;
     }
 
@@ -45,7 +74,10 @@ class AmbientAudioEngine {
     if (type === 'none') return;
 
     const ctx = this.initContext();
-    if (!ctx) return;
+    if (!ctx) {
+      this.currentType = 'none';
+      return;
+    }
 
     this.gainNode = ctx.createGain();
     this.gainNode.gain.setValueAtTime(Math.max(0, Math.min(1, volume)), ctx.currentTime);
@@ -74,7 +106,7 @@ class AmbientAudioEngine {
   }
 
   public setVolume(volume: number) {
-    const ctx = sharedAudioCtx;
+    const ctx = peekSharedAudioContext();
     if (this.gainNode && ctx && ctx.state !== 'closed') {
       this.gainNode.gain.setTargetAtTime(Math.max(0, Math.min(1, volume)), ctx.currentTime, 0.05);
     }
@@ -107,12 +139,17 @@ class AmbientAudioEngine {
   }
 
   private createNoiseBuffer(ctx: AudioContext): AudioBuffer {
+    if (this.cachedNoiseBuffer && this.cachedSampleRate === ctx.sampleRate) {
+      return this.cachedNoiseBuffer;
+    }
     const bufferSize = ctx.sampleRate * 2;
     const buffer = ctx.createBuffer(1, bufferSize, ctx.sampleRate);
     const output = buffer.getChannelData(0);
     for (let i = 0; i < bufferSize; i++) {
       output[i] = Math.random() * 2 - 1;
     }
+    this.cachedNoiseBuffer = buffer;
+    this.cachedSampleRate = ctx.sampleRate;
     return buffer;
   }
 

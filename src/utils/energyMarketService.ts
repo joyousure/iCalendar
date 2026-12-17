@@ -15,7 +15,7 @@ import {
   loadAllMarketQuotesStoreIdb,
   saveMarketQuotesBatchStoreIdb,
 } from './offlineDb';
-import { isNativeCapacitor, nativeHttpGetText } from './network';
+import { fetchJsonp, isNativeCapacitor, nativeHttpGetJson, nativeHttpGetText } from './network';
 
 export type EnergySubCategory = 'crude' | 'gas' | 'coal_power' | 'new_energy';
 export type EnergyProtocol = 'sina_hf' | 'sina_gb' | 'sina_nf' | 'sina_stock' | 'yahoo';
@@ -453,6 +453,14 @@ const PRIMARY_SINA_BATCH_CODES = [
   'sh600900',
 ] as const;
 
+const EASTMONEY_PUSH2_SECID: Record<string, string> = {
+  hf_CL: '102.CL00Y',
+  hf_OIL: '112.B00Y',
+  hf_RB: '102.RB00Y',
+  hf_HO: '102.HO00Y',
+  hf_NG: '102.NG00Y',
+};
+
 const ENERGY_CUSTOM_WATCHLIST_PACK_ID = 'energy_custom_watchlist_v2';
 
 export function isMarketWeekendNow(now: Date = new Date()): boolean {
@@ -785,9 +793,95 @@ interface YahooChartResponseJson {
   };
 }
 
+interface EastmoneyPush2StockJson {
+  data?: {
+    f43?: number | string;
+    f44?: number | string;
+    f45?: number | string;
+    f46?: number | string;
+    f57?: string;
+    f58?: string;
+    f59?: number;
+    f60?: number | string;
+    f169?: number | string;
+    f170?: number | string;
+  } | null;
+}
+
+async function fetchEastmoneyPush2FuturesQuote(
+  inst: EnergyInstrumentConfig,
+  updatedAt: string,
+  nowMs: number,
+  signal?: AbortSignal
+): Promise<EnergyQuoteRecord | null> {
+  const secid = EASTMONEY_PUSH2_SECID[inst.symbol];
+  if (!secid) return null;
+  if (signal?.aborted) {
+    throw new DOMException('Aborted', 'AbortError');
+  }
+  const url = `https://push2.eastmoney.com/api/qt/stock/get?secid=${encodeURIComponent(secid)}&fields=f43,f44,f45,f46,f57,f58,f59,f60,f169,f170`;
+  let json: EastmoneyPush2StockJson | null = null;
+
+  if (isNativeCapacitor()) {
+    json = await nativeHttpGetJson<EastmoneyPush2StockJson>(url, {
+      timeoutMs: 4500,
+      headers: {
+        Accept: 'application/json,*/*',
+        Referer: 'https://quote.eastmoney.com/',
+      },
+    });
+  }
+
+  if (!json) {
+    try {
+      const text = await fetchDirectText(url, {
+        charset: 'utf-8',
+        timeoutMs: 4500,
+        signal,
+      });
+      if (text) {
+        json = JSON.parse(text) as EastmoneyPush2StockJson;
+      }
+    } catch (err) {
+      if (err instanceof DOMException && err.name === 'AbortError') throw err;
+    }
+  }
+
+  if (!json && !signal?.aborted) {
+    json = await fetchJsonp<EastmoneyPush2StockJson>(url, 'cb', 4500);
+  }
+
+  const d = json?.data;
+  if (!d) return null;
+  const f59 = typeof d.f59 === 'number' && d.f59 >= 0 && d.f59 <= 6 ? d.f59 : inst.decimals;
+  const scale = Math.pow(10, f59);
+  const toScaled = (raw: number | string | undefined) => {
+    const n = Number(raw);
+    return Number.isFinite(n) && n > 0 ? n / scale : 0;
+  };
+  const price = toScaled(d.f43);
+  if (price <= 0) return null;
+  const prevClose = toScaled(d.f60);
+  const open = toScaled(d.f46);
+  const high = toScaled(d.f44);
+  const low = toScaled(d.f45);
+  return computeSelfConsistentQuote(
+    price,
+    open,
+    high,
+    low,
+    prevClose,
+    inst.decimals,
+    updatedAt,
+    nowMs,
+    inst.symbol
+  );
+}
+
 /**
  * Fast async intraday 15m chart fetcher for foreign instruments (3000ms timeout, standard User-Agent,
- * encodeURIComponent symbol). Falls back gracefully to [] without blocking UI.
+ * encodeURIComponent symbol). Uses same-origin /api/yahoo proxy on web (avoiding CORS failures)
+ * and CapacitorHttp native transport on APK.
  */
 export async function fetchYahooIntradayFast(
   yahooSymbol: string,
@@ -802,20 +896,23 @@ export async function fetchYahooIntradayFast(
   const directUrl = `https://query1.finance.yahoo.com/v8/finance/chart/${encodeURIComponent(yahooSymbol)}?interval=15m&range=1d`;
   try {
     let text = '';
-    try {
+    if (isNativeCapacitor()) {
+      text =
+        (await nativeHttpGetText(directUrl, {
+          timeoutMs: 3500,
+          headers: {
+            Accept: 'application/json,*/*',
+            'User-Agent': 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36',
+          },
+        })) || '';
+    } else {
       text = await fetchDirectText(apiUrl, {
         charset: 'utf-8',
         timeoutMs: 3200,
         signal,
       });
-    } catch (err) {
-      if (err instanceof DOMException && err.name === 'AbortError') throw err;
-      text = await fetchDirectText(directUrl, {
-        charset: 'utf-8',
-        timeoutMs: 3000,
-        signal,
-      });
     }
+    if (!text) return { points: [], fallbackQuote: null };
     const parsed = JSON.parse(text) as YahooChartResponseJson;
     const res = parsed?.chart?.result?.[0];
     if (!res) return { points: [], fallbackQuote: null };
@@ -1157,7 +1254,33 @@ export async function fetchAllEnergyMarketQuotes(
     throw new DOMException('Aborted', 'AbortError');
   }
 
-  // 3. Yahoo fallback ONLY for custom Yahoo-only tickers or foreign instruments missed by Sina
+  // 2.5. Eastmoney push2 CORS / JSONP / Native HTTP fallback for foreign energy & RBOB gasoline contracts
+  const push2Targets = instruments.filter(
+    (inst) =>
+      Boolean(EASTMONEY_PUSH2_SECID[inst.symbol]) &&
+      (!merged[inst.symbol] ||
+        merged[inst.symbol].fetchedAtMs !== nowMs ||
+        merged[inst.symbol].price <= 0)
+  );
+  if (push2Targets.length > 0) {
+    await Promise.allSettled(
+      push2Targets.map(async (inst) => {
+        const emQuote = await fetchEastmoneyPush2FuturesQuote(inst, updatedAt, nowMs, signal);
+        if (emQuote && emQuote.price > 0) {
+          merged[inst.symbol] = {
+            ...merged[inst.symbol],
+            ...emQuote,
+          };
+        }
+      })
+    );
+  }
+
+  if (signal?.aborted) {
+    throw new DOMException('Aborted', 'AbortError');
+  }
+
+  // 3. Yahoo fallback ONLY for custom Yahoo-only tickers or foreign instruments still missed after Sina & Eastmoney push2
   const yahooFallbackTargets = instruments.filter(
     (inst) =>
       Boolean(inst.yahooSymbol) &&

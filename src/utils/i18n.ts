@@ -1,7 +1,187 @@
 import { Language } from '../types/calendar';
-import { COMPLETE_BASE_OVERRIDES, getExtraLabels, getLocaleCode, isRtlLanguage } from './i18nExtra';
+import type { ExtraUiLabels } from './i18nExtra';
 
-export { getExtraLabels, getLocaleCode, isRtlLanguage };
+export type { ExtraUiLabels };
+
+type ExtraI18nModule = typeof import('./i18nExtra');
+type FabModalI18nModule = typeof import('./fabModalI18n');
+type LawsExploreExtraI18nModule = typeof import('./lawsExploreExtraI18n');
+type TodoFocusI18nModule = typeof import('./todoFocusI18n');
+
+let extraI18nCache: ExtraI18nModule | null = null;
+let extraI18nPromise: Promise<ExtraI18nModule> | null = null;
+let fabModalI18nPromise: Promise<FabModalI18nModule> | null = null;
+let lawsExploreExtraI18nPromise: Promise<LawsExploreExtraI18nModule> | null = null;
+let todoFocusI18nPromise: Promise<TodoFocusI18nModule> | null = null;
+
+export function loadExtraI18n(): Promise<ExtraI18nModule> {
+  if (extraI18nCache) return Promise.resolve(extraI18nCache);
+  if (!extraI18nPromise) {
+    extraI18nPromise = import('./i18nExtra').then((mod) => {
+      extraI18nCache = mod;
+      if (typeof window !== 'undefined') {
+        window.dispatchEvent(new CustomEvent('i18n-extra-loaded'));
+      }
+      return mod;
+    });
+  }
+  return extraI18nPromise;
+}
+
+export function loadFabModalI18n(): Promise<FabModalI18nModule> {
+  if (!fabModalI18nPromise) {
+    fabModalI18nPromise = import('./fabModalI18n');
+  }
+  return fabModalI18nPromise;
+}
+
+export function loadLawsExploreExtraI18n(): Promise<LawsExploreExtraI18nModule> {
+  if (!lawsExploreExtraI18nPromise) {
+    lawsExploreExtraI18nPromise = import('./lawsExploreExtraI18n');
+  }
+  return lawsExploreExtraI18nPromise;
+}
+
+export function loadTodoFocusI18n(): Promise<TodoFocusI18nModule> {
+  if (!todoFocusI18nPromise) {
+    todoFocusI18nPromise = import('./todoFocusI18n');
+  }
+  return todoFocusI18nPromise;
+}
+
+const LOCALE_CODE_MAP: Record<Language, string> = {
+  'zh-CN': 'zh-CN',
+  'zh-TW': 'zh-TW',
+  en: 'en-US',
+  ja: 'ja-JP',
+  ko: 'ko-KR',
+  fr: 'fr-FR',
+  fa: 'fa-IR',
+  mn: 'mn-MN',
+  ru: 'ru-RU',
+  ug: 'ug-CN',
+};
+
+export function getLocaleCode(lang: Language): string {
+  return LOCALE_CODE_MAP[lang] || 'en-US';
+}
+
+export function isRtlLanguage(lang: Language): boolean {
+  return lang === 'fa' || lang === 'ug';
+}
+
+const SHELL_FALLBACK_ZH: Partial<ExtraUiLabels> = {
+  clockBaseLabel: '基准',
+  clockSwipeTooltip: '左右滑动切换 6 款时钟质感 · 点击展开精密时钟',
+  weatherBtnTooltip: '实时天气 · 点击查看未来天气预报',
+  searchBtnTooltip: '搜索日程、专注与法条',
+  settingsBtnTooltip: '设置与偏好配置',
+  voiceBtnTooltip: '语音指令与无障碍助手 (V)',
+  currentLocationDefault: '当前位置',
+  refreshLabel: '同步',
+  offlineModeActive: '离线模式已开启',
+  recentCountdownsTitle: '最近的倒数日',
+  daysLaterSuffix: '天后',
+  monthStretchFull: '全屏日历视图',
+  monthStretchSplit: '双段拉伸分屏',
+  monthStretchCompact: '精简单周卡片',
+  undoActionLabel: '已撤回：',
+  undoBtnLabel: '撤销',
+  undoActionDelete: '删除',
+  undoActionEdit: '更新',
+  undoActionCreate: '新建',
+  undoActionBatch: '批量修改',
+  undoActionCategories: '更新分类',
+  holidayMorningTitle: '今日节日祝福',
+  holidayMorningBody: '今天是「{name}」，祝您顺心愉快！',
+  syncOfflineNotice: '离线隐私模式 · 仅保留本地数据',
+  syncDoneNotice: '全端数据已同步至最新 UTC 基准',
+  rootBackExitHint: '再按一次返回退出应用',
+  emptyDayNoEvents: '当天暂无日程或待办事项',
+  toolTabStocks: '行情市场',
+  toolTabForex: '实时汇率',
+  toolTabRates: '存贷测算',
+  toolTabMacro: '经济指标',
+  toolTabSpeedtest: '网络测速',
+  toolTabDateCalc: '日期计算',
+  toolTabTravel: '交通出行',
+  toolTabCountdown: '倒数纪念',
+  toolTabOpinions: '观点荟萃',
+  toolTabLifeGuide: '人生指南',
+  fabLaws: '法律法规',
+  gfAllTime: '历史全部',
+  gfHigh: '最高',
+  gfLow: '最低',
+  gfSyncing: '正在拉取实时曲线...',
+};
+
+const SHELL_FALLBACK_EN: Partial<ExtraUiLabels> = {
+  clockBaseLabel: 'Base',
+  clockSwipeTooltip: 'Swipe to switch 6 clock styles · Tap to expand',
+  weatherBtnTooltip: 'Live weather & forecast',
+  searchBtnTooltip: 'Search schedules, focus & laws',
+  settingsBtnTooltip: 'Settings & preferences',
+  voiceBtnTooltip: 'Voice commands (V)',
+  currentLocationDefault: 'Current Location',
+  refreshLabel: 'Sync',
+  offlineModeActive: 'Offline Mode Active',
+  recentCountdownsTitle: 'Recent Countdowns',
+  daysLaterSuffix: 'days left',
+  monthStretchFull: 'Full Grid View',
+  monthStretchSplit: 'Split Stretch View',
+  monthStretchCompact: 'Compact Weekly View',
+  undoActionLabel: 'Undone: ',
+  undoBtnLabel: 'Undo',
+  undoActionDelete: 'Deleted',
+  undoActionEdit: 'Updated',
+  undoActionCreate: 'Created',
+  undoActionBatch: 'Batch Edit',
+  undoActionCategories: 'Categories Updated',
+  holidayMorningTitle: 'Holiday Greeting',
+  holidayMorningBody: 'Happy {name}! Wishing you a wonderful day.',
+  syncOfflineNotice: 'Offline Mode — Local data preserved',
+  syncDoneNotice: 'Synced to latest UTC baseline',
+  rootBackExitHint: 'Press back again to exit',
+  emptyDayNoEvents: 'No events or tasks for this day',
+  toolTabStocks: 'Markets',
+  toolTabForex: 'Forex',
+  toolTabRates: 'Rates',
+  toolTabMacro: 'Macro',
+  toolTabSpeedtest: 'Speedtest',
+  toolTabDateCalc: 'Date Calc',
+  toolTabTravel: 'Travel',
+  toolTabCountdown: 'Countdowns',
+  toolTabOpinions: 'Opinions',
+  toolTabLifeGuide: 'Life Guide',
+  fabLaws: 'Laws',
+  gfAllTime: 'All Time',
+  gfHigh: 'High',
+  gfLow: 'Low',
+  gfSyncing: 'Syncing chart...',
+};
+
+function createExtraLabelsFallbackProxy(lang: Language): ExtraUiLabels {
+  const base = lang === 'zh-CN' || lang === 'zh-TW' ? SHELL_FALLBACK_ZH : SHELL_FALLBACK_EN;
+  return new Proxy(base as ExtraUiLabels, {
+    get(target, prop) {
+      if (typeof prop !== 'string') return undefined;
+      if (extraI18nCache) {
+        const live = extraI18nCache.getExtraLabels(lang);
+        return (live as unknown as Record<string, string>)[prop];
+      }
+      const hit = (target as unknown as Record<string, string | undefined>)[prop];
+      return hit !== undefined ? hit : '';
+    },
+  });
+}
+
+export function getExtraLabels(lang: Language): ExtraUiLabels {
+  if (extraI18nCache) {
+    return extraI18nCache.getExtraLabels(lang);
+  }
+  void loadExtraI18n();
+  return createExtraLabelsFallbackProxy(lang);
+}
 
 export interface Translations {
   appName: string;
@@ -1874,7 +2054,10 @@ const EXTRA_TRANSLATIONS: Record<Language, Partial<Translations>> = {
 
 export function getTranslation(lang: Language): Translations {
   const base = dictionaries[lang] || dictionaries['zh-CN'];
-  const completeOverrides = COMPLETE_BASE_OVERRIDES[lang] || {};
+  if (!extraI18nCache && lang !== 'en' && lang !== 'zh-CN') {
+    void loadExtraI18n();
+  }
+  const completeOverrides = extraI18nCache?.COMPLETE_BASE_OVERRIDES[lang] || {};
   const extra = EXTRA_TRANSLATIONS[lang] || EXTRA_TRANSLATIONS['zh-CN'];
   return { ...base, ...completeOverrides, ...extra };
 }

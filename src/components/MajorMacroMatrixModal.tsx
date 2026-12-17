@@ -234,7 +234,7 @@ export const MajorMacroMatrixModal: React.FC<MajorMacroMatrixModalProps> = ({
     return () => window.removeEventListener('app-live-sync', onAppSync);
   }, []);
 
-  useSystemBackLayer(
+  const unregisterBackSync = useSystemBackLayer(
     !embedded &&
       open &&
       !detailRowId &&
@@ -245,6 +245,11 @@ export const MajorMacroMatrixModal: React.FC<MajorMacroMatrixModalProps> = ({
     BACK_PRIORITY.NESTED_MODAL,
     'major-macro-matrix-modal'
   );
+
+  const handleClose = useCallback(() => {
+    unregisterBackSync();
+    onClose();
+  }, [unregisterBackSync, onClose]);
 
   const selectedContext = useMemo<{
     group: MajorMacroGroup;
@@ -392,7 +397,7 @@ export const MajorMacroMatrixModal: React.FC<MajorMacroMatrixModalProps> = ({
             <RefreshCw className={`w-3.5 h-3.5 ${isSyncing ? 'animate-spin' : ''}`} />
           </button>
           <CircleCloseButton
-            onClick={onClose}
+            onClick={handleClose}
             dataBack={!hasInnerModalOpen}
             ariaLabel="关闭"
           />
@@ -810,7 +815,7 @@ export const MajorMacroMatrixModal: React.FC<MajorMacroMatrixModalProps> = ({
     <div
       className="fixed inset-0 z-50 flex items-center justify-center overflow-y-auto px-2 sm:px-4 pt-[max(1.1rem,calc(env(safe-area-inset-top)+0.55rem))] pb-[max(1.1rem,calc(env(safe-area-inset-bottom)+0.55rem))] sm:pt-[max(1.5rem,calc(env(safe-area-inset-top)+0.75rem))] sm:pb-[max(1.5rem,calc(env(safe-area-inset-bottom)+0.75rem))] [@media(max-height:560px)]:py-2 [@media(max-height:560px)]:px-2.5 bg-black/55 backdrop-blur-md select-none animate-modal-backdrop"
       onClick={(e) => {
-        if (e.target === e.currentTarget) onClose();
+        if (e.target === e.currentTarget) handleClose();
       }}
     >
       {matrixBody}

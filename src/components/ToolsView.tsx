@@ -83,10 +83,9 @@ const LawsModal = lazy(() =>
   import('./LawsModal').then((m) => ({ default: m.LawsModal }))
 );
 import type { LawsInitialTarget } from './LawsModal';
-const GuanLanView = lazy(() =>
-  import('./GuanLanView').then((m) => ({ default: m.GuanLanView }))
+const CountdownView = lazy(() =>
+  import('./CountdownView').then((m) => ({ default: m.CountdownView }))
 );
-import { CountdownView } from './CountdownView';
 import {
   Activity,
   Sparkles,
@@ -127,7 +126,6 @@ interface ToolsViewProps {
 export type ToolSubTab =
   | 'stocks'      // 📈 股市能源 (原股指金属)
   | 'macro'       // 📊 经济指标 (原宏观经济)
-  | 'guanlan'     // 🧭 观澜决策室
   | 'rates'       // 💰 存贷测算 (商贷/公积金/组合贷 + 提前还贷 + 分期明细)
   | 'forex'       // 💱 实时汇率 (原极简汇率)
   | 'travel'      // 🚄 交通出行 (高铁/航班/接驳 + 排序 + 经停)
@@ -142,33 +140,53 @@ export type ToolSubTab =
 
 type StocksCategoryTab = MarketCategory | 'wind';
 
+let lastConsumedRequestedSubTabSeq = 0;
+
 export const ToolsView: React.FC<ToolsViewProps> = ({
   settings,
   events = [],
   countdowns = [],
   onUpdateEvent = () => {},
   onUpdateCountdowns = () => {},
+  onNavigateToCalendar,
   requestedSubTab = null,
   toolsResetSeq = 0,
   onSuppressFabChange,
   onDetailModeChange,
 }) => {
+  const [, setI18nExtraTick] = useState(0);
+  useEffect(() => {
+    const onI18nLoaded = () => setI18nExtraTick((n) => n + 1);
+    window.addEventListener('i18n-extra-loaded', onI18nLoaded);
+    return () => window.removeEventListener('i18n-extra-loaded', onI18nLoaded);
+  }, []);
+
   const t = getTranslation(settings.language);
   const ui = getExtraLabels(settings.language);
   const isChinese = isChineseLocale(settings.language);
   const isRtl = isRtlLanguage(settings.language);
   const todayStr = toDateString(new Date());
 
-  const [activeTab, setActiveTab] = useState<ToolSubTab>(() =>
-    requestedSubTab?.tab === 'english' ? 'explore' : requestedSubTab?.tab || 'stocks'
+  const initialRequestedIsFresh = Boolean(
+    requestedSubTab?.tab && requestedSubTab.seq !== lastConsumedRequestedSubTabSeq
   );
-  const [viewMode, setViewMode] = useState<'hub' | 'detail'>(() => (requestedSubTab?.tab ? 'detail' : 'hub'));
+
+  const [activeTab, setActiveTab] = useState<ToolSubTab>(() =>
+    initialRequestedIsFresh
+      ? requestedSubTab?.tab === 'english'
+        ? 'explore'
+        : requestedSubTab!.tab
+      : 'stocks'
+  );
+  const [viewMode, setViewMode] = useState<'hub' | 'detail'>(() =>
+    initialRequestedIsFresh ? 'detail' : 'hub'
+  );
   const [toastMessage, setToastMessage] = useState<string | null>(null);
   const [exploreInitialTab, setExploreInitialTab] = useState<{
     tab: ExploreStudioTab;
     seq: number;
   } | null>(() =>
-    requestedSubTab?.tab === 'english'
+    initialRequestedIsFresh && requestedSubTab?.tab === 'english'
       ? { tab: 'ielts', seq: requestedSubTab.seq }
       : null
   );
@@ -176,7 +194,7 @@ export const ToolsView: React.FC<ToolsViewProps> = ({
     id: string;
     seq: number;
   } | null>(() =>
-    requestedSubTab?.articleId
+    initialRequestedIsFresh && requestedSubTab?.articleId
       ? { id: requestedSubTab.articleId, seq: requestedSubTab.seq }
       : null
   );
@@ -184,12 +202,12 @@ export const ToolsView: React.FC<ToolsViewProps> = ({
     id: string;
     seq: number;
   } | null>(() =>
-    requestedSubTab?.lifeGuideEntryId
+    initialRequestedIsFresh && requestedSubTab?.lifeGuideEntryId
       ? { id: requestedSubTab.lifeGuideEntryId, seq: requestedSubTab.seq }
       : null
   );
   const [lawsInitialTarget, setLawsInitialTarget] = useState<LawsInitialTarget | null>(() =>
-    requestedSubTab?.lawsTarget
+    initialRequestedIsFresh && requestedSubTab?.lawsTarget
       ? { ...requestedSubTab.lawsTarget, seq: requestedSubTab.seq }
       : null
   );
@@ -217,29 +235,41 @@ export const ToolsView: React.FC<ToolsViewProps> = ({
     );
   }, [activeTab]);
 
-  useEffect(() => {
-    if (requestedSubTab?.tab) {
-      if (requestedSubTab.tab === 'english') {
-        setExploreInitialTab({ tab: 'ielts', seq: requestedSubTab.seq });
-      }
-      if (requestedSubTab.articleId) {
-        setOpinionsRequestedArticle({ id: requestedSubTab.articleId, seq: requestedSubTab.seq });
-      }
-      if (requestedSubTab.lifeGuideEntryId) {
-        setLifeGuideRequestedEntry({ id: requestedSubTab.lifeGuideEntryId, seq: requestedSubTab.seq });
-      }
-      if (requestedSubTab.lawsTarget) {
-        setLawsInitialTarget({ ...requestedSubTab.lawsTarget, seq: requestedSubTab.seq });
-      } else {
-        setLawsInitialTarget(null);
-      }
-      openToolDetail(requestedSubTab.tab);
-    }
-  }, [requestedSubTab, openToolDetail]);
+  const closeCountdownToCalendar = useCallback(() => {
+    setViewMode('hub');
+    onNavigateToCalendar();
+  }, [onNavigateToCalendar]);
 
   const prevToolsResetSeqRef = useRef(toolsResetSeq);
   const viewModeRef = useRef(viewMode);
   viewModeRef.current = viewMode;
+  const activeTabRef = useRef(activeTab);
+  activeTabRef.current = activeTab;
+
+  useEffect(() => {
+    if (!requestedSubTab?.tab || requestedSubTab.seq === lastConsumedRequestedSubTabSeq) {
+      return;
+    }
+    lastConsumedRequestedSubTabSeq = requestedSubTab.seq;
+    const resolvedTab: ToolSubTab = requestedSubTab.tab === 'english' ? 'explore' : requestedSubTab.tab;
+    if (requestedSubTab.tab === 'english') {
+      setExploreInitialTab({ tab: 'ielts', seq: requestedSubTab.seq });
+    }
+    if (requestedSubTab.articleId) {
+      setOpinionsRequestedArticle({ id: requestedSubTab.articleId, seq: requestedSubTab.seq });
+    }
+    if (requestedSubTab.lifeGuideEntryId) {
+      setLifeGuideRequestedEntry({ id: requestedSubTab.lifeGuideEntryId, seq: requestedSubTab.seq });
+    }
+    if (requestedSubTab.lawsTarget) {
+      setLawsInitialTarget({ ...requestedSubTab.lawsTarget, seq: requestedSubTab.seq });
+    } else {
+      setLawsInitialTarget(null);
+    }
+    if (viewModeRef.current !== 'detail' || activeTabRef.current !== resolvedTab) {
+      openToolDetail(requestedSubTab.tab);
+    }
+  }, [requestedSubTab, openToolDetail]);
 
   useEffect(() => {
     if (toolsResetSeq !== prevToolsResetSeqRef.current) {
@@ -251,8 +281,8 @@ export const ToolsView: React.FC<ToolsViewProps> = ({
   }, [toolsResetSeq, closeToolDetail]);
 
   useSystemBackLayer(
-    viewMode === 'detail' && activeTab !== 'guanlan',
-    closeToolDetail,
+    viewMode === 'detail',
+    activeTab === 'countdowns' ? closeCountdownToCalendar : closeToolDetail,
     BACK_PRIORITY.SUB_VIEW,
     'tools-detail'
   );
@@ -1102,19 +1132,17 @@ export const ToolsView: React.FC<ToolsViewProps> = ({
 
   // Tool 9: 🔢 日期计算 now powered by DateCalcPanel (UTC DST-safe engine + statutory workdays + dual birthdays)
 
-  // Tools ordered logically: Market & Finance Suite -> Commentary, Learning, Legal, Time & Utilities (12 tiles)
+  // Tools ordered logically: Market & Finance Suite -> Commentary, Learning, Legal, Time & Utilities
   const allToolTiles = useMemo(
     () => [
       { id: 'stocks' as ToolSubTab, icon: '📈', label: ui.toolTabStocks },
       { id: 'macro' as ToolSubTab, icon: '📊', label: ui.toolTabMacro },
-      { id: 'guanlan' as ToolSubTab, icon: (<svg className="w-6 h-6 sm:w-9 sm:h-9 [@media(max-height:560px)]:w-[22px] [@media(max-height:560px)]:h-[22px] text-[#1E3A5F] dark:text-sky-300 mx-auto" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.65" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9.5" /><ellipse cx="12" cy="12" rx="4.2" ry="9.5" /><path d="M2.8 12h18.4" /><polygon points="12,5.5 14,12 12,18.5 10,12" fill="currentColor" fillOpacity="0.18" /></svg>), label: '观澜' },
       { id: 'forex' as ToolSubTab, icon: '💱', label: ui.toolTabForex },
       { id: 'rates' as ToolSubTab, icon: '💰', label: ui.toolTabRates },
       { id: 'opinions' as ToolSubTab, icon: '📰', label: ui.toolTabOpinions },
       { id: 'life_guide' as ToolSubTab, icon: '🧭', label: ui.toolTabLifeGuide },
       { id: 'explore' as ToolSubTab, icon: '📚', label: t.navFocus || '探索' },
       { id: 'laws' as ToolSubTab, icon: '⚖️', label: ui.fabLaws },
-      { id: 'countdowns' as ToolSubTab, icon: '⏱️', label: ui.toolTabCountdown },
       { id: 'calc' as ToolSubTab, icon: '🔢', label: ui.toolTabDateCalc },
       { id: 'travel' as ToolSubTab, icon: '🚄', label: ui.toolTabTravel },
       { id: 'speedtest' as ToolSubTab, icon: '⚡', label: ui.toolTabSpeedtest },
@@ -1138,7 +1166,6 @@ export const ToolsView: React.FC<ToolsViewProps> = ({
     activeTab === 'explore' ||
     activeTab === 'english' ||
     activeTab === 'laws' ||
-    activeTab === 'guanlan' ||
     Boolean(selectedQuote) ||
     (activeTab === 'opinions' && isOpinionsMobileReaderOpen) ||
     (activeTab === 'life_guide' && isLifeGuideMobileReaderOpen) ||
@@ -1162,7 +1189,7 @@ export const ToolsView: React.FC<ToolsViewProps> = ({
   const isOpinionsDetail = viewMode === 'detail' && activeTab === 'opinions';
   const isSpeedtestDetail = viewMode === 'detail' && activeTab === 'speedtest';
   const isFullWidthEmbeddedDetail =
-    viewMode === 'detail' && (activeTab === 'explore' || activeTab === 'laws' || activeTab === 'guanlan');
+    viewMode === 'detail' && (activeTab === 'explore' || activeTab === 'laws');
   const isStocksSplitDetail = viewMode === 'detail' && activeTab === 'stocks';
   const isEdgeToEdgeDetail =
     viewMode === 'detail' &&
@@ -1377,37 +1404,43 @@ export const ToolsView: React.FC<ToolsViewProps> = ({
             {/* Clean Stacked Quote Cards / Wind Macro Pulse / Energy Pro Panel / Cross-Market Metal Arbitrage Terminal */}
             {marketCategoryTab === 'metal' ? (
               <div className="flex-1 min-h-0 flex flex-col overflow-hidden">
-                <Suspense fallback={<ShimmerSkeleton variant="card-grid" count={4} className="py-2" />}>
-                  <MetalArbitrageTerminal
-                    onDrawerOpenChange={setIsMetalDrawerOpen}
-                    refreshTrigger={metalRefreshSeq}
-                    onUpdatedTimeChange={setLastMetalUpdateTime}
-                    initialMetalTarget={metalJumpTarget}
-                  />
-                </Suspense>
+                <ModuleErrorBoundary moduleName={ui.toolMetalsCategory || '金属套利'}>
+                  <Suspense fallback={<ShimmerSkeleton variant="card-grid" count={4} className="py-2" />}>
+                    <MetalArbitrageTerminal
+                      onDrawerOpenChange={setIsMetalDrawerOpen}
+                      refreshTrigger={metalRefreshSeq}
+                      onUpdatedTimeChange={setLastMetalUpdateTime}
+                      initialMetalTarget={metalJumpTarget}
+                    />
+                  </Suspense>
+                </ModuleErrorBoundary>
               </div>
             ) : marketCategoryTab === 'energy' ? (
-              <Suspense fallback={<ShimmerSkeleton variant="card-grid" count={4} className="py-2" />}>
-                <EnergyMarketPanel
-                  language={settings.language}
-                  refreshTrigger={energyRefreshSeq}
-                  onSyncMetaChange={handleEnergySyncMetaChange}
-                  onOverlayVisibilityChange={setIsEnergyOverlayOpen}
-                  onToast={showToast}
-                  initialEnergyTarget={energyJumpTarget}
-                />
-              </Suspense>
+              <ModuleErrorBoundary moduleName={ui.toolEnergyCategory || '核心能源'}>
+                <Suspense fallback={<ShimmerSkeleton variant="card-grid" count={4} className="py-2" />}>
+                  <EnergyMarketPanel
+                    language={settings.language}
+                    refreshTrigger={energyRefreshSeq}
+                    onSyncMetaChange={handleEnergySyncMetaChange}
+                    onOverlayVisibilityChange={setIsEnergyOverlayOpen}
+                    onToast={showToast}
+                    initialEnergyTarget={energyJumpTarget}
+                  />
+                </Suspense>
+              </ModuleErrorBoundary>
             ) : marketCategoryTab === 'wind' ? (
-              <Suspense fallback={<ShimmerSkeleton variant="list" count={5} className="py-2" />}>
-                <PolymarketPulsePanel
-                  language={settings.language}
-                  refreshTrigger={polymarketRefreshSeq}
-                  onSyncMetaChange={handlePolymarketSyncMetaChange}
-                  onOverlayVisibilityChange={setIsPolymarketOverlayOpen}
-                  onNavigateToAsset={handleNavigatePolymarketAsset}
-                  onToast={showToast}
-                />
-              </Suspense>
+              <ModuleErrorBoundary moduleName="Polymarket">
+                <Suspense fallback={<ShimmerSkeleton variant="list" count={5} className="py-2" />}>
+                  <PolymarketPulsePanel
+                    language={settings.language}
+                    refreshTrigger={polymarketRefreshSeq}
+                    onSyncMetaChange={handlePolymarketSyncMetaChange}
+                    onOverlayVisibilityChange={setIsPolymarketOverlayOpen}
+                    onNavigateToAsset={handleNavigatePolymarketAsset}
+                    onToast={showToast}
+                  />
+                </Suspense>
+              </ModuleErrorBoundary>
             ) : (
             <div className="flex-1 min-h-0 overflow-y-auto space-y-2.5 py-0.5 pb-[calc(env(safe-area-inset-bottom)+80px)] pe-0.5">
               {liveQuotes
@@ -1547,35 +1580,39 @@ export const ToolsView: React.FC<ToolsViewProps> = ({
 
         {/* ================= TAB 2: 📊 经济指标 (直接展示主要宏观经济指标第一屏) ================= */}
         {activeTab === 'macro' && (
-          <Suspense fallback={<ShimmerSkeleton variant="card-grid" count={6} className="p-3" />}>
-            <MajorMacroMatrixModal
-              open={true}
-              embedded={true}
-              language={settings.language}
-              liveIndicators={macroIndicators}
-              onRefreshMacro={() => refreshLiveMacro(true)}
-              onClose={closeToolDetail}
-            />
-          </Suspense>
+          <ModuleErrorBoundary moduleName={ui.toolTabMacro || '经济指标'}>
+            <Suspense fallback={<ShimmerSkeleton variant="card-grid" count={6} className="p-3" />}>
+              <MajorMacroMatrixModal
+                open={true}
+                embedded={true}
+                language={settings.language}
+                liveIndicators={macroIndicators}
+                onRefreshMacro={() => refreshLiveMacro(true)}
+                onClose={closeToolDetail}
+              />
+            </Suspense>
+          </ModuleErrorBoundary>
         )}
 
         {/* ================= TAB 3: 💰 存贷测算 (国有大行/招行核心账务精算重构版) ================= */}
         {activeTab === 'rates' && (
-          <Suspense fallback={<ShimmerSkeleton variant="card-grid" count={4} className="p-3" />}>
-            <RatesPanel
-              settings={settings}
-              todayStr={todayStr}
-              events={events}
-              onUpdateEvent={onUpdateEvent}
-              showToast={showToast}
-              onClose={closeToolDetail}
-              benchmarkRates={benchmarkRates}
-              big4RatesSnapshot={big4RatesSnapshot}
-              isRatesRefreshing={isRatesRefreshing}
-              isGlobalSyncing={isGlobalSyncing}
-              onRefreshRates={() => refreshBenchmarkRates(true)}
-            />
-          </Suspense>
+          <ModuleErrorBoundary moduleName={ui.toolTabRates || '存贷测算'}>
+            <Suspense fallback={<ShimmerSkeleton variant="card-grid" count={4} className="p-3" />}>
+              <RatesPanel
+                settings={settings}
+                todayStr={todayStr}
+                events={events}
+                onUpdateEvent={onUpdateEvent}
+                showToast={showToast}
+                onClose={closeToolDetail}
+                benchmarkRates={benchmarkRates}
+                big4RatesSnapshot={big4RatesSnapshot}
+                isRatesRefreshing={isRatesRefreshing}
+                isGlobalSyncing={isGlobalSyncing}
+                onRefreshRates={() => refreshBenchmarkRates(true)}
+              />
+            </Suspense>
+          </ModuleErrorBoundary>
         )}
 
         {/* ================= TAB 4: 💱 实时汇率 (Apple HIG 双精度双向换算 + iOS Inset Grouped 三栏汇差条 + Apple Stocks 趋势图) ================= */}
@@ -2320,105 +2357,116 @@ export const ToolsView: React.FC<ToolsViewProps> = ({
 
         {/* ================= TAB 5: 📚 探索学习中心 (含雅思英语) ================= */}
         {activeTab === 'explore' && (
-          <Suspense fallback={<ShimmerSkeleton variant="card-grid" count={4} className="p-4" />}>
-            <ExploreLearningView
-              settings={settings}
-              onBack={closeToolDetail}
-              initialTab={exploreInitialTab}
-            />
-          </Suspense>
+          <ModuleErrorBoundary moduleName="探索学习中心">
+            <Suspense fallback={<ShimmerSkeleton variant="card-grid" count={4} className="p-4" />}>
+              <ExploreLearningView
+                settings={settings}
+                onBack={closeToolDetail}
+                initialTab={exploreInitialTab}
+              />
+            </Suspense>
+          </ModuleErrorBoundary>
         )}
 
         {/* ================= TAB 7: ⚖️ 法律法规与案例库 ================= */}
         {activeTab === 'laws' && (
-          <Suspense fallback={<ShimmerSkeleton variant="list" count={6} className="p-4" />}>
-            <LawsModal
-              isOpen
-              onClose={closeToolDetail}
-              settings={settings}
-              initialTarget={lawsInitialTarget}
-              embedded
-            />
-          </Suspense>
+          <ModuleErrorBoundary moduleName={ui.fabLaws || '法律法规'}>
+            <Suspense fallback={<ShimmerSkeleton variant="list" count={6} className="p-4" />}>
+              <LawsModal
+                isOpen
+                onClose={closeToolDetail}
+                settings={settings}
+                initialTarget={lawsInitialTarget}
+                embedded
+              />
+            </Suspense>
+          </ModuleErrorBoundary>
         )}
 
         {/* ================= TAB 6: 🚄 交通出行 (3页整合双页签 + 12306/民航双轨引擎 + 内嵌接驳 + 短信识别) ================= */}
         {activeTab === 'travel' && (
-          <Suspense fallback={<ShimmerSkeleton variant="list" count={5} className="p-2" />}>
-            <TravelPanel
-              settings={settings}
-              todayStr={todayStr}
-              events={events}
-              onUpdateEvent={onUpdateEvent}
-              showToast={showToast}
-              onClose={closeToolDetail}
-            />
-          </Suspense>
+          <ModuleErrorBoundary moduleName={ui.toolTabTravel || '交通出行'}>
+            <Suspense fallback={<ShimmerSkeleton variant="list" count={5} className="p-2" />}>
+              <TravelPanel
+                settings={settings}
+                todayStr={todayStr}
+                events={events}
+                onUpdateEvent={onUpdateEvent}
+                showToast={showToast}
+                onClose={closeToolDetail}
+              />
+            </Suspense>
+          </ModuleErrorBoundary>
         )}
 
         {/* ================= TAB 7: ⚡ 网络测速 (Apple HIG 极简仪器仪表盘 + 2×3 节点单测矩阵) ================= */}
         {activeTab === 'speedtest' && (
-          <Suspense fallback={<ShimmerSkeleton variant="card-grid" count={4} className="p-2" />}>
-            <SpeedTestPanel
-              isActive={activeTab === 'speedtest' && viewMode === 'detail'}
-              onClose={closeToolDetail}
-              showToast={showToast}
-              toastDoneLabel={ui.toolTabSpeedtest}
-            />
-          </Suspense>
+          <ModuleErrorBoundary moduleName={ui.toolTabSpeedtest || '网络测速'}>
+            <Suspense fallback={<ShimmerSkeleton variant="card-grid" count={4} className="p-2" />}>
+              <SpeedTestPanel
+                isActive={activeTab === 'speedtest' && viewMode === 'detail'}
+                onClose={closeToolDetail}
+                showToast={showToast}
+                toastDoneLabel={ui.toolTabSpeedtest}
+              />
+            </Suspense>
+          </ModuleErrorBoundary>
         )}
 
-        {/* ================= TAB 8: ⏱️ 倒数日 ================= */}
+        {/* ================= TAB 8: ⏱️ 倒数日（仅由日历入口唤起，工具网格已隐藏） ================= */}
         {activeTab === 'countdowns' && (
           <div className="h-full overflow-hidden flex flex-col justify-between">
-            <CountdownView
-              countdowns={countdowns}
-              onUpdateCountdowns={onUpdateCountdowns}
-              onAddToCalendar={onUpdateEvent}
-              settings={settings}
-              onClose={closeToolDetail}
-            />
+            <ModuleErrorBoundary moduleName={ui.toolTabCountdown || '倒数纪念'}>
+              <Suspense fallback={<ShimmerSkeleton variant="list" count={4} className="p-3" />}>
+                <CountdownView
+                  countdowns={countdowns}
+                  onUpdateCountdowns={onUpdateCountdowns}
+                  onAddToCalendar={onUpdateEvent}
+                  settings={settings}
+                  onClose={closeCountdownToCalendar}
+                />
+              </Suspense>
+            </ModuleErrorBoundary>
           </div>
         )}
 
         {/* ================= TAB 9: 🔢 日期计算 (DateCalcPanel：统一YYYY-MM-DD + UTC历法 + 法定调休 + 双历生日) ================= */}
         {activeTab === 'calc' && (
-          <Suspense fallback={<ShimmerSkeleton variant="card-grid" count={4} className="p-2" />}>
-            <DateCalcPanel
-              settings={settings}
-              onUpdateEvent={onUpdateEvent}
-              showToast={showToast}
-              onClose={closeToolDetail}
-            />
-          </Suspense>
+          <ModuleErrorBoundary moduleName={ui.toolTabDateCalc || '日期计算'}>
+            <Suspense fallback={<ShimmerSkeleton variant="card-grid" count={4} className="p-2" />}>
+              <DateCalcPanel
+                settings={settings}
+                onUpdateEvent={onUpdateEvent}
+                showToast={showToast}
+                onClose={closeToolDetail}
+              />
+            </Suspense>
+          </ModuleErrorBoundary>
         )}
 
         {/* ================= TAB 10: 📰 观点荟萃 ================= */}
         {activeTab === 'opinions' && (
-          <Suspense fallback={<ShimmerSkeleton variant="article" className="p-2" />}>
-            <OpinionsHubPanel
-              closeButton={toolCloseBtn}
-              onToast={showToast}
-              requestedArticleId={opinionsRequestedArticle}
-              onMobileReaderOpenChange={setIsOpinionsMobileReaderOpen}
-            />
-          </Suspense>
+          <ModuleErrorBoundary moduleName={ui.toolTabOpinions || '观点荟萃'}>
+            <Suspense fallback={<ShimmerSkeleton variant="article" className="p-2" />}>
+              <OpinionsHubPanel
+                closeButton={toolCloseBtn}
+                onToast={showToast}
+                requestedArticleId={opinionsRequestedArticle}
+                onMobileReaderOpenChange={setIsOpinionsMobileReaderOpen}
+              />
+            </Suspense>
+          </ModuleErrorBoundary>
         )}
         {/* ================= TAB 12: 🧭 人生指南 ================= */}
         {activeTab === 'life_guide' && (
-          <Suspense fallback={<ShimmerSkeleton variant="list" count={6} className="p-2" />}>
-            <LifeGuidePanel
-              closeButton={toolCloseBtn}
-              onToast={showToast}
-              initialEntryRequest={lifeGuideRequestedEntry}
-              onMobileReaderOpenChange={setIsLifeGuideMobileReaderOpen}
-            />
-          </Suspense>
-        )}
-        {activeTab === 'guanlan' && (
-          <ModuleErrorBoundary moduleName="观澜">
-            <Suspense fallback={<ShimmerSkeleton variant="card-grid" count={4} className="p-4" />}>
-              <GuanLanView onClose={closeToolDetail} onToast={showToast} />
+          <ModuleErrorBoundary moduleName={ui.toolTabLifeGuide || '人生指南'}>
+            <Suspense fallback={<ShimmerSkeleton variant="list" count={6} className="p-2" />}>
+              <LifeGuidePanel
+                closeButton={toolCloseBtn}
+                onToast={showToast}
+                initialEntryRequest={lifeGuideRequestedEntry}
+                onMobileReaderOpenChange={setIsLifeGuideMobileReaderOpen}
+              />
             </Suspense>
           </ModuleErrorBoundary>
         )}
@@ -2427,17 +2475,19 @@ export const ToolsView: React.FC<ToolsViewProps> = ({
       )}
 
       {/* ================= GOOGLE FINANCE STYLE INTERACTIVE MARKET MODAL ================= */}
-      <Suspense fallback={null}>
-        {selectedQuote && (
-          <MarketAnalysisModal
-            quote={selectedQuote}
-            language={settings.language}
-            usdToCny={usdToCny}
-            onClose={() => setSelectedQuote(null)}
-            onRefreshQuote={handleRefreshStockMarket}
-          />
-        )}
-      </Suspense>
+      {selectedQuote && (
+        <ModuleErrorBoundary moduleName="行情深度分析">
+          <Suspense fallback={<ShimmerSkeleton variant="card-grid" count={2} className="p-4" />}>
+            <MarketAnalysisModal
+              quote={selectedQuote}
+              language={settings.language}
+              usdToCny={usdToCny}
+              onClose={() => setSelectedQuote(null)}
+              onRefreshQuote={handleRefreshStockMarket}
+            />
+          </Suspense>
+        </ModuleErrorBoundary>
+      )}
     </div>
   );
 };

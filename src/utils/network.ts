@@ -5,6 +5,179 @@
  * bypass WebView CORS cleanly while pure-web uses standard fetch.
  */
 
+const DEFAULT_FETCH_TIMEOUT_MS = 8000;
+const MAX_THROTTLE_CACHE_ENTRIES = 128;
+
+interface ThrottleCacheEntry {
+  value: unknown;
+  expiresAt: number;
+}
+
+const throttleInFlightMap = new Map<string, Promise<unknown>>();
+const throttleValueCache = new Map<string, ThrottleCacheEntry>();
+const visibilityListeners = new Set<(visible: boolean) => void>();
+let visibilityHookInstalled = false;
+
+export function isPageHidden(): boolean {
+  if (typeof document === 'undefined') return false;
+  return document.visibilityState === 'hidden';
+}
+
+function ensureVisibilityHook(): void {
+  if (visibilityHookInstalled || typeof document === 'undefined') return;
+  visibilityHookInstalled = true;
+  document.addEventListener('visibilitychange', () => {
+    const visible = document.visibilityState !== 'hidden';
+    visibilityListeners.forEach((listener) => {
+      try {
+        listener(visible);
+      } catch {}
+    });
+  });
+}
+
+export function subscribeVisibilityChange(listener: (visible: boolean) => void): () => void {
+  ensureVisibilityHook();
+  visibilityListeners.add(listener);
+  return () => {
+    visibilityListeners.delete(listener);
+  };
+}
+
+function setBoundedThrottleCache(key: string, value: unknown, ttlMs: number): void {
+  if (ttlMs <= 0) return;
+  if (throttleValueCache.has(key)) {
+    throttleValueCache.delete(key);
+  } else if (throttleValueCache.size >= MAX_THROTTLE_CACHE_ENTRIES) {
+    const oldestKey = throttleValueCache.keys().next().value;
+    if (oldestKey !== undefined) {
+      throttleValueCache.delete(oldestKey);
+    }
+  }
+  throttleValueCache.set(key, {
+    value,
+    expiresAt: Date.now() + ttlMs,
+  });
+}
+
+export interface FetchWithThrottleOptions {
+  /** Bypass TTL cache and start/reuse an active request. */
+  force?: boolean;
+  /** When document is hidden and cached data exists, return cached data instead of polling (default: true). */
+  pauseWhenHidden?: boolean;
+}
+
+/**
+ * Throttles and deduplicates concurrent async calls by `key`:
+ * - Reuses any active in-flight Promise for the same `key`.
+ * - Caches resolved results for `ttlMs`.
+ * - Automatically pauses non-forced background refreshes when `document.visibilityState === 'hidden'` if cached data is available.
+ */
+export function fetchWithThrottle<T>(
+  key: string,
+  ttlMs: number,
+  fetcher: () => Promise<T>,
+  options: FetchWithThrottleOptions = {}
+): Promise<T> {
+  ensureVisibilityHook();
+  const { force = false, pauseWhenHidden = true } = options;
+
+  if (!force) {
+    const cached = throttleValueCache.get(key);
+    if (cached) {
+      if (Date.now() < cached.expiresAt) {
+        return Promise.resolve(cached.value as T);
+      }
+      if (pauseWhenHidden && isPageHidden()) {
+        return Promise.resolve(cached.value as T);
+      }
+    }
+  }
+
+  const existing = throttleInFlightMap.get(key);
+  if (existing) {
+    return existing as Promise<T>;
+  }
+
+  const flight = (async () => {
+    const result = await fetcher();
+    setBoundedThrottleCache(key, result, ttlMs);
+    return result;
+  })();
+
+  throttleInFlightMap.set(key, flight as Promise<unknown>);
+
+  return flight.finally(() => {
+    if (throttleInFlightMap.get(key) === flight) {
+      throttleInFlightMap.delete(key);
+    }
+  });
+}
+
+export function clearThrottleCache(key?: string): void {
+  if (typeof key === 'string') {
+    throttleValueCache.delete(key);
+    return;
+  }
+  throttleValueCache.clear();
+}
+
+/**
+ * Battery-friendly polling helper that listens to `visibilitychange`,
+ * pauses timers while the app is backgrounded, and resumes when visible again.
+ */
+export function createVisibilityAwarePoller(
+  task: () => void | Promise<void>,
+  intervalMs: number,
+  options: { runOnResume?: boolean } = {}
+): () => void {
+  ensureVisibilityHook();
+  const { runOnResume = true } = options;
+  let timerId: ReturnType<typeof globalThis.setInterval> | null = null;
+  let disposed = false;
+  let lastRunAt = Date.now();
+
+  const invoke = () => {
+    if (disposed || isPageHidden()) return;
+    lastRunAt = Date.now();
+    void Promise.resolve(task()).catch(() => {});
+  };
+
+  const startTimer = () => {
+    if (disposed || timerId !== null || isPageHidden()) return;
+    timerId = globalThis.setInterval(invoke, intervalMs);
+  };
+
+  const stopTimer = () => {
+    if (timerId !== null) {
+      globalThis.clearInterval(timerId);
+      timerId = null;
+    }
+  };
+
+  const unsubscribe = subscribeVisibilityChange((visible) => {
+    if (disposed) return;
+    if (!visible) {
+      stopTimer();
+      return;
+    }
+    if (runOnResume && Date.now() - lastRunAt >= intervalMs) {
+      invoke();
+    }
+    startTimer();
+  });
+
+  if (!isPageHidden()) {
+    startTimer();
+  }
+
+  return () => {
+    disposed = true;
+    stopTimer();
+    unsubscribe();
+  };
+}
+
 export function isNativeCapacitor(): boolean {
   if (typeof window === 'undefined') return false;
   try {
@@ -21,7 +194,7 @@ export function isNativeCapacitor(): boolean {
 export async function fetchWithTimeout(
   url: string,
   init: RequestInit = {},
-  timeoutMs: number = 7000
+  timeoutMs: number = DEFAULT_FETCH_TIMEOUT_MS
 ): Promise<Response> {
   const controller = new AbortController();
   const externalSignal = init.signal;
@@ -185,3 +358,64 @@ export async function nativeHttpGetJson<T = unknown>(
     return null;
   }
 }
+
+let sharedJsonpCallbackSeq = 0;
+
+/**
+ * Generic CORS-free JSONP `<script>` loader for Android WebView & browser environments.
+ */
+export function fetchJsonp<T = unknown>(
+  url: string,
+  callbackParam: string = 'callback',
+  timeoutMs: number = 6500
+): Promise<T | null> {
+  if (typeof window === 'undefined' || typeof document === 'undefined') {
+    return Promise.resolve(null);
+  }
+  return new Promise((resolve) => {
+    sharedJsonpCallbackSeq += 1;
+    const cbName = `__ical_jsonp_${sharedJsonpCallbackSeq}_${Date.now().toString(36)}`;
+    const sep = url.includes('?') ? '&' : '?';
+    const fullUrl = `${url}${sep}${encodeURIComponent(callbackParam)}=${encodeURIComponent(cbName)}`;
+    const script = document.createElement('script');
+    let settled = false;
+
+    const cleanup = () => {
+      try {
+        delete (window as unknown as Record<string, unknown>)[cbName];
+      } catch {
+        (window as unknown as Record<string, unknown>)[cbName] = undefined;
+      }
+      if (script.parentNode) {
+        script.parentNode.removeChild(script);
+      }
+    };
+
+    const timer = globalThis.setTimeout(() => {
+      if (settled) return;
+      settled = true;
+      cleanup();
+      resolve(null);
+    }, timeoutMs);
+
+    (window as unknown as Record<string, unknown>)[cbName] = (payload: T) => {
+      if (settled) return;
+      settled = true;
+      globalThis.clearTimeout(timer);
+      cleanup();
+      resolve(payload);
+    };
+
+    script.async = true;
+    script.src = fullUrl;
+    script.onerror = () => {
+      if (settled) return;
+      settled = true;
+      globalThis.clearTimeout(timer);
+      cleanup();
+      resolve(null);
+    };
+    (document.head || document.body || document.documentElement).appendChild(script);
+  });
+}
+

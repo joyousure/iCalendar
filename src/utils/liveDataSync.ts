@@ -4,7 +4,15 @@ import { detectCurrentLocation, fetchWeatherData } from './weatherService';
 import { autoLoadChineseHolidays } from './holidayCn';
 import { syncRegionalHolidaysOnline } from './holidayParser';
 import { loadSettingsFromStorage } from './storage';
-import { fetchWithTimeout } from './network';
+import {
+  fetchWithTimeout,
+  fetchWithThrottle,
+  createVisibilityAwarePoller,
+  isPageHidden,
+  subscribeVisibilityChange,
+} from './network';
+
+export { fetchWithTimeout, fetchWithThrottle, createVisibilityAwarePoller };
 
 export type RouteDiagnosisType = '智能分流' | '全局代理' | '直连网络';
 export type SpeedTestNodeMode = 'auto' | 'cn' | 'global';
@@ -782,15 +790,35 @@ export function isSyncBaselineStaleUtc(maxAgeMs: number = 15 * 60 * 1000): boole
   return nowUtc - baseline.timestampUtc > maxAgeMs;
 }
 
-let syncInFlight: Promise<WeatherLocation | null> | null = null;
-let activeSyncToken: symbol | null = null;
 let lastSyncStartedAtMs = 0;
 let lastNetworkProbeAtMs = 0;
+let deferredBackgroundSyncArgs: {
+  language: Language;
+  year: number;
+  existingLocation?: WeatherLocation;
+} | null = null;
+let visibilitySyncListenerReady = false;
+
+function ensureLiveSyncVisibilityHook(): void {
+  if (visibilitySyncListenerReady || typeof document === 'undefined') return;
+  visibilitySyncListenerReady = true;
+  subscribeVisibilityChange((visible) => {
+    if (visible && deferredBackgroundSyncArgs) {
+      const pending = deferredBackgroundSyncArgs;
+      deferredBackgroundSyncArgs = null;
+      void syncAllAppData(pending.language, pending.year, pending.existingLocation, false);
+    }
+  });
+}
+
+export function isBackgroundSyncPaused(): boolean {
+  return isPageHidden();
+}
 
 /**
  * Synchronizes all live data streams across modules on app launch and calendar/module entry:
  * Geolocation, Weather & AQI, Statutory/Regional Holidays, Financial Markets, 4-Source Forex,
- * Benchmark Rates, Macro Indicators, Energy Chain, Polymarket Pulse, GuanLan Macro Engine,
+ * Benchmark Rates, Macro Indicators, Energy Chain, Polymarket Pulse,
  * Travel Clock, Opinions, and Network Diagnostics.
  */
 export async function syncAllAppData(
@@ -799,6 +827,8 @@ export async function syncAllAppData(
   existingLocation?: WeatherLocation,
   forceRefresh: boolean = false
 ): Promise<WeatherLocation | null> {
+  ensureLiveSyncVisibilityHook();
+
   if (loadSettingsFromStorage().offlineMode) {
     return existingLocation || null;
   }
@@ -806,25 +836,30 @@ export async function syncAllAppData(
     return existingLocation || null;
   }
 
+  // Pause non-forced background sync while page is hidden to save battery; resume on visibilitychange
+  if (!forceRefresh && isPageHidden()) {
+    deferredBackgroundSyncArgs = { language, year, existingLocation };
+    return existingLocation || null;
+  }
+  deferredBackgroundSyncArgs = null;
+
   const nowMs = Date.now();
   const effectiveForce = forceRefresh || isSyncBaselineStaleUtc();
-  if (syncInFlight && (!effectiveForce || nowMs - lastSyncStartedAtMs < 2500)) {
-    return syncInFlight;
-  }
+  const shouldForceThrottle = effectiveForce && nowMs - lastSyncStartedAtMs >= 2500;
+  const syncKey = `app_live_sync:${language}:${year}`;
 
-  const token = Symbol('live-sync');
-  activeSyncToken = token;
-  lastSyncStartedAtMs = nowMs;
+  return fetchWithThrottle<WeatherLocation | null>(
+    syncKey,
+    2500,
+    async () => {
+      lastSyncStartedAtMs = Date.now();
+      const startUtc = Date.now();
+      window.dispatchEvent(
+        new CustomEvent('app-live-sync-start', {
+          detail: { timestamp: startUtc, utcIso: new Date(startUtc).toISOString(), forceRefresh: effectiveForce },
+        })
+      );
 
-  syncInFlight = (async () => {
-    const startUtc = Date.now();
-    window.dispatchEvent(
-      new CustomEvent('app-live-sync-start', {
-        detail: { timestamp: startUtc, utcIso: new Date(startUtc).toISOString(), forceRefresh: effectiveForce },
-      })
-    );
-
-    try {
       const { getSavedLocation, getLocalizedDefaultLocation, isSameWeatherLocation } = await import('./weatherService');
       const { resolveHolidayRegion } = await import('./holidayParser');
       const seedLoc = existingLocation || getSavedLocation() || getLocalizedDefaultLocation(language);
@@ -867,13 +902,12 @@ export async function syncAllAppData(
         } catch {}
       })();
 
-      // 3. Dynamic chunks for Finance, Energy, Polymarket, GuanLan, Travel, Opinions
-      const [financeMod, travelMod, energyMod, polyMod, guanLanMod, dbMod] = await Promise.all([
+      // 3. Dynamic chunks for Finance, Energy, Polymarket, Travel, Opinions
+      const [financeMod, travelMod, energyMod, polyMod, dbMod] = await Promise.all([
         import('./financeService'),
         import('./travelLiveSync'),
         import('./energyMarketService').catch(() => null),
         import('./polymarketService').catch(() => null),
-        import('../services/guanLanEngine').catch(() => null),
         import('./offlineDb').catch(() => null),
       ]);
 
@@ -884,37 +918,57 @@ export async function syncAllAppData(
       const majorMacroTask = financeMod.fetchLiveMajorMacroMatrix(effectiveForce);
 
       const energyTask = energyMod
-        ? (async () => {
-            const [customList, existingQuotes] = await Promise.all([
-              energyMod.loadCustomEnergyWatchlistIdb().catch(() => []),
-              energyMod.loadCachedEnergyQuotesIdb().catch(() => ({})),
-            ]);
-            const mergedInstruments = [
-              ...energyMod.DEFAULT_ENERGY_INSTRUMENTS,
-              ...customList.filter(
-                (c) => !energyMod.DEFAULT_ENERGY_INSTRUMENTS.some((d) => d.symbol === c.symbol)
-              ),
-            ];
-            return energyMod.fetchAllEnergyMarketQuotes(mergedInstruments, existingQuotes);
-          })()
+        ? fetchWithThrottle(
+            'live_sync:energy',
+            60_000,
+            async () => {
+              const [customList, existingQuotes] = await Promise.all([
+                energyMod.loadCustomEnergyWatchlistIdb().catch(() => []),
+                energyMod.loadCachedEnergyQuotesIdb().catch(() => ({})),
+              ]);
+              const mergedInstruments = [
+                ...energyMod.DEFAULT_ENERGY_INSTRUMENTS,
+                ...customList.filter(
+                  (c) => !energyMod.DEFAULT_ENERGY_INSTRUMENTS.some((d) => d.symbol === c.symbol)
+                ),
+              ];
+              return energyMod.fetchAllEnergyMarketQuotes(mergedInstruments, existingQuotes);
+            },
+            { force: effectiveForce }
+          )
         : Promise.resolve(null);
 
-      const polyTask = polyMod ? polyMod.fetchPolymarketMacroPulse(effectiveForce) : Promise.resolve(null);
-      const guanLanTask = guanLanMod
-        ? guanLanMod.refreshGuanLanFullSnapshot(false)
+      const polyTask = polyMod
+        ? fetchWithThrottle(
+            'live_sync:polymarket',
+            60_000,
+            () => polyMod.fetchPolymarketMacroPulse(effectiveForce),
+            { force: effectiveForce }
+          )
         : Promise.resolve(null);
 
       const shouldProbeNetwork = effectiveForce || startUtc - lastNetworkProbeAtMs > 60_000;
       const networkTask = shouldProbeNetwork
-        ? fetchLiveNetworkInfo().then((info) => {
-            lastNetworkProbeAtMs = Date.now();
-            return info;
-          })
+        ? fetchWithThrottle(
+            'live_sync:network_probe',
+            60_000,
+            async () => {
+              const info = await fetchLiveNetworkInfo();
+              lastNetworkProbeAtMs = Date.now();
+              return info;
+            },
+            { force: effectiveForce }
+          )
         : Promise.resolve(null);
 
       const travelTask = travelMod.fetchLiveTravelSync(effectiveForce);
       const opinionsTask = dbMod
-        ? dbMod.harvestLiveOpinionsIdb(effectiveForce).catch(() => null)
+        ? fetchWithThrottle(
+            'live_sync:opinions',
+            60_000,
+            () => dbMod.harvestLiveOpinionsIdb(effectiveForce).catch(() => null),
+            { force: effectiveForce }
+          )
         : Promise.resolve(null);
 
       await Promise.allSettled([
@@ -928,7 +982,6 @@ export async function syncAllAppData(
         majorMacroTask,
         energyTask,
         polyTask,
-        guanLanTask,
         networkTask,
         travelTask,
         opinionsTask,
@@ -946,20 +999,14 @@ export async function syncAllAppData(
         })
       );
       return resolvedLoc;
-    } finally {
-      if (activeSyncToken === token) {
-        syncInFlight = null;
-        activeSyncToken = null;
-      }
-    }
-  })();
-
-  return syncInFlight;
+    },
+    { force: shouldForceThrottle }
+  );
 }
 
 /**
  * Forces a full cross-module refresh anchored to the latest UTC timestamp baseline
- * (weather, holidays, financial markets, forex, energy, Polymarket, GuanLan, macro, travel, opinions, and network diagnostics).
+ * (weather, holidays, financial markets, forex, energy, Polymarket, macro, travel, opinions, and network diagnostics).
  */
 export async function refreshAll(
   language: Language,

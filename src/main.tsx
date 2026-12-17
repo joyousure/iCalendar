@@ -2,6 +2,7 @@ import React from 'react';
 import ReactDOM from 'react-dom/client';
 import App from './App';
 import { AppErrorBoundary } from './components/AppErrorBoundary';
+import { initSystemBack } from './utils/systemBack';
 import './index.css';
 
 if (typeof window !== 'undefined') {
@@ -13,6 +14,8 @@ if (typeof window !== 'undefined') {
     }
   });
 }
+
+initSystemBack();
 
 ReactDOM.createRoot(document.getElementById('root') as HTMLElement).render(
   <React.StrictMode>

@@ -1,53 +1,65 @@
 import { kvCacheGet, kvCacheSet } from './offlineDb';
+import { fetchWithTimeout } from './network';
 
 const ASSET_CACHE_PREFIX = 'asset_json_v3:';
-const MAX_MEMORY_ENTRIES = 64;
+const MAX_MEMORY_ENTRIES = 128;
 
+// Global singleton caches across module imports
 const memoryCache = new Map<string, unknown>();
 const inFlightRequests = new Map<string, Promise<unknown>>();
 
 export interface LoadAssetOptions {
   /** Whether to persist and read from IndexedDB kv_cache (default: true). */
   useIndexedDb?: boolean;
-  /** Whether to retain parsed JSON in bounded in-memory LRU cache (default: true). */
+  /** Whether to retain parsed JSON in in-memory singleton cache (default: true). */
   useMemoryCache?: boolean;
   /** Bypass caches and force reload from bundled public/data asset. */
   forceReload?: boolean;
 }
 
 function normalizeRelativeDataKey(assetPath: string): string {
-  const clean = assetPath.replace(/\\/g, '/').replace(/^\/+/, '').replace(/^\.\//, '');
+  const clean = assetPath
+    .trim()
+    .replace(/\\/g, '/')
+    .replace(/^(?:\.\/|\/)+/, '')
+    .replace(/^public\//, '');
+
   if (clean.startsWith('k12-data/')) {
     return `data/k12/${clean.slice('k12-data/'.length)}`;
   }
   if (clean.startsWith('src/data/k12/')) {
     return `data/k12/${clean.slice('src/data/k12/'.length)}`;
   }
-  if (clean === 'data/lifeGuideBook.json' || clean === 'lifeGuideBook.json' || clean === 'src/data/lifeGuideBook.json') {
+  if (clean.startsWith('life-guide/')) {
+    return `data/life-guide/${clean.slice('life-guide/'.length)}`;
+  }
+  if (clean.startsWith('src/data/life-guide/')) {
+    return `data/life-guide/${clean.slice('src/data/life-guide/'.length)}`;
+  }
+  if (
+    clean === 'data/lifeGuideBook.json' ||
+    clean === 'lifeGuideBook.json' ||
+    clean === 'src/data/lifeGuideBook.json'
+  ) {
     return 'data/life-guide/lifeGuideBook.json';
   }
-  if (clean === 'data/lifeGuideDocs.json' || clean === 'lifeGuideDocs.json' || clean === 'src/data/lifeGuideDocs.json') {
+  if (
+    clean === 'data/lifeGuideDocs.json' ||
+    clean === 'lifeGuideDocs.json' ||
+    clean === 'src/data/lifeGuideDocs.json'
+  ) {
     return 'data/life-guide/lifeGuideDocs.json';
   }
-  return clean;
+  return clean.startsWith('data/') ? clean : `data/${clean}`;
 }
 
 /**
- * Resolves `public/data/*` assets strictly as base-relative URLs (`./data/...`)
- * so both Web PWA subpaths and Capacitor Android APK WebView never hit root 404s.
+ * Resolves `public/data/*` assets strictly as `./data/...` relative URLs
+ * (never `/data/...` absolute paths) so Capacitor Android APK WebView never hits 404.
  */
 export function resolveRelativeAssetUrl(assetPath: string): string {
   const clean = normalizeRelativeDataKey(assetPath);
-  const base =
-    typeof import.meta !== 'undefined' && import.meta.env?.BASE_URL
-      ? import.meta.env.BASE_URL
-      : './';
-
-  if (base === './' || base === '' || base === '/') {
-    return `./${clean}`;
-  }
-  const normalizedBase = base.endsWith('/') ? base : `${base}/`;
-  return `${normalizedBase}${clean}`;
+  return `./${clean}`;
 }
 
 function setBoundedMemoryCache(key: string, value: unknown): void {
@@ -63,7 +75,7 @@ function setBoundedMemoryCache(key: string, value: unknown): void {
 }
 
 async function readJsonAssetText(url: string): Promise<string> {
-  const res = await fetch(url, { cache: 'default' });
+  const res = await fetchWithTimeout(url, { cache: 'default' }, 8000);
   if (!res.ok) {
     throw new Error(`Failed to fetch asset (${res.status}): ${url}`);
   }
@@ -71,8 +83,10 @@ async function readJsonAssetText(url: string): Promise<string> {
 }
 
 /**
- * Concurrency-safe JSON asset loader with in-flight Promise deduplication + IndexedDB caching.
- * Multiple concurrent callers requesting the same path share one single fetch/parse Promise.
+ * Concurrency-safe JSON asset loader with:
+ * 1) In-memory singleton cache + in-flight Promise deduplication
+ * 2) IndexedDB (`offlineDb.ts`) persistent cache
+ * 3) Strict relative `./data/...` fetch fallback
  */
 export function loadJsonAsset<T>(
   assetPath: string,
@@ -135,8 +149,9 @@ export function loadJsonAsset<T>(
 
 export function normalizeK12AssetPath(relPath: string): string {
   const clean = relPath
+    .trim()
     .replace(/\\/g, '/')
-    .replace(/^\.?\//, '')
+    .replace(/^(?:\.\/|\/)+/, '')
     .replace(/^(?:public\/data\/k12|data\/k12|src\/data\/k12|k12-data)\//, '');
   return `data/k12/${clean}`;
 }
@@ -146,6 +161,22 @@ export function loadK12JsonAsset<T>(
   options: LoadAssetOptions = {}
 ): Promise<T> {
   return loadJsonAsset<T>(normalizeK12AssetPath(relPath), options);
+}
+
+export function normalizeLifeGuideAssetPath(relPath: string): string {
+  const clean = relPath
+    .trim()
+    .replace(/\\/g, '/')
+    .replace(/^(?:\.\/|\/)+/, '')
+    .replace(/^(?:public\/data\/life-guide|data\/life-guide|src\/data\/life-guide|life-guide)\//, '');
+  return `data/life-guide/${clean}`;
+}
+
+export function loadLifeGuideJsonAsset<T>(
+  relPath: string,
+  options: LoadAssetOptions = {}
+): Promise<T> {
+  return loadJsonAsset<T>(normalizeLifeGuideAssetPath(relPath), options);
 }
 
 export function clearAssetMemoryCache(assetPath?: string): void {

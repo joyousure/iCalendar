@@ -1,4 +1,4 @@
-import React, { useEffect, useMemo, useRef, useState } from 'react';
+import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
 import { ChevronRight, RefreshCw } from 'lucide-react';
 import { Language } from '../types/calendar';
@@ -526,12 +526,17 @@ export const HouseholdLoansModal: React.FC<HouseholdLoansModalProps> = ({
     };
   }, [open]);
 
-  useSystemBackLayer(
+  const unregisterBackSync = useSystemBackLayer(
     open && !suspendBackLayer,
     onClose,
     backPriority ?? BACK_PRIORITY.NESTED_MODAL,
     'household-loans-modal'
   );
+
+  const handleClose = useCallback(() => {
+    unregisterBackSync();
+    onClose();
+  }, [unregisterBackSync, onClose]);
 
   // Aggregate dynamic unpublished period count across all 4 sub-indicators
   const totalUnpublishedCount = useMemo(() => {
@@ -553,7 +558,7 @@ export const HouseholdLoansModal: React.FC<HouseholdLoansModalProps> = ({
     <div
       className={`fixed inset-0 ${zIndexClass || 'z-50'} flex items-center justify-center overflow-hidden px-2 sm:px-5 pt-[max(0.75rem,calc(env(safe-area-inset-top)+0.4rem))] pb-[max(0.75rem,calc(env(safe-area-inset-bottom)+0.4rem))] sm:pt-[max(1.25rem,calc(env(safe-area-inset-top)+0.65rem))] sm:pb-[max(1.25rem,calc(env(safe-area-inset-bottom)+0.65rem))] [@media(max-height:560px)]:pt-[max(0.45rem,env(safe-area-inset-top))] [@media(max-height:560px)]:pb-[max(0.45rem,env(safe-area-inset-bottom))] [@media(max-height:560px)]:px-2.5 bg-black/55 backdrop-blur-md select-none animate-modal-backdrop`}
       onClick={(e) => {
-        if (e.target === e.currentTarget) onClose();
+        if (e.target === e.currentTarget) handleClose();
       }}
     >
       <div
@@ -586,7 +591,7 @@ export const HouseholdLoansModal: React.FC<HouseholdLoansModalProps> = ({
               <RefreshCw className={`w-4 h-4 ${isSyncing ? 'animate-spin' : ''}`} />
             </button>
             <CircleCloseButton
-              onClick={onClose}
+              onClick={handleClose}
               dataBack={!suspendBackLayer}
               ariaLabel="关闭"
             />

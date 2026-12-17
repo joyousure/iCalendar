@@ -8,6 +8,21 @@ export default defineConfig(({ command, mode }) => {
   return {
     base: './',
     plugins: [
+      {
+        name: 'isolate-server-from-client',
+        enforce: 'pre' as const,
+        resolveId(source: string, importer?: string) {
+          if (
+            importer &&
+            (/(^|[\\/])server([\\/]|$)/.test(source) || /(^|[\\/])server\.ts$/.test(source))
+          ) {
+            throw new Error(
+              `[vite] Client bundle must not import server module "${source}" (from "${importer}")`,
+            );
+          }
+          return null;
+        },
+      },
       react(),
       tailwindcss(),
       ...(command === 'build' && !isCapacitorBuild
@@ -23,10 +38,10 @@ export default defineConfig(({ command, mode }) => {
               ],
               manifest: {
                 id: './',
-                name: '智能日历与待办 · 离线英语研习室',
-                short_name: '智能日历',
+                name: 'iCalendar',
+                short_name: 'iCalendar',
                 description:
-                  '高颜值智能日历与全功能待办应用，内置全本地离线英语词库、新概念精讲与雅思听说读写备考实验室。',
+                  '高颜值智能日历与全功能待办应用，支持多维日程管理、跨时区世界时钟与本地离线数据存储。',
                 theme_color: '#FAFBF8',
                 background_color: '#FAFBF8',
                 display: 'standalone',
@@ -55,6 +70,12 @@ export default defineConfig(({ command, mode }) => {
               },
               workbox: {
                 globPatterns: ['**/*.{js,css,html,ico,png,svg,woff,woff2}'],
+                globIgnores: [
+                  'data/k12/**',
+                  'data/life-guide/**',
+                  '**/data/k12/**',
+                  '**/data/life-guide/**',
+                ],
                 maximumFileSizeToCacheInBytes: 8 * 1024 * 1024,
                 navigateFallback: 'index.html',
                 navigateFallbackDenylist: [/^\/api\//],
@@ -69,6 +90,9 @@ export default defineConfig(({ command, mode }) => {
           ]
         : []),
     ],
+    optimizeDeps: {
+      entries: ['index.html', 'src/**/*.{ts,tsx}'],
+    },
     server: {
       port: 3000,
       host: '0.0.0.0',
@@ -76,6 +100,9 @@ export default defineConfig(({ command, mode }) => {
       hmr: false,
       ws: false,
       forwardConsole: false,
+      fs: {
+        deny: ['server/**', 'server.ts'],
+      },
       watch: {
         ignored: [
           '**/public/data/**',
@@ -109,12 +136,17 @@ export default defineConfig(({ command, mode }) => {
             ) {
               return 'finance-core';
             }
-            if (
-              id.includes('src/utils/i18n') ||
-              id.includes('src/utils/fabModalI18n') ||
-              id.includes('src/utils/lawsExploreExtraI18n')
-            ) {
-              return 'i18n-pack';
+            if (id.includes('src/utils/i18nExtra')) {
+              return 'i18n-extra';
+            }
+            if (id.includes('src/utils/fabModalI18n')) {
+              return 'i18n-fab';
+            }
+            if (id.includes('src/utils/lawsExploreExtraI18n')) {
+              return 'i18n-laws-explore';
+            }
+            if (id.includes('src/utils/todoFocusI18n')) {
+              return 'i18n-todo-focus';
             }
             if (id.includes('src/data/lawsData') || id.includes('src/data/lawsExpandedPack')) {
               return 'laws-data';

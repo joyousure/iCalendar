@@ -49,7 +49,6 @@ import { usePomodoroTimerState } from '../utils/pomodoroController';
 import { BACK_PRIORITY, useSystemBackLayer } from '../utils/systemBack';
 import {
   blurActiveElement,
-  consumeBackThrottle,
   useBodyScrollLock,
   usePortalThemeSync,
   useSheetSwipeDownClose,
@@ -475,54 +474,48 @@ export const AgendaView: React.FC<AgendaViewProps> = ({
     }
   }, [isMobileSidebarOpen, showMiniFocusSheet]);
 
-  const closeMobileDrawer = useCallback(() => {
-    if (!consumeBackThrottle(150)) return;
-    setIsMobileSidebarOpen(false);
-  }, []);
-
-  const closeMiniFocusSheet = useCallback(() => {
-    if (!consumeBackThrottle(150)) return;
-    setShowMiniFocusSheet(false);
-  }, []);
-
-  const closeInspectorLayer = useCallback(() => {
-    if (!consumeBackThrottle(150)) return;
-    setInspectedEventId(null);
-  }, []);
-
   const miniFocusSwipe = useSheetSwipeDownClose(showMiniFocusSheet, () => {
     setShowMiniFocusSheet(false);
   });
 
   // Register overlay layers strictly into System Back LIFO stack & determine single topmost data-back="true"
-  useSystemBackLayer(
+  const unregisterDrawerBack = useSystemBackLayer(
     isMobileSidebarOpen,
-    closeMobileDrawer,
+    () => setIsMobileSidebarOpen(false),
     BACK_PRIORITY.MODAL,
     'agenda-list-drawer'
   );
-  useSystemBackLayer(
+  const unregisterMiniPomoBack = useSystemBackLayer(
     showMiniFocusSheet,
-    closeMiniFocusSheet,
+    () => setShowMiniFocusSheet(false),
     BACK_PRIORITY.MODAL + 1,
     'agenda-mini-pomo'
   );
-  useSystemBackLayer(
+  const unregisterFilterListBack = useSystemBackLayer(
     isFilterModalOpen || Boolean(isListModalOpen),
     () => {
-      if (!consumeBackThrottle(150)) return;
       setIsFilterModalOpen(false);
       setIsListModalOpen(null);
     },
     BACK_PRIORITY.MODAL + 2,
     'agenda-filter-list-modal'
   );
-  useSystemBackLayer(
-    Boolean(inspectedEvent),
-    closeInspectorLayer,
-    BACK_PRIORITY.MODAL + 3,
-    'agenda-task-inspector'
-  );
+
+  const closeMobileDrawer = useCallback(() => {
+    unregisterDrawerBack();
+    setIsMobileSidebarOpen(false);
+  }, [unregisterDrawerBack]);
+
+  const closeMiniFocusSheet = useCallback(() => {
+    unregisterMiniPomoBack();
+    setShowMiniFocusSheet(false);
+  }, [unregisterMiniPomoBack]);
+
+  const closeFilterOrListModal = useCallback(() => {
+    unregisterFilterListBack();
+    setIsFilterModalOpen(false);
+    setIsListModalOpen(null);
+  }, [unregisterFilterListBack]);
 
   const topBackLayer: 'inspector' | 'modal' | 'pomodoro' | 'drawer' | null = inspectedEvent
     ? 'inspector'
@@ -2940,7 +2933,7 @@ export const AgendaView: React.FC<AgendaViewProps> = ({
         <div
           className="fixed inset-0 z-50 flex items-center justify-center bg-black/45 backdrop-blur-sm p-4"
           onClick={(e) => {
-            if (e.target === e.currentTarget) setIsFilterModalOpen(false);
+            if (e.target === e.currentTarget) closeFilterOrListModal();
           }}
         >
           <form
@@ -2966,7 +2959,7 @@ export const AgendaView: React.FC<AgendaViewProps> = ({
               setFilterName('');
               setFilterPriorities([]);
               setFilterTagText('');
-              setIsFilterModalOpen(false);
+              closeFilterOrListModal();
             }}
             className="w-full max-w-md rounded-3xl bg-white dark:bg-[#1C1C1E] border border-black/[0.08] dark:border-white/[0.12] shadow-2xl p-5 space-y-3.5"
           >
@@ -2976,7 +2969,7 @@ export const AgendaView: React.FC<AgendaViewProps> = ({
                 <span>{tt.newFilter}</span>
               </h3>
               <CircleCloseButton
-                onClick={() => setIsFilterModalOpen(false)}
+                onClick={closeFilterOrListModal}
                 ariaLabel="关闭"
                 dataBack={topBackLayer === 'modal'}
               />
@@ -3082,7 +3075,7 @@ export const AgendaView: React.FC<AgendaViewProps> = ({
             <div className="flex justify-end gap-2 pt-1">
               <button
                 type="button"
-                onClick={() => setIsFilterModalOpen(false)}
+                onClick={closeFilterOrListModal}
                 className="px-4 py-2 rounded-full bg-[#F2F2F7] dark:bg-[#2C2C2E] text-xs font-semibold cursor-pointer"
               >
                 {isZh ? '取消' : 'Cancel'}
@@ -3103,7 +3096,7 @@ export const AgendaView: React.FC<AgendaViewProps> = ({
         <div
           className="fixed inset-0 z-50 flex items-center justify-center bg-black/45 backdrop-blur-sm p-4"
           onClick={(e) => {
-            if (e.target === e.currentTarget) setIsListModalOpen(null);
+            if (e.target === e.currentTarget) closeFilterOrListModal();
           }}
         >
           <form
@@ -3119,7 +3112,7 @@ export const AgendaView: React.FC<AgendaViewProps> = ({
                 };
                 onUpdateCategories([...categories, newCat]);
                 setNewListName('');
-                setIsListModalOpen(null);
+                closeFilterOrListModal();
               } else if (isListModalOpen === 'folder') {
                 const name = newFolderName.trim();
                 if (!name) return;
@@ -3135,7 +3128,7 @@ export const AgendaView: React.FC<AgendaViewProps> = ({
                   folders: [...prev.folders, folder],
                 }));
                 setNewFolderName('');
-                setIsListModalOpen(null);
+                closeFilterOrListModal();
               }
             }}
             className="w-full max-w-sm rounded-3xl bg-white dark:bg-[#1C1C1E] border border-black/[0.08] dark:border-white/[0.12] shadow-2xl p-5 space-y-3.5"
@@ -3145,7 +3138,7 @@ export const AgendaView: React.FC<AgendaViewProps> = ({
                 {isListModalOpen === 'list' ? tt.newList : tt.newFolder}
               </h3>
               <CircleCloseButton
-                onClick={() => setIsListModalOpen(null)}
+                onClick={closeFilterOrListModal}
                 ariaLabel="关闭"
                 dataBack={topBackLayer === 'modal'}
               />
@@ -3188,7 +3181,7 @@ export const AgendaView: React.FC<AgendaViewProps> = ({
             <div className="flex justify-end gap-2">
               <button
                 type="button"
-                onClick={() => setIsListModalOpen(null)}
+                onClick={closeFilterOrListModal}
                 className="px-4 py-2 rounded-full bg-[#F2F2F7] dark:bg-[#2C2C2E] text-xs font-semibold cursor-pointer"
               >
                 {isZh ? '取消' : 'Cancel'}

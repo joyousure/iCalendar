@@ -1,4 +1,4 @@
-import React, { useEffect, useMemo, useState } from 'react';
+import React, { useCallback, useEffect, useMemo, useState } from 'react';
 import { createPortal } from 'react-dom';
 import { ChevronRight, Info } from 'lucide-react';
 import { Language } from '../types/calendar';
@@ -10,8 +10,7 @@ import {
   buildMajorMacroDetailSeries,
   computeMajorMacroDetailStats,
 } from '../utils/financeService';
-import { isChineseLocale, isRtlLanguage } from '../utils/i18n';
-import { getExtraLabels } from '../utils/i18nExtra';
+import { getExtraLabels, isChineseLocale, isRtlLanguage } from '../utils/i18n';
 import { BACK_PRIORITY, useSystemBackLayer } from '../utils/systemBack';
 import { CircleCloseButton } from './IosNavChrome';
 
@@ -65,12 +64,17 @@ export const MajorMacroDetailModal: React.FC<MajorMacroDetailModalProps> = ({
   const [hoveredPeriodKey, setHoveredPeriodKey] = useState<string | null>(null);
   const [showDisclaimer, setShowDisclaimer] = useState(false);
 
-  useSystemBackLayer(
+  const unregisterBackSync = useSystemBackLayer(
     open,
     onCloseAll,
     BACK_PRIORITY.INNER_OVERLAY + 10,
     'major-macro-detail-modal'
   );
+
+  const handleCloseAll = useCallback(() => {
+    unregisterBackSync();
+    onCloseAll();
+  }, [unregisterBackSync, onCloseAll]);
 
   const series = useMemo(() => {
     if (!row || !group) return null;
@@ -283,7 +287,7 @@ export const MajorMacroDetailModal: React.FC<MajorMacroDetailModalProps> = ({
     <div
       className="fixed inset-0 z-[70] flex items-center justify-center overflow-y-auto px-2.5 sm:px-5 pt-[max(1.15rem,calc(env(safe-area-inset-top)+0.6rem))] pb-[max(1.15rem,calc(env(safe-area-inset-bottom)+0.6rem))] sm:pt-[max(1.5rem,calc(env(safe-area-inset-top)+0.75rem))] sm:pb-[max(1.5rem,calc(env(safe-area-inset-bottom)+0.75rem))] [@media(max-height:560px)]:py-2.5 [@media(max-height:560px)]:px-3 bg-black/60 backdrop-blur-md select-none animate-modal-backdrop"
       onClick={(e) => {
-        if (e.target === e.currentTarget) onCloseAll();
+        if (e.target === e.currentTarget) handleCloseAll();
       }}
     >
       <div
@@ -337,7 +341,7 @@ export const MajorMacroDetailModal: React.FC<MajorMacroDetailModalProps> = ({
             </div>
 
             <CircleCloseButton
-              onClick={onCloseAll}
+              onClick={handleCloseAll}
               dataBack
               ariaLabel="关闭"
             />
