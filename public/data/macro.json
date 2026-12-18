@@ -1,14 +1,15 @@
 {
   "ok": true,
-  "syncedAt": 1797554027458,
+  "syncedAt": 1797575762368,
   "sourcesUsed": [
-    "WSJ Markets",
     "WSJ Economy",
-    "WSJ World",
+    "WSJ Markets",
     "Federal Reserve",
+    "WSJ World",
+    "第一财经 Yicai",
     "CNBC Economy",
-    "Eastmoney/NBS",
-    "第一财经 Yicai"
+    "Google Business",
+    "Eastmoney/NBS"
   ],
   "series": {
     "ind_va": [
@@ -418,7 +419,7 @@
       },
       {
         "period": "2026-07",
-        "value": 23.8
+        "value": 23.9
       },
       {
         "period": "2026-08",
@@ -540,7 +541,7 @@
       },
       {
         "period": "2026-01",
-        "value": 26.9
+        "value": 27
       },
       {
         "period": "2026-02",
@@ -548,7 +549,7 @@
       },
       {
         "period": "2026-03",
-        "value": 28.4
+        "value": 28.3
       },
       {
         "period": "2026-04",
@@ -560,7 +561,7 @@
       },
       {
         "period": "2026-06",
-        "value": 35.8
+        "value": 35.7
       },
       {
         "period": "2026-07",
@@ -572,11 +573,11 @@
       },
       {
         "period": "2026-09",
-        "value": 31.1
+        "value": 31.2
       },
       {
         "period": "2026-10",
-        "value": 41.6
+        "value": 41.7
       },
       {
         "period": "2026-11",
@@ -1374,26 +1375,6 @@
   },
   "headlines": [
     {
-      "media": "WSJ Markets",
-      "title": "Stocks Sink in Broad AI Rout Sparked by China's DeepSeek",
-      "pubDate": "2025-01-27"
-    },
-    {
-      "media": "WSJ Markets",
-      "title": "Comex Gold, Silver Settle Lower",
-      "pubDate": "2025-01-27"
-    },
-    {
-      "media": "WSJ Markets",
-      "title": "DeepSeek Won't Sink U.S. AI Titans",
-      "pubDate": "2025-01-27"
-    },
-    {
-      "media": "WSJ Markets",
-      "title": "Financial Services Roundup: Market Talk",
-      "pubDate": "2025-01-27"
-    },
-    {
       "media": "WSJ Economy",
       "title": "Wall Street Banks Prepare to Sell Billions of Dollars of X Loans",
       "pubDate": "2025-01-24"
@@ -1414,23 +1395,23 @@
       "pubDate": "2025-01-24"
     },
     {
-      "media": "WSJ World",
-      "title": "Palestinians Stream Back to Northern Gaza on Foot",
+      "media": "WSJ Markets",
+      "title": "Stocks Sink in Broad AI Rout Sparked by China's DeepSeek",
       "pubDate": "2025-01-27"
     },
     {
-      "media": "WSJ World",
-      "title": "Leading China Property Developer Reports Huge loss, in Sign of Widening Real-Estate Woes",
+      "media": "WSJ Markets",
+      "title": "Comex Gold, Silver Settle Lower",
       "pubDate": "2025-01-27"
     },
     {
-      "media": "WSJ World",
-      "title": "Freed Israeli Hostages Still Had Shrapnel in Their Bodies From Oct. 7 Attack",
+      "media": "WSJ Markets",
+      "title": "DeepSeek Won't Sink U.S. AI Titans",
       "pubDate": "2025-01-27"
     },
     {
-      "media": "WSJ World",
-      "title": "Suspected Sabotage of Deep-Sea Cable Triggers First NATO-Led Response",
+      "media": "WSJ Markets",
+      "title": "Financial Services Roundup: Market Talk",
       "pubDate": "2025-01-27"
     },
     {
@@ -1454,8 +1435,58 @@
       "pubDate": "2026-12-18"
     },
     {
+      "media": "WSJ World",
+      "title": "Palestinians Stream Back to Northern Gaza on Foot",
+      "pubDate": "2025-01-27"
+    },
+    {
+      "media": "WSJ World",
+      "title": "Leading China Property Developer Reports Huge loss, in Sign of Widening Real-Estate Woes",
+      "pubDate": "2025-01-27"
+    },
+    {
+      "media": "WSJ World",
+      "title": "Freed Israeli Hostages Still Had Shrapnel in Their Bodies From Oct. 7 Attack",
+      "pubDate": "2025-01-27"
+    },
+    {
+      "media": "WSJ World",
+      "title": "Suspected Sabotage of Deep-Sea Cable Triggers First NATO-Led Response",
+      "pubDate": "2025-01-27"
+    },
+    {
+      "media": "第一财经 Yicai",
+      "title": "智神星一号可重复使用火箭垂直起降技术验证飞行试验圆满成功",
+      "pubDate": "2026-12-18"
+    },
+    {
+      "media": "第一财经 Yicai",
+      "title": "低空装备产值超580亿元，如何安全有序发展",
+      "pubDate": "2026-12-18"
+    },
+    {
+      "media": "第一财经 Yicai",
+      "title": "售电市场风险提示密集落地，监管严打“阴阳合同”",
+      "pubDate": "2026-12-18"
+    },
+    {
+      "media": "第一财经 Yicai",
+      "title": "科创大家谈 | 工业AI从数字化底座沉淀到业务价值闭环",
+      "pubDate": "2026-12-18"
+    },
+    {
+      "media": "第一财经 Yicai",
+      "title": "芯片板块持续拉升",
+      "pubDate": "2026-12-18"
+    },
+    {
+      "media": "第一财经 Yicai",
+      "title": "不卖青苗，改与巨头分账：中国药企百利天恒冲刺下一个全球化里程碑",
+      "pubDate": "2026-12-18"
+    },
+    {
       "media": "CNBC Economy",
-      "title": "Japan core inflation surges to highest in a year as markets brace for BOJ decision",
+      "title": "Japan raises rates to fresh 31-year high as core inflation surges to highest in a year",
       "pubDate": "2026-12-18"
     },
     {
@@ -1474,34 +1505,24 @@
       "pubDate": "2026-12-17"
     },
     {
-      "media": "第一财经 Yicai",
-      "title": "长和：詹婧翎辞任独立非执行董事",
+      "media": "Google Business",
+      "title": "NYC passes Delivery Protection Act that would limit Amazon’s third-party deliveries - The Verge",
+      "pubDate": "2026-12-17"
+    },
+    {
+      "media": "Google Business",
+      "title": "Elizabeth Holmes Files Motion to Vacate Theranos Fraud Conviction - The New York Times",
       "pubDate": "2026-12-18"
     },
     {
-      "media": "第一财经 Yicai",
-      "title": "12月18日《财经早点》",
+      "media": "Google Business",
+      "title": "Nasdaq-100 futures slide, dragged lower by Micron’s post-earnings slump: Live updates - CNBC",
       "pubDate": "2026-12-18"
     },
     {
-      "media": "第一财经 Yicai",
-      "title": "壹快评｜4个月近千条恶意差评“搞死”一家店，谁在吃“人血馒头”",
-      "pubDate": "2026-12-18"
-    },
-    {
-      "media": "第一财经 Yicai",
-      "title": "券商晨会观点速递",
-      "pubDate": "2026-12-18"
-    },
-    {
-      "media": "第一财经 Yicai",
-      "title": "中金：预计美元指数或将呈现前高后低的态势",
-      "pubDate": "2026-12-18"
-    },
-    {
-      "media": "第一财经 Yicai",
-      "title": "美光营收创新高但盘后跌超8%，存储紧张周期延续到后年",
-      "pubDate": "2026-12-18"
+      "media": "Google Business",
+      "title": "The EU fines TikTok $2 billion over its 'addictive' design - NPR",
+      "pubDate": "2026-12-17"
     }
   ]
 }
