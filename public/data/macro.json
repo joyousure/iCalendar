@@ -1,15 +1,14 @@
 {
   "ok": true,
-  "syncedAt": 1797532131077,
+  "syncedAt": 1797554027458,
   "sourcesUsed": [
     "WSJ Markets",
     "WSJ Economy",
-    "Federal Reserve",
     "WSJ World",
-    "Google Business",
-    "第一财经 Yicai",
+    "Federal Reserve",
+    "CNBC Economy",
     "Eastmoney/NBS",
-    "CNBC Economy"
+    "第一财经 Yicai"
   ],
   "series": {
     "ind_va": [
@@ -1415,26 +1414,6 @@
       "pubDate": "2025-01-24"
     },
     {
-      "media": "Federal Reserve",
-      "title": "Federal Reserve Board issues enforcement action with former employee of Heritage State Bank",
-      "pubDate": "2026-12-17"
-    },
-    {
-      "media": "Federal Reserve",
-      "title": "Federal Reserve Board announces termination of enforcement action with Peoples-Marion Bancorp, Inc. and The Peoples Bank",
-      "pubDate": "2026-12-17"
-    },
-    {
-      "media": "Federal Reserve",
-      "title": "Federal Reserve Board issues enforcement actions with former employee of BancFirst, former employee of Bank of Hawaii, and former employee of Frost Bank",
-      "pubDate": "2026-12-17"
-    },
-    {
-      "media": "Federal Reserve",
-      "title": "Agencies issue final rules to modernize the regulatory capital framework and maintain the strength of the banking system",
-      "pubDate": "2026-12-17"
-    },
-    {
       "media": "WSJ World",
       "title": "Palestinians Stream Back to Northern Gaza on Foot",
       "pubDate": "2025-01-27"
@@ -1455,39 +1434,29 @@
       "pubDate": "2025-01-27"
     },
     {
-      "media": "Google Business",
-      "title": "Amazon CEO Andy Jassy says Mamdani-backed delivery bill makes doing business in NYC ‘untenable’ - Yahoo Finance",
-      "pubDate": "2026-12-17"
+      "media": "Federal Reserve",
+      "title": "Federal Reserve Board invites comment on proposal to update more than 20 fixed-dollar thresholds across its banking regulations to reflect changes in the economy",
+      "pubDate": "2026-12-18"
     },
     {
-      "media": "Google Business",
-      "title": "Tech Buoys US Stocks While Oil Rally Hits Bonds: Markets Wrap - Bloomberg",
-      "pubDate": "2026-12-17"
+      "media": "Federal Reserve",
+      "title": "Federal Reserve Board issues enforcement action with former employee of Heritage State Bank",
+      "pubDate": "2026-12-18"
     },
     {
-      "media": "Google Business",
-      "title": "Google to let NYC schools opt out of AI search features under $1B settlement - Gothamist",
-      "pubDate": "2026-12-17"
+      "media": "Federal Reserve",
+      "title": "Federal Reserve Board announces termination of enforcement action with Peoples-Marion Bancorp, Inc. and The Peoples Bank",
+      "pubDate": "2026-12-18"
     },
     {
-      "media": "Google Business",
-      "title": "EU fines TikTok €1.91 billion and orders overhaul of addictive features - Euronews.com",
-      "pubDate": "2026-12-17"
+      "media": "Federal Reserve",
+      "title": "Federal Reserve Board issues enforcement actions with former employee of BancFirst, former employee of Bank of Hawaii, and former employee of Frost Bank",
+      "pubDate": "2026-12-18"
     },
     {
-      "media": "第一财经 Yicai",
-      "title": "欧央行年内第三次加息！英国央行意外按兵不动，释放什么信号",
-      "pubDate": "2026-12-17"
-    },
-    {
-      "media": "第一财经 Yicai",
-      "title": "2.2万人遗忘6亿基金！易方达反向寻人，找到了这些投资者",
-      "pubDate": "2026-12-17"
-    },
-    {
-      "media": "第一财经 Yicai",
-      "title": "2026第一财经资本年会与会嘉宾金句集锦",
-      "pubDate": "2026-12-17"
+      "media": "CNBC Economy",
+      "title": "Japan core inflation surges to highest in a year as markets brace for BOJ decision",
+      "pubDate": "2026-12-18"
     },
     {
       "media": "CNBC Economy",
@@ -1505,9 +1474,34 @@
       "pubDate": "2026-12-17"
     },
     {
-      "media": "CNBC Economy",
-      "title": "Europe’s major central banks poised to follow the Fed with year-end rate hikes",
-      "pubDate": "2026-12-17"
+      "media": "第一财经 Yicai",
+      "title": "长和：詹婧翎辞任独立非执行董事",
+      "pubDate": "2026-12-18"
+    },
+    {
+      "media": "第一财经 Yicai",
+      "title": "12月18日《财经早点》",
+      "pubDate": "2026-12-18"
+    },
+    {
+      "media": "第一财经 Yicai",
+      "title": "壹快评｜4个月近千条恶意差评“搞死”一家店，谁在吃“人血馒头”",
+      "pubDate": "2026-12-18"
+    },
+    {
+      "media": "第一财经 Yicai",
+      "title": "券商晨会观点速递",
+      "pubDate": "2026-12-18"
+    },
+    {
+      "media": "第一财经 Yicai",
+      "title": "中金：预计美元指数或将呈现前高后低的态势",
+      "pubDate": "2026-12-18"
+    },
+    {
+      "media": "第一财经 Yicai",
+      "title": "美光营收创新高但盘后跌超8%，存储紧张周期延续到后年",
+      "pubDate": "2026-12-18"
     }
   ]
 }
