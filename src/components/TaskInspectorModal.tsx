@@ -1034,7 +1034,7 @@ export const TaskInspectorModal: React.FC<TaskInspectorModalProps> = ({
         </div>
 
         {/* Bottom Actions */}
-        <div className="px-4 sm:px-5 pt-3 pb-[max(0.75rem,env(safe-area-inset-bottom))] border-t border-neutral-200/80 dark:border-white/10 flex items-center justify-between gap-2 shrink-0 bg-neutral-50/70 dark:bg-white/[0.02]">
+        <div className="px-4 sm:px-5 pt-3 pb-[max(1rem,env(safe-area-inset-bottom))] border-t border-neutral-200/80 dark:border-white/10 flex items-center justify-between gap-2 shrink-0 bg-neutral-50/70 dark:bg-white/[0.02]">
           <div className="flex items-center gap-2">
             {onStartFocus && !event.isCompleted && !event.isWontDo && !event.isInTrash && (
               <button

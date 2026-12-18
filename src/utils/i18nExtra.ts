@@ -673,7 +673,7 @@ export const EXTRA_UI_LABELS: Record<Language, ExtraUiLabels> = {
     categoryDuplicateNotice: '该分类名称已存在，请更换其他名称',
     syncOfflineNotice: '当前处于离线模式，已保留本地数据',
     syncDoneNotice: '全部实时数据已同步至最新 UTC 基准',
-    rootBackExitHint: '再按一次返回键退出应用',
+    rootBackExitHint: '2秒内再按一次退出应用',
     emptyDayNoEvents: '当天暂无日程安排或待办事项',
   },
   'zh-TW': {

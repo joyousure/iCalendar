@@ -362,7 +362,9 @@ export async function nativeHttpGetJson<T = unknown>(
 let sharedJsonpCallbackSeq = 0;
 
 /**
- * Generic CORS-free JSONP `<script>` loader for Android WebView & browser environments.
+ * Generic CORS-free JSONP `<script>` loader for Android WebView & fallback environments.
+ * Retains a temporary no-op window callback sink after timeout/error so delayed cross-origin
+ * responses never throw an uncaught ReferenceError ("Script error.").
  */
 export function fetchJsonp<T = unknown>(
   url: string,
@@ -375,46 +377,83 @@ export function fetchJsonp<T = unknown>(
   return new Promise((resolve) => {
     sharedJsonpCallbackSeq += 1;
     const cbName = `__ical_jsonp_${sharedJsonpCallbackSeq}_${Date.now().toString(36)}`;
-    const sep = url.includes('?') ? '&' : '?';
-    const fullUrl = `${url}${sep}${encodeURIComponent(callbackParam)}=${encodeURIComponent(cbName)}`;
-    const script = document.createElement('script');
-    let settled = false;
+    let fullUrl = url;
+    try {
+      const parsed = new URL(url, window.location.href);
+      parsed.searchParams.set(callbackParam, cbName);
+      fullUrl = parsed.toString();
+    } catch {
+      const sep = url.includes('?') ? '&' : '?';
+      fullUrl = `${url}${sep}${encodeURIComponent(callbackParam)}=${encodeURIComponent(cbName)}`;
+    }
 
-    const cleanup = () => {
-      try {
-        delete (window as unknown as Record<string, unknown>)[cbName];
-      } catch {
-        (window as unknown as Record<string, unknown>)[cbName] = undefined;
+    const script = document.createElement('script');
+    const win = window as unknown as Record<string, unknown>;
+    let settled = false;
+    let loadCheckTimer: ReturnType<typeof globalThis.setTimeout> | null = null;
+
+    const releaseCallback = (immediate: boolean) => {
+      if (immediate) {
+        try {
+          delete win[cbName];
+        } catch {
+          win[cbName] = undefined;
+        }
+        return;
       }
+      // Keep a no-op absorber for 120s so any late-arriving <script> never throws ReferenceError
+      win[cbName] = () => {};
+      globalThis.setTimeout(() => {
+        try {
+          delete win[cbName];
+        } catch {
+          win[cbName] = undefined;
+        }
+      }, 120_000);
+    };
+
+    const detachScript = () => {
+      script.onload = null;
+      script.onerror = null;
       if (script.parentNode) {
         script.parentNode.removeChild(script);
       }
     };
 
-    const timer = globalThis.setTimeout(() => {
-      if (settled) return;
-      settled = true;
-      cleanup();
-      resolve(null);
-    }, timeoutMs);
-
-    (window as unknown as Record<string, unknown>)[cbName] = (payload: T) => {
+    const finish = (value: T | null, immediateDelete: boolean) => {
       if (settled) return;
       settled = true;
       globalThis.clearTimeout(timer);
-      cleanup();
-      resolve(payload);
+      if (loadCheckTimer !== null) {
+        globalThis.clearTimeout(loadCheckTimer);
+        loadCheckTimer = null;
+      }
+      detachScript();
+      releaseCallback(immediateDelete);
+      resolve(value);
+    };
+
+    const timer = globalThis.setTimeout(() => {
+      finish(null, false);
+    }, timeoutMs);
+
+    win[cbName] = (payload: T) => {
+      finish(payload, true);
     };
 
     script.async = true;
-    script.src = fullUrl;
-    script.onerror = () => {
+    script.dataset.icalJsonp = '1';
+    script.onload = () => {
       if (settled) return;
-      settled = true;
-      globalThis.clearTimeout(timer);
-      cleanup();
-      resolve(null);
+      // Give synchronous execution one tick to invoke cbName before settling as null
+      loadCheckTimer = globalThis.setTimeout(() => {
+        finish(null, false);
+      }, 50);
     };
+    script.onerror = () => {
+      finish(null, false);
+    };
+    script.src = fullUrl;
     (document.head || document.body || document.documentElement).appendChild(script);
   });
 }

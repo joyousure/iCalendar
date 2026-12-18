@@ -176,20 +176,188 @@ const ZAOBAO_DISPLAY_TAIL_STOP_RE =
 const ZAOBAO_DISPLAY_TRAILING_TAG_RE =
   /^(?:社论|早报社论|言论|标签[:：]?\s*社论|栏目[:：]?\s*社论|关键词[:：]?\s*社论)$/i;
 
+function normalizeOpinionCompareText(raw: string): string {
+  return (raw || '')
+    .replace(/^(?:##|>)\s*/, '')
+    .replace(/[|｜\-—_·:："'“”‘’《》【】\[\]()（）\s,.，。！？!?]/g, '')
+    .toLowerCase()
+    .trim();
+}
+
+function stripEditorialLeadAffixes(raw: string): string {
+  return (raw || '')
+    .replace(/^(?:##|>)\s*/, '')
+    .replace(
+      /^(?:(?:早报)?社论|本刊评论员文章|本刊编辑部|编者按|评论员|评论|特稿|作者|来源|文|撰文|整理)\s*[:：|｜]\s*/i,
+      ''
+    )
+    .replace(/\s*[|｜\-—]\s*(?:联合早报|求是网|求是|浙江宣传|三联生活周刊|瞭望|第一财经).*$/i, '')
+    .replace(/^■\s*/, '')
+    .trim();
+}
+
+function isDuplicateLeadingLine(rawText: string, article?: OpinionArticle | null): boolean {
+  if (!article) return false;
+  const trimmed = (rawText || '').replace(/^(?:##|>)\s*/, '').trim();
+  if (!trimmed) return true;
+  if (trimmed.length > 140) return false;
+
+  const normRaw = normalizeOpinionCompareText(trimmed);
+  const normStripped = normalizeOpinionCompareText(stripEditorialLeadAffixes(trimmed));
+  if (!normRaw && !normStripped) return true;
+
+  const candidates = new Set<string>();
+  const pushCand = (val?: string) => {
+    if (!val) return;
+    const n1 = normalizeOpinionCompareText(val);
+    const n2 = normalizeOpinionCompareText(stripEditorialLeadAffixes(val));
+    if (n1.length >= 2) candidates.add(n1);
+    if (n2.length >= 2) candidates.add(n2);
+  };
+
+  pushCand(article.title);
+  if (article.title) {
+    article.title
+      .split(/[：:|｜]|——|——|—/)
+      .map((s) => s.trim())
+      .filter((s) => s.length >= 3)
+      .forEach((part) => pushCand(part));
+  }
+  pushCand(article.author);
+  pushCand(article.column);
+  pushCand(article.sourceName);
+
+  return candidates.has(normRaw) || (normStripped.length >= 2 && candidates.has(normStripped));
+}
+
+function isRedundantLeadingSummaryBlock(
+  rawText: string,
+  remainingBodyText: string,
+  article?: OpinionArticle | null
+): boolean {
+  if (!article) return false;
+  const normLead = normalizeOpinionCompareText(rawText);
+  if (!normLead) return true;
+  const normSummary = normalizeOpinionCompareText(article.summary || '');
+  const normBody = normalizeOpinionCompareText(remainingBodyText);
+  if (!normBody) return false;
+
+  if (normSummary && (normLead === normSummary || (normLead.length >= 20 && normSummary.includes(normLead.slice(0, 20))))) {
+    return true;
+  }
+  const probe = normLead.slice(0, Math.min(28, normLead.length));
+  if (probe.length >= 16 && normBody.includes(probe)) {
+    return true;
+  }
+  return false;
+}
+
+function filterLeadingDuplicateParagraphs(
+  rawParagraphs: string[],
+  article?: OpinionArticle | null
+): string[] {
+  if (!article || rawParagraphs.length === 0) return rawParagraphs;
+
+  const baseFiltered: string[] = [];
+  for (const rawPara of rawParagraphs) {
+    const trimmed = rawPara.trim();
+    if (!trimmed) continue;
+    if (article.sourceId === 'zaobao') {
+      if (ZAOBAO_DISPLAY_TAIL_STOP_RE.test(trimmed)) break;
+      if (ZAOBAO_DISPLAY_TRAILING_TAG_RE.test(trimmed)) continue;
+    }
+    baseFiltered.push(rawPara);
+  }
+
+  let startIdx = 0;
+  let strippedLeadLines = 0;
+  while (startIdx < baseFiltered.length - 1 && startIdx < 3) {
+    const candidate = baseFiltered[startIdx].trim();
+    const restText = baseFiltered
+      .slice(startIdx + 1)
+      .filter((p) => !p.trim().startsWith('> '))
+      .join(' ');
+
+    if (
+      candidate.startsWith('> ') &&
+      restText.trim().length > 0 &&
+      isRedundantLeadingSummaryBlock(candidate, restText, article)
+    ) {
+      startIdx += 1;
+      continue;
+    }
+
+    if (strippedLeadLines < 2 && isDuplicateLeadingLine(candidate, article)) {
+      startIdx += 1;
+      strippedLeadLines += 1;
+      continue;
+    }
+
+    break;
+  }
+
+  return baseFiltered.slice(startIdx);
+}
+
 function renderCleanHtmlNodes(
   cleanHtml: string,
   indentParagraphs: boolean,
   onRegisterHeadingId?: (headingText: string) => string,
-  sourceId?: OpinionSourceId
+  sourceId?: OpinionSourceId,
+  article?: OpinionArticle | null
 ): React.ReactNode[] | null {
   if (!cleanHtml || typeof DOMParser === 'undefined') return null;
   try {
     const doc = new DOMParser().parseFromString(cleanHtml, 'text/html');
     let hitZaobaoTailStop = false;
-    const convertChildren = (parent: ParentNode, keyPrefix: string): React.ReactNode[] => {
+
+    const topNodes = Array.from(doc.body.childNodes);
+    const topElementTexts = topNodes.map((n) =>
+      n.nodeType === Node.ELEMENT_NODE ? ((n as Element).textContent || '').replace(/\s+/g, ' ').trim() : ''
+    );
+    let leadingSkipCount = 0;
+    let strippedLeadLines = 0;
+    while (leadingSkipCount < topNodes.length - 1 && leadingSkipCount < 3) {
+      const node = topNodes[leadingSkipCount];
+      if (node.nodeType !== Node.ELEMENT_NODE) {
+        if (!node.textContent?.trim()) {
+          leadingSkipCount += 1;
+          continue;
+        }
+        break;
+      }
+      const el = node as Element;
+      const tag = el.tagName.toLowerCase();
+      const rawText = topElementTexts[leadingSkipCount];
+      const restText = topElementTexts
+        .slice(leadingSkipCount + 1)
+        .filter(Boolean)
+        .join(' ');
+
+      if (tag === 'blockquote' && restText.length > 0 && isRedundantLeadingSummaryBlock(rawText, restText, article)) {
+        leadingSkipCount += 1;
+        continue;
+      }
+      if (
+        (tag === 'p' || tag === 'h1' || tag === 'h2' || tag === 'h3' || tag === 'div') &&
+        strippedLeadLines < 2 &&
+        isDuplicateLeadingLine(rawText, article)
+      ) {
+        leadingSkipCount += 1;
+        strippedLeadLines += 1;
+        continue;
+      }
+      break;
+    }
+
+    const convertChildren = (
+      parent: ParentNode,
+      keyPrefix: string,
+      skipBeforeIndex = 0
+    ): React.ReactNode[] => {
       const out: React.ReactNode[] = [];
       const childList = Array.from(parent.childNodes);
-      for (let idx = 0; idx < childList.length; idx += 1) {
+      for (let idx = skipBeforeIndex; idx < childList.length; idx += 1) {
         if (hitZaobaoTailStop) break;
         const node = childList[idx];
         const key = `${keyPrefix}-${idx}`;
@@ -223,7 +391,7 @@ function renderCleanHtmlNodes(
           }
         }
 
-        const children = convertChildren(el, key);
+        const children = convertChildren(el, key, 0);
 
         if (tag === 'p') {
           if (children.length === 0 && !rawText) continue;
@@ -257,7 +425,7 @@ function renderCleanHtmlNodes(
           out.push(
             <blockquote
               key={key}
-              className="my-4 py-3 px-4 border-y border-stone-300/65 dark:border-white/12 text-stone-700 dark:text-stone-300 italic bg-black/[0.02] dark:bg-white/[0.03] space-y-2"
+              className="my-3 pl-3.5 border-l-2 border-stone-300 dark:border-white/20 text-stone-800 dark:text-stone-200 not-italic space-y-2"
             >
               {children}
             </blockquote>
@@ -283,11 +451,7 @@ function renderCleanHtmlNodes(
             </strong>
           );
         } else if (tag === 'em' || tag === 'i') {
-          out.push(
-            <em key={key} className="italic">
-              {children}
-            </em>
-          );
+          out.push(<span key={key}>{children}</span>);
         } else if (tag === 'br') {
           out.push(<br key={key} />);
         } else if (tag === 'img') {
@@ -304,7 +468,7 @@ function renderCleanHtmlNodes(
                   className="max-w-full h-auto rounded-lg border border-stone-200/70 dark:border-white/10"
                 />
                 {alt && (
-                  <figcaption className="text-xs font-serif text-stone-500 dark:text-stone-400 italic">
+                  <figcaption className="text-xs font-serif text-stone-500 dark:text-stone-400">
                     {alt}
                   </figcaption>
                 )}
@@ -317,7 +481,7 @@ function renderCleanHtmlNodes(
       }
       return out;
     };
-    const nodes = convertChildren(doc.body, 'ch');
+    const nodes = convertChildren(doc.body, 'ch', leadingSkipCount);
     return nodes.length > 0 ? nodes : null;
   } catch {
     return null;
@@ -822,11 +986,15 @@ export const OpinionsHubPanel: React.FC<OpinionsHubPanelProps> = ({
 
   const handleCopyArticle = async (art: OpinionArticle) => {
     const htmlParas = art.cleanHtml ? cleanHtmlToParagraphs(art.cleanHtml) : [];
-    const paras = htmlParas.length > art.paragraphs.length ? htmlParas : art.paragraphs;
-    const cleanBody = paras.map((p) => p.replace(/^##\s*/, '')).join('\n\n');
+    const rawParas = htmlParas.length > art.paragraphs.length ? htmlParas : art.paragraphs;
+    const paras = filterLeadingDuplicateParagraphs(rawParas, art);
+    const cleanBody = paras.map((p) => p.replace(/^(?:##|>)\s*/, '')).join('\n\n');
+    const copyMetaLine = Array.from(
+      new Set([art.sourceName, art.column, art.author].map((s) => (s || '').trim()).filter(Boolean))
+    ).join(' · ');
     const content = [
       art.title,
-      `${art.sourceName} · ${art.column} · ${art.author} · ${art.publishedAt}（${art.issueLabel}）`,
+      `${copyMetaLine} · ${art.publishedAt}（${art.issueLabel}）`,
       '',
       cleanBody || art.summary,
       ...(art.summary
@@ -888,8 +1056,9 @@ export const OpinionsHubPanel: React.FC<OpinionsHubPanelProps> = ({
         return;
       }
       const htmlParas = art.cleanHtml ? cleanHtmlToParagraphs(art.cleanHtml) : [];
-      const paras = htmlParas.length > art.paragraphs.length ? htmlParas : art.paragraphs;
-      const bodyText = paras.length > 0 ? paras.map((p) => p.replace(/^##\s*/, '')).join('。') : art.summary;
+      const rawParas = htmlParas.length > art.paragraphs.length ? htmlParas : art.paragraphs;
+      const paras = filterLeadingDuplicateParagraphs(rawParas, art);
+      const bodyText = paras.length > 0 ? paras.map((p) => p.replace(/^(?:##|>)\s*/, '')).join('。') : art.summary;
       const chunks = splitTextToTtsChunks(`${art.title}。${bodyText}`, 300);
       if (chunks.length === 0) {
         onToast('暂无可朗读的正文内容');
@@ -1014,13 +1183,14 @@ export const OpinionsHubPanel: React.FC<OpinionsHubPanelProps> = ({
         activeArticle.cleanHtml,
         readerPrefs.indentParagraphs,
         registerHeading,
-        activeArticle.sourceId
+        activeArticle.sourceId,
+        activeArticle
       );
       return { renderedCleanHtml: nodes, sectionAnchors: anchors };
     }
 
     if (activeArticle?.paragraphs?.length) {
-      activeArticle.paragraphs.forEach((p) => {
+      filterLeadingDuplicateParagraphs(activeArticle.paragraphs, activeArticle).forEach((p) => {
         if (p.startsWith('## ')) {
           registerHeading(p.replace(/^##\s*/, '').trim());
         }
@@ -1029,9 +1199,7 @@ export const OpinionsHubPanel: React.FC<OpinionsHubPanelProps> = ({
 
     return { renderedCleanHtml: null, sectionAnchors: anchors };
   }, [
-    activeArticle?.cleanHtml,
-    activeArticle?.paragraphs,
-    activeArticle?.sourceId,
+    activeArticle,
     readerPrefs.indentParagraphs,
   ]);
 
@@ -1041,10 +1209,11 @@ export const OpinionsHubPanel: React.FC<OpinionsHubPanelProps> = ({
     const htmlParas = activeArticle.cleanHtml
       ? cleanHtmlToParagraphs(activeArticle.cleanHtml)
       : [];
-    const paras =
+    const rawParas =
       htmlParas.length > activeArticle.paragraphs.length
         ? htmlParas
         : activeArticle.paragraphs;
+    const paras = filterLeadingDuplicateParagraphs(rawParas, activeArticle);
     const text = paras.length > 0 ? paras.join('') : activeArticle.summary;
     const charCount = text.replace(/\s+/g, '').length;
     const readMinutes = Math.max(1, Math.round(charCount / 420));
@@ -1371,7 +1540,7 @@ export const OpinionsHubPanel: React.FC<OpinionsHubPanelProps> = ({
                       e.currentTarget.blur();
                     }
                   }}
-                  placeholder="检索标题或正文..."
+                  placeholder="检索标题/正文"
                   className="w-full pl-8 pr-6 py-1.5 text-base sm:text-xs rounded-xl bg-[#F2F2F7] dark:bg-[#2C2C2E] border border-black/[0.06] dark:border-white/[0.08] text-stone-900 dark:text-stone-100 placeholder:text-stone-400 focus:outline-none focus:border-[var(--ios-accent)]"
                 />
                 {searchQuery && (
@@ -1659,10 +1828,10 @@ export const OpinionsHubPanel: React.FC<OpinionsHubPanelProps> = ({
               <>
                 {/* Sticky Compact Reader Action & Typography Bar */}
                 <div
-                  className={`px-3 sm:px-6 py-2 min-h-[44px] border-b border-black/[0.06] dark:border-white/10 flex items-center justify-between gap-2 shrink-0 bg-white/80 dark:bg-[#1C1C1E]/80 backdrop-blur-2xl backdrop-saturate-180 ${
+                  className={`px-3 sm:px-6 min-h-[42px] border-b border-black/[0.06] dark:border-white/10 flex items-center justify-between gap-2 shrink-0 bg-white/80 dark:bg-[#1C1C1E]/80 backdrop-blur-2xl backdrop-saturate-180 ${
                     isMobileFullscreenReader
-                      ? 'pt-[max(0.5rem,var(--safe-top,env(safe-area-inset-top)))]'
-                      : ''
+                      ? 'pt-[max(0.5rem,env(safe-area-inset-top))] pb-1.5'
+                      : 'py-1.5'
                   }`}
                 >
                   <div className="flex items-center gap-2 min-w-0">
@@ -1961,24 +2130,39 @@ export const OpinionsHubPanel: React.FC<OpinionsHubPanelProps> = ({
                   onClick={() => {
                     if (showTypographyPopover) setShowTypographyPopover(false);
                   }}
-                  className="flex-1 min-h-0 overflow-y-auto px-5 sm:px-9 md:px-14 lg:px-16 pt-6 sm:pt-9 md:pt-11 pb-24 select-text"
+                  className="flex-1 min-h-0 overflow-y-auto px-5 sm:px-9 md:px-14 lg:px-16 pt-3.5 sm:pt-6 md:pt-8 pb-24 select-text"
                 >
-                  <article className={`${measureClass} mx-auto space-y-6`}>
+                  <article className={`${measureClass} mx-auto space-y-4`}>
                     {/* 1. Editorial Kicker, Balanced Headline & Reading Telemetry */}
-                    <header className="space-y-3 pb-5 border-b border-stone-300/65 dark:border-white/12">
+                    <header className="space-y-2 pb-3.5 border-b border-stone-300/65 dark:border-white/12">
                       <div className="flex flex-wrap items-center gap-x-2 gap-y-1 text-xs text-stone-500 dark:text-stone-400 tabular-nums">
-                        <span
-                          className={`font-bold ${
-                            SOURCE_ACCENT_CLASS[activeArticle.sourceId] ||
-                            'text-stone-800 dark:text-stone-200'
-                          }`}
-                        >
-                          {activeArticle.sourceName}
-                        </span>
-                        <span aria-hidden="true">·</span>
-                        <span>{activeArticle.column}</span>
-                        <span aria-hidden="true">·</span>
-                        <span>{activeArticle.author}</span>
+                        {Array.from(
+                          new Set(
+                            [
+                              activeArticle.sourceName,
+                              activeArticle.column,
+                              activeArticle.author,
+                            ]
+                              .map((item) => (item || '').trim())
+                              .filter(Boolean)
+                          )
+                        ).map((metaText, metaIdx) => (
+                          <React.Fragment key={`${metaText}-${metaIdx}`}>
+                            {metaIdx > 0 && <span aria-hidden="true">·</span>}
+                            <span
+                              className={
+                                metaIdx === 0
+                                  ? `font-bold ${
+                                      SOURCE_ACCENT_CLASS[activeArticle.sourceId] ||
+                                      'text-stone-800 dark:text-stone-200'
+                                    }`
+                                  : undefined
+                              }
+                            >
+                              {metaText}
+                            </span>
+                          </React.Fragment>
+                        ))}
                         <span aria-hidden="true">·</span>
                         <span>{activeArticle.publishedAt}</span>
                         <span aria-hidden="true">·</span>
@@ -2030,15 +2214,10 @@ export const OpinionsHubPanel: React.FC<OpinionsHubPanelProps> = ({
                       ) : activeArticle.paragraphs.length > 0 ? (
                         (() => {
                           let h2Counter = 0;
-                          const displayParas: string[] = [];
-                          for (const rawPara of activeArticle.paragraphs) {
-                            const trimmedPara = rawPara.trim();
-                            if (activeArticle.sourceId === 'zaobao') {
-                              if (ZAOBAO_DISPLAY_TAIL_STOP_RE.test(trimmedPara)) break;
-                              if (ZAOBAO_DISPLAY_TRAILING_TAG_RE.test(trimmedPara)) continue;
-                            }
-                            displayParas.push(rawPara);
-                          }
+                          const displayParas = filterLeadingDuplicateParagraphs(
+                            activeArticle.paragraphs,
+                            activeArticle
+                          );
                           return displayParas.map((para, idx) => {
                             if (para.startsWith('## ')) {
                               h2Counter += 1;
@@ -2057,7 +2236,7 @@ export const OpinionsHubPanel: React.FC<OpinionsHubPanelProps> = ({
                               return (
                                 <blockquote
                                   key={idx}
-                                  className="my-4 py-3 px-4 border-y border-stone-300/65 dark:border-white/12 text-stone-700 dark:text-stone-300 italic bg-black/[0.02] dark:bg-white/[0.03]"
+                                  className="my-3 pl-3.5 border-l-2 border-stone-300 dark:border-white/20 text-stone-800 dark:text-stone-200 not-italic"
                                 >
                                   {para.replace(/^>\s*/, '')}
                                 </blockquote>

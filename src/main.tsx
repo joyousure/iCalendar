@@ -6,6 +6,21 @@ import { initSystemBack } from './utils/systemBack';
 import './index.css';
 
 if (typeof window !== 'undefined') {
+  window.addEventListener(
+    'error',
+    (event) => {
+      const isOpaqueCrossOriginScriptError =
+        event.message === 'Script error.' &&
+        !event.filename &&
+        event.lineno === 0 &&
+        event.colno === 0;
+      if (isOpaqueCrossOriginScriptError) {
+        event.preventDefault();
+      }
+    },
+    true
+  );
+
   window.addEventListener('unhandledrejection', (event) => {
     const reason = event.reason;
     const msg = reason instanceof Error ? reason.message : String(reason || '');

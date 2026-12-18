@@ -2386,14 +2386,15 @@ export async function harvestLiveOpinionsIdb(
     }
   }
 
-  // Dual-Engine 2: Native On-Device Direct Concurrent Scraping
-  const shouldRunNativeEngine =
-    force ||
-    !existingLive ||
-    existingLive.articles.length === 0 ||
-    Date.now() - (existingLive.syncedAt || 0) > 45 * 60 * 1000;
-
+  // Dual-Engine 2: Native On-Device Direct Concurrent Scraping (Capacitor APK only; web uses /api/opinions/live)
   const isCapNative = isNativeCapacitor();
+  const shouldRunNativeEngine =
+    isCapNative &&
+    (force ||
+      !existingLive ||
+      existingLive.articles.length === 0 ||
+      Date.now() - (existingLive.syncedAt || 0) > 45 * 60 * 1000);
+
   const [cloudSettled, nativeSettled] = await Promise.allSettled([
     runCloudJsonEngine(),
     shouldRunNativeEngine

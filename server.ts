@@ -987,6 +987,81 @@ async function startServer() {
   });
 
   // -------------------------------------------------------------------------
+  // Strictly Allowlisted Eastmoney DataCenter Macro Proxy (avoids web JSONP/CORS)
+  // -------------------------------------------------------------------------
+  const ALLOWED_EASTMONEY_REPORTS = new Set([
+    'RPT_ECONOMY_CPI',
+    'RPT_ECONOMY_PPI',
+    'RPT_ECONOMY_PMI',
+    'RPT_ECONOMY_TOTAL_RETAIL',
+    'RPT_ECONOMY_INDUS_GROW',
+    'RPT_ECONOMY_ASSET_INVEST',
+    'RPT_ECONOMY_CUSTOMS',
+    'RPT_ECONOMY_CURRENCY_SUPPLY',
+    'RPT_ECONOMY_RMB_LOAN',
+    'RPTA_WEB_TREASURYYIELD',
+  ]);
+  const cachedEastmoneyDcMap = new Map<string, { ts: number; data: unknown }>();
+  const EASTMONEY_DC_CACHE_TTL_MS = 2 * 60 * 1000;
+
+  app.get('/api/eastmoney/datacenter', async (req, res) => {
+    res.setHeader('Cache-Control', 'no-store');
+    const reportName = typeof req.query.reportName === 'string' ? req.query.reportName.trim() : '';
+    const columns = typeof req.query.columns === 'string' ? req.query.columns.trim() : '';
+    const sortColumns = typeof req.query.sortColumns === 'string' ? req.query.sortColumns.trim() : '';
+    const sortTypes = typeof req.query.sortTypes === 'string' ? req.query.sortTypes.trim() : '-1';
+    const rawPageSize = Number(req.query.pageSize);
+    const pageSize = Number.isFinite(rawPageSize)
+      ? Math.max(1, Math.min(3000, Math.trunc(rawPageSize)))
+      : 140;
+    const force = req.query.force === '1' || typeof req.query._utc === 'string';
+
+    if (
+      !ALLOWED_EASTMONEY_REPORTS.has(reportName) ||
+      !/^[A-Za-z0-9_,]{1,260}$/.test(columns) ||
+      (sortColumns && !/^[A-Za-z0-9_,]{1,64}$/.test(sortColumns)) ||
+      !/^-?1(?:,-?1)*$/.test(sortTypes)
+    ) {
+      res.status(400).json({ success: false, result: null, error: 'Invalid report parameters' });
+      return;
+    }
+
+    const cacheKey = `${reportName}|${columns}|${pageSize}|${sortColumns}|${sortTypes}`;
+    const hit = cachedEastmoneyDcMap.get(cacheKey);
+    if (!force && hit && Date.now() - hit.ts < EASTMONEY_DC_CACHE_TTL_MS) {
+      res.json(hit.data);
+      return;
+    }
+
+    const qs = new URLSearchParams({
+      reportName,
+      columns,
+      pageSize: String(pageSize),
+      ...(sortColumns ? { sortColumns } : {}),
+      sortTypes,
+    });
+    const upstreamRes = await fetchJsonSafe(
+      `https://datacenter-web.eastmoney.com/api/data/v1/get?${qs.toString()}`,
+      7500
+    );
+    if (upstreamRes.ok && upstreamRes.data && typeof upstreamRes.data === 'object') {
+      if (cachedEastmoneyDcMap.size >= 64) {
+        const oldestKey = cachedEastmoneyDcMap.keys().next().value;
+        if (oldestKey) cachedEastmoneyDcMap.delete(oldestKey);
+      }
+      cachedEastmoneyDcMap.set(cacheKey, { ts: Date.now(), data: upstreamRes.data });
+      res.json(upstreamRes.data);
+      return;
+    }
+
+    if (hit) {
+      res.json(hit.data);
+      return;
+    }
+    res.status(502).json({ success: false, result: null });
+  });
+
+  // -------------------------------------------------------------------------
   // Big-4 State-Owned Banks Live RMB Deposit Rates + PBOC LPR Sync
   // -------------------------------------------------------------------------
   const BIG4_BASELINE_RATES = {

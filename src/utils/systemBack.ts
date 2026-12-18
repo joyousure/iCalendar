@@ -67,6 +67,9 @@ let keepSentinelArmed = true;
 let hostInitialized = false;
 let capacitorListenerBound = false;
 let capacitorListenerBinding = false;
+let capacitorPollTimer: number | null = null;
+let capacitorPollAttempts = 0;
+let isAtHomeTab = true;
 
 let hostOptions: { hapticsEnabled: boolean; isRtl: boolean } = {
   hapticsEnabled: true,
@@ -239,7 +242,21 @@ export type SystemBackTriggerSource =
 
 export function triggerSystemBack(source: SystemBackTriggerSource = 'button'): boolean {
   const top = getTopSystemBackLayer();
-  if (!top) return false;
+  if (!top) {
+    if (!isAtHomeTab) {
+      if (!consumeBackThrottle(150)) return true;
+      lastRootBackAt = 0;
+      lastUnifiedBackAt = Date.now();
+      if (source !== 'button') {
+        triggerHaptic('selection', hostOptions.hapticsEnabled);
+      }
+      keepSentinelArmed = true;
+      armSentinel();
+      window.dispatchEvent(new CustomEvent('app:navigate-home'));
+      return true;
+    }
+    return false;
+  }
   if (!consumeBackThrottle(150)) return true;
 
   lastUnifiedBackAt = Date.now();
@@ -270,12 +287,28 @@ function handleRootOrLayerBack(source: SystemBackTriggerSource | 'native'): bool
     return true;
   }
 
+  // ① 优先逐层关闭栈顶弹窗/抽屉/子视图
   if (canSystemBack()) {
     lastRootBackAt = 0;
     triggerSystemBack(source === 'native' ? 'popstate' : source);
     return true;
   }
 
+  // ② 无弹窗且不在【日历】主 Tab 时，派发 app:navigate-home 切回【日历】主视图
+  if (!isAtHomeTab) {
+    lastRootBackAt = 0;
+    lastUnifiedBackAt = now;
+    if (source !== 'button') {
+      triggerHaptic('selection', hostOptions.hapticsEnabled);
+    }
+    keepSentinelArmed = true;
+    armSentinel();
+    schedulePostPopResync();
+    window.dispatchEvent(new CustomEvent('app:navigate-home'));
+    return true;
+  }
+
+  // ③ 仅在主日历页且无弹窗时提示“2秒内再按一次退出应用”（2秒内再按退出）
   lastUnifiedBackAt = now;
   if (lastRootBackAt > 0 && now - lastRootBackAt < 2000) {
     lastRootBackAt = 0;
@@ -290,11 +323,24 @@ function handleRootOrLayerBack(source: SystemBackTriggerSource | 'native'): bool
   return true;
 }
 
+function stopCapacitorBackPolling(): void {
+  if (capacitorPollTimer !== null && typeof window !== 'undefined') {
+    window.clearInterval(capacitorPollTimer);
+    capacitorPollTimer = null;
+  }
+}
+
 function ensureCapacitorBackListener(): void {
   if (typeof window === 'undefined') return;
-  if (capacitorListenerBound || capacitorListenerBinding) return;
+  if (capacitorListenerBound) {
+    stopCapacitorBackPolling();
+    return;
+  }
+  if (capacitorListenerBinding) return;
 
-  const capApp = resolveCapacitorAppPlugin();
+  const w = window as unknown as { Capacitor?: CapacitorRuntimeBridge };
+  const directApp = w.Capacitor?.Plugins?.App;
+  const capApp = directApp?.addListener ? directApp : resolveCapacitorAppPlugin();
   if (!capApp?.addListener) return;
 
   capacitorListenerBinding = true;
@@ -310,6 +356,7 @@ function ensureCapacitorBackListener(): void {
         })
       );
       capacitorListenerBound = true;
+      stopCapacitorBackPolling();
     } catch {
       capacitorListenerBound = false;
     } finally {
@@ -319,11 +366,26 @@ function ensureCapacitorBackListener(): void {
   void register();
 }
 
+function startCapacitorBackPolling(): void {
+  if (typeof window === 'undefined') return;
+  ensureCapacitorBackListener();
+  if (capacitorListenerBound || capacitorPollTimer !== null) return;
+  capacitorPollAttempts = 0;
+  capacitorPollTimer = window.setInterval(() => {
+    if (capacitorListenerBound || capacitorPollAttempts >= 25) {
+      stopCapacitorBackPolling();
+      return;
+    }
+    capacitorPollAttempts += 1;
+    ensureCapacitorBackListener();
+  }, 200);
+}
+
 export function initSystemBack(): void {
   if (typeof window === 'undefined') return;
 
   ensureInitialHistorySentinel();
-  ensureCapacitorBackListener();
+  startCapacitorBackPolling();
 
   if (hostInitialized) return;
   hostInitialized = true;
@@ -380,13 +442,19 @@ export function initSystemBack(): void {
     }
   };
 
+  const handlePointerDownSentinel = () => {
+    if (keepSentinelArmed && !isSentinelArmed()) {
+      armSentinel();
+    }
+  };
+
   (window as unknown as {
     __handleSystemBack?: () => boolean;
     __canAppSystemBack?: () => boolean;
   }).__handleSystemBack = () => handleRootOrLayerBack('native');
   (window as unknown as {
     __canAppSystemBack?: () => boolean;
-  }).__canAppSystemBack = () => canSystemBack();
+  }).__canAppSystemBack = () => canSystemBack() || !isAtHomeTab;
 
   const handleKeyDown = (e: KeyboardEvent) => {
     if (e.defaultPrevented || e.isComposing) return;
@@ -472,7 +540,7 @@ export function initSystemBack(): void {
   };
 
   const handleTouchStart = (e: TouchEvent) => {
-    if (e.touches.length !== 1 || !canSystemBack()) {
+    if (e.touches.length !== 1 || (!canSystemBack() && isAtHomeTab)) {
       tracking = false;
       return;
     }
@@ -550,6 +618,7 @@ export function initSystemBack(): void {
   document.addEventListener('backbutton', handleHardwareBackButton);
   document.addEventListener('deviceready', ensureCapacitorBackListener);
   window.addEventListener('load', ensureCapacitorBackListener);
+  window.addEventListener('pointerdown', handlePointerDownSentinel, { passive: true, capture: true });
   window.addEventListener('popstate', handlePopState);
   window.addEventListener('keydown', handleKeyDown, true);
   window.addEventListener('auxclick', handleMouseBack, true);
@@ -633,8 +702,24 @@ export function useSystemBackLayer(
 /**
  * Syncs runtime haptics/RTL options and ensures global system back listeners are armed.
  */
-export function useSystemBackHost(options: { hapticsEnabled: boolean; isRtl: boolean }): void {
-  hostOptions = options;
+export function useSystemBackHost(options: {
+  hapticsEnabled: boolean;
+  isRtl: boolean;
+  isAtHome?: boolean;
+}): void {
+  hostOptions = {
+    hapticsEnabled: options.hapticsEnabled,
+    isRtl: options.isRtl,
+  };
+  if (typeof options.isAtHome === 'boolean') {
+    isAtHomeTab = options.isAtHome;
+  }
+
+  useEffect(() => {
+    if (typeof options.isAtHome === 'boolean') {
+      isAtHomeTab = options.isAtHome;
+    }
+  }, [options.isAtHome]);
 
   useEffect(() => {
     initSystemBack();

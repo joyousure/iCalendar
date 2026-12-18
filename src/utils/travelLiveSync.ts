@@ -1,14 +1,38 @@
-import {
+import type {
   RichFlightItem,
   RichTrainItem,
   SeatClassOption,
-  TELECODE_TO_STATION_NAME,
-  addDaysToDateStr,
-  computeArrivalDayOffset,
-  resolveDualCodeHub,
+  resolveDualCodeHub as ResolveDualCodeHubFn,
 } from '../data/travelData';
 import { Language } from '../types/calendar';
 import { fetchWithTimeout, isNativeCapacitor, nativeHttpGetText } from './network';
+
+function addDaysToDateStrLocal(dateStr: string, daysDelta: number): string {
+  const m = dateStr.match(/^(\d{4})-(\d{2})-(\d{2})$/);
+  if (!m) return dateStr;
+  const dt = new Date(Date.UTC(Number(m[1]), Number(m[2]) - 1, Number(m[3]) + daysDelta));
+  const y = dt.getUTCFullYear();
+  const mo = String(dt.getUTCMonth() + 1).padStart(2, '0');
+  const d = String(dt.getUTCDate()).padStart(2, '0');
+  return `${y}-${mo}-${d}`;
+}
+
+function computeArrivalDayOffsetLocal(
+  departHHMM: string,
+  arriveHHMM: string,
+  durationMinutes?: number
+): number {
+  if (typeof durationMinutes === 'number' && Number.isFinite(durationMinutes) && durationMinutes > 0) {
+    const [dh, dm] = departHHMM.split(':').map(Number);
+    const depMins = (Number.isFinite(dh) ? dh : 0) * 60 + (Number.isFinite(dm) ? dm : 0);
+    return Math.max(0, Math.floor((depMins + durationMinutes) / 1440));
+  }
+  const [dh, dm] = departHHMM.split(':').map(Number);
+  const [ah, am] = arriveHHMM.split(':').map(Number);
+  const depMins = (Number.isFinite(dh) ? dh : 0) * 60 + (Number.isFinite(dm) ? dm : 0);
+  const arrMins = (Number.isFinite(ah) ? ah : 0) * 60 + (Number.isFinite(am) ? am : 0);
+  return arrMins < depMins ? 1 : 0;
+}
 
 export interface LiveTravelSyncSnapshot {
   syncedAt: string;
@@ -283,7 +307,7 @@ export function evaluate12306BookingWindow(
   let openSaleLabel = '';
 
   if (beyondPresale) {
-    openSaleDateStr = addDaysToDateStr(travelDateStr, -14);
+    openSaleDateStr = addDaysToDateStrLocal(travelDateStr, -14);
     const om = openSaleDateStr.match(/^(\d{4})-(\d{2})-(\d{2})$/);
     const mo = om ? Number(om[2]) : 1;
     const da = om ? Number(om[3]) : 1;
@@ -338,7 +362,11 @@ function normalize12306StockToken(raw: string | undefined, lang: Language): stri
 export function parse12306PipeRow(
   rawPipeStr: string,
   stationMap: Record<string, string>,
-  lang: Language = 'zh-CN'
+  lang: Language = 'zh-CN',
+  travelDataHelpers?: {
+    telecodeMap?: Record<string, string>;
+    resolveHub?: typeof ResolveDualCodeHubFn;
+  }
 ): RichTrainItem | null {
   if (!rawPipeStr || typeof rawPipeStr !== 'string') return null;
   const cols = rawPipeStr.split('|');
@@ -362,10 +390,11 @@ export function parse12306PipeRow(
   if (dm) {
     durationMinutes = Number(dm[1]) * 60 + Number(dm[2]);
   }
-  const arrivalDayOffset = computeArrivalDayOffset(depart, arrive, durationMinutes);
+  const arrivalDayOffset = computeArrivalDayOffsetLocal(depart, arrive, durationMinutes);
 
-  const fromName = stationMap[fromCode] || TELECODE_TO_STATION_NAME[fromCode] || fromCode;
-  const toName = stationMap[toCode] || TELECODE_TO_STATION_NAME[toCode] || toCode;
+  const telecodeMap = travelDataHelpers?.telecodeMap;
+  const fromName = stationMap[fromCode] || telecodeMap?.[fromCode] || fromCode;
+  const toName = stationMap[toCode] || telecodeMap?.[toCode] || toCode;
 
   const isTw = lang === 'zh-TW';
   const isZh = lang === 'zh-CN' || isTw;
@@ -447,8 +476,8 @@ export function parse12306PipeRow(
     });
   }
 
-  const fromRes = resolveDualCodeHub(fromName);
-  const toRes = resolveDualCodeHub(toName);
+  const fromRes = travelDataHelpers?.resolveHub?.(fromName);
+  const toRes = travelDataHelpers?.resolveHub?.(toName);
 
   const tagLabel =
     prefix === 'G'
@@ -476,8 +505,8 @@ export function parse12306PipeRow(
     to: toName,
     fromCode,
     toCode,
-    fromKeys: fromRes.cityAliases.length > 0 ? fromRes.cityAliases : [fromName.toLowerCase(), fromCode.toLowerCase()],
-    toKeys: toRes.cityAliases.length > 0 ? toRes.cityAliases : [toName.toLowerCase(), toCode.toLowerCase()],
+    fromKeys: fromRes && fromRes.cityAliases.length > 0 ? fromRes.cityAliases : [fromName.toLowerCase(), fromCode.toLowerCase()],
+    toKeys: toRes && toRes.cityAliases.length > 0 ? toRes.cityAliases : [toName.toLowerCase(), toCode.toLowerCase()],
     depart,
     arrive,
     arrivalDayOffset,
@@ -524,7 +553,7 @@ export async function fetchLive12306ForRoute(params: {
     return { ok: false, trains: [], source: 'offline', error: 'Invalid 12306 route params' };
   }
 
-  const parseRawResultPayload = (payload: unknown): Live12306FetchResult => {
+  const parseRawResultPayload = async (payload: unknown): Promise<Live12306FetchResult> => {
     const obj = payload as { data?: { result?: unknown[]; map?: Record<string, string> }; result?: unknown[]; map?: Record<string, string> };
     const resultArr = Array.isArray(obj?.data?.result)
       ? obj.data.result
@@ -535,8 +564,13 @@ export async function fetchLive12306ForRoute(params: {
     if (!resultArr || resultArr.length === 0) {
       return { ok: false, trains: [], source: 'offline', error: 'Empty 12306 result' };
     }
+    const td = await import('../data/travelData');
+    const helpers = {
+      telecodeMap: td.TELECODE_TO_STATION_NAME,
+      resolveHub: td.resolveDualCodeHub,
+    };
     const trains = resultArr
-      .map((row) => (typeof row === 'string' ? parse12306PipeRow(row, stationMap, params.lang) : null))
+      .map((row) => (typeof row === 'string' ? parse12306PipeRow(row, stationMap, params.lang, helpers) : null))
       .filter((t): t is RichTrainItem => t !== null);
     if (trains.length === 0) {
       return { ok: false, trains: [], source: 'offline', error: 'Unparseable 12306 rows' };
@@ -555,7 +589,7 @@ export async function fetchLive12306ForRoute(params: {
       if (res.ok) {
         const json = (await res.json()) as { ok?: boolean; data?: unknown };
         if (json.ok && json.data) {
-          const parsed = parseRawResultPayload(json.data);
+          const parsed = await parseRawResultPayload(json.data);
           if (parsed.ok) return parsed;
         }
       }
@@ -610,7 +644,7 @@ export async function fetchLive12306ForRoute(params: {
         if (!raw) continue;
         const json = JSON.parse(raw) as { status?: boolean; data?: unknown };
         if (json?.status && json.data) {
-          const parsed = parseRawResultPayload(json.data);
+          const parsed = await parseRawResultPayload(json.data);
           if (parsed.ok) return parsed;
         }
       } catch {}
@@ -672,7 +706,8 @@ export interface ParsedTravelSmsResult {
 
 export function parseTravelSmsText(
   rawText: string,
-  defaultDateStr: string
+  defaultDateStr: string,
+  resolveHub?: typeof ResolveDualCodeHubFn
 ): ParsedTravelSmsResult {
   const clean = rawText.replace(/\s+/g, ' ').trim();
   const fallback: ParsedTravelSmsResult = {
@@ -757,11 +792,11 @@ export function parseTravelSmsText(
   const seatMatch = clean.match(/(\d{1,2}车\s*\d{1,3}[A-F]号?(?:[上下中]铺)?|\d{1,3}[A-K]座)/i);
   const seatNote = seatMatch ? seatMatch[1].replace(/\s+/g, '') : '';
 
-  const fromRes = resolveDualCodeHub(from);
-  const toRes = resolveDualCodeHub(to);
+  const fromRes = resolveHub?.(from);
+  const toRes = resolveHub?.(to);
   const isInternational =
-    fromRes.isCrossBorderOrIntl ||
-    toRes.isCrossBorderOrIntl ||
+    Boolean(fromRes?.isCrossBorderOrIntl) ||
+    Boolean(toRes?.isCrossBorderOrIntl) ||
     /国际|香港|澳门|澳門|台北|臺北|东京|東京|首尔|新加坡|曼谷|伦敦|巴黎|纽约/.test(clean);
 
   const matched = Boolean(code || (from && to) || timeMatches.length >= 2);

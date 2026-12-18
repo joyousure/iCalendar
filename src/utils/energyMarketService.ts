@@ -15,7 +15,7 @@ import {
   loadAllMarketQuotesStoreIdb,
   saveMarketQuotesBatchStoreIdb,
 } from './offlineDb';
-import { fetchJsonp, isNativeCapacitor, nativeHttpGetJson, nativeHttpGetText } from './network';
+import { isNativeCapacitor, nativeHttpGetJson, nativeHttpGetText } from './network';
 
 export type EnergySubCategory = 'crude' | 'gas' | 'coal_power' | 'new_energy';
 export type EnergyProtocol = 'sina_hf' | 'sina_gb' | 'sina_nf' | 'sina_stock' | 'yahoo';
@@ -845,10 +845,6 @@ async function fetchEastmoneyPush2FuturesQuote(
     } catch (err) {
       if (err instanceof DOMException && err.name === 'AbortError') throw err;
     }
-  }
-
-  if (!json && !signal?.aborted) {
-    json = await fetchJsonp<EastmoneyPush2StockJson>(url, 'cb', 4500);
   }
 
   const d = json?.data;

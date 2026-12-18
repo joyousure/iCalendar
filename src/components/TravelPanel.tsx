@@ -37,7 +37,7 @@ import {
 } from '../utils/offlineDb';
 import { BACK_PRIORITY, useSystemBackLayer } from '../utils/systemBack';
 import { CircleCloseButton } from './IosNavChrome';
-import {
+import type {
   TravelTopTab,
   TravelCategoryFilter,
   TravelSortOption,
@@ -46,18 +46,8 @@ import {
   RichFlightItem,
   TransitTransferOption,
   TravelDirectoryHub,
-  RAIL_HUB_STATIONS,
-  AIRPORT_HUB_DIRECTORY,
-  getTravelProLabels,
-  getRichTrainList,
-  getRichFlightList,
-  getTransitTransfers,
-  resolveDualCodeHub,
-  queryDynamic12306Trains,
-  queryDynamicGlobalFlights,
-  matchTransfersForArrivalHub,
-  computeArrivalDayOffset,
 } from '../data/travelData';
+type TravelDataModule = typeof import('../data/travelData');
 import {
   LiveTravelSyncSnapshot,
   loadCachedTravelSync,
@@ -353,14 +343,28 @@ function formatDurationMinutes(mins: number, lang: Language): string {
   return `${h}${isTw ? '時' : '时'}${m}分`;
 }
 
-export const TravelPanel: React.FC<TravelPanelProps> = ({
+const TravelPanelInner: React.FC<TravelPanelProps & { travelDataMod: TravelDataModule }> = ({
   settings,
   todayStr,
   events,
   onUpdateEvent,
   showToast,
   onClose,
+  travelDataMod,
 }) => {
+  const {
+    RAIL_HUB_STATIONS,
+    AIRPORT_HUB_DIRECTORY,
+    getTravelProLabels,
+    getRichTrainList,
+    getRichFlightList,
+    getTransitTransfers,
+    resolveDualCodeHub,
+    queryDynamic12306Trains,
+    queryDynamicGlobalFlights,
+    matchTransfersForArrivalHub,
+    computeArrivalDayOffset,
+  } = travelDataMod;
   const lang = settings.language;
   const isTw = lang === 'zh-TW';
   const isZh = isChineseLocale(lang);
@@ -1496,7 +1500,7 @@ export const TravelPanel: React.FC<TravelPanelProps> = ({
 
   // SMS Recognition & Custom Modal Handlers
   const handleParseSms = () => {
-    const parsed = parseTravelSmsText(smsRawText, travelDate);
+    const parsed = parseTravelSmsText(smsRawText, travelDate, resolveDualCodeHub);
     if (!parsed.matched) {
       showToast(
         isTw
@@ -3147,6 +3151,74 @@ export const TravelPanel: React.FC<TravelPanelProps> = ({
       {typeof document !== 'undefined' && savedRoutesModalNode
         ? createPortal(savedRoutesModalNode, document.body)
         : savedRoutesModalNode}
+    </div>
+  );
+};
+
+export const TravelPanel: React.FC<TravelPanelProps> = (props) => {
+  const [travelDataMod, setTravelDataMod] = useState<TravelDataModule | null>(null);
+  const [loadFailed, setLoadFailed] = useState(false);
+
+  const loadModule = useCallback(async () => {
+    setLoadFailed(false);
+    try {
+      const mod = await import('../data/travelData');
+      setTravelDataMod(mod);
+    } catch {
+      setLoadFailed(true);
+    }
+  }, []);
+
+  useEffect(() => {
+    let cancelled = false;
+    void (async () => {
+      try {
+        const mod = await import('../data/travelData');
+        if (!cancelled) setTravelDataMod(mod);
+      } catch {
+        if (!cancelled) setLoadFailed(true);
+      }
+    })();
+    return () => {
+      cancelled = true;
+    };
+  }, []);
+
+  if (travelDataMod) {
+    return <TravelPanelInner {...props} travelDataMod={travelDataMod} />;
+  }
+
+  const isZh = isChineseLocale(props.settings.language);
+  const isTw = props.settings.language === 'zh-TW';
+  return (
+    <div className="h-full flex flex-col bg-[#F2F2F7] dark:bg-black p-3 sm:p-4 gap-3">
+      <div className="flex items-center justify-between gap-2 shrink-0">
+        <div className="flex items-center gap-2 text-sm font-bold text-neutral-900 dark:text-neutral-100">
+          <Train className="w-4 h-4 text-[var(--ios-accent)]" />
+          <span>{isTw ? '交通出行' : isZh ? '交通出行' : 'Travel'}</span>
+        </div>
+        <CircleCloseButton onClick={props.onClose} ariaLabel={isZh ? '关闭' : 'Close'} />
+      </div>
+      {loadFailed ? (
+        <div className="flex-1 flex flex-col items-center justify-center gap-3 text-center">
+          <p className="text-xs text-neutral-500 dark:text-neutral-400">
+            {isZh ? '出行时刻表资源加载失败' : 'Failed to load travel directory'}
+          </p>
+          <button
+            type="button"
+            onClick={() => void loadModule()}
+            className="px-4 py-2 rounded-xl bg-[var(--ios-accent)] text-white text-xs font-semibold cursor-pointer"
+          >
+            {isZh ? '重试加载' : 'Retry'}
+          </button>
+        </div>
+      ) : (
+        <div className="flex-1 flex flex-col gap-2.5 animate-pulse">
+          <div className="h-24 rounded-2xl bg-white/80 dark:bg-[#1C1C1E]" />
+          <div className="h-28 rounded-2xl bg-white/80 dark:bg-[#1C1C1E]" />
+          <div className="h-28 rounded-2xl bg-white/80 dark:bg-[#1C1C1E]" />
+        </div>
+      )}
     </div>
   );
 };

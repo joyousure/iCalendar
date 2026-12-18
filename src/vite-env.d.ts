@@ -95,5 +95,6 @@ declare global {
     'app-live-sync-start': CustomEvent<{ timestamp: number; utcIso: string; forceRefresh: boolean }>;
     'app-push-undo': CustomEvent<{ label?: string; restore?: () => void }>;
     'app-system-back-at-root': CustomEvent<undefined>;
+    'app:navigate-home': CustomEvent<undefined>;
   }
 }

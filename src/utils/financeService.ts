@@ -1,5 +1,12 @@
 import { Language } from '../types/calendar';
-import { fetchJsonp, fetchWithTimeout, isNativeCapacitor, nativeHttpGetJson, nativeHttpGetText } from './network';
+import {
+  fetchJsonp,
+  fetchWithThrottle,
+  fetchWithTimeout,
+  isNativeCapacitor,
+  nativeHttpGetJson,
+  nativeHttpGetText,
+} from './network';
 export { fetchJsonp };
 import {
   MACRO_OFFLINE_ARCHIVE,
@@ -1624,7 +1631,7 @@ export async function fetchAllLiveMarketQuotes(forceRefresh: boolean = false): P
   const goldApiPromises = metalTargets.map(async (target) => {
     try {
       const res = await fetchWithTimeout(
-        `https://api.gold-api.com/price/${target.goldApiSymbol}${cbInit}`,
+        `https://api.gold-api.com/price/${target.goldApiSymbol}`,
         { cache: 'no-store' },
         6000
       );
@@ -3904,23 +3911,57 @@ async function fetchEastmoneyDataCenterJson<T = unknown>(
   url: string,
   timeoutMs: number = 6500
 ): Promise<T | null> {
+  const isNative = isNativeCapacitor();
+
+  if (!isNative && typeof window !== 'undefined') {
+    try {
+      const parsed = new URL(url);
+      if (parsed.hostname === 'datacenter-web.eastmoney.com') {
+        const proxyQs = new URLSearchParams();
+        for (const key of ['reportName', 'columns', 'pageSize', 'sortColumns', 'sortTypes', '_utc']) {
+          const val = parsed.searchParams.get(key);
+          if (val) proxyQs.set(key, val);
+        }
+        const proxyRes = await fetchWithTimeout(
+          `/api/eastmoney/datacenter?${proxyQs.toString()}`,
+          { cache: 'no-store' },
+          timeoutMs
+        );
+        if (proxyRes.ok) {
+          const ct = proxyRes.headers.get('content-type') || '';
+          if (ct.includes('application/json')) {
+            const proxyJson = (await proxyRes.json()) as T;
+            if (proxyJson !== null && proxyJson !== undefined) {
+              return proxyJson;
+            }
+          }
+        }
+      }
+    } catch {
+      // Fall through to race-free JSONP fallback on static/serverless hosting
+    }
+  }
+
   if (typeof window !== 'undefined' && typeof document !== 'undefined') {
     const jsonpData = await fetchJsonp<T>(url, 'callback', timeoutMs);
     if (jsonpData !== null && jsonpData !== undefined) {
       return jsonpData;
     }
   }
-  if (isNativeCapacitor()) {
+
+  if (isNative) {
     const nativeJson = await nativeHttpGetJson<T>(url, { timeoutMs });
     if (nativeJson !== null) return nativeJson;
+    try {
+      const res = await fetchWithTimeout(url, { cache: 'no-store' }, timeoutMs);
+      if (!res.ok) return null;
+      return (await res.json()) as T;
+    } catch {
+      return null;
+    }
   }
-  try {
-    const res = await fetchWithTimeout(url, { cache: 'no-store' }, timeoutMs);
-    if (!res.ok) return null;
-    return (await res.json()) as T;
-  } catch {
-    return null;
-  }
+
+  return null;
 }
 
 interface EastmoneyGjzbPayload {
@@ -3951,148 +3992,70 @@ function parseGjzbNumberCell(raw: unknown): number | null {
 }
 
 async function fetchEastmoneyGjzbJsonp(cbQuery: string): Promise<EastmoneyGjzbPayload> {
-  const out: EastmoneyGjzbPayload = {
-    fai: new Map(),
-    mfgInv: new Map(),
-    infraInv: new Map(),
-    privInv: new Map(),
-    exports: new Map(),
-    imports: new Map(),
-    urbanUnemp: new Map(),
-    tsfStockYoY: new Map(),
-  };
+  return fetchWithThrottle(
+    'eastmoney_gjzb_supplement_v2',
+    60_000,
+    async () => {
+      const out: EastmoneyGjzbPayload = {
+        fai: new Map(),
+        mfgInv: new Map(),
+        infraInv: new Map(),
+        privInv: new Map(),
+        exports: new Map(),
+        imports: new Map(),
+        urbanUnemp: new Map(),
+        tsfStockYoY: new Map(),
+      };
 
-  const fetchMkt = async (mkt: number): Promise<unknown[]> => {
-    const url = `https://datainterface.eastmoney.com/EM_DataCenter/JS.aspx?type=GJZB&sty=ZGZB&mkt=${mkt}&p=1&ps=15${cbQuery}`;
-    const raw = await fetchJsonp<unknown>(url, 'cb', 5500);
-    if (Array.isArray(raw)) return raw;
-    if (raw && typeof raw === 'object' && Array.isArray((raw as { data?: unknown[] }).data)) {
-      return (raw as { data: unknown[] }).data;
-    }
-    if (isNativeCapacitor()) {
-      const txt = await nativeHttpGetText(url, { timeoutMs: 5500 });
-      if (txt) {
-        try {
-          const stripped = txt.trim().replace(/^[a-zA-Z0-9_]+\(/, '').replace(/\);?$/, '');
-          const parsed = JSON.parse(stripped);
-          if (Array.isArray(parsed)) return parsed;
-        } catch {}
-      }
-    }
-    return [];
-  };
-
-  const extractRowCells = (row: unknown): string[] => {
-    if (typeof row === 'string') return row.split(',').map((s) => s.trim());
-    if (Array.isArray(row)) return row.map((v) => String(v ?? '').trim());
-    if (row && typeof row === 'object') {
-      return Object.values(row as Record<string, unknown>).map((v) => String(v ?? '').trim());
-    }
-    return [];
-  };
-
-  await Promise.allSettled([
-    // mkt=12: Fixed Asset Investment cumulative YoY
-    (async () => {
-      const rows = await fetchMkt(12);
-      rows.forEach((row) => {
-        const cells = extractRowCells(row);
-        const pk = normalizeGjzbPeriodKey(cells[0]);
-        if (!pk || pk < '2016-01') return;
-        const pctCandidates = cells
-          .slice(1)
-          .map(parseGjzbNumberCell)
-          .filter((v): v is number => v !== null && v >= -45 && v <= 60);
-        if (pctCandidates.length >= 1) {
-          const v = Number(pctCandidates[0].toFixed(1));
-          out.fai.set(pk, v);
-          if (pk.endsWith('-02')) out.fai.set(`${pk.slice(0, 4)}-01~02`, v);
-        }
-        if (row && typeof row === 'object' && !Array.isArray(row)) {
-          const rec = row as Record<string, unknown>;
-          for (const [k, rawV] of Object.entries(rec)) {
-            const val = parseGjzbNumberCell(rawV);
-            if (val === null || val < -45 || val > 60) continue;
-            const rounded = Number(val.toFixed(1));
-            if (/MANUFACTUR|MFG|制造/i.test(k)) out.mfgInv.set(pk, rounded);
-            else if (/INFRA|基建/i.test(k)) out.infraInv.set(pk, rounded);
-            else if (/PRIV|民间/i.test(k)) out.privInv.set(pk, rounded);
-          }
-        }
-      });
-    })(),
-    // mkt=6: Customs monthly YoY (filter out absolute amounts)
-    (async () => {
-      const rows = await fetchMkt(6);
-      rows.forEach((row) => {
-        const cells = extractRowCells(row);
-        const pk = normalizeGjzbPeriodKey(cells[0]);
-        if (!pk || pk < '2016-01') return;
-        const yoyVals = cells
-          .slice(1)
-          .map(parseGjzbNumberCell)
-          .filter((v): v is number => v !== null && v >= -65 && v <= 180 && Math.abs(v) < 500);
-        if (yoyVals.length >= 2) {
-          out.exports.set(pk, Number(yoyVals[0].toFixed(1)));
-          out.imports.set(pk, Number(yoyVals[1].toFixed(1)));
-        }
-      });
-    })(),
-    // mkt=19: Urban Surveyed Unemployment Rate (3.0 <= val <= 8.5)
-    (async () => {
-      const rows = await fetchMkt(19);
-      rows.forEach((row) => {
-        const cells = extractRowCells(row);
-        const pk = normalizeGjzbPeriodKey(cells[0]);
-        if (!pk || pk < '2016-01') return;
-        const uVal = cells
-          .slice(1)
-          .map(parseGjzbNumberCell)
-          .find((v): v is number => v !== null && v >= 3.0 && v <= 8.5);
-        if (typeof uVal === 'number') {
-          const rounded = Number(uVal.toFixed(1));
-          out.urbanUnemp.set(pk, rounded);
-          if (pk.endsWith('-02')) out.urbanUnemp.set(`${pk.slice(0, 4)}-01~02`, rounded);
-        }
-      });
-    })(),
-    // mkt=7: TSF stock YoY (-5 <= val <= 35)
-    (async () => {
-      const rows = await fetchMkt(7);
-      rows.forEach((row) => {
-        if (row && typeof row === 'object' && !Array.isArray(row)) {
-          const rec = row as Record<string, unknown>;
-          const pk = normalizeGjzbPeriodKey(rec.REPORT_DATE || rec.DATATIME || Object.values(rec)[0]);
-          if (!pk || pk < '2016-01') return;
-          for (const [k, rawV] of Object.entries(rec)) {
-            if (!/TSF|SOC|STOCK_YOY|社融.*同比/i.test(k)) continue;
-            const v = parseGjzbNumberCell(rawV);
-            if (v !== null && v >= -5 && v <= 35) {
+      await Promise.allSettled([
+        // Fixed Asset Investment cumulative YoY via verified datacenter-web JSONP
+        (async () => {
+          const json = await fetchEastmoneyDataCenterJson<{ result?: { data?: Array<Record<string, unknown>> } }>(
+            `https://datacenter-web.eastmoney.com/api/data/v1/get?reportName=RPT_ECONOMY_ASSET_INVEST&columns=REPORT_DATE,TIME,BASE_SAME,BASE_ACCUMULATE&pageSize=24&sortColumns=REPORT_DATE&sortTypes=-1${cbQuery}`,
+            6000
+          );
+          const rows = Array.isArray(json?.result?.data) ? json.result.data : [];
+          rows.forEach((rec) => {
+            const pk = normalizeGjzbPeriodKey(rec.REPORT_DATE || rec.TIME);
+            if (!pk || pk < '2016-01') return;
+            const v = parseGjzbNumberCell(rec.BASE_SAME);
+            if (v !== null && v >= -45 && v <= 60) {
               const rounded = Number(v.toFixed(1));
-              out.tsfStockYoY.set(pk, rounded);
-              if (pk.endsWith('-02')) out.tsfStockYoY.set(`${pk.slice(0, 4)}-01~02`, rounded);
+              out.fai.set(pk, rounded);
+              if (pk.endsWith('-02')) out.fai.set(`${pk.slice(0, 4)}-01~02`, rounded);
             }
-          }
-          return;
-        }
-        const cells = extractRowCells(row);
-        const pk = normalizeGjzbPeriodKey(cells[0]);
-        if (!pk || pk < '2016-01') return;
-        const pctVals = cells
-          .slice(1)
-          .map((c) => (/%/.test(c) ? parseGjzbNumberCell(c) : null))
-          .filter((v): v is number => v !== null && v >= -5 && v <= 35);
-        if (pctVals.length > 0) {
-          const val = pctVals[pctVals.length - 1];
-          const rounded = Number(val.toFixed(1));
-          out.tsfStockYoY.set(pk, rounded);
-          if (pk.endsWith('-02')) out.tsfStockYoY.set(`${pk.slice(0, 4)}-01~02`, rounded);
-        }
-      });
-    })(),
-  ]);
+          });
+        })(),
+        // Customs Exports & Imports monthly YoY via verified datacenter-web JSONP
+        (async () => {
+          const json = await fetchEastmoneyDataCenterJson<{ result?: { data?: Array<Record<string, unknown>> } }>(
+            `https://datacenter-web.eastmoney.com/api/data/v1/get?reportName=RPT_ECONOMY_CUSTOMS&columns=REPORT_DATE,EXIT_BASE_SAME,IMPORT_BASE_SAME&pageSize=24&sortColumns=REPORT_DATE&sortTypes=-1${cbQuery}`,
+            6000
+          );
+          const rows = Array.isArray(json?.result?.data) ? json.result.data : [];
+          rows.forEach((rec) => {
+            const pk = normalizeGjzbPeriodKey(rec.REPORT_DATE);
+            if (!pk || pk < '2016-01') return;
+            const expV = parseGjzbNumberCell(rec.EXIT_BASE_SAME);
+            const impV = parseGjzbNumberCell(rec.IMPORT_BASE_SAME);
+            if (expV !== null && expV >= -65 && expV <= 180) {
+              const rounded = Number(expV.toFixed(1));
+              out.exports.set(pk, rounded);
+              if (pk.endsWith('-02')) out.exports.set(`${pk.slice(0, 4)}-01~02`, rounded);
+            }
+            if (impV !== null && impV >= -65 && impV <= 180) {
+              const rounded = Number(impV.toFixed(1));
+              out.imports.set(pk, rounded);
+              if (pk.endsWith('-02')) out.imports.set(`${pk.slice(0, 4)}-01~02`, rounded);
+            }
+          });
+        })(),
+      ]);
 
-  return out;
+      return out;
+    },
+    { force: Boolean(cbQuery) }
+  );
 }
 
 interface WallstreetCnMacroFlash {

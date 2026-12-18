@@ -98,7 +98,6 @@ export function App() {
   const [currentDate, setCurrentDate] = useState<Date>(() => new Date());
   // Requirement 1: Restored 'settings' tab, moved countdowns to tools
   const [mainTab, setMainTab] = useState<MainNavTab>('calendar');
-  const [tabHistory, setTabHistory] = useState<MainNavTab[]>([]);
   const [viewMode, setViewMode] = useState<ViewMode>('month');
   const [viewModeHistory, setViewModeHistory] = useState<ViewMode[]>([]);
 
@@ -724,11 +723,6 @@ export function App() {
         triggerHaptic('tab', hapticsEnabled);
         runSharedTransition(
           () => {
-            setTabHistory((prev) => {
-              if (tab === 'calendar') return [];
-              const next = prev[prev.length - 1] === mainTab ? prev : [...prev, mainTab];
-              return next.slice(-6);
-            });
             setMainTab(tab);
           },
           { direction: 'tab' }
@@ -796,31 +790,16 @@ export function App() {
     );
   }, [viewModeHistory, viewMode]);
 
-  const handleTabBack = useCallback(() => {
-    runSharedTransition(
-      () => {
-        const prevTab = tabHistory[tabHistory.length - 1];
-        if (prevTab && prevTab !== mainTab) {
-          setTabHistory((prev) => prev.slice(0, -1));
-          setMainTab(prevTab);
-        } else {
-          setTabHistory([]);
-          setMainTab('calendar');
-        }
-      },
-      { direction: 'back' }
-    );
-  }, [tabHistory, mainTab]);
-
   const closeDetailModal = useCallback(() => {
     setIsDetailModalOpen(false);
     setSelectedEventForDetail(null);
   }, []);
 
-  // Global System Back Host (popstate, Escape/BrowserBack/Alt+Arrow, mouse side-back, edge-swipe)
+  // Global System Back Host (Capacitor backButton polling + popstate + Escape/Keyboard + edge-swipe)
   useSystemBackHost({
     hapticsEnabled,
     isRtl: isRtlLanguage(settings.language),
+    isAtHome: mainTab === 'calendar',
   });
 
   // Global Keyboard / TV D-Pad Remote Spatial Navigation
@@ -831,6 +810,22 @@ export function App() {
   });
 
   useEffect(() => {
+    const onNavigateHome = () => {
+      setShowRootBackHint(false);
+      if (rootBackTimerRef.current) {
+        window.clearTimeout(rootBackTimerRef.current);
+        rootBackTimerRef.current = null;
+      }
+      runSharedTransition(
+        () => {
+          setViewModeHistory([]);
+          setViewMode('month');
+          setMainTab('calendar');
+        },
+        { direction: 'back' }
+      );
+    };
+
     const onRootBack = () => {
       setShowRootBackHint(true);
       if (rootBackTimerRef.current) {
@@ -839,10 +834,12 @@ export function App() {
       rootBackTimerRef.current = window.setTimeout(() => {
         setShowRootBackHint(false);
         rootBackTimerRef.current = null;
-      }, 1900);
+      }, 2000);
     };
+    window.addEventListener('app:navigate-home', onNavigateHome);
     window.addEventListener('app-system-back-at-root', onRootBack);
     return () => {
+      window.removeEventListener('app:navigate-home', onNavigateHome);
       window.removeEventListener('app-system-back-at-root', onRootBack);
       if (rootBackTimerRef.current) {
         window.clearTimeout(rootBackTimerRef.current);
@@ -884,18 +881,12 @@ export function App() {
     };
   }, []);
 
-  // Register navigation & all 13 root modal layers into global LIFO back stack
+  // Register calendar drilldown & all root modal layers into global LIFO back stack
   useSystemBackLayer(
     mainTab === 'calendar' && viewMode !== 'month',
     handleCalendarViewBack,
     BACK_PRIORITY.VIEW_DRILLDOWN,
     'calendar-view-drilldown'
-  );
-  useSystemBackLayer(
-    mainTab !== 'calendar',
-    handleTabBack,
-    BACK_PRIORITY.MAIN_TAB,
-    'main-tab'
   );
   useSystemBackLayer(
     isDateScheduleModalOpen,

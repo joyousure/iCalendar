@@ -587,7 +587,12 @@ export const SpeedTestPanel: React.FC<SpeedTestPanelProps> = ({
   const centerDisplay = formatSpeedDisplay(activeMbps);
   const dlDisplay = formatSpeedDisplay(speedMetrics.download);
   const ulDisplay = formatSpeedDisplay(speedMetrics.upload);
-  const effectivePing = speedMetrics.ping > 0 ? speedMetrics.ping : netInfo.latencyMs || 0;
+  const effectivePing =
+    isSpeedTesting || speedPhase === 'done'
+      ? speedMetrics.ping > 0
+        ? speedMetrics.ping
+        : netInfo.latencyMs || 0
+      : 0;
   const consumedMb = consumedBytes / (1024 * 1024);
 
   const stageLabel = isSpeedTesting
@@ -1156,11 +1161,22 @@ export const SpeedTestPanel: React.FC<SpeedTestPanelProps> = ({
               <div
                 className={`text-lg sm:text-xl [@media(orientation:landscape)_and_(max-height:600px)]:text-base font-semibold tabular-nums tracking-tight my-0.5 ${pingStatus.valueClass}`}
               >
-                {effectivePing > 0 ? effectivePing : '--'}{' '}
-                <span className="text-xs font-normal text-neutral-500 dark:text-neutral-400">ms</span>
+                {effectivePing > 0 ? (
+                  <>
+                    {effectivePing}{' '}
+                    <span className="text-xs font-normal text-neutral-500 dark:text-neutral-400">ms</span>
+                  </>
+                ) : (
+                  <>
+                    --{' '}
+                    <span className="text-xs font-normal text-neutral-500 dark:text-neutral-400">
+                      ms (待测)
+                    </span>
+                  </>
+                )}
               </div>
               <div className="text-[10px] text-neutral-400 dark:text-neutral-500 tabular-nums">
-                抖动 {speedMetrics.jitter} ms
+                抖动 {effectivePing > 0 || speedMetrics.jitter > 0 ? `${speedMetrics.jitter} ms` : '-- ms'}
               </div>
             </div>
 

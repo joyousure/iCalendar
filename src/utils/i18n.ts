@@ -96,7 +96,7 @@ const SHELL_FALLBACK_ZH: Partial<ExtraUiLabels> = {
   holidayMorningBody: '今天是「{name}」，祝您顺心愉快！',
   syncOfflineNotice: '离线隐私模式 · 仅保留本地数据',
   syncDoneNotice: '全端数据已同步至最新 UTC 基准',
-  rootBackExitHint: '再按一次返回退出应用',
+  rootBackExitHint: '2秒内再按一次退出应用',
   emptyDayNoEvents: '当天暂无日程或待办事项',
   toolTabStocks: '行情市场',
   toolTabForex: '实时汇率',
