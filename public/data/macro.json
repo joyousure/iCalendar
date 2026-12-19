@@ -1,15 +1,15 @@
 {
   "ok": true,
-  "syncedAt": 1797640409728,
+  "syncedAt": 1797661793628,
   "sourcesUsed": [
     "WSJ Markets",
     "WSJ Economy",
-    "WSJ World",
     "Federal Reserve",
+    "WSJ World",
     "Google Business",
-    "第一财经 Yicai",
     "CNBC Economy",
-    "Eastmoney/NBS"
+    "Eastmoney/NBS",
+    "第一财经 Yicai"
   ],
   "series": {
     "ind_va": [
@@ -1415,26 +1415,6 @@
       "pubDate": "2025-01-24"
     },
     {
-      "media": "WSJ World",
-      "title": "Palestinians Stream Back to Northern Gaza on Foot",
-      "pubDate": "2025-01-27"
-    },
-    {
-      "media": "WSJ World",
-      "title": "Leading China Property Developer Reports Huge loss, in Sign of Widening Real-Estate Woes",
-      "pubDate": "2025-01-27"
-    },
-    {
-      "media": "WSJ World",
-      "title": "Freed Israeli Hostages Still Had Shrapnel in Their Bodies From Oct. 7 Attack",
-      "pubDate": "2025-01-27"
-    },
-    {
-      "media": "WSJ World",
-      "title": "Suspected Sabotage of Deep-Sea Cable Triggers First NATO-Led Response",
-      "pubDate": "2025-01-27"
-    },
-    {
       "media": "Federal Reserve",
       "title": "Federal Reserve Board invites comment on proposal to update more than 20 fixed-dollar thresholds across its banking regulations to reflect changes in the economy",
       "pubDate": "2026-12-19"
@@ -1455,54 +1435,44 @@
       "pubDate": "2026-12-19"
     },
     {
+      "media": "WSJ World",
+      "title": "Palestinians Stream Back to Northern Gaza on Foot",
+      "pubDate": "2025-01-27"
+    },
+    {
+      "media": "WSJ World",
+      "title": "Leading China Property Developer Reports Huge loss, in Sign of Widening Real-Estate Woes",
+      "pubDate": "2025-01-27"
+    },
+    {
+      "media": "WSJ World",
+      "title": "Freed Israeli Hostages Still Had Shrapnel in Their Bodies From Oct. 7 Attack",
+      "pubDate": "2025-01-27"
+    },
+    {
+      "media": "WSJ World",
+      "title": "Suspected Sabotage of Deep-Sea Cable Triggers First NATO-Led Response",
+      "pubDate": "2025-01-27"
+    },
+    {
       "media": "Google Business",
       "title": "What to know about Elizabeth Holmes and her fight to get her fraud conviction thrown out - AP News",
       "pubDate": "2026-12-18"
     },
     {
       "media": "Google Business",
-      "title": "Letter raises questions about when Nvidia board decided to bring back Jensen Huang as CEO - Yahoo Finance",
-      "pubDate": "2026-12-18"
+      "title": "Nvidia offers new details of White House pressure campaign to reinstate CEO Jensen Huang - NBC News",
+      "pubDate": "2026-12-19"
     },
     {
       "media": "Google Business",
-      "title": "Howard Lutnick gives Jensen Huang a $300 billion day — and Trump more headaches in Congress - Fortune",
-      "pubDate": "2026-12-18"
+      "title": "Commerce Department blacklists dozens of foreign firms, including Megaspeed unit - The Hill",
+      "pubDate": "2026-12-19"
     },
     {
       "media": "Google Business",
-      "title": "Nike to Freeze Hiring, Cut Back on Travel in Effort to Offset Weak Sales - Bloomberg",
+      "title": "Anthropic market cap tops $2 trillion as stock soars to record high - Yahoo Finance",
       "pubDate": "2026-12-18"
-    },
-    {
-      "media": "第一财经 Yicai",
-      "title": "土耳其：今年有望接待逾60万名中国游客",
-      "pubDate": "2026-12-19"
-    },
-    {
-      "media": "第一财经 Yicai",
-      "title": "伊朗质疑柏林会议成效 呼吁谴责军事侵略",
-      "pubDate": "2026-12-19"
-    },
-    {
-      "media": "第一财经 Yicai",
-      "title": "谷歌发布新模型Gemini Helium，主打高性能和低成本",
-      "pubDate": "2026-12-19"
-    },
-    {
-      "media": "第一财经 Yicai",
-      "title": "美股三连阳，Anthropic暴涨近13%，特斯拉涨4.6%，英伟达涨2.5%，美光跌超6%，黄金跌破3700美元",
-      "pubDate": "2026-12-19"
-    },
-    {
-      "media": "第一财经 Yicai",
-      "title": "美股收盘：三大指数集体收涨、纳指涨近2% Anthropic总市值突破2万亿美元",
-      "pubDate": "2026-12-19"
-    },
-    {
-      "media": "第一财经 Yicai",
-      "title": "美国众议院民主党领袖公布新一届国会议程",
-      "pubDate": "2026-12-19"
     },
     {
       "media": "CNBC Economy",
@@ -1523,6 +1493,26 @@
       "media": "CNBC Economy",
       "title": "Singapore non-oil exports growth plunges in November, missing expectations by a wide margin",
       "pubDate": "2026-12-17"
+    },
+    {
+      "media": "第一财经 Yicai",
+      "title": "国务院食安办挂牌督办病猪事件；江淮召回2.5万辆尊界汽车｜一周热点回顾",
+      "pubDate": "2026-12-19"
+    },
+    {
+      "media": "第一财经 Yicai",
+      "title": "陆家嘴金融沙龙：“跃迁·未来” 探索2027产融“双向奔赴”",
+      "pubDate": "2026-12-19"
+    },
+    {
+      "media": "第一财经 Yicai",
+      "title": "中国每发10度电有4度是绿电，全年用电量10.8万亿度",
+      "pubDate": "2026-12-19"
+    },
+    {
+      "media": "第一财经 Yicai",
+      "title": "加拿大立法推动国防投资局转型为国有公司",
+      "pubDate": "2026-12-19"
     }
   ]
 }
