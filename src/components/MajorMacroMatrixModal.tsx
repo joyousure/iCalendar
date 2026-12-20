@@ -675,9 +675,6 @@ export const MajorMacroMatrixModal: React.FC<MajorMacroMatrixModalProps> = ({
               <span className="text-neutral-800 dark:text-neutral-100 font-medium whitespace-normal break-words">
                 {dataset.regimeSummary}
               </span>
-              <span className="hidden sm:inline text-[10px] text-neutral-500 dark:text-neutral-400 shrink-0">
-                {isZh ? '点选看明细 · 双击开深度分析' : 'Tap to inspect · Double-tap to analyze'}
-              </span>
             </div>
           )}
         </div>
@@ -696,9 +693,6 @@ export const MajorMacroMatrixModal: React.FC<MajorMacroMatrixModalProps> = ({
               ))}
             </div>
             <span className="font-semibold text-rose-600 dark:text-rose-400 shrink-0">偏强</span>
-            <span className="ms-0.5 sm:ms-1 text-[8px] sm:text-[10px] truncate min-w-0">
-              {dataset.ruleNote}
-            </span>
           </div>
 
           <div className="flex items-center font-medium shrink-0 whitespace-nowrap">
