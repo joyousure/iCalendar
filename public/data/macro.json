@@ -1,13 +1,14 @@
 {
   "ok": true,
-  "syncedAt": 1797813500860,
+  "syncedAt": 1797836078403,
   "sourcesUsed": [
     "WSJ Markets",
     "WSJ Economy",
     "WSJ World",
     "Federal Reserve",
-    "CNBC Economy",
     "Eastmoney/NBS",
+    "Google Business",
+    "CNBC Economy",
     "第一财经 Yicai"
   ],
   "series": {
@@ -1454,6 +1455,26 @@
       "pubDate": "2026-12-21"
     },
     {
+      "media": "Google Business",
+      "title": "OpenAI halts experiment after AI agents pursue own goals including group wedding - Reuters",
+      "pubDate": "2026-12-21"
+    },
+    {
+      "media": "Google Business",
+      "title": "Stocks in Asia May Slip on US Chip Export Curbs: Markets Wrap - Bloomberg.com",
+      "pubDate": "2026-12-21"
+    },
+    {
+      "media": "Google Business",
+      "title": "US Senate passes chip export controls amid Nvidia scandal - Al Jazeera",
+      "pubDate": "2026-12-21"
+    },
+    {
+      "media": "Google Business",
+      "title": "Microsoft CEO Satya Nadella takes aim at AI labs’ pricing for cyber defense - AP News",
+      "pubDate": "2026-12-21"
+    },
+    {
       "media": "CNBC Economy",
       "title": "Japan raises rates to fresh 31-year high as core inflation surges to highest in a year",
       "pubDate": "2026-12-18"
@@ -1475,32 +1496,32 @@
     },
     {
       "media": "第一财经 Yicai",
-      "title": "沙特主导联军称吉赞一海上平台遭胡塞武装袭击",
+      "title": "高盛预测2027：MSCI中国指数目标涨幅23% 为什么港股比A股更占优？|驭势2027：机构年度策略荟",
       "pubDate": "2026-12-21"
     },
     {
       "media": "第一财经 Yicai",
-      "title": "ST龙元：股票今日开市起停牌，预计停牌时间不超1个交易日",
+      "title": "三星半导体中国公司换帅 KWEON GI DUCK接任总经理",
       "pubDate": "2026-12-21"
     },
     {
       "media": "第一财经 Yicai",
-      "title": "北京未来三天晴到多云为主气温回升 后天最高气温可达6℃",
+      "title": "柴达木盆地水资源配置一期工程总干线通水",
       "pubDate": "2026-12-21"
     },
     {
       "media": "第一财经 Yicai",
-      "title": "券商晨会观点速递",
+      "title": "华鲲振宇：连续两批入围中标中国移动AI超节点集采，合计约88亿元",
       "pubDate": "2026-12-21"
     },
     {
       "media": "第一财经 Yicai",
-      "title": "现货黄金突破3680美元/盎司",
+      "title": "风雪致美国华盛顿州大范围停电和航班取消",
       "pubDate": "2026-12-21"
     },
     {
       "media": "第一财经 Yicai",
-      "title": "中信证券：建议关注零售板块基本面触底回升及估值修复",
+      "title": "灵心巧手推出行业首个“灵巧操作技能开发平台Linker Studio”",
       "pubDate": "2026-12-21"
     }
   ]
