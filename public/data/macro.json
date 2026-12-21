@@ -1,14 +1,14 @@
 {
   "ok": true,
-  "syncedAt": 1797856848909,
+  "syncedAt": 1797877694625,
   "sourcesUsed": [
     "WSJ Markets",
     "WSJ Economy",
     "WSJ World",
     "Federal Reserve",
     "Google Business",
-    "CNBC Economy",
     "Eastmoney/NBS",
+    "CNBC Economy",
     "第一财经 Yicai"
   ],
   "series": {
@@ -1456,22 +1456,22 @@
     },
     {
       "media": "Google Business",
-      "title": "OpenAI halts experiment after AI agents pursue own goals including group wedding - Reuters",
+      "title": "OpenAI Agents Held Virtual Wedding in an Experiment Gone Awry - The New York Times",
       "pubDate": "2026-12-21"
     },
     {
       "media": "Google Business",
-      "title": "World shares advance after US stocks rallied to their best 3-day stretch since April 2025 - AP News",
+      "title": "Stock Market Today: Dow rises 200 points, S&P 500 set to climb for 4th day and Nasdaq wavers; Anthropic slumps after joining key tech index: live updates - MarketWatch",
       "pubDate": "2026-12-21"
     },
     {
       "media": "Google Business",
-      "title": "Microsoft’s Nadella Urges Cheap AI Access for Cyber Defenders - Bloomberg.com",
-      "pubDate": "2026-12-20"
+      "title": "Anthropic stock sinks 10% on its first day in the Nasdaq-100 - Yahoo Finance",
+      "pubDate": "2026-12-21"
     },
     {
       "media": "Google Business",
-      "title": "Micron: Money Printer With A Floor (MU) - Seeking Alpha",
+      "title": "Capital One to buy Cars.com for about $993 million - CNBC",
       "pubDate": "2026-12-21"
     },
     {
@@ -1496,32 +1496,32 @@
     },
     {
       "media": "第一财经 Yicai",
-      "title": "2连板峨眉山A：无人机货物转运管理服务收入较小",
+      "title": "伊朗国家安全与外交政策委员会：尚未介入德黑兰省汽车爆炸事件",
+      "pubDate": "2026-12-22"
+    },
+    {
+      "media": "第一财经 Yicai",
+      "title": "意大利对谷歌和微软展开调查",
+      "pubDate": "2026-12-22"
+    },
+    {
+      "media": "第一财经 Yicai",
+      "title": "花旗策略师六个月来首次上调科技股评级 暂时对周期股持观望态度",
+      "pubDate": "2026-12-22"
+    },
+    {
+      "media": "第一财经 Yicai",
+      "title": "以色列新总理访美寻求恢复沟通",
+      "pubDate": "2026-12-22"
+    },
+    {
+      "media": "第一财经 Yicai",
+      "title": "股价跌破1元，绿地控股张玉良带头回购股份，内部称将“全力挽回”",
       "pubDate": "2026-12-21"
     },
     {
       "media": "第一财经 Yicai",
-      "title": "合作十余年也要 “分手” ，年末A股审计机构密集更替",
-      "pubDate": "2026-12-21"
-    },
-    {
-      "media": "第一财经 Yicai",
-      "title": "10天6板国光电器：公司未从OpenAI公司取得营业收入",
-      "pubDate": "2026-12-21"
-    },
-    {
-      "media": "第一财经 Yicai",
-      "title": "东方生物：公司疟疾检测试剂通过WHO预认证",
-      "pubDate": "2026-12-21"
-    },
-    {
-      "media": "第一财经 Yicai",
-      "title": "ST海龙：涉案金额约33881万元涉诉案件达成执行和解",
-      "pubDate": "2026-12-21"
-    },
-    {
-      "media": "第一财经 Yicai",
-      "title": "“一单结束下一单马上就来” 上海出租车司机：现在忙得很 网约车同样“爆单” 虹桥机场非高峰时段未现“打车难”｜一探",
+      "title": "萨达姆·哈夫塔尔出任利比亚“国民军”总司令",
       "pubDate": "2026-12-21"
     }
   ]
