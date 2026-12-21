@@ -1,14 +1,14 @@
 {
   "ok": true,
-  "syncedAt": 1797836078403,
+  "syncedAt": 1797856848909,
   "sourcesUsed": [
     "WSJ Markets",
     "WSJ Economy",
     "WSJ World",
     "Federal Reserve",
-    "Eastmoney/NBS",
     "Google Business",
     "CNBC Economy",
+    "Eastmoney/NBS",
     "第一财经 Yicai"
   ],
   "series": {
@@ -1035,7 +1035,7 @@
       },
       {
         "period": "2026-12",
-        "value": 1.25
+        "value": 1.28
       }
     ],
     "cn_1y_yield": [
@@ -1089,7 +1089,7 @@
       },
       {
         "period": "2026-12",
-        "value": 1.25
+        "value": 1.28
       }
     ],
     "mfg_pmi": [
@@ -1461,17 +1461,17 @@
     },
     {
       "media": "Google Business",
-      "title": "Stocks in Asia May Slip on US Chip Export Curbs: Markets Wrap - Bloomberg.com",
+      "title": "World shares advance after US stocks rallied to their best 3-day stretch since April 2025 - AP News",
       "pubDate": "2026-12-21"
     },
     {
       "media": "Google Business",
-      "title": "US Senate passes chip export controls amid Nvidia scandal - Al Jazeera",
-      "pubDate": "2026-12-21"
+      "title": "Microsoft’s Nadella Urges Cheap AI Access for Cyber Defenders - Bloomberg.com",
+      "pubDate": "2026-12-20"
     },
     {
       "media": "Google Business",
-      "title": "Microsoft CEO Satya Nadella takes aim at AI labs’ pricing for cyber defense - AP News",
+      "title": "Micron: Money Printer With A Floor (MU) - Seeking Alpha",
       "pubDate": "2026-12-21"
     },
     {
@@ -1496,32 +1496,32 @@
     },
     {
       "media": "第一财经 Yicai",
-      "title": "高盛预测2027：MSCI中国指数目标涨幅23% 为什么港股比A股更占优？|驭势2027：机构年度策略荟",
+      "title": "2连板峨眉山A：无人机货物转运管理服务收入较小",
       "pubDate": "2026-12-21"
     },
     {
       "media": "第一财经 Yicai",
-      "title": "三星半导体中国公司换帅 KWEON GI DUCK接任总经理",
+      "title": "合作十余年也要 “分手” ，年末A股审计机构密集更替",
       "pubDate": "2026-12-21"
     },
     {
       "media": "第一财经 Yicai",
-      "title": "柴达木盆地水资源配置一期工程总干线通水",
+      "title": "10天6板国光电器：公司未从OpenAI公司取得营业收入",
       "pubDate": "2026-12-21"
     },
     {
       "media": "第一财经 Yicai",
-      "title": "华鲲振宇：连续两批入围中标中国移动AI超节点集采，合计约88亿元",
+      "title": "东方生物：公司疟疾检测试剂通过WHO预认证",
       "pubDate": "2026-12-21"
     },
     {
       "media": "第一财经 Yicai",
-      "title": "风雪致美国华盛顿州大范围停电和航班取消",
+      "title": "ST海龙：涉案金额约33881万元涉诉案件达成执行和解",
       "pubDate": "2026-12-21"
     },
     {
       "media": "第一财经 Yicai",
-      "title": "灵心巧手推出行业首个“灵巧操作技能开发平台Linker Studio”",
+      "title": "“一单结束下一单马上就来” 上海出租车司机：现在忙得很 网约车同样“爆单” 虹桥机场非高峰时段未现“打车难”｜一探",
       "pubDate": "2026-12-21"
     }
   ]
