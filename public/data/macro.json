@@ -1,15 +1,15 @@
 {
   "ok": true,
-  "syncedAt": 1797877694625,
+  "syncedAt": 1797899372404,
   "sourcesUsed": [
     "WSJ Markets",
     "WSJ Economy",
     "WSJ World",
     "Federal Reserve",
-    "Google Business",
-    "Eastmoney/NBS",
     "CNBC Economy",
-    "第一财经 Yicai"
+    "Google Business",
+    "第一财经 Yicai",
+    "Eastmoney/NBS"
   ],
   "series": {
     "ind_va": [
@@ -1436,43 +1436,23 @@
     },
     {
       "media": "Federal Reserve",
+      "title": "Federal Reserve Board announces that its additional capital requirement for the largest and most complex banks will be maintained at 2026 levels through December 31, 2027, until its final rule revising the requirement takes effect",
+      "pubDate": "2026-12-22"
+    },
+    {
+      "media": "Federal Reserve",
       "title": "Federal Reserve Board invites comment on proposal to update more than 20 fixed-dollar thresholds across its banking regulations to reflect changes in the economy",
-      "pubDate": "2026-12-21"
+      "pubDate": "2026-12-22"
     },
     {
       "media": "Federal Reserve",
       "title": "Federal Reserve Board issues enforcement action with former employee of Heritage State Bank",
-      "pubDate": "2026-12-21"
+      "pubDate": "2026-12-22"
     },
     {
       "media": "Federal Reserve",
       "title": "Federal Reserve Board announces termination of enforcement action with Peoples-Marion Bancorp, Inc. and The Peoples Bank",
-      "pubDate": "2026-12-21"
-    },
-    {
-      "media": "Federal Reserve",
-      "title": "Federal Reserve Board issues enforcement actions with former employee of BancFirst, former employee of Bank of Hawaii, and former employee of Frost Bank",
-      "pubDate": "2026-12-21"
-    },
-    {
-      "media": "Google Business",
-      "title": "OpenAI Agents Held Virtual Wedding in an Experiment Gone Awry - The New York Times",
-      "pubDate": "2026-12-21"
-    },
-    {
-      "media": "Google Business",
-      "title": "Stock Market Today: Dow rises 200 points, S&P 500 set to climb for 4th day and Nasdaq wavers; Anthropic slumps after joining key tech index: live updates - MarketWatch",
-      "pubDate": "2026-12-21"
-    },
-    {
-      "media": "Google Business",
-      "title": "Anthropic stock sinks 10% on its first day in the Nasdaq-100 - Yahoo Finance",
-      "pubDate": "2026-12-21"
-    },
-    {
-      "media": "Google Business",
-      "title": "Capital One to buy Cars.com for about $993 million - CNBC",
-      "pubDate": "2026-12-21"
+      "pubDate": "2026-12-22"
     },
     {
       "media": "CNBC Economy",
@@ -1495,34 +1475,39 @@
       "pubDate": "2026-12-17"
     },
     {
-      "media": "第一财经 Yicai",
-      "title": "伊朗国家安全与外交政策委员会：尚未介入德黑兰省汽车爆炸事件",
-      "pubDate": "2026-12-22"
+      "media": "Google Business",
+      "title": "US House approves broad chips export-control legislation, sends bill to Trump - Reuters",
+      "pubDate": "2026-12-21"
     },
     {
-      "media": "第一财经 Yicai",
-      "title": "意大利对谷歌和微软展开调查",
-      "pubDate": "2026-12-22"
+      "media": "Google Business",
+      "title": "OpenAI shuts down test model after it creates ‘daughter’, holds group wedding and starts writing poetry - The Guardian",
+      "pubDate": "2026-12-21"
     },
     {
-      "media": "第一财经 Yicai",
-      "title": "花旗策略师六个月来首次上调科技股评级 暂时对周期股持观望态度",
-      "pubDate": "2026-12-22"
+      "media": "Google Business",
+      "title": "Trump Announces New Trump Account Donations From Uber, Fannie Mae And Freddie Mac - Forbes",
+      "pubDate": "2026-12-21"
     },
     {
-      "media": "第一财经 Yicai",
-      "title": "以色列新总理访美寻求恢复沟通",
-      "pubDate": "2026-12-22"
-    },
-    {
-      "media": "第一财经 Yicai",
-      "title": "股价跌破1元，绿地控股张玉良带头回购股份，内部称将“全力挽回”",
+      "media": "Google Business",
+      "title": "Capital One makes a $993 million bet it can change how Americans buy cars - Yahoo Finance",
       "pubDate": "2026-12-21"
     },
     {
       "media": "第一财经 Yicai",
-      "title": "萨达姆·哈夫塔尔出任利比亚“国民军”总司令",
-      "pubDate": "2026-12-21"
+      "title": "中信建投：重构消费投资范式，以大盘红利底仓承接确定性",
+      "pubDate": "2026-12-22"
+    },
+    {
+      "media": "第一财经 Yicai",
+      "title": "中金：预计美联储将维持鹰派指引，同时保持政策灵活性",
+      "pubDate": "2026-12-22"
+    },
+    {
+      "media": "第一财经 Yicai",
+      "title": "港股IPO基石投资者阵容扩围 国际长钱加速布局",
+      "pubDate": "2026-12-22"
     }
   ]
 }
