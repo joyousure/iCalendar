@@ -1,15 +1,15 @@
 {
   "ok": true,
-  "syncedAt": 1797899372404,
+  "syncedAt": 1797921656733,
   "sourcesUsed": [
     "WSJ Markets",
     "WSJ Economy",
     "WSJ World",
     "Federal Reserve",
-    "CNBC Economy",
     "Google Business",
-    "第一财经 Yicai",
-    "Eastmoney/NBS"
+    "CNBC Economy",
+    "Eastmoney/NBS",
+    "第一财经 Yicai"
   ],
   "series": {
     "ind_va": [
@@ -1455,6 +1455,31 @@
       "pubDate": "2026-12-22"
     },
     {
+      "media": "Google Business",
+      "title": "House Unanimously Votes to Tighten Chip Export Restrictions - The New York Times",
+      "pubDate": "2026-12-22"
+    },
+    {
+      "media": "Google Business",
+      "title": "Trump Accounts: Elon Musk's SpaceX gives millions of shares to kids - BBC",
+      "pubDate": "2026-12-22"
+    },
+    {
+      "media": "Google Business",
+      "title": "Thousands of Kaiser nurses across California begin 48-hour strike over AI concerns - AP News",
+      "pubDate": "2026-12-22"
+    },
+    {
+      "media": "Google Business",
+      "title": "Jensen Huang Tells Nvidia Employees He Let Them Down In Year-End Note - Forbes",
+      "pubDate": "2026-12-21"
+    },
+    {
+      "media": "CNBC Economy",
+      "title": "China's record-low bond yields are stoking worries of a Japan-style stagnation",
+      "pubDate": "2026-12-22"
+    },
+    {
       "media": "CNBC Economy",
       "title": "Japan raises rates to fresh 31-year high as core inflation surges to highest in a year",
       "pubDate": "2026-12-18"
@@ -1470,43 +1495,33 @@
       "pubDate": "2026-12-17"
     },
     {
-      "media": "CNBC Economy",
-      "title": "Singapore non-oil exports growth plunges in November, missing expectations by a wide margin",
-      "pubDate": "2026-12-17"
-    },
-    {
-      "media": "Google Business",
-      "title": "US House approves broad chips export-control legislation, sends bill to Trump - Reuters",
-      "pubDate": "2026-12-21"
-    },
-    {
-      "media": "Google Business",
-      "title": "OpenAI shuts down test model after it creates ‘daughter’, holds group wedding and starts writing poetry - The Guardian",
-      "pubDate": "2026-12-21"
-    },
-    {
-      "media": "Google Business",
-      "title": "Trump Announces New Trump Account Donations From Uber, Fannie Mae And Freddie Mac - Forbes",
-      "pubDate": "2026-12-21"
-    },
-    {
-      "media": "Google Business",
-      "title": "Capital One makes a $993 million bet it can change how Americans buy cars - Yahoo Finance",
-      "pubDate": "2026-12-21"
-    },
-    {
       "media": "第一财经 Yicai",
-      "title": "中信建投：重构消费投资范式，以大盘红利底仓承接确定性",
+      "title": "年终盘点｜一方风味走向全国，地方菜的增长与边界",
       "pubDate": "2026-12-22"
     },
     {
       "media": "第一财经 Yicai",
-      "title": "中金：预计美联储将维持鹰派指引，同时保持政策灵活性",
+      "title": "广东：1—11月全省社会消费品零售总额同比增长0.7%",
       "pubDate": "2026-12-22"
     },
     {
       "media": "第一财经 Yicai",
-      "title": "港股IPO基石投资者阵容扩围 国际长钱加速布局",
+      "title": "今年我国交通固定资产投资保持高位",
+      "pubDate": "2026-12-22"
+    },
+    {
+      "media": "第一财经 Yicai",
+      "title": "2026届清华大学毕业生就业数据出炉",
+      "pubDate": "2026-12-22"
+    },
+    {
+      "media": "第一财经 Yicai",
+      "title": "财经对话：站在2027年的新起点，AI产业投资逻辑如何演变？（林世稳）",
+      "pubDate": "2026-12-22"
+    },
+    {
+      "media": "第一财经 Yicai",
+      "title": "陈宏民：AI出现对于就业先替代后创造 需要在窗口期建立缓冲 而不是等岗位大规模流失后再补救#中央经济工作会议",
       "pubDate": "2026-12-22"
     }
   ]
