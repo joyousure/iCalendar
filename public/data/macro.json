@@ -1,6 +1,6 @@
 {
   "ok": true,
-  "syncedAt": 1797998443091,
+  "syncedAt": 1798030391019,
   "sourcesUsed": [
     "WSJ Markets",
     "WSJ Economy",
@@ -8,8 +8,8 @@
     "Federal Reserve",
     "Google Business",
     "CNBC Economy",
-    "Eastmoney/NBS",
-    "第一财经 Yicai"
+    "第一财经 Yicai",
+    "Eastmoney/NBS"
   ],
   "series": {
     "ind_va": [
@@ -1456,23 +1456,28 @@
     },
     {
       "media": "Google Business",
-      "title": "Trump says, 'We'll see' when asked if he will sign AI chips export control bill - Reuters",
+      "title": "Trump signals hesitation over signing chip export control bill - Yahoo Finance",
       "pubDate": "2026-12-23"
     },
     {
       "media": "Google Business",
-      "title": "SpaceX scores its first double catch of Starship in Elon Musk’s drive for full rocket reusability - AP News",
-      "pubDate": "2026-12-22"
+      "title": "SpaceX's Starship lands in Texas, completing first full recovery of an orbital rocket - Reuters",
+      "pubDate": "2026-12-23"
     },
     {
       "media": "Google Business",
-      "title": "Nvidia stock sinks 4% as S&P cuts chip giant's credit rating - Yahoo Finance",
-      "pubDate": "2026-12-22"
+      "title": "Stock futures rise as release of Fed’s preferred inflation gauge looms: Live updates - CNBC",
+      "pubDate": "2026-12-23"
     },
     {
       "media": "Google Business",
-      "title": "FTC, States Sue Roblox for Putting Children at Risk of Online Sexual Predation, Deceiving Users about Safety and Control Features and Violating Children’s Privacy - Federal Trade Commission (.gov)",
-      "pubDate": "2026-12-22"
+      "title": "Asia stocks mixed as traders weigh U.S. chip curbs, await PCE inflation - Investing.com",
+      "pubDate": "2026-12-23"
+    },
+    {
+      "media": "CNBC Economy",
+      "title": "Japan’s megabanks are betting billions on India’s credit boom",
+      "pubDate": "2026-12-23"
     },
     {
       "media": "CNBC Economy",
@@ -1490,38 +1495,33 @@
       "pubDate": "2026-12-17"
     },
     {
-      "media": "CNBC Economy",
-      "title": "Modi’s mega trade deals could turn India into a $2 trillion export powerhouse",
-      "pubDate": "2026-12-17"
-    },
-    {
       "media": "第一财经 Yicai",
-      "title": "原油价格持续上行 国际金价震荡收跌｜工行连线",
+      "title": "*ST航图：股票收盘价首次低于1元及收盘市值首次低于3亿元",
       "pubDate": "2026-12-23"
     },
     {
       "media": "第一财经 Yicai",
-      "title": "多款国产产品获批上市 手术机器人国产替代有望加速｜微研报",
+      "title": "AI进化速递丨6项智能化医疗器械国家标准发布",
       "pubDate": "2026-12-23"
     },
     {
       "media": "第一财经 Yicai",
-      "title": "调研次数超4500次 近600家外资下半年密集调研A股｜焦点资讯",
+      "title": "爱丽家居：拟6亿元收购欧康诺92.27%股权 将业务拓展至存储测试设备领域",
       "pubDate": "2026-12-23"
     },
     {
       "media": "第一财经 Yicai",
-      "title": "机构策略：市场中期底部已经确立 跨年行情正在逐步展开｜有看投",
+      "title": "中信证券：美国科技管制持续强化，国产自主进程加速推进",
       "pubDate": "2026-12-23"
     },
     {
       "media": "第一财经 Yicai",
-      "title": "机构：三星电子预计将在2027年以40%的份额领跑全球HBM出货量",
+      "title": "2连板英洛华：公司产品在具身机器人领域业务尚处初期阶段",
       "pubDate": "2026-12-23"
     },
     {
       "media": "第一财经 Yicai",
-      "title": "一线发布丨国新办就“同圆飞天梦、携手叩苍穹”举行中外记者见面会",
+      "title": "石头科技：通过技术降本、提升供应链效率等措施积极应对成本变化",
       "pubDate": "2026-12-23"
     }
   ]
