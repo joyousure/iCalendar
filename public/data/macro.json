@@ -1,6 +1,6 @@
 {
   "ok": true,
-  "syncedAt": 1798030391019,
+  "syncedAt": 1798064745044,
   "sourcesUsed": [
     "WSJ Markets",
     "WSJ Economy",
@@ -1456,22 +1456,27 @@
     },
     {
       "media": "Google Business",
-      "title": "Trump signals hesitation over signing chip export control bill - Yahoo Finance",
+      "title": "EXCLUSIVE: China weighs broader rare earth export curbs in showdown over US chip bill, sources say - Reuters",
       "pubDate": "2026-12-23"
     },
     {
       "media": "Google Business",
-      "title": "SpaceX's Starship lands in Texas, completing first full recovery of an orbital rocket - Reuters",
+      "title": "PCE inflation: Prices rose 3.8% last month, cementing January rate hike odds - Yahoo Finance",
       "pubDate": "2026-12-23"
     },
     {
       "media": "Google Business",
-      "title": "Stock futures rise as release of Fed’s preferred inflation gauge looms: Live updates - CNBC",
+      "title": "UAE investors are pulling stake in Trump family-linked crypto firm - AP News",
       "pubDate": "2026-12-23"
     },
     {
       "media": "Google Business",
-      "title": "Asia stocks mixed as traders weigh U.S. chip curbs, await PCE inflation - Investing.com",
+      "title": "A Trump Account could make your kid a millionaire—but financial experts warn of a catch - Fortune",
+      "pubDate": "2026-12-23"
+    },
+    {
+      "media": "CNBC Economy",
+      "title": "Core inflation accelerated to a three-year high, Fed’s preferred measure shows",
       "pubDate": "2026-12-23"
     },
     {
@@ -1490,39 +1495,34 @@
       "pubDate": "2026-12-18"
     },
     {
-      "media": "CNBC Economy",
-      "title": "European Central Bank follows Fed with rate hike after surprise UK hold",
-      "pubDate": "2026-12-17"
+      "media": "第一财经 Yicai",
+      "title": "估值回归拥挤度降温 小微盘ETF份额逆市抬升",
+      "pubDate": "2026-12-24"
     },
     {
       "media": "第一财经 Yicai",
-      "title": "*ST航图：股票收盘价首次低于1元及收盘市值首次低于3亿元",
-      "pubDate": "2026-12-23"
+      "title": "俄罗斯国防部宣布24日至26日特别军事行动全线临时停火",
+      "pubDate": "2026-12-24"
     },
     {
       "media": "第一财经 Yicai",
-      "title": "AI进化速递丨6项智能化医疗器械国家标准发布",
-      "pubDate": "2026-12-23"
+      "title": "美国拟建立针对外国制造电网设备的审查机制",
+      "pubDate": "2026-12-24"
     },
     {
       "media": "第一财经 Yicai",
-      "title": "爱丽家居：拟6亿元收购欧康诺92.27%股权 将业务拓展至存储测试设备领域",
-      "pubDate": "2026-12-23"
+      "title": "泽连斯基称乌方将采取一切必要措施确保停火",
+      "pubDate": "2026-12-24"
     },
     {
       "media": "第一财经 Yicai",
-      "title": "中信证券：美国科技管制持续强化，国产自主进程加速推进",
-      "pubDate": "2026-12-23"
+      "title": "联大任命波拉德为代理秘书长",
+      "pubDate": "2026-12-24"
     },
     {
       "media": "第一财经 Yicai",
-      "title": "2连板英洛华：公司产品在具身机器人领域业务尚处初期阶段",
-      "pubDate": "2026-12-23"
-    },
-    {
-      "media": "第一财经 Yicai",
-      "title": "石头科技：通过技术降本、提升供应链效率等措施积极应对成本变化",
-      "pubDate": "2026-12-23"
+      "title": "纳斯达克中国金龙指数收跌0.07%",
+      "pubDate": "2026-12-24"
     }
   ]
 }
