@@ -1,6 +1,6 @@
 {
   "ok": true,
-  "syncedAt": 1798085169044,
+  "syncedAt": 1798117048084,
   "sourcesUsed": [
     "WSJ Markets",
     "WSJ Economy",
@@ -8,8 +8,8 @@
     "Federal Reserve",
     "Google Business",
     "CNBC Economy",
-    "Eastmoney/NBS",
-    "第一财经 Yicai"
+    "第一财经 Yicai",
+    "Eastmoney/NBS"
   ],
   "series": {
     "ind_va": [
@@ -927,7 +927,7 @@
       },
       {
         "period": "2026-12",
-        "value": 1.52
+        "value": 1.54
       }
     ],
     "cn_10y_yield": [
@@ -981,7 +981,7 @@
       },
       {
         "period": "2026-12",
-        "value": 1.52
+        "value": 1.54
       }
     ],
     "cn1y_row": [
@@ -1456,23 +1456,28 @@
     },
     {
       "media": "Google Business",
-      "title": "SpaceX stock donations sparked 2.3 million Trump Account sign-ups. There's still time to claim yours. - Yahoo Finance",
+      "title": "US, China agree to extend trade truce for six months despite chip tensions - Reuters",
+      "pubDate": "2026-12-24"
+    },
+    {
+      "media": "Google Business",
+      "title": "Dutch court orders Meta to halt sales of smart glasses in the Netherlands - CNBC",
+      "pubDate": "2026-12-24"
+    },
+    {
+      "media": "Google Business",
+      "title": "Trump Signals Doubts Over Chip Curbs as China Weighs Retaliation - Bloomberg.com",
       "pubDate": "2026-12-23"
     },
     {
       "media": "Google Business",
-      "title": "UAE investors are pulling stake in Trump family-linked crypto firm - AP News",
+      "title": "U.S. Stocks Rise as AI Optimism Returns - WSJ",
       "pubDate": "2026-12-23"
     },
     {
-      "media": "Google Business",
-      "title": "Anthropic Stock Rallies To Break Skid Amid Opus Excitement - Investor's Business Daily",
-      "pubDate": "2026-12-23"
-    },
-    {
-      "media": "Google Business",
-      "title": "EXCLUSIVE: China weighs broader rare earth export curbs in showdown over US chip bill, sources say - Reuters",
-      "pubDate": "2026-12-23"
+      "media": "CNBC Economy",
+      "title": "From a KOSPI boom to K-pop AI: How the technology reshaped South Korea in 2026",
+      "pubDate": "2026-12-24"
     },
     {
       "media": "CNBC Economy",
@@ -1490,38 +1495,33 @@
       "pubDate": "2026-12-22"
     },
     {
-      "media": "CNBC Economy",
-      "title": "Japan raises rates to fresh 31-year high as core inflation surges to highest in a year",
-      "pubDate": "2026-12-18"
-    },
-    {
       "media": "第一财经 Yicai",
-      "title": "苏州：1—11月全市进出口总额迈上4万亿新台阶 同比增长57.5%",
+      "title": "银行卡被盗刷是谁的责任？法院有说法",
       "pubDate": "2026-12-24"
     },
     {
       "media": "第一财经 Yicai",
-      "title": "苏州：1—11月全市完成固定资产投资4943.7亿元",
+      "title": "黄金全年累计下跌15.5%，2027年会有转机么",
       "pubDate": "2026-12-24"
     },
     {
       "media": "第一财经 Yicai",
-      "title": "苏州：1—11月全市实现社会消费品零售总额8351.0亿元",
+      "title": "刑诉法修正草案二审，完善对查封、扣押、冻结的检察监督",
       "pubDate": "2026-12-24"
     },
     {
       "media": "第一财经 Yicai",
-      "title": "量子等技术进管网拉动1500亿投资",
+      "title": "AI进化速递丨腾讯混元发布并开源Hy4.1 flash",
       "pubDate": "2026-12-24"
     },
     {
       "media": "第一财经 Yicai",
-      "title": "美联储最青睐通胀指标来袭！SpaceX星舰实现“双回收”！外资大幅抛售韩国股票丨20261224从华尔街到陆家嘴",
+      "title": "通业科技：实控人及一致行动人拟协议转让公司23%股份",
       "pubDate": "2026-12-24"
     },
     {
       "media": "第一财经 Yicai",
-      "title": "敦促美方切实纠正错误做法！商务部连续第四年发布美国履行WTO规则义务情况报告",
+      "title": "行云科技：签订3.52亿元算力服务器销售合同",
       "pubDate": "2026-12-24"
     }
   ]
