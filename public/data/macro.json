@@ -1,15 +1,15 @@
 {
   "ok": true,
-  "syncedAt": 1798117048084,
+  "syncedAt": 1798150897617,
   "sourcesUsed": [
     "WSJ Markets",
     "WSJ Economy",
     "WSJ World",
     "Federal Reserve",
-    "Google Business",
-    "CNBC Economy",
     "第一财经 Yicai",
-    "Eastmoney/NBS"
+    "Eastmoney/NBS",
+    "Google Business",
+    "CNBC Economy"
   ],
   "series": {
     "ind_va": [
@@ -1455,24 +1455,54 @@
       "pubDate": "2026-12-24"
     },
     {
+      "media": "第一财经 Yicai",
+      "title": "秘鲁南部泥石流灾害已致64人死亡 逾万人与外界失联",
+      "pubDate": "2026-12-25"
+    },
+    {
+      "media": "第一财经 Yicai",
+      "title": "配合美国封锁措施 以色列据称正筹划对伊军事行动",
+      "pubDate": "2026-12-25"
+    },
+    {
+      "media": "第一财经 Yicai",
+      "title": "刚果（金）首都洪灾致115人死亡",
+      "pubDate": "2026-12-25"
+    },
+    {
+      "media": "第一财经 Yicai",
+      "title": "伊拉克巴比伦省两辆汽车遭袭 至少3人死亡",
+      "pubDate": "2026-12-25"
+    },
+    {
+      "media": "第一财经 Yicai",
+      "title": "纳斯达克中国金龙指数收涨2.03%",
+      "pubDate": "2026-12-25"
+    },
+    {
+      "media": "第一财经 Yicai",
+      "title": "伊朗称过去两天12艘船在霍尔木兹海峡以东触雷起火",
+      "pubDate": "2026-12-25"
+    },
+    {
       "media": "Google Business",
-      "title": "US, China agree to extend trade truce for six months despite chip tensions - Reuters",
+      "title": "Trump says he'll sign sweeping AI chips export bill: Report - Yahoo Finance",
       "pubDate": "2026-12-24"
     },
     {
       "media": "Google Business",
-      "title": "Dutch court orders Meta to halt sales of smart glasses in the Netherlands - CNBC",
+      "title": "OpenAI’s Altman warns AI has reached a turning point, urges stronger federal oversight - AP News",
       "pubDate": "2026-12-24"
     },
     {
       "media": "Google Business",
-      "title": "Trump Signals Doubts Over Chip Curbs as China Weighs Retaliation - Bloomberg.com",
-      "pubDate": "2026-12-23"
+      "title": "NYC Flights Disrupted as Holiday Storm Snarls Northeast Travel - Bloomberg.com",
+      "pubDate": "2026-12-24"
     },
     {
       "media": "Google Business",
-      "title": "U.S. Stocks Rise as AI Optimism Returns - WSJ",
-      "pubDate": "2026-12-23"
+      "title": "Stocks close higher in shortened session, fueling hopes for Santa Claus rally into year-end - CNBC",
+      "pubDate": "2026-12-24"
     },
     {
       "media": "CNBC Economy",
@@ -1493,36 +1523,6 @@
       "media": "CNBC Economy",
       "title": "China's record-low bond yields are stoking worries of a Japan-style stagnation",
       "pubDate": "2026-12-22"
-    },
-    {
-      "media": "第一财经 Yicai",
-      "title": "银行卡被盗刷是谁的责任？法院有说法",
-      "pubDate": "2026-12-24"
-    },
-    {
-      "media": "第一财经 Yicai",
-      "title": "黄金全年累计下跌15.5%，2027年会有转机么",
-      "pubDate": "2026-12-24"
-    },
-    {
-      "media": "第一财经 Yicai",
-      "title": "刑诉法修正草案二审，完善对查封、扣押、冻结的检察监督",
-      "pubDate": "2026-12-24"
-    },
-    {
-      "media": "第一财经 Yicai",
-      "title": "AI进化速递丨腾讯混元发布并开源Hy4.1 flash",
-      "pubDate": "2026-12-24"
-    },
-    {
-      "media": "第一财经 Yicai",
-      "title": "通业科技：实控人及一致行动人拟协议转让公司23%股份",
-      "pubDate": "2026-12-24"
-    },
-    {
-      "media": "第一财经 Yicai",
-      "title": "行云科技：签订3.52亿元算力服务器销售合同",
-      "pubDate": "2026-12-24"
     }
   ]
 }
