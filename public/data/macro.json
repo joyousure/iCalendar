@@ -1,15 +1,15 @@
 {
   "ok": true,
-  "syncedAt": 1798170749031,
+  "syncedAt": 1798203084290,
   "sourcesUsed": [
     "WSJ Markets",
     "WSJ Economy",
     "WSJ World",
     "Federal Reserve",
-    "CNBC Economy",
     "Google Business",
-    "第一财经 Yicai",
-    "Eastmoney/NBS"
+    "CNBC Economy",
+    "Eastmoney/NBS",
+    "第一财经 Yicai"
   ],
   "series": {
     "ind_va": [
@@ -927,7 +927,7 @@
       },
       {
         "period": "2026-12",
-        "value": 1.54
+        "value": 1.55
       }
     ],
     "cn_10y_yield": [
@@ -981,7 +981,7 @@
       },
       {
         "period": "2026-12",
-        "value": 1.54
+        "value": 1.55
       }
     ],
     "cn1y_row": [
@@ -1455,6 +1455,26 @@
       "pubDate": "2026-12-25"
     },
     {
+      "media": "Google Business",
+      "title": "Trump to sign bill restricting China's access to AI chips; Beijing threatens retaliation - Reuters",
+      "pubDate": "2026-12-25"
+    },
+    {
+      "media": "Google Business",
+      "title": "OpenAI Shares Images From Its AI Agents’ Big Polyamorous Wedding, Where 71 Couples Got Hitched - Gizmodo",
+      "pubDate": "2026-12-25"
+    },
+    {
+      "media": "Google Business",
+      "title": "U.S. Stocks Climb as Santa Rally Window Opens - WSJ",
+      "pubDate": "2026-12-24"
+    },
+    {
+      "media": "Google Business",
+      "title": "Masayoshi Son's $500 Billion Data Center Bet Tested by Unit IPO Pause - Bloomberg.com",
+      "pubDate": "2026-12-25"
+    },
+    {
       "media": "CNBC Economy",
       "title": "From a KOSPI boom to K-pop AI: How the technology reshaped South Korea in 2026",
       "pubDate": "2026-12-24"
@@ -1475,38 +1495,33 @@
       "pubDate": "2026-12-22"
     },
     {
-      "media": "Google Business",
-      "title": "Trump to sign bill restricting China's access to AI chips; Beijing threatens retaliation - Reuters",
-      "pubDate": "2026-12-25"
-    },
-    {
-      "media": "Google Business",
-      "title": "Stock Market News, Dec. 24, 2026: Dow ends up 430 points, S&P 500 and Nasdaq finish higher as ‘Santa Claus rally’ period begins; China trade-truce extension lifts sentiment - MarketWatch",
-      "pubDate": "2026-12-24"
-    },
-    {
-      "media": "Google Business",
-      "title": "In defense of OpenAI’s anti-capitalist poet AI agents - TechCrunch",
-      "pubDate": "2026-12-24"
-    },
-    {
-      "media": "Google Business",
-      "title": "OpenAI’s Altman warns AI has reached a turning point, urges stronger federal oversight - AP News",
+      "media": "第一财经 Yicai",
+      "title": "AI进化速递丨阿里发布HappyShrimp 2.0音乐模型",
       "pubDate": "2026-12-25"
     },
     {
       "media": "第一财经 Yicai",
-      "title": "财政部：大力提振居民消费和民间投资，优化实施财政金融协同促内需政策",
+      "title": "银行楼上的“贷款签约中心”藏骗局，新规之下约四成助贷公司消失",
       "pubDate": "2026-12-25"
     },
     {
       "media": "第一财经 Yicai",
-      "title": "四川17个项目纳入国家铁路“十五五”规划，总投资约6000亿",
+      "title": "大连友谊：筹划公司控制权变更事项 股票28日起停牌",
       "pubDate": "2026-12-25"
     },
     {
       "media": "第一财经 Yicai",
-      "title": "30项举措护航民营经济，促进民间投资又有新部署",
+      "title": "伊朗宣布将澳大利亚海军列为“恐怖组织”",
+      "pubDate": "2026-12-25"
+    },
+    {
+      "media": "第一财经 Yicai",
+      "title": "中缅泰联合打击电诈犯罪：在缅甸妙瓦底抓获478名涉诈犯罪嫌疑人",
+      "pubDate": "2026-12-25"
+    },
+    {
+      "media": "第一财经 Yicai",
+      "title": "奋力冲刺全年收官，赶早部署明年开局……上海市政府常务会议研究了这些重要事项",
       "pubDate": "2026-12-25"
     }
   ]
