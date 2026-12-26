@@ -1,15 +1,15 @@
 {
   "ok": true,
-  "syncedAt": 1798237165072,
+  "syncedAt": 1798256991141,
   "sourcesUsed": [
     "WSJ Markets",
     "WSJ Economy",
     "WSJ World",
     "Federal Reserve",
-    "CNBC Economy",
     "Google Business",
-    "第一财经 Yicai",
-    "Eastmoney/NBS"
+    "CNBC Economy",
+    "Eastmoney/NBS",
+    "第一财经 Yicai"
   ],
   "series": {
     "ind_va": [
@@ -1437,22 +1437,42 @@
     {
       "media": "Federal Reserve",
       "title": "Federal Reserve Board announces that its additional capital requirement for the largest and most complex banks will be maintained at 2026 levels through December 31, 2027, until its final rule revising the requirement takes effect",
-      "pubDate": "2026-12-25"
+      "pubDate": "2026-12-26"
     },
     {
       "media": "Federal Reserve",
       "title": "Federal Reserve Board invites comment on proposal to update more than 20 fixed-dollar thresholds across its banking regulations to reflect changes in the economy",
-      "pubDate": "2026-12-25"
+      "pubDate": "2026-12-26"
     },
     {
       "media": "Federal Reserve",
       "title": "Federal Reserve Board issues enforcement action with former employee of Heritage State Bank",
-      "pubDate": "2026-12-25"
+      "pubDate": "2026-12-26"
     },
     {
       "media": "Federal Reserve",
       "title": "Federal Reserve Board announces termination of enforcement action with Peoples-Marion Bancorp, Inc. and The Peoples Bank",
+      "pubDate": "2026-12-26"
+    },
+    {
+      "media": "Google Business",
+      "title": "China warns of \"chaos\" if Trump signs chip exports bill - Axios",
       "pubDate": "2026-12-25"
+    },
+    {
+      "media": "Google Business",
+      "title": "Micron: Don't Believe The Pricing Projections (NASDAQ:MU) - Seeking Alpha",
+      "pubDate": "2026-12-25"
+    },
+    {
+      "media": "Google Business",
+      "title": "Wall Street ends higher on Christmas Eve on trade optimism, megacap gains - Reuters",
+      "pubDate": "2026-12-24"
+    },
+    {
+      "media": "Google Business",
+      "title": "Prediction: A $10,000 Investment in SpaceX Made Now Would Be Worth This Much by the End of 2027 if It Adds 20 Gigawatts of Compute Capacity - Yahoo Finance",
+      "pubDate": "2026-12-24"
     },
     {
       "media": "CNBC Economy",
@@ -1475,39 +1495,34 @@
       "pubDate": "2026-12-22"
     },
     {
-      "media": "Google Business",
-      "title": "China warns of global supply chain chaos if Trump implements chip export control bill - South China Morning Post",
-      "pubDate": "2026-12-25"
-    },
-    {
-      "media": "Google Business",
-      "title": "Young and Old Are Cohabiting and Splitting the Mortgage - The New York Times",
-      "pubDate": "2026-12-25"
-    },
-    {
-      "media": "Google Business",
-      "title": "Ford sued over Bronco Sport carbon monoxide deaths after 704K recall - Fox Business",
-      "pubDate": "2026-12-25"
-    },
-    {
-      "media": "Google Business",
-      "title": "What's open and closed on Christmas Day 2026? Today's hours for restaurants, post offices, banks and more. - CBS News",
-      "pubDate": "2026-12-25"
+      "media": "第一财经 Yicai",
+      "title": "普京说确保经济稳定是俄政府今年最主要成绩",
+      "pubDate": "2026-12-26"
     },
     {
       "media": "第一财经 Yicai",
-      "title": "央行例会催生降准预期，紧盯债市非理性交易、完善资本市场稳市机制首现",
-      "pubDate": "2026-12-25"
+      "title": "工信部：加强原始创新和关键核心技术攻关 支持瞪羚企业、独角兽企业发展壮大",
+      "pubDate": "2026-12-26"
     },
     {
       "media": "第一财经 Yicai",
-      "title": "多用途预付卡新规落地：消费者权益保护加码，合规成本抬升加速行业分化",
-      "pubDate": "2026-12-25"
+      "title": "工信部：扎实推进产业链供应链自主可控 加快发展新一代智能制造",
+      "pubDate": "2026-12-26"
     },
     {
       "media": "第一财经 Yicai",
-      "title": "财经夜行线1225丨央行举行四季度例会 市场聚焦全球AI安全治理",
-      "pubDate": "2026-12-25"
+      "title": "工信部：实施优质企业梯度培育行动 启动首批专精特新赋能中心建设",
+      "pubDate": "2026-12-26"
+    },
+    {
+      "media": "第一财经 Yicai",
+      "title": "同质化AI短剧将被限额，抖音集团发布治理公告",
+      "pubDate": "2026-12-26"
+    },
+    {
+      "media": "第一财经 Yicai",
+      "title": "工信部：推动人工智能终端消费应用 培育银发产品、超高清、虚拟现实等消费增长点",
+      "pubDate": "2026-12-26"
     }
   ]
 }
