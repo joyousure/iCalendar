@@ -99,10 +99,13 @@ import {
   Copy,
   Check,
   TrendingUp,
+  ChevronRight,
 } from 'lucide-react';
 import { CircleCloseButton } from './IosNavChrome';
 import { ShimmerSkeleton } from './ShimmerSkeleton';
 import { ModuleErrorBoundary } from './ModuleErrorBoundary';
+import { loadEventsFromStorage } from '../utils/storage';
+import { triggerHaptic, type HapticPattern } from '../utils/haptics';
 
 interface ToolsViewProps {
   settings: AppSettings;
@@ -144,6 +147,278 @@ export type ToolSubTab =
 type StocksCategoryTab = MarketCategory | 'wind';
 
 let lastConsumedRequestedSubTabSeq = 0;
+
+const TAX_LAYER_PREFIX = 'tax_layer_';
+
+function safeHaptic(pattern: HapticPattern = 'selection'): void {
+  try {
+    triggerHaptic(pattern);
+  } catch {
+    // Ignore unsupported vibration hardware / permission failures
+  }
+}
+
+function readTaxGuardCount(fallbackEvents?: CalendarEvent[]): number {
+  try {
+    const stored = loadEventsFromStorage();
+    if (Array.isArray(stored)) {
+      return stored.filter(
+        (ev) => typeof ev?.id === 'string' && ev.id.startsWith(TAX_LAYER_PREFIX)
+      ).length;
+    }
+  } catch {
+    // Fallback to prop events if local storage read fails
+  }
+  return (fallbackEvents || []).filter(
+    (ev) => typeof ev?.id === 'string' && ev.id.startsWith(TAX_LAYER_PREFIX)
+  ).length;
+}
+
+const TOOL_ICON_SURFACES: Record<ToolSubTab, string> = {
+  tax_customs:
+    'bg-[linear-gradient(145deg,#1E3A8A_0%,#172554_52%,#0F172A_100%)] shadow-[0_6px_14px_-4px_rgba(30,58,138,0.48),inset_0_1px_0_rgba(255,255,255,0.34)]',
+  forex:
+    'bg-[linear-gradient(145deg,#14B8A6_0%,#0891B2_58%,#0E7490_100%)] shadow-[0_5px_12px_-4px_rgba(8,145,178,0.44),inset_0_1px_0_rgba(255,255,255,0.36)]',
+  rates:
+    'bg-[linear-gradient(145deg,#FBBF24_0%,#F59E0B_45%,#EA580C_100%)] shadow-[0_5px_12px_-4px_rgba(234,88,12,0.42),inset_0_1px_0_rgba(255,255,255,0.42)]',
+  stocks:
+    'bg-[linear-gradient(145deg,#FB7185_0%,#E11D48_58%,#BE123C_100%)] shadow-[0_5px_12px_-4px_rgba(225,29,72,0.42),inset_0_1px_0_rgba(255,255,255,0.38)]',
+  macro:
+    'bg-[linear-gradient(145deg,#6366F1_0%,#3B82F6_58%,#1D4ED8_100%)] shadow-[0_5px_12px_-4px_rgba(37,99,235,0.44),inset_0_1px_0_rgba(255,255,255,0.36)]',
+  laws:
+    'bg-[linear-gradient(145deg,#475569_0%,#334155_55%,#1E293B_100%)] shadow-[0_5px_12px_-4px_rgba(30,41,59,0.42),inset_0_1px_0_rgba(255,255,255,0.3)]',
+  opinions:
+    'bg-[linear-gradient(145deg,#FB923C_0%,#EA580C_55%,#C2410C_100%)] shadow-[0_5px_12px_-4px_rgba(194,65,12,0.4),inset_0_1px_0_rgba(255,255,255,0.38)]',
+  explore:
+    'bg-[linear-gradient(145deg,#8B5CF6_0%,#6366F1_55%,#4338CA_100%)] shadow-[0_5px_12px_-4px_rgba(79,70,229,0.44),inset_0_1px_0_rgba(255,255,255,0.38)]',
+  life_guide:
+    'bg-[linear-gradient(145deg,#34D399_0%,#10B981_52%,#047857_100%)] shadow-[0_5px_12px_-4px_rgba(5,150,105,0.42),inset_0_1px_0_rgba(255,255,255,0.38)]',
+  calc:
+    'bg-[linear-gradient(145deg,#38BDF8_0%,#0284C7_56%,#1D4ED8_100%)] shadow-[0_5px_12px_-4px_rgba(2,132,199,0.42),inset_0_1px_0_rgba(255,255,255,0.4)]',
+  travel:
+    'bg-[linear-gradient(145deg,#60A5FA_0%,#2563EB_56%,#1E40AF_100%)] shadow-[0_5px_12px_-4px_rgba(37,99,235,0.44),inset_0_1px_0_rgba(255,255,255,0.38)]',
+  speedtest:
+    'bg-[linear-gradient(145deg,#22D3EE_0%,#0284C7_48%,#4F46E5_100%)] shadow-[0_5px_12px_-4px_rgba(79,70,229,0.44),inset_0_1px_0_rgba(255,255,255,0.4)]',
+  countdowns:
+    'bg-[linear-gradient(145deg,#F472B6_0%,#EC4899_55%,#BE185D_100%)] shadow-[0_5px_12px_-4px_rgba(190,24,93,0.4),inset_0_1px_0_rgba(255,255,255,0.38)]',
+};
+
+const ToolBentoIcon: React.FC<{ id: ToolSubTab; size?: 'md' | 'lg' }> = ({ id, size = 'md' }) => {
+  const isLg = size === 'lg';
+  const boxClass = isLg
+    ? 'w-11 h-11 sm:w-[50px] sm:h-[50px] rounded-[14px] sm:rounded-[16px]'
+    : 'w-11 h-11 rounded-[14px]';
+  const svgClass = isLg ? 'w-7 h-7 sm:w-8 sm:h-8' : 'w-6 h-6';
+
+  const renderGlyph = () => {
+    switch (id) {
+      case 'tax_customs':
+        return (
+          <svg viewBox="0 0 36 36" fill="none" aria-hidden="true" className={svgClass}>
+            <defs>
+              <linearGradient id="ti-tc-shield" x1="18" y1="3" x2="18" y2="33" gradientUnits="userSpaceOnUse">
+                <stop offset="0%" stopColor="#FEF08A" />
+                <stop offset="50%" stopColor="#F59E0B" />
+                <stop offset="100%" stopColor="#B45309" />
+              </linearGradient>
+              <linearGradient id="ti-tc-globe" x1="10" y1="10" x2="26" y2="26" gradientUnits="userSpaceOnUse">
+                <stop offset="0%" stopColor="#E0F2FE" />
+                <stop offset="55%" stopColor="#38BDF8" />
+                <stop offset="100%" stopColor="#0369A1" />
+              </linearGradient>
+              <linearGradient id="ti-tc-gold" x1="9" y1="12" x2="27" y2="27" gradientUnits="userSpaceOnUse">
+                <stop offset="0%" stopColor="#FFFBEB" />
+                <stop offset="100%" stopColor="#FBBF24" />
+              </linearGradient>
+            </defs>
+            {/* Metallic Shield Outer */}
+            <path
+              d="M18 3.2L6.5 7.4V16.6C6.5 23.8 11.4 29.7 18 32.8C24.6 29.7 29.5 23.8 29.5 16.6V7.4L18 3.2Z"
+              fill="url(#ti-tc-shield)"
+              fillOpacity="0.22"
+              stroke="url(#ti-tc-shield)"
+              strokeWidth="1.9"
+              strokeLinejoin="round"
+            />
+            {/* Globe core */}
+            <circle cx="18" cy="17.5" r="8.2" fill="url(#ti-tc-globe)" fillOpacity="0.34" stroke="#7DD3FC" strokeWidth="1.3" />
+            <ellipse cx="18" cy="17.5" rx="3.9" ry="8.2" stroke="#BAE6FD" strokeWidth="1.05" strokeOpacity="0.78" />
+            <path d="M10.3 15.2H25.7M10.3 19.8H25.7" stroke="#E0F2FE" strokeWidth="1" strokeOpacity="0.7" />
+            {/* Precision Balance Scale */}
+            <path d="M18 10.6V24.8" stroke="url(#ti-tc-gold)" strokeWidth="1.85" strokeLinecap="round" />
+            <path d="M11.6 13.8H24.4" stroke="url(#ti-tc-gold)" strokeWidth="1.85" strokeLinecap="round" />
+            <path d="M11.6 13.8L9.6 18.6H13.6L11.6 13.8Z" fill="#FEF3C7" fillOpacity="0.65" stroke="#FDE68A" strokeWidth="1.15" strokeLinejoin="round" />
+            <path d="M24.4 13.8L22.4 18.6H26.4L24.4 13.8Z" fill="#FEF3C7" fillOpacity="0.65" stroke="#FDE68A" strokeWidth="1.15" strokeLinejoin="round" />
+            <path d="M14.4 25.4H21.6" stroke="url(#ti-tc-gold)" strokeWidth="1.9" strokeLinecap="round" />
+          </svg>
+        );
+      case 'forex':
+        return (
+          <svg viewBox="0 0 28 28" fill="none" aria-hidden="true" className={svgClass}>
+            <defs>
+              <linearGradient id="ti-fx-coin" x1="6" y1="6" x2="22" y2="22" gradientUnits="userSpaceOnUse">
+                <stop offset="0%" stopColor="#FEF08A" />
+                <stop offset="100%" stopColor="#F59E0B" />
+              </linearGradient>
+            </defs>
+            <path d="M7.5 11.5C8.9 7.8 12.6 5.6 16.5 6.3C18.6 6.7 20.4 7.8 21.5 9.5" stroke="#FFFFFF" strokeWidth="2.1" strokeLinecap="round" />
+            <path d="M21.8 6.4V9.8H18.3" stroke="#FFFFFF" strokeWidth="2.1" strokeLinecap="round" strokeLinejoin="round" />
+            <path d="M20.5 16.5C19.1 20.2 15.4 22.4 11.5 21.7C9.4 21.3 7.6 20.2 6.5 18.5" stroke="#CCFBF1" strokeWidth="2.1" strokeLinecap="round" />
+            <path d="M6.2 21.6V18.2H9.7" stroke="#CCFBF1" strokeWidth="2.1" strokeLinecap="round" strokeLinejoin="round" />
+            <circle cx="14" cy="14" r="4.6" fill="url(#ti-fx-coin)" stroke="#FFFBEB" strokeWidth="1.2" />
+            <path d="M14 11.6V16.4M12.5 12.8H15.2C15.9 12.8 15.9 14 15.2 14H12.9C12.2 14 12.2 15.2 12.9 15.2H15.5" stroke="#78350F" strokeWidth="1.15" strokeLinecap="round" />
+          </svg>
+        );
+      case 'rates':
+        return (
+          <svg viewBox="0 0 28 28" fill="none" aria-hidden="true" className={svgClass}>
+            <defs>
+              <linearGradient id="ti-rt-body" x1="14" y1="5" x2="14" y2="23" gradientUnits="userSpaceOnUse">
+                <stop offset="0%" stopColor="#FFFFFF" />
+                <stop offset="100%" stopColor="#FEF3C7" />
+              </linearGradient>
+            </defs>
+            <path d="M5.5 12.2L14 5.5L22.5 12.2" stroke="#FFFFFF" strokeWidth="2.1" strokeLinecap="round" strokeLinejoin="round" />
+            <rect x="7.8" y="11.6" width="12.4" height="10.2" rx="2.2" fill="url(#ti-rt-body)" />
+            <path d="M11.6 18.2L16.4 13.4" stroke="#EA580C" strokeWidth="1.8" strokeLinecap="round" />
+            <circle cx="11.9" cy="13.7" r="1.15" fill="#EA580C" />
+            <circle cx="16.1" cy="17.9" r="1.15" fill="#EA580C" />
+            <path d="M6.2 22.8H21.8" stroke="#FFFBEB" strokeWidth="1.8" strokeLinecap="round" strokeOpacity="0.9" />
+          </svg>
+        );
+      case 'stocks':
+        return (
+          <svg viewBox="0 0 28 28" fill="none" aria-hidden="true" className={svgClass}>
+            <defs>
+              <linearGradient id="ti-st-bar" x1="14" y1="12" x2="14" y2="23" gradientUnits="userSpaceOnUse">
+                <stop offset="0%" stopColor="#FFFFFF" stopOpacity="0.95" />
+                <stop offset="100%" stopColor="#FECDD3" stopOpacity="0.72" />
+              </linearGradient>
+            </defs>
+            <rect x="5.5" y="16.5" width="3.8" height="6" rx="1.2" fill="url(#ti-st-bar)" />
+            <rect x="12.1" y="13" width="3.8" height="9.5" rx="1.2" fill="url(#ti-st-bar)" />
+            <rect x="18.7" y="9.5" width="3.8" height="13" rx="1.2" fill="url(#ti-st-bar)" />
+            <path d="M5.5 14L11.2 9.5L15.4 11.4L22.2 5.8" stroke="#FEF08A" strokeWidth="2.1" strokeLinecap="round" strokeLinejoin="round" />
+            <path d="M18.6 5.6H22.5V9.4" stroke="#FEF08A" strokeWidth="2.1" strokeLinecap="round" strokeLinejoin="round" />
+          </svg>
+        );
+      case 'macro':
+        return (
+          <svg viewBox="0 0 28 28" fill="none" aria-hidden="true" className={svgClass}>
+            <circle cx="14" cy="14" r="8.6" fill="#E0E7FF" fillOpacity="0.18" stroke="#C7D2FE" strokeWidth="1.5" />
+            <ellipse cx="14" cy="14" rx="4.2" ry="8.6" stroke="#FFFFFF" strokeWidth="1.15" strokeOpacity="0.52" />
+            <path d="M5.8 14H22.2" stroke="#FFFFFF" strokeWidth="1.1" strokeOpacity="0.45" />
+            <rect x="8.6" y="15.2" width="2.6" height="5.2" rx="1" fill="#FEF08A" />
+            <rect x="12.7" y="11.2" width="2.6" height="9.2" rx="1" fill="#FFFFFF" />
+            <rect x="16.8" y="8.4" width="2.6" height="12" rx="1" fill="#7DD3FC" />
+          </svg>
+        );
+      case 'laws':
+        return (
+          <svg viewBox="0 0 28 28" fill="none" aria-hidden="true" className={svgClass}>
+            <defs>
+              <linearGradient id="ti-lw-gold" x1="6" y1="6" x2="22" y2="23" gradientUnits="userSpaceOnUse">
+                <stop offset="0%" stopColor="#FEF08A" />
+                <stop offset="55%" stopColor="#FBBF24" />
+                <stop offset="100%" stopColor="#D97706" />
+              </linearGradient>
+            </defs>
+            <path d="M14 5.5V21.5" stroke="url(#ti-lw-gold)" strokeWidth="2.1" strokeLinecap="round" />
+            <path d="M7 9.4H21" stroke="url(#ti-lw-gold)" strokeWidth="2.1" strokeLinecap="round" />
+            <path d="M7.6 9.4L5.2 15.8H10L7.6 9.4Z" fill="#FEF3C7" fillOpacity="0.42" stroke="url(#ti-lw-gold)" strokeWidth="1.5" strokeLinejoin="round" />
+            <path d="M20.4 9.4L18 15.8H22.8L20.4 9.4Z" fill="#FEF3C7" fillOpacity="0.42" stroke="url(#ti-lw-gold)" strokeWidth="1.5" strokeLinejoin="round" />
+            <path d="M9.6 22.4H18.4" stroke="url(#ti-lw-gold)" strokeWidth="2.3" strokeLinecap="round" />
+            <circle cx="14" cy="5.5" r="1.5" fill="#FFFBEB" />
+          </svg>
+        );
+      case 'opinions':
+        return (
+          <svg viewBox="0 0 28 28" fill="none" aria-hidden="true" className={svgClass}>
+            <rect x="6.2" y="6" width="15.6" height="16.2" rx="3" fill="#FFF7ED" />
+            <rect x="9" y="9" width="10" height="3.2" rx="1" fill="#EA580C" />
+            <path d="M9 15H15.5M9 18.2H18.8" stroke="#9A3412" strokeWidth="1.6" strokeLinecap="round" strokeOpacity="0.72" />
+            <circle cx="18.2" cy="15" r="1.25" fill="#F59E0B" />
+            <path d="M21.8 10.5H23C23.6 10.5 24 10.9 24 11.5V19.6C24 21 22.9 22.2 21.5 22.2H10" stroke="#FED7AA" strokeWidth="1.5" strokeLinecap="round" />
+          </svg>
+        );
+      case 'explore':
+        return (
+          <svg viewBox="0 0 28 28" fill="none" aria-hidden="true" className={svgClass}>
+            <path d="M14 8.2C11.8 6.8 8.6 6.7 5.8 7.6V20.4C8.6 19.5 11.8 19.6 14 21C16.2 19.6 19.4 19.5 22.2 20.4V7.6C19.4 6.7 16.2 6.8 14 8.2Z" fill="#EEF2FF" />
+            <path d="M14 8.2V21" stroke="#6366F1" strokeWidth="1.6" strokeLinecap="round" />
+            <path d="M14 4.8L14.9 6.6L16.8 7.1L14.9 7.6L14 9.4L13.1 7.6L11.2 7.1L13.1 6.6L14 4.8Z" fill="#FDE047" stroke="#F59E0B" strokeWidth="0.6" />
+            <path d="M8.5 11.8H11.6M8.5 14.8H11.6M16.4 11.8H19.5M16.4 14.8H19.5" stroke="#818CF8" strokeWidth="1.35" strokeLinecap="round" />
+          </svg>
+        );
+      case 'life_guide':
+        return (
+          <svg viewBox="0 0 28 28" fill="none" aria-hidden="true" className={svgClass}>
+            <circle cx="14" cy="14" r="8.8" fill="#ECFDF5" fillOpacity="0.22" stroke="#FFFFFF" strokeWidth="1.9" />
+            <path d="M14 6.8V8.4M14 19.6V21.2M6.8 14H8.4M19.6 14H21.2" stroke="#D1FAE5" strokeWidth="1.4" strokeLinecap="round" />
+            <path d="M17.8 10.2L15.6 15.6L10.2 17.8L12.4 12.4L17.8 10.2Z" fill="#FFFFFF" />
+            <path d="M17.8 10.2L15.6 15.6L12.4 12.4L17.8 10.2Z" fill="#FB7185" />
+            <circle cx="14" cy="14" r="1.45" fill="#065F46" stroke="#FFFFFF" strokeWidth="0.9" />
+          </svg>
+        );
+      case 'calc':
+        return (
+          <svg viewBox="0 0 28 28" fill="none" aria-hidden="true" className={svgClass}>
+            <rect x="6" y="7" width="16" height="15.5" rx="3.2" fill="#FFFFFF" />
+            <path d="M6 10.2C6 8.43 7.43 7 9.2 7H18.8C20.57 7 22 8.43 22 10.2V12H6V10.2Z" fill="#F43F5E" />
+            <path d="M10.2 5.4V8.4M17.8 5.4V8.4" stroke="#E0F2FE" strokeWidth="2" strokeLinecap="round" />
+            <circle cx="10.2" cy="15.4" r="1.25" fill="#0284C7" />
+            <circle cx="14" cy="15.4" r="1.25" fill="#0284C7" />
+            <circle cx="17.8" cy="15.4" r="1.25" fill="#F59E0B" />
+            <circle cx="10.2" cy="19" r="1.25" fill="#94A3B8" />
+            <circle cx="14" cy="19" r="1.25" fill="#0284C7" />
+            <circle cx="17.8" cy="19" r="1.25" fill="#94A3B8" />
+          </svg>
+        );
+      case 'travel':
+        return (
+          <svg viewBox="0 0 28 28" fill="none" aria-hidden="true" className={svgClass}>
+            <path d="M7 19.8H21M9 22.2L11 19.8M19 22.2L17 19.8" stroke="#BAE6FD" strokeWidth="1.7" strokeLinecap="round" />
+            <rect x="8.2" y="5.6" width="11.6" height="13.2" rx="4.2" fill="#FFFFFF" />
+            <rect x="10.2" y="8.2" width="7.6" height="4.4" rx="1.4" fill="#1D4ED8" fillOpacity="0.88" />
+            <circle cx="11.2" cy="15.8" r="1.2" fill="#F59E0B" />
+            <circle cx="16.8" cy="15.8" r="1.2" fill="#F59E0B" />
+            <path d="M12.5 5.6H15.5" stroke="#38BDF8" strokeWidth="1.8" strokeLinecap="round" />
+          </svg>
+        );
+      case 'speedtest':
+      default:
+        return (
+          <svg viewBox="0 0 28 28" fill="none" aria-hidden="true" className={svgClass}>
+            <defs>
+              <linearGradient id="ti-sp-arc" x1="6" y1="18" x2="22" y2="9" gradientUnits="userSpaceOnUse">
+                <stop offset="0%" stopColor="#A5F3FC" />
+                <stop offset="55%" stopColor="#FFFFFF" />
+                <stop offset="100%" stopColor="#FDE047" />
+              </linearGradient>
+            </defs>
+            <path d="M6.8 18.6A8.5 8.5 0 1 1 21.2 18.6" stroke="url(#ti-sp-arc)" strokeWidth="2.4" strokeLinecap="round" />
+            <path d="M14 17.5L18.9 11.4" stroke="#FEF08A" strokeWidth="2.3" strokeLinecap="round" />
+            <circle cx="14" cy="17.5" r="2.2" fill="#FFFFFF" />
+            <path d="M10.2 21.5H17.8" stroke="#E0F2FE" strokeWidth="1.6" strokeLinecap="round" strokeOpacity="0.85" />
+          </svg>
+        );
+    }
+  };
+
+  return (
+    <div
+      className={`relative ${boxClass} shrink-0 flex items-center justify-center overflow-hidden border border-white/40 dark:border-white/15 ${TOOL_ICON_SURFACES[id]}`}
+      aria-hidden="true"
+    >
+      {/* Top specular glass sheen */}
+      <span
+        aria-hidden="true"
+        className="pointer-events-none absolute inset-x-0 top-0 h-1/2 bg-gradient-to-b from-white/35 via-white/10 to-transparent"
+      />
+      <span className="relative z-10 flex items-center justify-center">{renderGlyph()}</span>
+    </div>
+  );
+};
 
 export const ToolsView: React.FC<ToolsViewProps> = ({
   settings,
@@ -204,6 +479,35 @@ export const ToolsView: React.FC<ToolsViewProps> = ({
       : null
   );
 
+  const [taxGuardCount, setTaxGuardCount] = useState<number>(() => readTaxGuardCount(events));
+
+  const refreshTaxGuardCount = useCallback(() => {
+    setTaxGuardCount(readTaxGuardCount(events));
+  }, [events]);
+
+  useEffect(() => {
+    refreshTaxGuardCount();
+    const onCalendarSync = () => setTaxGuardCount(readTaxGuardCount(events));
+    window.addEventListener('calendar-data-updated', onCalendarSync);
+    window.addEventListener('events-updated', onCalendarSync);
+    window.addEventListener('calendar-events-updated', onCalendarSync);
+    window.addEventListener('app-data-restored', onCalendarSync);
+    window.addEventListener('storage', onCalendarSync);
+    return () => {
+      window.removeEventListener('calendar-data-updated', onCalendarSync);
+      window.removeEventListener('events-updated', onCalendarSync);
+      window.removeEventListener('calendar-events-updated', onCalendarSync);
+      window.removeEventListener('app-data-restored', onCalendarSync);
+      window.removeEventListener('storage', onCalendarSync);
+    };
+  }, [events, refreshTaxGuardCount]);
+
+  useEffect(() => {
+    if (viewMode === 'hub') {
+      refreshTaxGuardCount();
+    }
+  }, [viewMode, refreshTaxGuardCount]);
+
   const openToolDetail = useCallback((tab: ToolSubTab) => {
     runSharedTransition(
       () => {
@@ -213,6 +517,14 @@ export const ToolsView: React.FC<ToolsViewProps> = ({
       { direction: 'forward', sharedName: `hero-tool-${tab}` }
     );
   }, []);
+
+  const handleOpenTool = useCallback(
+    (tab: ToolSubTab) => {
+      safeHaptic(tab === 'tax_customs' ? 'cellTap' : 'selection');
+      openToolDetail(tab);
+    },
+    [openToolDetail]
+  );
 
   const closeToolDetail = useCallback(() => {
     runSharedTransition(
@@ -1116,45 +1428,78 @@ export const ToolsView: React.FC<ToolsViewProps> = ({
 
   // Tool 9: 🔢 日期计算 now powered by DateCalcPanel (UTC DST-safe engine + statutory workdays + dual birthdays)
 
-  // Tools ordered logically: Market & Finance Suite -> Commentary, Learning, Legal, Time & Utilities
-  const allToolTiles = useMemo(
+  // Four-section Bento Grid groups (preserving all 12 tool IDs & bilingual labels)
+  const financeTools = useMemo(
     () => [
-      { id: 'stocks' as ToolSubTab, icon: '📈', label: ui.toolTabStocks },
-      { id: 'macro' as ToolSubTab, icon: '📊', label: ui.toolTabMacro },
-      { id: 'forex' as ToolSubTab, icon: '💱', label: ui.toolTabForex },
-      { id: 'rates' as ToolSubTab, icon: '💰', label: ui.toolTabRates },
-      { id: 'opinions' as ToolSubTab, icon: '📰', label: ui.toolTabOpinions },
-      { id: 'life_guide' as ToolSubTab, icon: '🧭', label: ui.toolTabLifeGuide },
-      { id: 'explore' as ToolSubTab, icon: '📚', label: t.navFocus || '探索' },
-      { id: 'laws' as ToolSubTab, icon: '⚖️', label: ui.fabLaws },
-      { id: 'calc' as ToolSubTab, icon: '🔢', label: ui.toolTabDateCalc },
-      { id: 'travel' as ToolSubTab, icon: '🚄', label: ui.toolTabTravel },
-      { id: 'speedtest' as ToolSubTab, icon: '⚡', label: ui.toolTabSpeedtest },
       {
-        id: 'tax_customs' as ToolSubTab,
-        icon: (
-          <svg
-            viewBox="0 0 40 40"
-            fill="none"
-            aria-hidden="true"
-            className="w-[28px] h-[28px] sm:w-[38px] sm:h-[38px] [@media(max-height:560px)]:w-[24px] [@media(max-height:560px)]:h-[24px] block"
-          >
-            {/* Globe latitude & longitude meridians (Apple blue) */}
-            <circle cx="20" cy="20" r="13.5" stroke="#007AFF" strokeWidth="2.2" strokeOpacity="0.92" />
-            <ellipse cx="20" cy="20" rx="6.2" ry="13.5" stroke="#007AFF" strokeWidth="1.6" strokeOpacity="0.65" />
-            <path d="M7.5 15.5H32.5M7.5 24.5H32.5" stroke="#007AFF" strokeWidth="1.5" strokeOpacity="0.55" />
-            {/* Dual-tone balance scale fused at center (Warm Amber) */}
-            <path d="M20 7.5V29.5" stroke="#F59E0B" strokeWidth="2.5" strokeLinecap="round" />
-            <path d="M10.5 13.5H29.5" stroke="#F59E0B" strokeWidth="2.5" strokeLinecap="round" />
-            <path d="M10.5 13.5L7.6 20.5H13.4L10.5 13.5Z" fill="#F59E0B" fillOpacity="0.28" stroke="#F59E0B" strokeWidth="1.7" strokeLinejoin="round" />
-            <path d="M29.5 13.5L26.6 20.5H32.4L29.5 13.5Z" fill="#F59E0B" fillOpacity="0.28" stroke="#F59E0B" strokeWidth="1.7" strokeLinejoin="round" />
-            <path d="M15.2 31.2H24.8" stroke="#F59E0B" strokeWidth="2.5" strokeLinecap="round" />
-          </svg>
-        ),
-        label: isChinese ? '财税关务' : 'Tax & Customs',
+        id: 'forex' as ToolSubTab,
+        label: ui.toolTabForex,
+        desc: isChinese ? '多源报价 · 双向换算' : 'Multi-source FX desk',
+      },
+      {
+        id: 'rates' as ToolSubTab,
+        label: ui.toolTabRates,
+        desc: isChinese ? 'LPR · 等额本息/本金' : 'LPR & mortgage math',
+      },
+      {
+        id: 'stocks' as ToolSubTab,
+        label: ui.toolTabStocks,
+        desc: isChinese ? '股指 · 能源 · 金属风向' : 'Indices, energy & metals',
+      },
+      {
+        id: 'macro' as ToolSubTab,
+        label: ui.toolTabMacro,
+        desc: isChinese ? 'PMI · 通胀 · 全球周期' : 'PMI, CPI & macro matrix',
+      },
+    ],
+    [ui, isChinese]
+  );
+
+  const knowledgeTools = useMemo(
+    () => [
+      {
+        id: 'laws' as ToolSubTab,
+        label: ui.fabLaws,
+        desc: isChinese ? '条文检索 · 案例' : 'Statutes & cases',
+      },
+      {
+        id: 'opinions' as ToolSubTab,
+        label: ui.toolTabOpinions,
+        desc: isChinese ? '权威时评 · 离线' : 'Editorial digest',
+      },
+      {
+        id: 'explore' as ToolSubTab,
+        label: t.navFocus || '探索',
+        desc: isChinese ? '专题研读 · 智库' : 'Deep-dive topics',
+      },
+      {
+        id: 'life_guide' as ToolSubTab,
+        label: ui.toolTabLifeGuide,
+        desc: isChinese ? '循证手册 · 锦囊' : 'Evidence handbook',
       },
     ],
     [ui, t, isChinese]
+  );
+
+  const utilityTools = useMemo(
+    () => [
+      {
+        id: 'calc' as ToolSubTab,
+        label: ui.toolTabDateCalc,
+        desc: isChinese ? '公农历 · 调休' : 'Lunar & offset',
+      },
+      {
+        id: 'travel' as ToolSubTab,
+        label: ui.toolTabTravel,
+        desc: isChinese ? '高铁 · 航班' : 'Rail & flights',
+      },
+      {
+        id: 'speedtest' as ToolSubTab,
+        label: ui.toolTabSpeedtest,
+        desc: isChinese ? '延迟 · 测速' : 'Latency & Mbps',
+      },
+    ],
+    [ui, isChinese]
   );
 
   const stocksSyncActive =
@@ -1201,7 +1546,6 @@ export const ToolsView: React.FC<ToolsViewProps> = ({
     viewMode === 'detail' &&
     (activeTab === 'speedtest' ||
       activeTab === 'countdowns' ||
-      activeTab === 'tax_customs' ||
       isFullWidthEmbeddedDetail);
 
   return (
@@ -1226,25 +1570,205 @@ export const ToolsView: React.FC<ToolsViewProps> = ({
       )}
 
       {viewMode === 'hub' ? (
-        /* Single-Viewport 12-Tile Solid Surface Hub */
-        <div className="flex-1 min-h-0 flex flex-col pb-[calc(env(safe-area-inset-bottom)+84px)] [@media(max-height:560px)]:pb-[64px] overflow-y-auto">
-          <div className="grid grid-cols-3 sm:grid-cols-4 [@media(max-height:560px)]:grid-cols-4 auto-rows-[minmax(88px,1fr)] sm:auto-rows-[minmax(108px,1fr)] [@media(max-height:560px)]:auto-rows-[minmax(68px,1fr)] gap-2.5 sm:gap-3.5 [@media(max-height:560px)]:gap-2 my-auto py-1">
-            {allToolTiles.map((tab) => (
+        /* Apple Liquid Glass 4-Section Bento Grid Hub */
+        <div className="flex-1 min-h-0 overflow-y-auto overflow-x-hidden pb-28 [@media(max-height:560px)]:pb-24">
+          <div className="w-full max-w-5xl mx-auto flex flex-col gap-5 sm:gap-6 py-2 sm:py-4">
+            {/* Section 1: Flagship Hero Full-Width Card — 财税关务 */}
+            <section aria-label={isChinese ? '财税关务' : 'Tax & Customs'}>
               <button
-                key={tab.id}
                 type="button"
-                onClick={() => openToolDetail(tab.id)}
-                style={sharedTransitionStyle(`hero-tool-${tab.id}`)}
-                className="group relative h-full min-h-0 rounded-2xl sm:rounded-3xl bg-white dark:bg-[#1C1C1E] [.amoled-mode_&]:bg-[#1C1C1E] border border-black/[0.06] dark:border-white/[0.08] hover:border-[var(--ios-accent)] p-2 sm:p-5 [@media(max-height:560px)]:p-1.5 flex flex-col items-center justify-center gap-1.5 sm:gap-3 [@media(max-height:560px)]:gap-1 text-center transition-colors duration-150 active:scale-[0.97] cursor-pointer overflow-hidden"
+                onClick={() => handleOpenTool('tax_customs')}
+                style={sharedTransitionStyle('hero-tool-tax_customs')}
+                className="group relative w-full text-start rounded-[24px] p-4 sm:p-5 bg-white/80 dark:bg-slate-900/75 [.amoled-mode_&]:bg-[#141416]/80 backdrop-blur-2xl border border-white/90 dark:border-white/10 shadow-[0_6px_24px_-4px_rgba(15,23,42,0.05)] hover:shadow-[0_12px_32px_-6px_rgba(15,23,42,0.09)] hover:bg-white/88 dark:hover:bg-slate-900/85 dark:hover:border-white/20 transition-all duration-200 ease-out active:scale-[0.97] motion-reduce:transition-none motion-reduce:active:scale-100 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#007AFF]/50 cursor-pointer overflow-hidden flex items-center gap-3.5 sm:gap-4 min-h-[82px]"
               >
-                <span className="relative text-[24px] sm:text-[36px] [@media(max-height:560px)]:text-[22px] leading-none select-none">
-                  {tab.icon}
+                {/* Champagne Gold & Tech Blue Diffuse Ambient Glow */}
+                <span
+                  aria-hidden="true"
+                  className="pointer-events-none absolute -top-12 -left-10 w-52 h-52 rounded-full bg-[radial-gradient(circle,rgba(245,196,105,0.28)_0%,rgba(245,158,11,0.10)_46%,transparent_72%)] dark:bg-[radial-gradient(circle,rgba(245,196,105,0.18)_0%,rgba(245,158,11,0.06)_46%,transparent_72%)]"
+                />
+                <span
+                  aria-hidden="true"
+                  className="pointer-events-none absolute -bottom-14 -right-8 w-60 h-60 rounded-full bg-[radial-gradient(circle,rgba(0,122,255,0.20)_0%,rgba(56,189,248,0.08)_48%,transparent_74%)] dark:bg-[radial-gradient(circle,rgba(56,189,248,0.18)_0%,rgba(0,122,255,0.07)_48%,transparent_74%)]"
+                />
+                {/* Top Hairline Specular Sheen */}
+                <span
+                  aria-hidden="true"
+                  className="pointer-events-none absolute inset-x-4 top-0 h-px bg-gradient-to-r from-transparent via-white/90 dark:via-white/25 to-transparent"
+                />
+
+                {/* Left 3D Skeuomorphic Multi-Color Shield + Scale + Globe Badge */}
+                <span className="relative z-10 shrink-0">
+                  <ToolBentoIcon id="tax_customs" size="lg" />
                 </span>
-                <span className="relative text-[12px] sm:text-[15px] [@media(max-height:560px)]:text-[11px] font-bold text-neutral-900 dark:text-neutral-50 tracking-tight truncate max-w-full">
-                  {tab.label}
+
+                {/* Middle Title & Subtitle (responsive so badge never crowds subtitle on 375px mobile) */}
+                <div className="relative z-10 flex-1 min-w-0 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-1 sm:gap-4">
+                  <div className="min-w-0">
+                    <div className="flex items-center justify-between gap-2 sm:block">
+                      <span className="text-[16px] sm:text-[18px] font-bold tracking-tight text-slate-900 dark:text-white leading-snug truncate">
+                        {isChinese ? '财税关务' : 'Tax & Customs'}
+                      </span>
+                      <span className="sm:hidden shrink-0">
+                        {taxGuardCount > 0 ? (
+                          <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full bg-emerald-500/12 dark:bg-emerald-400/15 border border-emerald-500/20 dark:border-emerald-400/25 text-[10.5px] font-semibold text-emerald-700 dark:text-emerald-300 whitespace-nowrap tabular-nums">
+                            <span className="relative flex h-1.5 w-1.5 shrink-0" aria-hidden="true">
+                              <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-emerald-400 opacity-75" />
+                              <span className="relative inline-flex rounded-full h-1.5 w-1.5 bg-emerald-500 dark:bg-emerald-400" />
+                            </span>
+                            <span>
+                              {isChinese ? `已守护 ${taxGuardCount} 项` : `Guarded ${taxGuardCount}`}
+                            </span>
+                          </span>
+                        ) : (
+                          <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full bg-slate-500/[0.08] dark:bg-white/[0.07] border border-slate-400/15 dark:border-white/10 text-[10.5px] font-medium text-slate-500 dark:text-slate-400 whitespace-nowrap">
+                            <span className="w-1.5 h-1.5 rounded-full bg-slate-300 dark:bg-slate-600 shrink-0" aria-hidden="true" />
+                            <span>{isChinese ? '未开启守护' : 'Inactive'}</span>
+                          </span>
+                        )}
+                      </span>
+                    </div>
+                    <div className="text-[11.5px] sm:text-[13px] font-medium text-slate-500 dark:text-slate-400 mt-0.5 truncate">
+                      {isChinese
+                        ? '2026 新税法 · 关务核销 · 合规日历'
+                        : '2026 Tax Law · Customs · Compliance'}
+                    </div>
+                  </div>
+
+                  {/* Desktop/Tablet Right Dynamic Compliance Badge */}
+                  <div className="hidden sm:flex items-center gap-2 shrink-0">
+                    {taxGuardCount > 0 ? (
+                      <span className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-emerald-500/12 dark:bg-emerald-400/15 border border-emerald-500/20 dark:border-emerald-400/25 text-[12px] font-semibold text-emerald-700 dark:text-emerald-300 whitespace-nowrap tabular-nums">
+                        <span className="relative flex h-2 w-2 shrink-0" aria-hidden="true">
+                          <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-emerald-400 opacity-75" />
+                          <span className="relative inline-flex rounded-full h-2 w-2 bg-emerald-500 dark:bg-emerald-400" />
+                        </span>
+                        <span>
+                          {isChinese ? `已守护 ${taxGuardCount} 项` : `Guarded ${taxGuardCount}`}
+                        </span>
+                      </span>
+                    ) : (
+                      <span className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-slate-500/[0.08] dark:bg-white/[0.07] border border-slate-400/15 dark:border-white/10 text-[12px] font-medium text-slate-500 dark:text-slate-400 whitespace-nowrap">
+                        <span className="w-1.5 h-1.5 rounded-full bg-slate-300 dark:bg-slate-600 shrink-0" aria-hidden="true" />
+                        <span>{isChinese ? '未开启守护' : 'Inactive'}</span>
+                      </span>
+                    )}
+                  </div>
+                </div>
+
+                {/* Native Capsule Chevron */}
+                <span
+                  aria-hidden="true"
+                  className="relative z-10 w-7 h-7 rounded-full bg-slate-900/[0.05] dark:bg-white/[0.09] group-hover:bg-slate-900/[0.09] dark:group-hover:bg-white/[0.15] flex items-center justify-center text-slate-400 dark:text-slate-300 transition-all duration-200 group-hover:translate-x-0.5 rtl:group-hover:-translate-x-0.5 shrink-0"
+                >
+                  <ChevronRight className="w-4 h-4 rtl:rotate-180" strokeWidth={2.2} />
                 </span>
               </button>
-            ))}
+            </section>
+
+            {/* Section 2: 金融与财富 (2×2 Wide Cards) */}
+            <section aria-labelledby="bento-sec-finance">
+              <h2
+                id="bento-sec-finance"
+                className="text-[12px] sm:text-[13px] font-semibold text-slate-500 dark:text-slate-400 px-1.5 mb-2.5 tracking-wide"
+              >
+                {isChinese ? '金融与财富' : 'Finance & Wealth'}
+              </h2>
+              <div className="grid grid-cols-2 gap-3 sm:gap-3.5">
+                {financeTools.map((tab) => (
+                  <button
+                    key={tab.id}
+                    type="button"
+                    onClick={() => handleOpenTool(tab.id)}
+                    style={sharedTransitionStyle(`hero-tool-${tab.id}`)}
+                    className="group relative text-start rounded-[24px] p-4 bg-white/80 dark:bg-slate-900/75 [.amoled-mode_&]:bg-[#141416]/80 backdrop-blur-2xl border border-white/90 dark:border-white/10 shadow-[0_6px_24px_-4px_rgba(15,23,42,0.05)] hover:shadow-[0_10px_28px_-6px_rgba(15,23,42,0.09)] hover:bg-white/90 dark:hover:bg-slate-900/85 dark:hover:border-white/20 transition-all duration-200 ease-out active:scale-[0.97] motion-reduce:transition-none motion-reduce:active:scale-100 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--ios-accent)]/50 cursor-pointer overflow-hidden flex flex-col sm:flex-row sm:items-center gap-3 sm:gap-3.5 min-h-[112px] sm:min-h-[84px]"
+                  >
+                    <span
+                      aria-hidden="true"
+                      className="pointer-events-none absolute inset-x-4 top-0 h-px bg-gradient-to-r from-transparent via-white/85 dark:via-white/20 to-transparent"
+                    />
+                    <ToolBentoIcon id={tab.id} />
+                    <div className="min-w-0 flex-1">
+                      <div className="text-[15px] font-bold tracking-tight text-slate-900 dark:text-white leading-snug truncate">
+                        {tab.label}
+                      </div>
+                      <div className="text-[11.5px] sm:text-[12px] font-medium text-slate-500 dark:text-slate-400 mt-0.5 truncate">
+                        {tab.desc}
+                      </div>
+                    </div>
+                  </button>
+                ))}
+              </div>
+            </section>
+
+            {/* Section 3: 法典与智库 (Rounded Grid Cards) */}
+            <section aria-labelledby="bento-sec-knowledge">
+              <h2
+                id="bento-sec-knowledge"
+                className="text-[12px] sm:text-[13px] font-semibold text-slate-500 dark:text-slate-400 px-1.5 mb-2.5 tracking-wide"
+              >
+                {isChinese ? '法典与智库' : 'Law & Insights'}
+              </h2>
+              <div className="grid grid-cols-2 sm:grid-cols-4 gap-3 sm:gap-3.5">
+                {knowledgeTools.map((tab) => (
+                  <button
+                    key={tab.id}
+                    type="button"
+                    onClick={() => handleOpenTool(tab.id)}
+                    style={sharedTransitionStyle(`hero-tool-${tab.id}`)}
+                    className="group relative text-start rounded-[24px] p-4 bg-white/80 dark:bg-slate-900/75 [.amoled-mode_&]:bg-[#141416]/80 backdrop-blur-2xl border border-white/90 dark:border-white/10 shadow-[0_6px_24px_-4px_rgba(15,23,42,0.05)] hover:shadow-[0_10px_28px_-6px_rgba(15,23,42,0.09)] hover:bg-white/90 dark:hover:bg-slate-900/85 dark:hover:border-white/20 transition-all duration-200 ease-out active:scale-[0.97] motion-reduce:transition-none motion-reduce:active:scale-100 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--ios-accent)]/50 cursor-pointer overflow-hidden flex flex-col items-start gap-3 min-h-[108px]"
+                  >
+                    <span
+                      aria-hidden="true"
+                      className="pointer-events-none absolute inset-x-4 top-0 h-px bg-gradient-to-r from-transparent via-white/85 dark:via-white/20 to-transparent"
+                    />
+                    <ToolBentoIcon id={tab.id} />
+                    <div className="min-w-0 w-full">
+                      <div className="text-[14.5px] sm:text-[15px] font-bold tracking-tight text-slate-900 dark:text-white leading-snug truncate">
+                        {tab.label}
+                      </div>
+                      <div className="text-[11px] sm:text-[11.5px] font-medium text-slate-500 dark:text-slate-400 mt-0.5 truncate">
+                        {tab.desc}
+                      </div>
+                    </div>
+                  </button>
+                ))}
+              </div>
+            </section>
+
+            {/* Section 4: 效率与生活 (3-Column Rounded Cards) */}
+            <section aria-labelledby="bento-sec-utilities">
+              <h2
+                id="bento-sec-utilities"
+                className="text-[12px] sm:text-[13px] font-semibold text-slate-500 dark:text-slate-400 px-1.5 mb-2.5 tracking-wide"
+              >
+                {isChinese ? '效率与生活' : 'Productivity & Life'}
+              </h2>
+              <div className="grid grid-cols-3 gap-2.5 sm:gap-3.5">
+                {utilityTools.map((tab) => (
+                  <button
+                    key={tab.id}
+                    type="button"
+                    onClick={() => handleOpenTool(tab.id)}
+                    style={sharedTransitionStyle(`hero-tool-${tab.id}`)}
+                    className="group relative rounded-[24px] p-3.5 sm:p-4 bg-white/80 dark:bg-slate-900/75 [.amoled-mode_&]:bg-[#141416]/80 backdrop-blur-2xl border border-white/90 dark:border-white/10 shadow-[0_6px_24px_-4px_rgba(15,23,42,0.05)] hover:shadow-[0_10px_28px_-6px_rgba(15,23,42,0.09)] hover:bg-white/90 dark:hover:bg-slate-900/85 dark:hover:border-white/20 transition-all duration-200 ease-out active:scale-[0.97] motion-reduce:transition-none motion-reduce:active:scale-100 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--ios-accent)]/50 cursor-pointer overflow-hidden flex flex-col sm:flex-row items-center justify-center sm:justify-start gap-2.5 sm:gap-3.5 text-center sm:text-start min-h-[100px] sm:min-h-[80px]"
+                  >
+                    <span
+                      aria-hidden="true"
+                      className="pointer-events-none absolute inset-x-3 top-0 h-px bg-gradient-to-r from-transparent via-white/85 dark:via-white/20 to-transparent"
+                    />
+                    <ToolBentoIcon id={tab.id} />
+                    <div className="min-w-0">
+                      <div className="text-[13px] sm:text-[15px] font-bold tracking-tight text-slate-900 dark:text-white leading-snug truncate">
+                        {tab.label}
+                      </div>
+                      <div className="hidden sm:block text-[11.5px] font-medium text-slate-500 dark:text-slate-400 mt-0.5 truncate">
+                        {tab.desc}
+                      </div>
+                    </div>
+                  </button>
+                ))}
+              </div>
+            </section>
           </div>
         </div>
       ) : (
@@ -2482,18 +3006,16 @@ export const ToolsView: React.FC<ToolsViewProps> = ({
 
         {/* ================= TAB 13: 财税关务 ================= */}
         {activeTab === 'tax_customs' && (
-          <div className="flex-1 min-h-0 overflow-y-auto overscroll-contain">
-            <ModuleErrorBoundary moduleName={isChinese ? '财税关务' : 'Tax & Customs'}>
-              <Suspense fallback={<ShimmerSkeleton variant="card-grid" count={4} className="p-4" />}>
-                <TaxCustomsPanel
-                  settings={settings}
-                  todayStr={todayStr}
-                  showToast={showToast}
-                  onClose={closeToolDetail}
-                />
-              </Suspense>
-            </ModuleErrorBoundary>
-          </div>
+          <ModuleErrorBoundary moduleName={isChinese ? '财税关务' : 'Tax & Customs'}>
+            <Suspense fallback={<ShimmerSkeleton variant="card-grid" count={4} className="p-3" />}>
+              <TaxCustomsPanel
+                settings={settings}
+                todayStr={todayStr}
+                showToast={showToast}
+                onClose={closeToolDetail}
+              />
+            </Suspense>
+          </ModuleErrorBoundary>
         )}
           </div>
         </div>

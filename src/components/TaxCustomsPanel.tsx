@@ -1,10 +1,10 @@
 import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import {
   AlertTriangle,
-  ArrowLeft,
   Building2,
   CalendarCheck2,
   CheckCircle2,
+  ChevronDown,
   ClipboardPaste,
   Globe2,
   Loader2,
@@ -26,6 +26,7 @@ import {
   loadOfflineForexDeskSnapshot,
 } from '../utils/forexDeskService';
 import { BACK_PRIORITY, triggerSystemBack, useSystemBackLayer } from '../utils/systemBack';
+import { CircleCloseButton } from './IosNavChrome';
 import {
   calcBossCashflowAndInvoiceGame,
   calcCrossBorderDTA2026,
@@ -69,11 +70,20 @@ const COPILOT_TIMEOUT_MS = 15000;
 
 const FALLBACK_USD_RATES: Record<string, number> = {
   USD: 1,
-  CNY: 7.22,
+  CNY: 7.12,
   EUR: 0.92,
   HKD: 7.78,
   SGD: 1.34,
   JPY: 152,
+};
+
+const DEFAULT_USD_CNY = 7.12;
+
+const TAB_DEFAULT_ROLES: Record<TaxPersonaTab, ComplianceRole[]> = {
+  individual: ['individual'],
+  self_employed: ['self_employed'],
+  boss: ['corporate'],
+  cross_border: ['exporter', 'cross_border'],
 };
 
 const FX_CURRENCIES = ['USD', 'EUR', 'HKD', 'SGD', 'JPY'] as const;
@@ -93,23 +103,24 @@ function getLabels(lang?: string) {
   const isZh = !lang || lang.startsWith('zh');
   return {
     isZh,
-    title: isZh ? '税关合规工作台' : 'Tax & Customs Desk',
+    title: isZh ? '财税关务' : 'Tax & Customs',
     subtitle: isZh ? '2026 年 12 月现行政策 · 本地即时测算' : 'Dec 2026 PRC Policy · Local Engine',
-    back: isZh ? '返回' : 'Back',
+    close: isZh ? '关闭' : 'Close',
     tabs: {
-      individual: isZh ? '普通人' : 'Individual',
-      self_employed: isZh ? '个体户' : 'Sole Trader',
-      boss: isZh ? '小老板' : 'Owner / SME',
-      cross_border: isZh ? '跨境关务' : 'Cross-Border',
+      individual: isZh ? '个人' : 'Personal',
+      self_employed: isZh ? '个体' : 'Sole',
+      boss: isZh ? '企业' : 'Business',
+      cross_border: isZh ? '关务' : 'Customs',
     },
-    layerTitle: isZh ? '日历合规图层一键联动' : 'Compliance Calendar Layer',
+    layerTitle: isZh ? '日历合规图层' : 'Compliance Layer',
     layerDesc: isZh
       ? '勾选身份后写入全年大征期（节假日自动顺延）与单证备案红线，支持幂等覆盖与一键清除。'
       : 'Sync statutory filing dates (auto-shifted for holidays) & customs deadlines idempotently.',
     yearLabel: isZh ? '同步年份' : 'Year',
-    syncedCount: (n: number) => (isZh ? `已写入 ${n} 条` : `${n} synced`),
-    syncBtn: (n: number) => (isZh ? `同步 ${n} 条合规日程` : `Sync ${n} Events`),
-    clearBtn: isZh ? '一键清除' : 'Clear Layer',
+    syncedCount: (n: number) => (isZh ? `已同步 ${n} 条` : `${n} synced`),
+    syncBtn: isZh ? '一键同步' : 'Sync',
+    filterBtn: isZh ? '筛选' : 'Filter',
+    clearBtn: isZh ? '一键清除' : 'Clear',
     roles: {
       individual: isZh ? '综合所得个税' : 'IIT Annual',
       self_employed: isZh ? '个体户季报' : 'Sole Trader VAT',
@@ -167,6 +178,7 @@ function getLabels(lang?: string) {
     plannedHires: isZh ? '计划新招人数' : 'Planned Hires',
     avgWage: isZh ? '年均工资（元）' : 'Avg Annual Wage',
     disabledCnt: isZh ? '已雇残疾人数' : 'Disabled Staff',
+    disabledHint: isZh ? '（1名重度残疾按2人计）' : ' (1 severe = 2)',
     localRatio: isZh ? '当地安置比例（%）' : 'Local Quota (%)',
     bossMonthlySal: isZh ? '老板月薪（元）' : 'Owner Monthly Salary',
     ssCap: isZh ? '社保基数上限（元）' : 'SS Base Cap',
@@ -182,11 +194,12 @@ function getLabels(lang?: string) {
     fxLive: isZh ? '实时' : 'Live',
     fxCached: isZh ? '缓存' : 'Cached',
     fxFallback: isZh ? '参考' : 'Ref',
-    declaredForeign: isZh ? '报关总价（外币）' : 'Declared (FX)',
-    freightForeign: isZh ? '运保费-运费（外币）' : 'Freight (FX)',
-    insuranceForeign: isZh ? '保险费（外币）' : 'Insurance (FX)',
+    declaredForeign: isZh ? '报关总价' : 'Declared',
+    freightForeign: isZh ? '国际运费' : 'Freight',
+    insuranceForeign: isZh ? '国际保费' : 'Insurance',
     actualEInvoice: isZh ? '实际出口数电票（元）' : 'Actual E-Invoice (CNY)',
     exportRebateRate: isZh ? '出口退税率（%）' : 'Rebate Rate (%)',
+    syncLiveFxBtn: isZh ? '同步实时汇率' : 'Sync Live FX',
     restoredFob: isZh ? '还原纯 FOB' : 'Restored FOB',
     expectedRebate: isZh ? '合规应退税额' : 'Expected Rebate',
     overClaimRisk: isZh ? '虚增退税风险' : 'Over-Claim Risk',
@@ -286,8 +299,17 @@ export const TaxCustomsPanel: React.FC<TaxCustomsPanelProps> = ({
 }) => {
   const labels = useMemo(() => getLabels(settings?.language), [settings?.language]);
   const defaultYear = useMemo(() => {
-    const parsed = todayStr ? Number(todayStr.slice(0, 4)) : new Date().getFullYear();
-    return Number.isFinite(parsed) && parsed >= 2026 ? parsed : 2026;
+    const now = new Date();
+    let yr = now.getFullYear();
+    let mo = now.getMonth() + 1;
+    if (todayStr && /^\d{4}-\d{2}/.test(todayStr)) {
+      const parsedY = Number(todayStr.slice(0, 4));
+      const parsedM = Number(todayStr.slice(5, 7));
+      if (Number.isFinite(parsedY) && parsedY >= 2026) yr = parsedY;
+      if (Number.isFinite(parsedM) && parsedM >= 1 && parsedM <= 12) mo = parsedM;
+    }
+    const baseYear = yr >= 2026 ? yr : 2026;
+    return mo >= 11 ? baseYear + 1 : baseYear;
   }, [todayStr]);
 
   const notify = useCallback(
@@ -313,12 +335,16 @@ export const TaxCustomsPanel: React.FC<TaxCustomsPanelProps> = ({
 
   // Calendar compliance layer state
   const [syncYear, setSyncYear] = useState<number>(defaultYear);
-  const [selectedRoles, setSelectedRoles] = useState<ComplianceRole[]>([
-    'individual',
-    'corporate',
-    'exporter',
-  ]);
+  const [isLayerFilterOpen, setIsLayerFilterOpen] = useState(false);
+  const [selectedRoles, setSelectedRoles] = useState<ComplianceRole[]>(
+    () => TAB_DEFAULT_ROLES[initialRole]
+  );
   const [syncedCount, setSyncedCount] = useState<number>(() => countStoredTaxEvents());
+
+  const handleTabChange = useCallback((nextTab: TaxPersonaTab) => {
+    setActiveTab(nextTab);
+    setSelectedRoles(TAB_DEFAULT_ROLES[nextTab]);
+  }, []);
 
   useEffect(() => {
     const refreshCount = () => setSyncedCount(countStoredTaxEvents());
@@ -493,15 +519,14 @@ export const TaxCustomsPanel: React.FC<TaxCustomsPanelProps> = ({
   // --- Tab 4: Cross-Border & Customs ---
   const [fxCurrency, setFxCurrency] = useState<FxCurrency>('USD');
   const [fxRateMap, setFxRateMap] = useState<Record<string, number>>({
-    USD: 7.22,
+    USD: DEFAULT_USD_CNY,
     EUR: 7.85,
     HKD: 0.928,
     SGD: 5.39,
     JPY: 0.0475,
   });
-  const [fxStatus, setFxStatus] = useState<'live' | 'cached' | 'ref'>('ref');
   const [fxLoading, setFxLoading] = useState(false);
-  const [fxRateStr, setFxRateStr] = useState('7.22');
+  const [fxRateStr, setFxRateStr] = useState(String(DEFAULT_USD_CNY));
 
   const [tradeTerm, setTradeTerm] = useState<TradeTerm>('CIF');
   const [declaredForeignStr, setDeclaredForeignStr] = useState('100000');
@@ -515,6 +540,7 @@ export const TaxCustomsPanel: React.FC<TaxCustomsPanelProps> = ({
   const [exciseRateStr, setExciseRateStr] = useState('5');
   const [importVatRateStr, setImportVatRateStr] = useState('13');
   const [fobOutCnyStr, setFobOutCnyStr] = useState('680000');
+  const [customsRebateRateStr, setCustomsRebateRateStr] = useState('9');
 
   const [dtaJurisdiction, setDtaJurisdiction] = useState<DtaJurisdiction>('HK');
   const [dtaIncomeType, setDtaIncomeType] = useState<DtaIncomeType>('dividend');
@@ -535,20 +561,18 @@ export const TaxCustomsPanel: React.FC<TaxCustomsPanelProps> = ({
             SGD: offline.cnyRates.SGD ?? prev.SGD,
             JPY: offline.cnyRates.JPY ?? prev.JPY,
           }));
-          setFxStatus('cached');
         }
         const live = await fetchFourSourceForexDesk(force, FALLBACK_USD_RATES);
         if (live?.cnyRates) {
           const nextMap = {
-            USD: live.cnyRates.USD ?? 7.22,
+            USD: live.cnyRates.USD ?? DEFAULT_USD_CNY,
             EUR: live.cnyRates.EUR ?? 7.85,
             HKD: live.cnyRates.HKD ?? 0.928,
             SGD: live.cnyRates.SGD ?? 5.39,
             JPY: live.cnyRates.JPY ?? 0.0475,
           };
           setFxRateMap(nextMap);
-          setFxRateStr((nextMap[fxCurrency] ?? 7.22).toFixed(fxCurrency === 'JPY' ? 4 : 4));
-          setFxStatus('live');
+          setFxRateStr((nextMap[fxCurrency] ?? DEFAULT_USD_CNY).toFixed(4));
         }
       } catch {
         // Keep current cached/ref rate silently
@@ -566,7 +590,7 @@ export const TaxCustomsPanel: React.FC<TaxCustomsPanelProps> = ({
       if (!active) return;
       if (offline?.cnyRates) {
         const map = {
-          USD: offline.cnyRates.USD ?? 7.22,
+          USD: offline.cnyRates.USD ?? DEFAULT_USD_CNY,
           EUR: offline.cnyRates.EUR ?? 7.85,
           HKD: offline.cnyRates.HKD ?? 0.928,
           SGD: offline.cnyRates.SGD ?? 5.39,
@@ -574,12 +598,11 @@ export const TaxCustomsPanel: React.FC<TaxCustomsPanelProps> = ({
         };
         setFxRateMap(map);
         setFxRateStr(map.USD.toFixed(4));
-        setFxStatus('cached');
       }
       const live = await fetchFourSourceForexDesk(false, FALLBACK_USD_RATES);
       if (!active || !live?.cnyRates) return;
       const liveMap = {
-        USD: live.cnyRates.USD ?? 7.22,
+        USD: live.cnyRates.USD ?? DEFAULT_USD_CNY,
         EUR: live.cnyRates.EUR ?? 7.85,
         HKD: live.cnyRates.HKD ?? 0.928,
         SGD: live.cnyRates.SGD ?? 5.39,
@@ -587,7 +610,6 @@ export const TaxCustomsPanel: React.FC<TaxCustomsPanelProps> = ({
       };
       setFxRateMap(liveMap);
       setFxRateStr(liveMap.USD.toFixed(4));
-      setFxStatus('live');
     };
     void hydrate();
     return () => {
@@ -597,7 +619,7 @@ export const TaxCustomsPanel: React.FC<TaxCustomsPanelProps> = ({
 
   const handleCurrencyChange = (cur: FxCurrency) => {
     setFxCurrency(cur);
-    setFxRateStr((fxRateMap[cur] ?? 7.22).toFixed(4));
+    setFxRateStr((fxRateMap[cur] ?? DEFAULT_USD_CNY).toFixed(4));
   };
 
   const reconcileResult = useMemo(
@@ -630,9 +652,9 @@ export const TaxCustomsPanel: React.FC<TaxCustomsPanelProps> = ({
         exciseRate: toNum(exciseRateStr),
         vatRate: toNum(importVatRateStr),
         fobExportCNY: toNum(fobOutCnyStr),
-        exportRebateRate: toNum(exportRebateRateStr),
+        exportRebateRate: toNum(customsRebateRateStr),
       }),
-    [cifCnyStr, tariffRateStr, exciseRateStr, importVatRateStr, fobOutCnyStr, exportRebateRateStr]
+    [cifCnyStr, tariffRateStr, exciseRateStr, importVatRateStr, fobOutCnyStr, customsRebateRateStr]
   );
 
   const dtaResult = useMemo(
@@ -760,7 +782,7 @@ export const TaxCustomsPanel: React.FC<TaxCustomsPanelProps> = ({
   ];
 
   const glassCard =
-    'rounded-3xl border border-black/[0.08] bg-white/75 p-4 shadow-[0_8px_30px_rgba(15,23,42,0.06)] backdrop-blur-2xl dark:border-white/[0.10] dark:bg-zinc-900/72 dark:shadow-[0_12px_36px_rgba(0,0,0,0.45)]';
+    'rounded-3xl border border-black/[0.06] bg-white/90 p-4 shadow-[0_6px_24px_rgba(15,23,42,0.05)] backdrop-blur-2xl dark:border-white/[0.09] dark:bg-[#1C1C1E]/90 [.amoled-mode_&]:bg-[#1C1C1E]/95 dark:shadow-[0_12px_32px_rgba(0,0,0,0.45)]';
 
   const seProgressPct = Math.min(100, Math.round((seResult.projectedTotal / seResult.threshold) * 100));
   const seColorClass =
@@ -777,41 +799,27 @@ export const TaxCustomsPanel: React.FC<TaxCustomsPanelProps> = ({
       : 'border-emerald-500/30 bg-emerald-500/12 text-emerald-700 dark:text-emerald-300';
 
   return (
-    <div className="min-h-[100dvh] w-full bg-[#F2F2F7] text-zinc-900 antialiased dark:bg-black dark:text-zinc-50">
-      <div className="mx-auto flex min-h-[100dvh] max-w-3xl flex-col px-4 pt-[calc(env(safe-area-inset-top)+12px)] pb-[calc(env(safe-area-inset-bottom)+16px)]">
-        {/* Top Navigation Header */}
-        <header className="sticky top-0 z-20 -mx-4 mb-3 border-b border-black/[0.06] bg-[#F2F2F7]/85 px-4 pb-3 pt-[max(4px,env(safe-area-inset-top))] backdrop-blur-xl dark:border-white/[0.08] dark:bg-black/80">
-          <div className="flex items-center justify-between gap-3">
-            <div className="flex items-center gap-2.5 min-w-0">
-              {onClose ? (
-                <button
-                  type="button"
-                  onClick={handleBack}
-                  aria-label={labels.back}
-                  className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full border border-black/[0.08] bg-white/80 text-zinc-800 transition active:scale-95 dark:border-white/[0.12] dark:bg-zinc-900/80 dark:text-zinc-100"
-                >
-                  <ArrowLeft className="h-4 w-4" />
-                </button>
-              ) : null}
-              <div className="min-w-0">
-                <h1 className="truncate text-[18px] font-bold tracking-tight text-zinc-950 dark:text-white">
-                  {labels.title}
-                </h1>
-                <p className="truncate text-[11px] font-medium text-zinc-500 dark:text-zinc-400">
-                  {labels.subtitle}
-                </p>
-              </div>
-            </div>
-            <div className="flex shrink-0 items-center gap-1.5 rounded-full border border-black/[0.07] bg-white/75 px-2.5 py-1 text-[11px] font-semibold text-zinc-700 dark:border-white/[0.12] dark:bg-zinc-900/75 dark:text-zinc-200">
-              <Scale className="h-3.5 w-3.5 text-[#007AFF] dark:text-[#0A84FF]" />
-              <span className="tabular-nums">2026</span>
-            </div>
+    <div className="flex-1 h-full min-h-0 flex flex-col overflow-hidden text-neutral-900 dark:text-neutral-50 antialiased">
+      {/* Apple-grade Frosted Sticky Navigation Header */}
+      <header className="sticky top-0 z-20 shrink-0 -mx-1 px-1 pb-2 space-y-2 bg-white/85 backdrop-blur-md border-b border-slate-200/70 dark:bg-[#1C1C1E]/85 dark:border-white/[0.08]">
+        <div className="min-h-[44px] [@media(max-height:580px)]:min-h-[38px] flex items-center justify-between gap-2 pb-0.5">
+          <div className="flex items-center gap-2 min-w-0">
+            <h2 className="text-base sm:text-lg font-extrabold tracking-tight text-neutral-950 dark:text-neutral-50 flex items-center gap-2 truncate">
+              <Scale className="w-4 h-4 text-[var(--ios-accent)] shrink-0" strokeWidth={1.75} />
+              <span className="truncate">{labels.title}</span>
+            </h2>
           </div>
 
-          {/* 4-tier Apple Segmented Capsule */}
+          {onClose ? (
+            <CircleCloseButton onClick={handleBack} ariaLabel={labels.close} dataBack />
+          ) : null}
+        </div>
+
+        {/* 4-Segment Mode Switcher: 个人 | 个体 | 企业 | 关务 */}
+        <div className="max-w-6xl mx-auto w-full shrink-0">
           <div
             role="tablist"
-            className="mt-3 grid grid-cols-4 gap-1 rounded-2xl border border-black/[0.06] bg-black/[0.05] p-1 dark:border-white/[0.08] dark:bg-white/[0.08]"
+            className="grid grid-cols-4 gap-1 p-1 rounded-full bg-[#E5E5EA]/75 dark:bg-black/50 border border-black/[0.06] dark:border-white/[0.08] w-full"
           >
             {tabItems.map((item) => {
               const active = activeTab === item.id;
@@ -821,11 +829,11 @@ export const TaxCustomsPanel: React.FC<TaxCustomsPanelProps> = ({
                   type="button"
                   role="tab"
                   aria-selected={active}
-                  onClick={() => setActiveTab(item.id)}
-                  className={`flex items-center justify-center gap-1 rounded-xl px-2 py-2 text-[12px] font-semibold transition-all active:scale-[0.98] ${
+                  onClick={() => handleTabChange(item.id)}
+                  className={`min-h-[34px] [@media(max-height:580px)]:min-h-[30px] flex items-center justify-center gap-1.5 py-1 px-2 sm:px-3 rounded-full text-xs sm:text-sm transition-all cursor-pointer min-w-0 ${
                     active
-                      ? 'bg-white text-zinc-950 shadow-sm dark:bg-zinc-800 dark:text-white'
-                      : 'text-zinc-600 hover:text-zinc-900 dark:text-zinc-400 dark:hover:text-zinc-100'
+                      ? 'bg-white text-neutral-950 dark:bg-[#3A3A3C] dark:text-white shadow-[0_1px_4px_rgba(0,0,0,0.08),0_0_0_0.5px_rgba(0,0,0,0.04)] dark:shadow-[0_1px_4px_rgba(0,0,0,0.35),inset_0_1px_0_rgba(255,255,255,0.12)] font-bold'
+                      : 'text-neutral-600 dark:text-neutral-400 hover:text-neutral-900 dark:hover:text-neutral-100 font-semibold'
                   }`}
                 >
                   {item.icon}
@@ -834,78 +842,98 @@ export const TaxCustomsPanel: React.FC<TaxCustomsPanelProps> = ({
               );
             })}
           </div>
-        </header>
+        </div>
+      </header>
 
-        <main className="flex-1 space-y-4">
-          {/* Calendar Compliance Layer Config Card */}
-          <section className={glassCard}>
-            <div className="flex flex-wrap items-start justify-between gap-2">
-              <div className="min-w-0">
-                <div className="flex items-center gap-2">
-                  <CalendarCheck2 className="h-4 w-4 text-[#007AFF] dark:text-[#0A84FF]" />
-                  <h2 className="text-[14px] font-bold text-zinc-900 dark:text-white">
-                    {labels.layerTitle}
-                  </h2>
-                </div>
-                <p className="mt-1 text-[11.5px] leading-relaxed text-zinc-600 dark:text-zinc-400">
-                  {labels.layerDesc}
-                </p>
-              </div>
-              <div className="flex items-center gap-2">
+      {/* Scrollable Body */}
+      <main className="flex-1 min-h-0 overflow-y-auto overscroll-contain">
+        <div className="max-w-4xl mx-auto w-full space-y-4 pt-3 pb-28">
+          {/* Calendar Compliance Layer Compact Collapsible Card */}
+          <section className={`${glassCard} !p-3 sm:!p-3.5`}>
+            <div className="flex flex-wrap items-center justify-between gap-2">
+              <div className="flex items-center gap-2 min-w-0">
+                <CalendarCheck2 className="h-4 w-4 shrink-0 text-[#007AFF] dark:text-[#0A84FF]" />
                 <select
                   aria-label={labels.yearLabel}
                   value={syncYear}
                   onChange={(e) => setSyncYear(Number(e.target.value))}
-                  className="rounded-xl border border-black/[0.08] bg-white/85 px-2.5 py-1 text-[12px] font-semibold text-zinc-800 tabular-nums outline-none dark:border-white/[0.12] dark:bg-zinc-800 dark:text-zinc-100"
+                  className="rounded-lg border border-black/[0.08] bg-white/85 px-2 py-1 text-[12px] font-bold text-zinc-800 tabular-nums outline-none dark:border-white/[0.12] dark:bg-zinc-800 dark:text-zinc-100"
                 >
                   <option value={2026}>2026</option>
                   <option value={2027}>2027</option>
                 </select>
-                <span className="rounded-full bg-[#007AFF]/10 px-2.5 py-1 text-[11px] font-semibold text-[#007AFF] tabular-nums dark:bg-[#0A84FF]/15 dark:text-[#60A5FA]">
+                <span className="rounded-full bg-[#007AFF]/10 px-2 py-0.5 text-[11px] font-semibold text-[#007AFF] tabular-nums whitespace-nowrap dark:bg-[#0A84FF]/15 dark:text-[#60A5FA]">
                   {labels.syncedCount(syncedCount)}
                 </span>
               </div>
-            </div>
 
-            <div className="mt-3 flex flex-wrap gap-1.5">
-              {COMPLIANCE_ROLES.map((role) => {
-                const checked = selectedRoles.includes(role);
-                return (
-                  <button
-                    key={role}
-                    type="button"
-                    onClick={() => toggleComplianceRole(role)}
-                    className={`rounded-xl border px-2.5 py-1.5 text-[11.5px] font-semibold transition active:scale-95 ${
-                      checked
-                        ? 'border-[#007AFF]/40 bg-[#007AFF] text-white shadow-sm dark:border-[#0A84FF]/50 dark:bg-[#0A84FF]'
-                        : 'border-black/[0.08] bg-white/60 text-zinc-600 dark:border-white/[0.1] dark:bg-zinc-800/60 dark:text-zinc-300'
+              <div className="flex items-center gap-1.5 shrink-0">
+                <button
+                  type="button"
+                  onClick={handleSyncComplianceLayer}
+                  className="flex items-center justify-center gap-1 rounded-xl bg-zinc-900 px-3 py-1.5 text-[12px] font-semibold text-white transition hover:bg-zinc-800 active:scale-[0.98] dark:bg-white dark:text-zinc-950 dark:hover:bg-zinc-200 whitespace-nowrap"
+                >
+                  <CalendarCheck2 className="h-3.5 w-3.5" />
+                  <span>{labels.syncBtn}</span>
+                </button>
+                <button
+                  type="button"
+                  onClick={() => setIsLayerFilterOpen((v) => !v)}
+                  aria-expanded={isLayerFilterOpen}
+                  className="flex items-center gap-0.5 rounded-xl border border-black/[0.08] bg-white/75 px-2.5 py-1.5 text-[12px] font-semibold text-zinc-700 transition active:scale-[0.98] dark:border-white/[0.12] dark:bg-zinc-800/80 dark:text-zinc-200 whitespace-nowrap"
+                >
+                  <span>{labels.filterBtn}</span>
+                  <ChevronDown
+                    className={`h-3.5 w-3.5 transition-transform duration-200 ${
+                      isLayerFilterOpen ? 'rotate-180' : ''
                     }`}
-                  >
-                    {labels.roles[role]}
-                  </button>
-                );
-              })}
+                  />
+                </button>
+              </div>
             </div>
 
-            <div className="mt-3 flex flex-wrap items-center gap-2">
-              <button
-                type="button"
-                onClick={handleSyncComplianceLayer}
-                className="flex flex-1 items-center justify-center gap-1.5 rounded-2xl bg-zinc-900 px-4 py-2.5 text-[13px] font-semibold text-white transition hover:bg-zinc-800 active:scale-[0.99] dark:bg-white dark:text-zinc-950 dark:hover:bg-zinc-200"
-              >
-                <CalendarCheck2 className="h-4 w-4" />
-                <span>{labels.syncBtn(plannedLayerEvents.length)}</span>
-              </button>
-              <button
-                type="button"
-                onClick={handleClearComplianceLayer}
-                disabled={syncedCount === 0}
-                className="flex items-center justify-center gap-1.5 rounded-2xl border border-rose-500/25 bg-rose-500/10 px-3.5 py-2.5 text-[13px] font-semibold text-rose-700 transition disabled:opacity-40 active:scale-[0.98] dark:text-rose-300"
-              >
-                <Trash2 className="h-4 w-4" />
-                <span>{labels.clearBtn}</span>
-              </button>
-            </div>
+            {isLayerFilterOpen ? (
+              <div className="mt-3 space-y-2.5 border-t border-black/[0.06] pt-3 dark:border-white/[0.08]">
+                <p className="text-[11px] leading-relaxed text-zinc-500 dark:text-zinc-400">
+                  {labels.layerDesc}
+                </p>
+                <div className="flex flex-wrap gap-1.5">
+                  {COMPLIANCE_ROLES.map((role) => {
+                    const checked = selectedRoles.includes(role);
+                    return (
+                      <button
+                        key={role}
+                        type="button"
+                        onClick={() => toggleComplianceRole(role)}
+                        className={`rounded-xl border px-2.5 py-1.5 text-[11.5px] font-semibold transition active:scale-95 ${
+                          checked
+                            ? 'border-[#007AFF]/40 bg-[#007AFF] text-white shadow-sm dark:border-[#0A84FF]/50 dark:bg-[#0A84FF]'
+                            : 'border-black/[0.08] bg-white/60 text-zinc-600 dark:border-white/[0.1] dark:bg-zinc-800/60 dark:text-zinc-300'
+                        }`}
+                      >
+                        {labels.roles[role]}
+                      </button>
+                    );
+                  })}
+                </div>
+                <div className="flex items-center justify-between gap-2 pt-0.5">
+                  <span className="text-[11px] font-medium text-zinc-500 tabular-nums dark:text-zinc-400">
+                    {labels.isZh
+                      ? `当前将同步 ${plannedLayerEvents.length} 条 ${syncYear} 日程`
+                      : `${plannedLayerEvents.length} events selected for ${syncYear}`}
+                  </span>
+                  <button
+                    type="button"
+                    onClick={handleClearComplianceLayer}
+                    disabled={syncedCount === 0}
+                    className="flex items-center justify-center gap-1 rounded-xl border border-rose-500/25 bg-rose-500/10 px-3 py-1.5 text-[11.5px] font-semibold text-rose-700 transition disabled:opacity-40 active:scale-[0.98] dark:text-rose-300"
+                  >
+                    <Trash2 className="h-3.5 w-3.5" />
+                    <span>{labels.clearBtn}</span>
+                  </button>
+                </div>
+              </div>
+            ) : null}
           </section>
 
           {/* TAB 1: INDIVIDUAL */}
@@ -995,7 +1023,13 @@ export const TaxCustomsPanel: React.FC<TaxCustomsPanelProps> = ({
               <div className="mt-3 rounded-2xl border border-emerald-500/25 bg-emerald-500/10 p-3 text-[12.5px] font-medium leading-relaxed text-emerald-900 dark:text-emerald-200">
                 <div className="flex items-start gap-2">
                   <CheckCircle2 className="mt-0.5 h-4 w-4 shrink-0 text-emerald-600 dark:text-emerald-400" />
-                  <span>{indResult.advice}</span>
+                  <span>
+                    {labels.isZh &&
+                    indResult.recommendedMethod === 'separate' &&
+                    indResult.taxSaved >= 0.01
+                      ? `推荐「年终奖单独计税」，直接少交个税 ¥${indResult.taxSaved.toLocaleString('zh-CN')}（多拿回 ¥${indResult.taxSaved.toLocaleString('zh-CN')} 现金）`
+                      : indResult.advice}
+                  </span>
                 </div>
               </div>
 
@@ -1238,7 +1272,11 @@ export const TaxCustomsPanel: React.FC<TaxCustomsPanelProps> = ({
                   <DecimalField label={labels.curHeadcount} value={curHeadStr} onChange={setCurHeadStr} />
                   <DecimalField label={labels.plannedHires} value={plannedHireStr} onChange={setPlannedHireStr} />
                   <DecimalField label={labels.avgWage} value={avgWageStr} onChange={setAvgWageStr} />
-                  <DecimalField label={labels.disabledCnt} value={disabledCntStr} onChange={setDisabledCntStr} />
+                  <DecimalField
+                    label={`${labels.disabledCnt}${labels.disabledHint}`}
+                    value={disabledCntStr}
+                    onChange={setDisabledCntStr}
+                  />
                   <DecimalField label={labels.localRatio} value={localRatioStr} onChange={setLocalRatioStr} suffix="%" />
                   <DecimalField label={labels.bossMonthlySal} value={bossMonthlySalStr} onChange={setBossMonthlySalStr} />
                   <DecimalField label={labels.ssCap} value={ssCapStr} onChange={setSsCapStr} />
@@ -1308,14 +1346,7 @@ export const TaxCustomsPanel: React.FC<TaxCustomsPanelProps> = ({
                     className="flex items-center gap-1 rounded-full border border-black/[0.08] bg-white/80 px-2.5 py-1 text-[11px] font-semibold text-zinc-700 transition active:scale-95 disabled:opacity-50 dark:border-white/[0.12] dark:bg-zinc-800 dark:text-zinc-200"
                   >
                     <RefreshCw className={`h-3 w-3 ${fxLoading ? 'animate-spin' : ''}`} />
-                    <span>
-                      {fxCurrency}/CNY ·{' '}
-                      {fxStatus === 'live'
-                        ? labels.fxLive
-                        : fxStatus === 'cached'
-                        ? labels.fxCached
-                        : labels.fxFallback}
-                    </span>
+                    <span>{labels.syncLiveFxBtn}</span>
                   </button>
                 </div>
 
@@ -1424,6 +1455,7 @@ export const TaxCustomsPanel: React.FC<TaxCustomsPanelProps> = ({
                   <DecimalField label={labels.exciseRate} value={exciseRateStr} onChange={setExciseRateStr} suffix="%" />
                   <DecimalField label={labels.importVatRate} value={importVatRateStr} onChange={setImportVatRateStr} suffix="%" />
                   <DecimalField label={labels.fobExportCNY} value={fobOutCnyStr} onChange={setFobOutCnyStr} />
+                  <DecimalField label={labels.exportRebateRate} value={customsRebateRateStr} onChange={setCustomsRebateRateStr} suffix="%" />
                 </div>
                 <div className="mt-3 grid grid-cols-2 gap-2.5 sm:grid-cols-4">
                   <div className="rounded-xl border border-black/[0.06] bg-white/60 p-2.5 dark:border-white/[0.08] dark:bg-zinc-950/45">
@@ -1446,7 +1478,13 @@ export const TaxCustomsPanel: React.FC<TaxCustomsPanelProps> = ({
                   </div>
                   <div className="rounded-xl border border-black/[0.06] bg-white/60 p-2.5 dark:border-white/[0.08] dark:bg-zinc-950/45">
                     <div className="text-[10.5px] text-zinc-500 dark:text-zinc-400">{labels.nonRefundVat}</div>
-                    <div className="mt-0.5 text-[13.5px] font-bold tabular-nums text-amber-700 dark:text-amber-400">
+                    <div
+                      className={`mt-0.5 text-[13.5px] font-bold tabular-nums ${
+                        customsResult.nonRefundableVatCostCNY > 0
+                          ? 'text-rose-600 dark:text-rose-400'
+                          : 'text-zinc-950 dark:text-white'
+                      }`}
+                    >
                       {formatCny(customsResult.nonRefundableVatCostCNY)}
                     </div>
                   </div>
@@ -1629,8 +1667,8 @@ export const TaxCustomsPanel: React.FC<TaxCustomsPanelProps> = ({
               </div>
             ) : null}
           </section>
-        </main>
-      </div>
+        </div>
+      </main>
     </div>
   );
 };
