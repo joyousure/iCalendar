@@ -86,6 +86,9 @@ import type { LawsInitialTarget } from './LawsModal';
 const CountdownView = lazy(() =>
   import('./CountdownView').then((m) => ({ default: m.CountdownView }))
 );
+const TaxCustomsPanel = lazy(() =>
+  import('./TaxCustomsPanel').then((m) => ({ default: m.TaxCustomsPanel }))
+);
 import {
   Activity,
   Sparkles,
@@ -135,7 +138,8 @@ export type ToolSubTab =
   | 'opinions'    // 📰 观点荟萃 (5大权威媒体评论实时采集 + 离线备份)
   | 'life_guide'  // 🧭 人生指南 (高性价比循证生活手册 · 全离线IndexedDB存档)
   | 'explore'     // 📚 探索学习中心
-  | 'laws';       // ⚖️ 法律法规与案例库
+  | 'laws'        // ⚖️ 法律法规与案例库
+  | 'tax_customs'; // ⚖️🌍 财税关务
 
 type StocksCategoryTab = MarketCategory | 'wind';
 
@@ -1126,8 +1130,31 @@ export const ToolsView: React.FC<ToolsViewProps> = ({
       { id: 'calc' as ToolSubTab, icon: '🔢', label: ui.toolTabDateCalc },
       { id: 'travel' as ToolSubTab, icon: '🚄', label: ui.toolTabTravel },
       { id: 'speedtest' as ToolSubTab, icon: '⚡', label: ui.toolTabSpeedtest },
+      {
+        id: 'tax_customs' as ToolSubTab,
+        icon: (
+          <svg
+            viewBox="0 0 40 40"
+            fill="none"
+            aria-hidden="true"
+            className="w-[28px] h-[28px] sm:w-[38px] sm:h-[38px] [@media(max-height:560px)]:w-[24px] [@media(max-height:560px)]:h-[24px] block"
+          >
+            {/* Globe latitude & longitude meridians (Apple blue) */}
+            <circle cx="20" cy="20" r="13.5" stroke="#007AFF" strokeWidth="2.2" strokeOpacity="0.92" />
+            <ellipse cx="20" cy="20" rx="6.2" ry="13.5" stroke="#007AFF" strokeWidth="1.6" strokeOpacity="0.65" />
+            <path d="M7.5 15.5H32.5M7.5 24.5H32.5" stroke="#007AFF" strokeWidth="1.5" strokeOpacity="0.55" />
+            {/* Dual-tone balance scale fused at center (Warm Amber) */}
+            <path d="M20 7.5V29.5" stroke="#F59E0B" strokeWidth="2.5" strokeLinecap="round" />
+            <path d="M10.5 13.5H29.5" stroke="#F59E0B" strokeWidth="2.5" strokeLinecap="round" />
+            <path d="M10.5 13.5L7.6 20.5H13.4L10.5 13.5Z" fill="#F59E0B" fillOpacity="0.28" stroke="#F59E0B" strokeWidth="1.7" strokeLinejoin="round" />
+            <path d="M29.5 13.5L26.6 20.5H32.4L29.5 13.5Z" fill="#F59E0B" fillOpacity="0.28" stroke="#F59E0B" strokeWidth="1.7" strokeLinejoin="round" />
+            <path d="M15.2 31.2H24.8" stroke="#F59E0B" strokeWidth="2.5" strokeLinecap="round" />
+          </svg>
+        ),
+        label: isChinese ? '财税关务' : 'Tax & Customs',
+      },
     ],
-    [ui, t]
+    [ui, t, isChinese]
   );
 
   const stocksSyncActive =
@@ -1172,7 +1199,10 @@ export const ToolsView: React.FC<ToolsViewProps> = ({
   const isStocksSplitDetail = viewMode === 'detail' && activeTab === 'stocks';
   const isEdgeToEdgeDetail =
     viewMode === 'detail' &&
-    (activeTab === 'speedtest' || activeTab === 'countdowns' || isFullWidthEmbeddedDetail);
+    (activeTab === 'speedtest' ||
+      activeTab === 'countdowns' ||
+      activeTab === 'tax_customs' ||
+      isFullWidthEmbeddedDetail);
 
   return (
     <div
@@ -1230,6 +1260,7 @@ export const ToolsView: React.FC<ToolsViewProps> = ({
                 activeTab === 'countdowns' ||
                 activeTab === 'rates' ||
                 activeTab === 'calc' ||
+                activeTab === 'tax_customs' ||
                 isSpeedtestDetail ||
                 isFullWidthEmbeddedDetail
               ? 'pb-0'
@@ -2447,6 +2478,22 @@ export const ToolsView: React.FC<ToolsViewProps> = ({
               />
             </Suspense>
           </ModuleErrorBoundary>
+        )}
+
+        {/* ================= TAB 13: 财税关务 ================= */}
+        {activeTab === 'tax_customs' && (
+          <div className="flex-1 min-h-0 overflow-y-auto overscroll-contain">
+            <ModuleErrorBoundary moduleName={isChinese ? '财税关务' : 'Tax & Customs'}>
+              <Suspense fallback={<ShimmerSkeleton variant="card-grid" count={4} className="p-4" />}>
+                <TaxCustomsPanel
+                  settings={settings}
+                  todayStr={todayStr}
+                  showToast={showToast}
+                  onClose={closeToolDetail}
+                />
+              </Suspense>
+            </ModuleErrorBoundary>
+          </div>
         )}
           </div>
         </div>

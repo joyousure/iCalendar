@@ -8,6 +8,7 @@ import {
 } from './src/services/opinions/scraper';
 import { isAllowlistedOpinionUrl } from './src/services/opinions/http';
 import type { OpinionArticle, OpinionSourceId } from './src/services/opinions/types';
+import { taxCopilotRouter } from './server/taxCopilotRouter';
 
 const __filename = fileURLToPath(import.meta.url);
 const __dirname = path.dirname(__filename);
@@ -803,6 +804,7 @@ async function buildTriSourceSnapshot(): Promise<TriSourceSnapshot> {
 async function startServer() {
   const app = express();
   app.disable('x-powered-by');
+  app.use(taxCopilotRouter);
   app.use(express.json({ limit: '256kb' }));
 
   app.get('/api/health', (_req, res) => {
