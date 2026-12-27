@@ -215,6 +215,7 @@ export const BottomDock: React.FC<BottomDockProps> = ({
       suppressTabClickRef.current = false;
       return;
     }
+    triggerHaptic('selection', hapticsEnabled);
     if (tabId === currentTab) {
       scrollActiveViewToTop();
     }
@@ -233,7 +234,7 @@ export const BottomDock: React.FC<BottomDockProps> = ({
           : 'pointer-events-auto opacity-100 translate-y-0 [@media(orientation:landscape)_and_(max-height:500px)]:translate-x-0'
       }`}
     >
-      <div className="w-full h-full px-1.5 py-1.5 rounded-full bg-white/65 dark:bg-[#1C1C1E]/65 backdrop-blur-3xl backdrop-saturate-[200%] border border-white/70 dark:border-white/[0.14] shadow-[0_12px_36px_rgba(0,0,0,0.12),inset_0_1px_1px_rgba(255,255,255,0.9)] dark:shadow-[0_16px_42px_rgba(0,0,0,0.58),inset_0_1px_0_rgba(255,255,255,0.16)] [@media(orientation:landscape)_and_(max-height:500px)]:rounded-none [@media(orientation:landscape)_and_(max-height:500px)]:px-1.5 [@media(orientation:landscape)_and_(max-height:500px)]:py-3 [@media(orientation:landscape)_and_(max-height:500px)]:flex [@media(orientation:landscape)_and_(max-height:500px)]:flex-col [@media(orientation:landscape)_and_(max-height:500px)]:justify-center [@media(orientation:landscape)_and_(max-height:500px)]:border-0 [@media(orientation:landscape)_and_(max-height:500px)]:border-e [@media(orientation:landscape)_and_(max-height:500px)]:border-black/[0.08] [@media(orientation:landscape)_and_(max-height:500px)]:dark:border-white/[0.12] [@media(orientation:landscape)_and_(max-height:500px)]:shadow-none transition-colors">
+      <div className="w-full h-full px-1.5 py-1.5 rounded-full bg-white/85 dark:bg-[#1C1C1E]/85 backdrop-blur-2xl backdrop-saturate-[180%] border border-black/[0.06] dark:border-white/[0.10] shadow-[0_8px_30px_rgba(0,0,0,0.08)] dark:shadow-[0_12px_36px_rgba(0,0,0,0.48)] [@media(orientation:landscape)_and_(max-height:500px)]:rounded-none [@media(orientation:landscape)_and_(max-height:500px)]:px-1.5 [@media(orientation:landscape)_and_(max-height:500px)]:py-3 [@media(orientation:landscape)_and_(max-height:500px)]:flex [@media(orientation:landscape)_and_(max-height:500px)]:flex-col [@media(orientation:landscape)_and_(max-height:500px)]:justify-center [@media(orientation:landscape)_and_(max-height:500px)]:border-0 [@media(orientation:landscape)_and_(max-height:500px)]:border-e [@media(orientation:landscape)_and_(max-height:500px)]:border-black/[0.06] [@media(orientation:landscape)_and_(max-height:500px)]:dark:border-white/[0.10] [@media(orientation:landscape)_and_(max-height:500px)]:shadow-none transition-colors">
         <div
           ref={trackRef}
           role="tablist"
@@ -255,17 +256,17 @@ export const BottomDock: React.FC<BottomDockProps> = ({
               } w-1/3 ${
                 isScrubbing
                   ? 'transition-none'
-                  : 'transition-transform duration-[380ms] ease-[cubic-bezier(0.34,1.45,0.64,1)]'
+                  : 'transition-transform duration-[340ms] ease-[cubic-bezier(0.22,1,0.36,1)]'
               }`}
             >
               <div
                 key={dropletSeq}
-                className={`w-full h-full rounded-full transition-transform duration-150 ${
+                className={`w-full h-full rounded-full transition-all duration-150 ${
                   dropletSeq > 0 ? 'animate-dock-droplet' : ''
                 } ${
                   isScrubbing
-                    ? 'scale-[1.05] bg-black/[0.07] dark:bg-white/[0.14] border border-black/[0.06] dark:border-white/[0.18] shadow-[inset_0_1px_0_rgba(255,255,255,0.75)] dark:shadow-[inset_0_1px_0_rgba(255,255,255,0.16)]'
-                    : 'scale-100 bg-black/[0.055] dark:bg-white/[0.11] border border-black/[0.04] dark:border-white/[0.12] shadow-[inset_0_1px_0_rgba(255,255,255,0.7)] dark:shadow-[inset_0_1px_0_rgba(255,255,255,0.14)]'
+                    ? 'scale-[1.04] bg-black/[0.07] dark:bg-white/[0.15] border border-black/[0.06] dark:border-white/[0.14] shadow-[inset_0_1px_0_rgba(255,255,255,0.8)] dark:shadow-[inset_0_1px_0_rgba(255,255,255,0.16)]'
+                    : 'scale-100 bg-black/[0.05] dark:bg-white/[0.11] border border-black/[0.04] dark:border-white/[0.10] shadow-[inset_0_1px_0_rgba(255,255,255,0.75)] dark:shadow-[inset_0_1px_0_rgba(255,255,255,0.14)]'
                 }`}
               />
             </div>

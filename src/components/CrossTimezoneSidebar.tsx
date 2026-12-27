@@ -593,7 +593,7 @@ export const CrossTimezoneSidebar: React.FC<CrossTimezoneSidebarProps> = ({
           type="button"
           onClick={() => setIsCollapsed(false)}
           title={titleWithSuffix}
-          className="group flex items-center gap-1.5 ps-2 pe-1.5 py-1.5 rounded-2xl bg-white/80 dark:bg-[#1C1C1E]/82 backdrop-blur-2xl backdrop-saturate-[180%] border border-black/[0.08] dark:border-white/[0.14] shadow-[0_8px_24px_rgba(0,0,0,0.12),inset_0_1px_0_rgba(255,255,255,0.75)] dark:shadow-[0_10px_28px_rgba(0,0,0,0.45),inset_0_1px_0_rgba(255,255,255,0.16)] hover:border-[var(--ios-accent)]/50 transition-all active:scale-95 cursor-pointer"
+          className="group flex items-center gap-1.5 ps-2 pe-1.5 py-1.5 rounded-2xl bg-white/95 dark:bg-[#1C1C1E]/95 backdrop-blur-2xl shadow-xl border border-black/[0.08] dark:border-white/[0.12] hover:border-[var(--ios-accent)]/50 transition-all active:scale-95 cursor-pointer"
         >
           <span className={`w-5 h-5 rounded-lg flex items-center justify-center shrink-0 bg-black/[0.05] dark:bg-white/[0.08] ${isRemoteDaytime ? 'text-amber-500' : 'text-neutral-600 dark:text-neutral-300'}`}>
             {isRemoteDaytime ? <Sun className="w-3 h-3" /> : <Moon className="w-3 h-3" />}
@@ -621,7 +621,7 @@ export const CrossTimezoneSidebar: React.FC<CrossTimezoneSidebarProps> = ({
       aria-label={titleWithSuffix}
       className={`absolute ${
         isRtl ? 'right-2.5 sm:right-4' : 'left-2.5 sm:left-4'
-      } top-2.5 z-30 w-[184px] sm:w-[202px] rounded-2xl bg-white/80 dark:bg-[#1C1C1E]/84 backdrop-blur-2xl backdrop-saturate-[180%] border border-black/[0.08] dark:border-white/[0.14] shadow-[0_12px_30px_rgba(0,0,0,0.14),inset_0_1px_0_rgba(255,255,255,0.75)] dark:shadow-[0_14px_34px_rgba(0,0,0,0.52),inset_0_1px_0_rgba(255,255,255,0.16)] p-2 sm:p-2.5 space-y-1.5 select-none animate-fade-in`}
+      } top-2.5 z-30 w-[184px] sm:w-[202px] rounded-2xl bg-white/95 dark:bg-[#1C1C1E]/95 backdrop-blur-2xl shadow-xl border border-black/[0.08] dark:border-white/[0.12] p-2 sm:p-2.5 space-y-1.5 select-none animate-fade-in`}
     >
       {/* Top Bar: Location Title + World Clock Shortcut + Collapse */}
       <div className="flex items-center justify-between gap-1">
@@ -666,7 +666,7 @@ export const CrossTimezoneSidebar: React.FC<CrossTimezoneSidebarProps> = ({
       </div>
 
       {/* Live Remote Clock Hero */}
-      <div className="rounded-xl bg-[#F2F2F7]/90 dark:bg-black/45 border border-black/[0.06] dark:border-white/[0.08] px-2 py-1.5 space-y-0.5">
+      <div className="rounded-xl bg-[#F8F8FA] dark:bg-[#2C2C2E] border border-black/[0.05] dark:border-white/[0.08] px-2 py-1.5 space-y-0.5">
         <div className="flex items-baseline justify-between gap-1.5">
           <span className="text-base sm:text-lg font-extrabold font-mono tabular-nums tracking-tight text-neutral-950 dark:text-white leading-none">
             {timeFormatter.format(refDate)}

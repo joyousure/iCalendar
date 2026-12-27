@@ -9,6 +9,18 @@
   --ios-accent: #007AFF;
   --ios-accent-soft: color-mix(in srgb, var(--ios-accent) 14%, transparent);
   --ios-accent-ring: color-mix(in srgb, var(--ios-accent) 28%, transparent);
+  --ios-canvas: #F2F2F7;
+  --ios-surface: #FFFFFF;
+  --ios-subsurface: #F8F8FA;
+  --ios-hairline: rgba(0, 0, 0, 0.06);
+}
+
+html.dark,
+html.amoled-mode {
+  --ios-canvas: #000000;
+  --ios-surface: #1C1C1E;
+  --ios-subsurface: #2C2C2E;
+  --ios-hairline: rgba(255, 255, 255, 0.09);
 }
 
 @layer base {
@@ -20,16 +32,27 @@
   }
   html {
     color-scheme: light;
-    background-color: #F2F2F7;
+    background-color: var(--ios-canvas);
   }
   html.dark,
   html.amoled-mode {
     color-scheme: dark;
-    background-color: #000000;
+    background-color: var(--ios-canvas);
   }
   body {
-    font-family: -apple-system, BlinkMacSystemFont, 'SF Pro Text', 'SF Pro Display', 'Plus Jakarta Sans', system-ui, 'Segoe UI', Roboto, sans-serif;
+    background-color: var(--ios-canvas);
+    color: #1C1C1E;
+    font-family: -apple-system, BlinkMacSystemFont, 'SF Pro Display', 'SF Pro Text', 'PingFang SC', 'Hiragino Sans GB', system-ui, 'Segoe UI', sans-serif;
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
     padding-bottom: env(safe-area-inset-bottom);
+  }
+  html.dark body,
+  html.amoled-mode body {
+    color: #F5F5F7;
+  }
+  .tabular-nums {
+    font-variant-numeric: tabular-nums;
   }
   /* Keyboard, TV D-Pad & accessibility focus ring */
   button:focus-visible,

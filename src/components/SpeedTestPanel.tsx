@@ -56,7 +56,6 @@ interface SpeedSample {
 }
 
 const SPEED_STOPS = [0, 5, 10, 20, 50, 100, 200, 500, 1000, 2000, 5000, 10000] as const;
-const SPEED_LABELS = ['0', '5', '10', '20', '50', '100', '200', '500', '1G', '2G', '5G', '10G'] as const;
 
 function mbpsToGaugeRatio(mbps: number): number {
   const clamped = Math.max(0, Math.min(10000, Number.isFinite(mbps) ? mbps : 0));
@@ -574,21 +573,7 @@ export const SpeedTestPanel: React.FC<SpeedTestPanelProps> = ({
     });
   }, [speedPhase, speedMetrics.download, speedMetrics.ping, comparisonBaseline]);
 
-  // Precision Instrument Gauge Geometry
-  const cx = 180;
-  const cy = 152;
-  const rOuterBezel = 136;
-  const rArc = 123;
-  const rInnerRing = 82;
-  const startDeg = 154;
-  const sweepDeg = 232;
-  const circumference = 2 * Math.PI * rArc;
-  const arcLength = circumference * (sweepDeg / 360);
-  const outerBezelCirc = 2 * Math.PI * rOuterBezel;
-  const outerBezelLen = outerBezelCirc * (sweepDeg / 360);
-  const innerRingCirc = 2 * Math.PI * rInnerRing;
-  const innerRingLen = innerRingCirc * (sweepDeg / 360);
-
+  // Optical Arc Gauge Ratio
   const rawActiveMbps = isSpeedTesting ? liveGaugeMbps : speedMetrics.download;
   const activeMbps = Math.max(0, Math.min(10000, Number.isFinite(rawActiveMbps) ? rawActiveMbps : 0));
   const gaugeRatio = isSpeedTesting
@@ -600,10 +585,6 @@ export const SpeedTestPanel: React.FC<SpeedTestPanelProps> = ({
     : activeMbps > 0
     ? Math.max(0.015, mbpsToGaugeRatio(activeMbps))
     : 0;
-
-  const dashOffset = arcLength * (1 - gaugeRatio);
-  const totalTicks = (SPEED_STOPS.length - 1) * 4;
-  const activeDeg = startDeg + gaugeRatio * sweepDeg;
 
   const isUploadGaugeActive = speedPhase === 'upload' && speedMetrics.upload > 0;
   const isPingGaugeActive = speedPhase === 'ping';
@@ -712,7 +693,7 @@ export const SpeedTestPanel: React.FC<SpeedTestPanelProps> = ({
     webrtcStatus === 'probing' ||
     SPEED_MATRIX_NODES.some((n) => nodeStates[n.id].status === 'probing');
 
-  const [isIpMasked, setIsIpMasked] = useState(false);
+  const [isIpMasked, setIsIpMasked] = useState(true);
   const [ipCopied, setIpCopied] = useState(false);
 
   const publicIpDisplay =
@@ -725,29 +706,40 @@ export const SpeedTestPanel: React.FC<SpeedTestPanelProps> = ({
     if (!trimmed || trimmed === '--') return trimmed;
     if (trimmed.includes('.')) {
       const parts = trimmed.split('.');
-      if (parts.length === 4) return `${parts[0]}.***.***.${parts[3]}`;
+      if (parts.length === 4) return `${parts[0]}.${parts[1]}.**.${parts[3]}`;
     }
     if (trimmed.includes(':')) {
       const parts = trimmed.split(':');
-      if (parts.length >= 3) return `${parts[0]}:***:***:${parts[parts.length - 1]}`;
+      if (parts.length >= 3) return `${parts[0]}:**:${parts[parts.length - 1]}`;
     }
-    return '***.***.***.***';
+    return trimmed;
   };
 
-  const renderedPublicIp = useMemo(() => {
-    if (!isIpMasked || !publicIpDisplay || publicIpDisplay === '--') return publicIpDisplay;
-    return publicIpDisplay
+  const maskIpValue = (raw: string) => {
+    if (!isIpMasked || !raw || raw === '--') return raw;
+    return raw
       .split('/')
       .map((seg) => maskSingleIp(seg))
       .join(' / ');
-  }, [isIpMasked, publicIpDisplay]);
+  };
+
+  const renderedPublicIp = useMemo(() => maskIpValue(publicIpDisplay), [isIpMasked, publicIpDisplay]);
+  const renderedDnsExit = useMemo(() => maskIpValue(netInfo.dnsExit), [isIpMasked, netInfo.dnsExit]);
+  const renderedWebRtcText = useMemo(() => {
+    const txt = webrtcDiagnosis.displayText;
+    if (!isIpMasked || !txt || txt === '--') return txt;
+    return txt.replace(
+      /\b(\d{1,3})\.(\d{1,3})\.(\d{1,3})\.(\d{1,3})\b/g,
+      '$1.$2.**.$4'
+    );
+  }, [isIpMasked, webrtcDiagnosis.displayText]);
 
   const handleCopyPublicIp = useCallback(async () => {
     if (!publicIpDisplay || publicIpDisplay === '--') return;
     try {
       await navigator.clipboard.writeText(publicIpDisplay);
       setIpCopied(true);
-      showToast(`已复制公网 IP: ${publicIpDisplay}`);
+      showToast('已复制公网 IP');
       window.setTimeout(() => setIpCopied(false), 1800);
     } catch {
       showToast('复制失败，请手动长按复制');
@@ -804,287 +796,185 @@ export const SpeedTestPanel: React.FC<SpeedTestPanelProps> = ({
         />
       </header>
 
-      {/* 2. Single-Viewport Adaptive Stage (Portrait: Stack · Landscape/Desktop: 2-Col Split + Full-Width 4-KPI Strip) */}
-      <main className="flex-1 min-h-0 flex flex-col gap-2 sm:gap-3 [@media(orientation:landscape)_and_(min-width:560px)]:grid [@media(orientation:landscape)_and_(min-width:560px)]:grid-cols-12 [@media(orientation:landscape)_and_(min-width:560px)]:grid-rows-[minmax(0,1fr)_auto] md:grid md:grid-cols-12 md:grid-rows-[minmax(0,1fr)_auto] [@media(orientation:landscape)_and_(max-height:540px)]:gap-2">
-        {/* Zone A: Hero Precision Gauge Instrument */}
+      {/* 2. Compact Two-Tier Single-Screen Layout (Guaranteed Portrait No-Scroll Fit) */}
+      <main className="flex-1 min-h-0 flex flex-col gap-2.5 sm:gap-3.5 max-w-4xl w-full mx-auto overflow-y-auto md:overflow-hidden">
+        {/* Tier 1: Horizontal Optical Speedometer Card (Left Arc Dial + Right Stacked Metrics & Action CTA) */}
         <section
           aria-label="速率仪表盘"
-          className={`order-1 flex-1 min-h-0 col-span-6 lg:col-span-7 row-start-1 relative overflow-hidden rounded-[24px] sm:rounded-[30px] [@media(orientation:landscape)_and_(max-height:540px)]:rounded-[22px] ${surfaceClass} flex flex-col items-center justify-between px-3.5 sm:px-6 pt-2 sm:pt-4 pb-2.5 sm:pb-5 [@media(orientation:landscape)_and_(max-height:540px)]:px-3 [@media(orientation:landscape)_and_(max-height:540px)]:py-2 select-none`}
+          className={`shrink-0 relative overflow-hidden rounded-[22px] sm:rounded-[26px] ${surfaceClass} px-3.5 sm:px-6 py-3 sm:py-4 select-none`}
         >
           {/* Ambient radial aura matching active phase */}
           <div
             aria-hidden="true"
             className="pointer-events-none absolute inset-0 transition-opacity duration-300"
             style={{
-              background: `radial-gradient(62% 58% at 50% 42%, ${phaseColor}${
-                isSpeedTesting ? '18' : speedPhase === 'done' ? '12' : '08'
+              background: `radial-gradient(55% 80% at 24% 50%, ${phaseColor}${
+                isSpeedTesting ? '1A' : speedPhase === 'done' ? '12' : '08'
               } 0%, transparent 72%)`,
             }}
           />
 
-          {/* Subtle top phase meta line (unboxed typography) */}
-          <div className="relative z-10 w-full flex items-center justify-between gap-2 text-[11px] sm:text-[12px] [@media(orientation:landscape)_and_(max-height:540px)]:text-[10.5px] font-medium text-neutral-500 dark:text-neutral-400 shrink-0">
-            <span className="truncate">{stageLabel}</span>
-            <span className="font-mono tabular-nums text-neutral-400 dark:text-neutral-500 shrink-0 whitespace-nowrap">
-              {isSpeedTesting
-                ? `${speedProgress}%`
-                : speedPhase === 'done' && activeMbps > 0
-                ? `${(activeMbps / 8).toFixed(1)} MB/s`
-                : '0 – 10 Gbps'}
-            </span>
-          </div>
-
-          {/* Centered SVG Dial (never shifts height between states) */}
-          <div className="relative z-10 flex-1 min-h-0 w-full flex items-center justify-center my-0.5 overflow-hidden">
-            <div className="relative h-full w-auto max-w-full max-h-[240px] sm:max-h-[360px] [@media(orientation:landscape)_and_(max-height:540px)]:max-h-[168px] aspect-[360/220] flex items-center justify-center">
-              <svg
-                className="pointer-events-none w-full h-full overflow-visible"
-                viewBox="0 0 360 220"
-                role="img"
-                aria-label={`当前速率 ${centerDisplay.val} ${centerDisplay.unit}`}
-              >
-                <defs>
-                  <linearGradient id="higSpeedDownGrad" x1="0%" y1="100%" x2="100%" y2="0%">
-                    <stop offset="0%" stopColor="#32ADE6" />
-                    <stop offset="52%" stopColor="#007AFF" />
-                    <stop offset="100%" stopColor="#5856D6" />
-                  </linearGradient>
-                  <linearGradient id="higSpeedUpGrad" x1="0%" y1="100%" x2="100%" y2="0%">
-                    <stop offset="0%" stopColor="#30D158" />
-                    <stop offset="58%" stopColor="#00C7BE" />
-                    <stop offset="100%" stopColor="#32ADE6" />
-                  </linearGradient>
-                  <linearGradient id="higSpeedPingGrad" x1="0%" y1="100%" x2="100%" y2="0%">
-                    <stop offset="0%" stopColor="#FFD60A" />
-                    <stop offset="100%" stopColor="#FF9F0A" />
-                  </linearGradient>
-                  <linearGradient id="higNeedleBladeGrad" x1="0%" y1="50%" x2="100%" y2="50%">
-                    <stop offset="0%" stopColor={phaseColor} stopOpacity="0.22" />
-                    <stop offset="38%" stopColor={phaseColor} stopOpacity="0.88" />
-                    <stop offset="100%" stopColor={phaseColor} stopOpacity="1" />
-                  </linearGradient>
-                  <filter id="higArcGlow" x="-24%" y="-24%" width="148%" height="148%">
-                    <feGaussianBlur stdDeviation="5" />
-                  </filter>
-                  <filter id="higNeedleShadow" x="-30%" y="-30%" width="160%" height="160%">
-                    <feDropShadow dx="0" dy="1.4" stdDeviation="1.8" floodColor="#000000" floodOpacity="0.22" />
-                  </filter>
-                </defs>
-
-                {/* Machined outer hairline calibration bezel */}
-                <circle
-                  cx={cx}
-                  cy={cy}
-                  r={rOuterBezel}
-                  transform={`rotate(${startDeg} ${cx} ${cy})`}
-                  fill="transparent"
-                  className="stroke-black/[0.06] dark:stroke-white/[0.09]"
-                  strokeWidth="0.9"
-                  strokeDasharray={`${outerBezelLen} ${outerBezelCirc}`}
-                  strokeLinecap="round"
-                />
-
-                {/* Recessed arc track */}
-                <circle
-                  cx={cx}
-                  cy={cy}
-                  r={rArc}
-                  transform={`rotate(${startDeg} ${cx} ${cy})`}
-                  fill="transparent"
-                  className="stroke-neutral-200/85 dark:stroke-white/[0.08]"
-                  strokeWidth="11"
-                  strokeDasharray={`${arcLength} ${circumference}`}
-                  strokeLinecap="round"
-                />
-                <circle
-                  cx={cx}
-                  cy={cy}
-                  r={rArc}
-                  transform={`rotate(${startDeg} ${cx} ${cy})`}
-                  fill="transparent"
-                  className="stroke-black/[0.03] dark:stroke-black/40"
-                  strokeWidth="5"
-                  strokeDasharray={`${arcLength} ${circumference}`}
-                  strokeLinecap="round"
-                />
-
-                {/* Soft luminous bloom under active arc */}
-                {gaugeRatio > 0 && (
-                  <circle
-                    cx={cx}
-                    cy={cy}
-                    r={rArc}
-                    transform={`rotate(${startDeg} ${cx} ${cy})`}
-                    fill="transparent"
-                    stroke={activeArcGrad}
-                    strokeWidth="16"
-                    strokeOpacity="0.26"
-                    strokeDasharray={`${arcLength} ${circumference}`}
-                    strokeDashoffset={dashOffset}
-                    strokeLinecap="round"
-                    filter="url(#higArcGlow)"
-                    className="transition-[stroke-dashoffset] duration-150"
-                  />
-                )}
-
-                {/* Active progress arc */}
-                <circle
-                  cx={cx}
-                  cy={cy}
-                  r={rArc}
-                  transform={`rotate(${startDeg} ${cx} ${cy})`}
-                  fill="transparent"
-                  stroke={activeArcGrad}
-                  strokeWidth="10.5"
-                  strokeDasharray={`${arcLength} ${circumference}`}
-                  strokeDashoffset={dashOffset}
-                  strokeLinecap="round"
-                  className="transition-[stroke-dashoffset] duration-150"
-                />
-
-                {/* Specular Liquid Glass highlight along active arc */}
-                {gaugeRatio > 0 && (
-                  <circle
-                    cx={cx}
-                    cy={cy}
-                    r={rArc}
-                    transform={`rotate(${startDeg} ${cx} ${cy})`}
-                    fill="transparent"
-                    stroke="#FFFFFF"
-                    strokeWidth="1.6"
-                    strokeOpacity="0.38"
-                    strokeDasharray={`${arcLength} ${circumference}`}
-                    strokeDashoffset={dashOffset}
-                    strokeLinecap="round"
-                    className="transition-[stroke-dashoffset] duration-150"
-                  />
-                )}
-
-                {/* Inner precision graduation ticks */}
-                {Array.from({ length: totalTicks + 1 }).map((_, idx) => {
-                  const deg = startDeg + (idx / totalTicks) * sweepDeg;
-                  const rad = (deg * Math.PI) / 180;
-                  const isMajor = idx % 4 === 0;
-                  const rInner = isMajor ? 106.5 : 110.5;
-                  const rOuter = 114.5;
-                  const activeTick = gaugeRatio > 0 && idx / totalTicks <= gaugeRatio + 0.001;
+          <div className="relative z-10 grid grid-cols-12 items-center gap-3 sm:gap-6">
+            {/* Left: Optical Arc Gauge Dial */}
+            <div className="col-span-6 sm:col-span-5 flex flex-col items-center justify-center">
+              <div className="relative w-full max-w-[180px] sm:max-w-[230px] aspect-[220/152] flex items-center justify-center">
+                {(() => {
+                  const optCx = 110;
+                  const optCy = 104;
+                  const optR = 82;
+                  const optStart = 152;
+                  const optSweep = 236;
+                  const optCirc = 2 * Math.PI * optR;
+                  const optLen = optCirc * (optSweep / 360);
+                  const optOffset = optLen * (1 - gaugeRatio);
+                  const endRad = ((optStart + gaugeRatio * optSweep) * Math.PI) / 180;
+                  const beadX = optCx + optR * Math.cos(endRad);
+                  const beadY = optCy + optR * Math.sin(endRad);
                   return (
-                    <line
-                      key={idx}
-                      x1={cx + rInner * Math.cos(rad)}
-                      y1={cy + rInner * Math.sin(rad)}
-                      x2={cx + rOuter * Math.cos(rad)}
-                      y2={cy + rOuter * Math.sin(rad)}
-                      strokeWidth={isMajor ? 1.65 : 0.9}
-                      strokeLinecap="round"
-                      className={
-                        activeTick
-                          ? isUploadGaugeActive
-                            ? 'stroke-[#30D158] transition-colors duration-150'
-                            : isPingGaugeActive
-                            ? 'stroke-[#FF9F0A] transition-colors duration-150'
-                            : 'stroke-[#007AFF] dark:stroke-[#0A84FF] transition-colors duration-150'
-                          : isMajor
-                          ? 'stroke-neutral-400/75 dark:stroke-neutral-500/80'
-                          : 'stroke-neutral-300/75 dark:stroke-neutral-700/80'
-                      }
-                    />
-                  );
-                })}
-
-                {/* Logarithmic scale numerals */}
-                {SPEED_LABELS.map((label, i) => {
-                  const deg = startDeg + (i / (SPEED_LABELS.length - 1)) * sweepDeg;
-                  const rad = (deg * Math.PI) / 180;
-                  const rLabel = 94.5;
-                  const isReached =
-                    gaugeRatio > 0 && i / (SPEED_LABELS.length - 1) <= gaugeRatio + 0.001;
-                  return (
-                    <text
-                      key={label}
-                      x={cx + rLabel * Math.cos(rad)}
-                      y={cy + rLabel * Math.sin(rad)}
-                      fontSize="10"
-                      textAnchor="middle"
-                      dominantBaseline="central"
-                      className={`tabular-nums tracking-tight transition-colors duration-150 ${
-                        isReached
-                          ? isUploadGaugeActive
-                            ? 'fill-emerald-600 dark:fill-[#30D158] font-semibold'
-                            : isPingGaugeActive
-                            ? 'fill-amber-600 dark:fill-[#FF9F0A] font-semibold'
-                            : 'fill-[#007AFF] dark:fill-[#64D2FF] font-semibold'
-                          : 'fill-neutral-400 dark:fill-neutral-500 font-medium'
-                      }`}
+                    <svg
+                      className="w-full h-full overflow-visible"
+                      viewBox="0 0 220 152"
+                      role="img"
+                      aria-label={`当前速率 ${centerDisplay.val} ${centerDisplay.unit}`}
                     >
-                      {label}
-                    </text>
+                      <defs>
+                        <linearGradient id="higSpeedDownGrad" x1="0%" y1="100%" x2="100%" y2="0%">
+                          <stop offset="0%" stopColor="#32ADE6" />
+                          <stop offset="52%" stopColor="#007AFF" />
+                          <stop offset="100%" stopColor="#5856D6" />
+                        </linearGradient>
+                        <linearGradient id="higSpeedUpGrad" x1="0%" y1="100%" x2="100%" y2="0%">
+                          <stop offset="0%" stopColor="#30D158" />
+                          <stop offset="58%" stopColor="#00C7BE" />
+                          <stop offset="100%" stopColor="#32ADE6" />
+                        </linearGradient>
+                        <linearGradient id="higSpeedPingGrad" x1="0%" y1="100%" x2="100%" y2="0%">
+                          <stop offset="0%" stopColor="#FFD60A" />
+                          <stop offset="100%" stopColor="#FF9F0A" />
+                        </linearGradient>
+                        <filter id="higArcGlow" x="-25%" y="-25%" width="150%" height="150%">
+                          <feGaussianBlur stdDeviation="4" />
+                        </filter>
+                      </defs>
+
+                      {/* Translucent recessed hairline outer ring */}
+                      <circle
+                        cx={optCx}
+                        cy={optCy}
+                        r={optR + 10}
+                        transform={`rotate(${optStart} ${optCx} ${optCy})`}
+                        fill="transparent"
+                        className="stroke-black/[0.05] dark:stroke-white/[0.08]"
+                        strokeWidth="0.8"
+                        strokeDasharray={`${(2 * Math.PI * (optR + 10) * optSweep) / 360} ${2 * Math.PI * (optR + 10)}`}
+                        strokeLinecap="round"
+                      />
+
+                      {/* Translucent recessed groove base track */}
+                      <circle
+                        cx={optCx}
+                        cy={optCy}
+                        r={optR}
+                        transform={`rotate(${optStart} ${optCx} ${optCy})`}
+                        fill="transparent"
+                        className="stroke-black/[0.06] dark:stroke-white/[0.09]"
+                        strokeWidth="12"
+                        strokeDasharray={`${optLen} ${optCirc}`}
+                        strokeLinecap="round"
+                      />
+
+                      {/* Soft luminous glow under progress arc */}
+                      {gaugeRatio > 0 && (
+                        <circle
+                          cx={optCx}
+                          cy={optCy}
+                          r={optR}
+                          transform={`rotate(${optStart} ${optCx} ${optCy})`}
+                          fill="transparent"
+                          stroke={activeArcGrad}
+                          strokeWidth="15"
+                          strokeOpacity="0.3"
+                          strokeDasharray={`${optLen} ${optCirc}`}
+                          strokeDashoffset={optOffset}
+                          strokeLinecap="round"
+                          filter="url(#higArcGlow)"
+                          className="transition-[stroke-dashoffset] duration-150"
+                        />
+                      )}
+
+                      {/* Active optical gradient arc */}
+                      <circle
+                        cx={optCx}
+                        cy={optCy}
+                        r={optR}
+                        transform={`rotate(${optStart} ${optCx} ${optCy})`}
+                        fill="transparent"
+                        stroke={activeArcGrad}
+                        strokeWidth="11.5"
+                        strokeDasharray={`${optLen} ${optCirc}`}
+                        strokeDashoffset={optOffset}
+                        strokeLinecap="round"
+                        className="transition-[stroke-dashoffset] duration-150"
+                      />
+
+                      {/* 1px specular sheen along arc */}
+                      {gaugeRatio > 0 && (
+                        <circle
+                          cx={optCx}
+                          cy={optCy}
+                          r={optR}
+                          transform={`rotate(${optStart} ${optCx} ${optCy})`}
+                          fill="transparent"
+                          stroke="#FFFFFF"
+                          strokeWidth="1.5"
+                          strokeOpacity="0.4"
+                          strokeDasharray={`${optLen} ${optCirc}`}
+                          strokeDashoffset={optOffset}
+                          strokeLinecap="round"
+                          className="transition-[stroke-dashoffset] duration-150"
+                        />
+                      )}
+
+                      {/* Specular endpoint bead */}
+                      {gaugeRatio > 0.01 && (
+                        <circle
+                          cx={beadX}
+                          cy={beadY}
+                          r="4.5"
+                          fill="#FFFFFF"
+                          stroke={phaseColor}
+                          strokeWidth="2"
+                          className="transition-all duration-150"
+                        />
+                      )}
+
+                      {/* Minimal scale endpoints */}
+                      <text
+                        x={optCx - 66}
+                        y={optCy + 42}
+                        fontSize="9"
+                        textAnchor="middle"
+                        className="fill-neutral-400 dark:fill-neutral-500 font-mono tabular-nums"
+                      >
+                        0
+                      </text>
+                      <text
+                        x={optCx + 66}
+                        y={optCy + 42}
+                        fontSize="9"
+                        textAnchor="middle"
+                        className="fill-neutral-400 dark:fill-neutral-500 font-mono tabular-nums"
+                      >
+                        10G
+                      </text>
+                    </svg>
                   );
-                })}
+                })()}
 
-                {/* Inner needle field ring */}
-                <circle
-                  cx={cx}
-                  cy={cy}
-                  r={rInnerRing}
-                  transform={`rotate(${startDeg} ${cx} ${cy})`}
-                  fill="transparent"
-                  className="stroke-black/[0.045] dark:stroke-white/[0.07]"
-                  strokeWidth="0.8"
-                  strokeDasharray={`${innerRingLen} ${innerRingCirc}`}
-                  strokeLinecap="round"
-                />
-
-                {/* Smooth tapered instrument needle */}
-                <g
-                  filter="url(#higNeedleShadow)"
-                  style={{
-                    transformBox: 'view-box',
-                    transformOrigin: `${cx}px ${cy}px`,
-                    transform: `rotate(${activeDeg}deg)`,
-                  }}
-                  className="transition-transform duration-[160ms] ease-[cubic-bezier(0.22,1,0.36,1)] motion-reduce:transition-none"
-                >
-                  <path
-                    d={`M ${cx - 11} ${cy - 2.6} L ${cx + 78} ${cy - 0.55} Q ${cx + 80} ${cy} ${cx + 78} ${cy + 0.55} L ${cx - 11} ${cy + 2.6} Z`}
-                    fill="url(#higNeedleBladeGrad)"
-                  />
-                  <line
-                    x1={cx + 5}
-                    y1={cy}
-                    x2={cx + 74}
-                    y2={cy}
-                    stroke="#FFFFFF"
-                    strokeWidth="0.85"
-                    strokeOpacity="0.52"
-                    strokeLinecap="round"
-                  />
-                </g>
-
-                {/* Machined metallic hub cap */}
-                <circle
-                  cx={cx}
-                  cy={cy}
-                  r="10.5"
-                  className="fill-neutral-100 dark:fill-[#2C2C2E] stroke-black/[0.09] dark:stroke-white/[0.16]"
-                  strokeWidth="0.9"
-                />
-                <circle
-                  cx={cx}
-                  cy={cy}
-                  r="6.2"
-                  className="fill-white dark:fill-[#1C1C1E]"
-                  stroke={phaseColor}
-                  strokeWidth="2"
-                />
-                <circle cx={cx} cy={cy} r="2.2" fill={phaseColor} />
-              </svg>
-
-              {/* Anchored lower-bay digital speed readout (zero layout shift) */}
-              <div className="pointer-events-none absolute inset-x-0 bottom-[2%] sm:bottom-[3%] [@media(orientation:landscape)_and_(max-height:540px)]:bottom-[0%] flex flex-col items-center text-center">
-                <div className="flex items-baseline justify-center gap-1 tabular-nums">
+                {/* Centered giant tabular-nums digital readout */}
+                <div className="pointer-events-none absolute inset-x-0 top-[43%] flex flex-col items-center text-center">
                   <span
-                    className={`text-[24px] min-[390px]:text-[32px] sm:text-[42px] [@media(orientation:landscape)_and_(max-height:540px)]:text-[24px] font-semibold tracking-[-0.035em] leading-none transition-colors ${
+                    className={`text-[28px] sm:text-[36px] font-semibold font-mono tabular-nums tracking-[-0.03em] leading-none transition-colors ${
                       isSpeedTesting || speedPhase === 'done' || activeMbps > 0
                         ? 'text-neutral-950 dark:text-white'
                         : 'text-neutral-300 dark:text-neutral-600'
@@ -1092,336 +982,285 @@ export const SpeedTestPanel: React.FC<SpeedTestPanelProps> = ({
                   >
                     {isSpeedTesting || speedPhase === 'done' || activeMbps > 0
                       ? centerDisplay.val
-                      : '—'}
+                      : '0.0'}
                   </span>
-                  <span className="text-[12px] sm:text-[13px] [@media(orientation:landscape)_and_(max-height:540px)]:text-[10.5px] font-medium text-neutral-500 dark:text-neutral-400">
+                  <span className="text-[10.5px] sm:text-[11.5px] font-medium text-neutral-500 dark:text-neutral-400 mt-0.5 tabular-nums">
                     {centerDisplay.unit}
                   </span>
                 </div>
               </div>
-            </div>
-          </div>
 
-          {/* Bottom instrument footer: Real live sparkline + primary action CTA + historical delta */}
-          <div className="relative z-20 w-full flex flex-col items-center gap-1 sm:gap-2.5 [@media(orientation:landscape)_and_(max-height:540px)]:gap-1 shrink-0">
-            {/* Real throughput curve (shown seamlessly with subtle empty guide when idle) */}
-            <div className="w-full max-w-[220px] sm:max-w-[280px] h-[16px] sm:h-[26px] [@media(orientation:landscape)_and_(max-height:540px)]:h-[14px] flex items-center justify-center">
-              {sparkline ? (
-                <svg
-                  className="w-full h-full overflow-visible"
-                  viewBox="0 0 220 24"
-                  preserveAspectRatio="none"
-                  aria-hidden="true"
-                >
-                  <defs>
-                    <linearGradient id="higSparkAreaGrad" x1="0%" y1="0%" x2="0%" y2="100%">
-                      <stop offset="0%" stopColor={sparkStroke} stopOpacity="0.24" />
-                      <stop offset="100%" stopColor={sparkStroke} stopOpacity="0" />
-                    </linearGradient>
-                  </defs>
-                  <path d={sparkline.area} fill="url(#higSparkAreaGrad)" />
-                  <path
-                    d={sparkline.line}
-                    fill="none"
-                    stroke={sparkStroke}
-                    strokeWidth="1.75"
-                    strokeLinecap="round"
-                    strokeLinejoin="round"
-                  />
-                  <circle cx={sparkline.lastX} cy={sparkline.lastY} r="2.6" fill={sparkStroke} />
-                </svg>
-              ) : (
-                <div className="w-full h-[1px] bg-black/[0.06] dark:bg-white/[0.08] rounded-full" />
-              )}
-            </div>
-
-            <div className="w-full flex flex-col items-center gap-1">
-              {isSpeedTesting ? (
-                <button
-                  type="button"
-                  onClick={abortAllSpeedRequests}
-                  className="cursor-pointer active:scale-[0.97] transition-all duration-150 min-h-[42px] sm:min-h-[44px] [@media(orientation:landscape)_and_(max-height:540px)]:min-h-[34px] px-7 py-2 [@media(orientation:landscape)_and_(max-height:540px)]:px-5 [@media(orientation:landscape)_and_(max-height:540px)]:py-1.5 rounded-full bg-[#FF3B30] hover:bg-[#E83228] dark:bg-[#FF453A] dark:hover:bg-[#FF5B51] text-white text-[13.5px] [@media(orientation:landscape)_and_(max-height:540px)]:text-[12px] font-semibold inline-flex items-center justify-center gap-2 whitespace-nowrap shadow-[0_6px_18px_rgba(255,59,48,0.28)]"
-                >
-                  <Square className="w-3.5 h-3.5 fill-current" />
-                  <span>停止测速</span>
-                </button>
-              ) : (
-                <button
-                  type="button"
-                  onClick={() => {
-                    void runSpeedTest();
-                  }}
-                  className="cursor-pointer active:scale-[0.97] transition-all duration-150 min-h-[42px] sm:min-h-[44px] [@media(orientation:landscape)_and_(max-height:540px)]:min-h-[34px] px-7 py-2 [@media(orientation:landscape)_and_(max-height:540px)]:px-5 [@media(orientation:landscape)_and_(max-height:540px)]:py-1.5 rounded-full bg-[#007AFF] hover:bg-[#006CE6] dark:bg-[#0A84FF] dark:hover:bg-[#2393FF] text-white text-[13.5px] [@media(orientation:landscape)_and_(max-height:540px)]:text-[12px] font-semibold inline-flex items-center justify-center gap-2 whitespace-nowrap shadow-[0_6px_20px_rgba(0,122,255,0.28)]"
-                >
-                  {speedPhase === 'done' ? (
-                    <>
-                      <RefreshCw className="w-3.5 h-3.5" strokeWidth={2.2} />
-                      <span>重新测速</span>
-                    </>
-                  ) : (
-                    <>
-                      <Play className="w-3.5 h-3.5 fill-current" />
-                      <span>开始测速</span>
-                    </>
-                  )}
-                </button>
-              )}
-
-              {deltaSummary && (
-                <p className="text-[11px] [@media(orientation:landscape)_and_(max-height:540px)]:text-[10px] font-medium text-neutral-500 dark:text-neutral-400 tabular-nums truncate max-w-full px-2">
-                  {deltaSummary.formattedLine}
-                </p>
-              )}
-            </div>
-          </div>
-        </section>
-
-        {/* Zone B: Unified 4-KPI Strip (Portrait: 2×2 below gauge · Landscape/Desktop: Full-width 4-across bottom row) */}
-        <section
-          aria-label="核心测速指标"
-          className="order-2 shrink-0 col-span-12 row-start-2 grid grid-cols-2 md:grid-cols-4 [@media(orientation:landscape)_and_(min-width:560px)]:grid-cols-4 gap-1.5 sm:gap-3 [@media(orientation:landscape)_and_(max-height:540px)]:gap-1.5"
-        >
-          {/* 下载速率 */}
-          <div
-            className={`px-3 py-2 sm:px-4 sm:py-3 [@media(orientation:landscape)_and_(max-height:540px)]:px-2.5 [@media(orientation:landscape)_and_(max-height:540px)]:py-1.5 rounded-[18px] sm:rounded-[20px] [@media(orientation:landscape)_and_(max-height:540px)]:rounded-[16px] ${surfaceClass} flex flex-col justify-between transition-colors ${
-              isSpeedTesting && speedPhase === 'download'
-                ? 'border-[#007AFF]/70 dark:border-[#0A84FF]/70 ring-1 ring-[#007AFF]/20'
-                : ''
-            }`}
-          >
-            <div className="flex items-center justify-between gap-2 text-[11px] sm:text-[12px] [@media(orientation:landscape)_and_(max-height:540px)]:text-[10.5px]">
-              <span className="inline-flex items-center gap-1.5 font-medium text-neutral-500 dark:text-neutral-400 whitespace-nowrap">
-                <Download className="w-3.5 h-3.5 text-[#007AFF] dark:text-[#0A84FF] shrink-0" strokeWidth={2} />
-                下载速率
-              </span>
-              <span className="font-medium text-neutral-400 dark:text-neutral-500 truncate">
-                {downloadTag}
-              </span>
-            </div>
-            <div className="flex items-baseline justify-between gap-2 mt-1 [@media(orientation:landscape)_and_(max-height:540px)]:mt-0.5">
-              <div className="text-[20px] sm:text-[24px] [@media(orientation:landscape)_and_(max-height:540px)]:text-[17px] font-semibold tabular-nums tracking-[-0.025em] text-neutral-950 dark:text-white leading-tight whitespace-nowrap">
-                {dlDisplay.val}{' '}
-                <span className="text-[11px] sm:text-[12px] font-medium text-neutral-400 dark:text-neutral-500">
-                  {dlDisplay.unit}
-                </span>
-              </div>
-              <span className="hidden sm:inline [@media(orientation:landscape)_and_(max-height:540px)]:inline text-[10.5px] font-mono tabular-nums text-neutral-400 dark:text-neutral-500 whitespace-nowrap">
-                {(speedMetrics.download / 8).toFixed(1)} MB/s
-              </span>
-            </div>
-          </div>
-
-          {/* 上传速率 */}
-          <div
-            className={`px-3 py-2 sm:px-4 sm:py-3 [@media(orientation:landscape)_and_(max-height:540px)]:px-2.5 [@media(orientation:landscape)_and_(max-height:540px)]:py-1.5 rounded-[18px] sm:rounded-[20px] [@media(orientation:landscape)_and_(max-height:540px)]:rounded-[16px] ${surfaceClass} flex flex-col justify-between transition-colors ${
-              isSpeedTesting && speedPhase === 'upload'
-                ? 'border-[#30D158]/70 ring-1 ring-[#30D158]/20'
-                : ''
-            }`}
-          >
-            <div className="flex items-center justify-between gap-2 text-[11px] sm:text-[12px] [@media(orientation:landscape)_and_(max-height:540px)]:text-[10.5px]">
-              <span className="inline-flex items-center gap-1.5 font-medium text-neutral-500 dark:text-neutral-400 whitespace-nowrap">
-                <Upload className="w-3.5 h-3.5 text-emerald-600 dark:text-[#30D158] shrink-0" strokeWidth={2} />
-                上传速率
-              </span>
-              <span className="font-medium text-neutral-400 dark:text-neutral-500 truncate">
-                {uploadTag}
-              </span>
-            </div>
-            <div className="flex items-baseline justify-between gap-2 mt-1 [@media(orientation:landscape)_and_(max-height:540px)]:mt-0.5">
-              <div className="text-[20px] sm:text-[24px] [@media(orientation:landscape)_and_(max-height:540px)]:text-[17px] font-semibold tabular-nums tracking-[-0.025em] text-neutral-950 dark:text-white leading-tight whitespace-nowrap">
-                {ulDisplay.val}{' '}
-                <span className="text-[11px] sm:text-[12px] font-medium text-neutral-400 dark:text-neutral-500">
-                  {ulDisplay.unit}
-                </span>
-              </div>
-              <span className="hidden sm:inline [@media(orientation:landscape)_and_(max-height:540px)]:inline text-[10.5px] font-mono tabular-nums text-neutral-400 dark:text-neutral-500 whitespace-nowrap">
-                {(speedMetrics.upload / 8).toFixed(1)} MB/s
-              </span>
-            </div>
-          </div>
-
-          {/* 网络延迟 */}
-          <div
-            className={`px-3 py-2 sm:px-4 sm:py-3 [@media(orientation:landscape)_and_(max-height:540px)]:px-2.5 [@media(orientation:landscape)_and_(max-height:540px)]:py-1.5 rounded-[18px] sm:rounded-[20px] [@media(orientation:landscape)_and_(max-height:540px)]:rounded-[16px] ${surfaceClass} ${
-              isSpeedTesting && speedPhase === 'ping'
-                ? 'border-[#FF9F0A]/70 ring-1 ring-[#FF9F0A]/20'
-                : pingStatus.ringClass
-            } flex flex-col justify-between transition-colors`}
-          >
-            <div className="flex items-center justify-between gap-2 text-[11px] sm:text-[12px] [@media(orientation:landscape)_and_(max-height:540px)]:text-[10.5px]">
-              <span className="inline-flex items-center gap-1.5 font-medium text-neutral-500 dark:text-neutral-400 whitespace-nowrap">
-                <Activity className={`w-3.5 h-3.5 shrink-0 ${pingStatus.iconClass}`} strokeWidth={2} />
-                网络延迟
-              </span>
-              <span className={`font-semibold truncate ${pingStatus.textClass}`}>
-                {pingStatus.label}
-              </span>
-            </div>
-            <div className="flex items-baseline justify-between gap-2 mt-1 [@media(orientation:landscape)_and_(max-height:540px)]:mt-0.5">
-              <div
-                className={`text-[20px] sm:text-[24px] [@media(orientation:landscape)_and_(max-height:540px)]:text-[17px] font-semibold tabular-nums tracking-[-0.025em] leading-tight whitespace-nowrap ${pingStatus.valueClass}`}
-              >
-                {effectivePing > 0 ? effectivePing : '--'}{' '}
-                <span className="text-[11px] sm:text-[12px] font-medium text-neutral-400 dark:text-neutral-500">
-                  ms
-                </span>
-              </div>
-              <span className="text-[10.5px] font-mono tabular-nums text-neutral-400 dark:text-neutral-500 whitespace-nowrap">
-                抖动 {effectivePing > 0 || speedMetrics.jitter > 0 ? `${speedMetrics.jitter}ms` : '--'}
-              </span>
-            </div>
-          </div>
-
-          {/* 节点位置 */}
-          <div
-            className={`px-3 py-2 sm:px-4 sm:py-3 [@media(orientation:landscape)_and_(max-height:540px)]:px-2.5 [@media(orientation:landscape)_and_(max-height:540px)]:py-1.5 rounded-[18px] sm:rounded-[20px] [@media(orientation:landscape)_and_(max-height:540px)]:rounded-[16px] ${surfaceClass} flex flex-col justify-between`}
-          >
-            <div className="flex items-center justify-between gap-2 text-[11px] sm:text-[12px] [@media(orientation:landscape)_and_(max-height:540px)]:text-[10.5px]">
-              <span className="inline-flex items-center gap-1.5 font-medium text-neutral-500 dark:text-neutral-400 whitespace-nowrap">
-                <MapPin className="w-3.5 h-3.5 text-amber-500 dark:text-[#FF9F0A] shrink-0" strokeWidth={2} />
-                节点位置
-              </span>
-              <span className="font-mono font-medium text-neutral-400 dark:text-neutral-500 truncate">
-                {netInfo.countryCode || '--'}
-              </span>
-            </div>
-            <div className="flex items-baseline justify-between gap-2 mt-1 [@media(orientation:landscape)_and_(max-height:540px)]:mt-0.5 min-w-0">
-              <div className="text-[16px] sm:text-[20px] [@media(orientation:landscape)_and_(max-height:540px)]:text-[15px] font-semibold tracking-[-0.02em] text-neutral-950 dark:text-white leading-tight truncate">
-                {netInfo.city || netInfo.country || '--'}
-              </div>
-              <span className="hidden sm:inline [@media(orientation:landscape)_and_(max-height:540px)]:hidden text-[10.5px] font-mono text-neutral-400 dark:text-neutral-500 truncate max-w-[110px]">
-                {netInfo.asn && netInfo.asn !== '--' ? netInfo.asn : netInfo.region || ''}
-              </span>
-            </div>
-          </div>
-        </section>
-
-        {/* Zone C: Grouped Exit Diagnostics & 2×3 Isolated Node Latency Matrix */}
-        <aside
-          aria-label="链路诊断与节点延迟"
-          className="order-3 shrink-0 col-span-6 lg:col-span-5 row-start-1 md:min-h-0 md:h-full [@media(orientation:landscape)_and_(min-width:560px)]:min-h-0 [@media(orientation:landscape)_and_(min-width:560px)]:h-full flex flex-col gap-1.5 sm:gap-3 [@media(orientation:landscape)_and_(max-height:540px)]:gap-1.5"
-        >
-          {/* Card 1: Apple Inset Grouped Exit Diagnostics */}
-          <div
-            className={`rounded-[20px] sm:rounded-[26px] [@media(orientation:landscape)_and_(max-height:540px)]:rounded-[18px] ${surfaceClass} px-3 py-2 sm:px-5 sm:py-3.5 [@media(orientation:landscape)_and_(max-height:540px)]:px-3 [@media(orientation:landscape)_and_(max-height:540px)]:py-1.5 flex flex-col justify-between md:flex-1 md:min-h-0 [@media(orientation:landscape)_and_(min-width:560px)]:flex-1 [@media(orientation:landscape)_and_(min-width:560px)]:min-h-0`}
-          >
-            <div className="flex items-center justify-between gap-2 pb-1.5 sm:pb-2 [@media(orientation:landscape)_and_(max-height:540px)]:pb-1 border-b border-black/[0.06] dark:border-white/[0.08]">
-              <h3 className="text-[12px] sm:text-[13px] [@media(orientation:landscape)_and_(max-height:540px)]:text-[11px] font-semibold text-neutral-900 dark:text-neutral-100 tracking-tight">
-                出口与分流诊断
-              </h3>
-              <button
-                type="button"
-                onClick={handleRefreshDiagnostics}
-                aria-label="刷新出口与节点诊断"
-                title="刷新出口与节点诊断"
-                className="w-7 h-7 [@media(orientation:landscape)_and_(max-height:540px)]:w-6 [@media(orientation:landscape)_and_(max-height:540px)]:h-6 rounded-full text-neutral-500 dark:text-neutral-400 hover:text-[#007AFF] dark:hover:text-[#0A84FF] hover:bg-black/[0.04] dark:hover:bg-white/[0.08] flex items-center justify-center transition-colors cursor-pointer shrink-0"
-              >
-                <RefreshCw
-                  className={`w-3.5 h-3.5 ${isAnyProbing ? 'animate-spin text-[#007AFF] dark:text-[#0A84FF]' : ''}`}
-                  strokeWidth={2}
-                />
-              </button>
-            </div>
-
-            <div className="flex-1 flex flex-col justify-evenly text-[11px] sm:text-[12.5px] [@media(orientation:landscape)_and_(max-height:540px)]:text-[11px]">
-              {/* 公网 IP */}
-              <div className="flex items-center justify-between gap-2 py-1.5 sm:py-2 [@media(orientation:landscape)_and_(max-height:540px)]:py-1">
-                <div className="flex items-center gap-1.5 min-w-0 flex-1">
-                  <span className="text-neutral-500 dark:text-neutral-400 shrink-0 whitespace-nowrap w-[60px] sm:w-[74px] [@media(orientation:landscape)_and_(max-height:540px)]:w-[56px]">
-                    公网 IP
-                  </span>
-                  <span className="font-mono tabular-nums font-medium text-neutral-900 dark:text-neutral-100 min-w-0 truncate">
-                    {renderedPublicIp}
-                  </span>
-                  {publicIpDisplay && publicIpDisplay !== '--' && (
-                    <div className="inline-flex items-center gap-0.5 shrink-0">
-                      <button
-                        type="button"
-                        onClick={() => setIsIpMasked((prev) => !prev)}
-                        aria-label={isIpMasked ? '显示完整 IP' : '隐藏 IP'}
-                        title={isIpMasked ? '显示完整 IP' : '隐藏 IP'}
-                        className="w-6 h-6 rounded-md text-neutral-400 hover:text-neutral-800 dark:hover:text-neutral-100 hover:bg-black/[0.05] dark:hover:bg-white/[0.08] flex items-center justify-center transition-colors cursor-pointer"
-                      >
-                        {isIpMasked ? (
-                          <EyeOff className="w-3.5 h-3.5" strokeWidth={1.75} />
-                        ) : (
-                          <Eye className="w-3.5 h-3.5" strokeWidth={1.75} />
-                        )}
-                      </button>
-                      <button
-                        type="button"
-                        onClick={() => {
-                          void handleCopyPublicIp();
-                        }}
-                        aria-label="复制公网 IP"
-                        title="复制公网 IP"
-                        className="w-6 h-6 rounded-md text-neutral-400 hover:text-neutral-800 dark:hover:text-neutral-100 hover:bg-black/[0.05] dark:hover:bg-white/[0.08] flex items-center justify-center transition-colors cursor-pointer"
-                      >
-                        {ipCopied ? (
-                          <Check className="w-3.5 h-3.5 text-emerald-500" strokeWidth={2} />
-                        ) : (
-                          <Copy className="w-3.5 h-3.5" strokeWidth={1.75} />
-                        )}
-                      </button>
-                    </div>
-                  )}
-                </div>
-                <span className={`text-[10.5px] sm:text-[11px] font-semibold shrink-0 whitespace-nowrap ${routeTextClass}`}>
-                  {netInfo.routeDiagnosis || '直连网络'}
-                </span>
-              </div>
-
-              {/* DNS 出口 */}
-              <div className="flex items-center justify-between gap-2 py-1.5 sm:py-2 [@media(orientation:landscape)_and_(max-height:540px)]:py-1 border-t border-black/[0.05] dark:border-white/[0.06]">
-                <div className="flex items-center gap-1.5 min-w-0 flex-1">
-                  <span className="text-neutral-500 dark:text-neutral-400 shrink-0 whitespace-nowrap w-[60px] sm:w-[74px] [@media(orientation:landscape)_and_(max-height:540px)]:w-[56px]">
-                    DNS 出口
-                  </span>
-                  <span className="font-mono tabular-nums text-neutral-900 dark:text-neutral-100 min-w-0 truncate">
-                    {netInfo.dnsExit}
-                  </span>
-                </div>
-                {netInfo.isp && netInfo.isp !== '--' && (
-                  <span className="text-[10.5px] sm:text-[11px] text-neutral-400 dark:text-neutral-500 shrink-0 truncate max-w-[116px]">
-                    {netInfo.isp}
+              <div className="w-full max-w-[168px] h-[14px] flex items-center justify-center mt-0.5">
+                {sparkline ? (
+                  <svg
+                    className="w-full h-full overflow-visible"
+                    viewBox="0 0 220 24"
+                    preserveAspectRatio="none"
+                    aria-hidden="true"
+                  >
+                    <defs>
+                      <linearGradient id="higSparkAreaGrad" x1="0%" y1="0%" x2="0%" y2="100%">
+                        <stop offset="0%" stopColor={sparkStroke} stopOpacity="0.24" />
+                        <stop offset="100%" stopColor={sparkStroke} stopOpacity="0" />
+                      </linearGradient>
+                    </defs>
+                    <path d={sparkline.area} fill="url(#higSparkAreaGrad)" />
+                    <path
+                      d={sparkline.line}
+                      fill="none"
+                      stroke={sparkStroke}
+                      strokeWidth="1.75"
+                      strokeLinecap="round"
+                      strokeLinejoin="round"
+                    />
+                  </svg>
+                ) : (
+                  <span className="text-[10.5px] font-medium text-neutral-500 dark:text-neutral-400 whitespace-nowrap">
+                    {stageLabel}
                   </span>
                 )}
               </div>
+            </div>
+
+            {/* Right: Stacked Equal-Width Download / Upload / Latency+Jitter + Primary Capsule CTA */}
+            <div className="col-span-6 sm:col-span-7 flex flex-col justify-between gap-2">
+              <div className="space-y-1.5">
+                {/* Download */}
+                <div
+                  className={`flex items-center justify-between gap-2 px-2.5 sm:px-3 py-1.5 rounded-[12px] bg-[#F8F8FA] dark:bg-[#2C2C2E] border transition-colors ${
+                    isSpeedTesting && speedPhase === 'download'
+                      ? 'border-[#007AFF]/50'
+                      : 'border-black/[0.04] dark:border-white/[0.06]'
+                  }`}
+                >
+                  <span className="inline-flex items-center gap-1.5 text-[11px] sm:text-[12px] font-medium text-neutral-500 dark:text-neutral-400 whitespace-nowrap shrink-0">
+                    <Download className="w-3.5 h-3.5 text-[#007AFF] dark:text-[#0A84FF]" strokeWidth={2} />
+                    <span>下载</span>
+                  </span>
+                  <div className="flex items-baseline gap-1 font-mono tabular-nums whitespace-nowrap shrink-0">
+                    <span className="text-[15px] sm:text-[18px] font-semibold text-neutral-950 dark:text-white leading-none">
+                      {dlDisplay.val}
+                    </span>
+                    <span className="text-[10px] text-neutral-400">{dlDisplay.unit}</span>
+                  </div>
+                </div>
+
+                {/* Upload */}
+                <div
+                  className={`flex items-center justify-between gap-2 px-2.5 sm:px-3 py-1.5 rounded-[12px] bg-[#F8F8FA] dark:bg-[#2C2C2E] border transition-colors ${
+                    isSpeedTesting && speedPhase === 'upload'
+                      ? 'border-[#30D158]/50'
+                      : 'border-black/[0.04] dark:border-white/[0.06]'
+                  }`}
+                >
+                  <span className="inline-flex items-center gap-1.5 text-[11px] sm:text-[12px] font-medium text-neutral-500 dark:text-neutral-400 whitespace-nowrap shrink-0">
+                    <Upload className="w-3.5 h-3.5 text-emerald-600 dark:text-[#30D158]" strokeWidth={2} />
+                    <span>上传</span>
+                  </span>
+                  <div className="flex items-baseline gap-1 font-mono tabular-nums whitespace-nowrap shrink-0">
+                    <span className="text-[15px] sm:text-[18px] font-semibold text-neutral-950 dark:text-white leading-none">
+                      {ulDisplay.val}
+                    </span>
+                    <span className="text-[10px] text-neutral-400">{ulDisplay.unit}</span>
+                  </div>
+                </div>
+
+                {/* Ping & Jitter */}
+                <div
+                  className={`flex items-center justify-between gap-2 px-2.5 sm:px-3 py-1.5 rounded-[12px] bg-[#F8F8FA] dark:bg-[#2C2C2E] border transition-colors ${
+                    isSpeedTesting && speedPhase === 'ping'
+                      ? 'border-[#FF9F0A]/50'
+                      : 'border-black/[0.04] dark:border-white/[0.06]'
+                  }`}
+                >
+                  <span className="inline-flex items-center gap-1.5 text-[11px] sm:text-[12px] font-medium text-neutral-500 dark:text-neutral-400 whitespace-nowrap shrink-0">
+                    <Activity className={`w-3.5 h-3.5 ${pingStatus.iconClass}`} strokeWidth={2} />
+                    <span>延迟/抖动</span>
+                  </span>
+                  <div className="flex items-baseline gap-1 font-mono tabular-nums whitespace-nowrap shrink-0">
+                    <span className={`text-[13.5px] sm:text-[16px] font-semibold leading-none ${pingStatus.valueClass}`}>
+                      {effectivePing > 0 ? `${effectivePing}` : '--'}
+                    </span>
+                    <span className="text-[10px] text-neutral-400">
+                      / {effectivePing > 0 || speedMetrics.jitter > 0 ? `${speedMetrics.jitter}ms` : '--'}
+                    </span>
+                  </div>
+                </div>
+              </div>
+
+              {/* Action CTA & Status Meta */}
+              <div className="flex flex-col gap-1 pt-0.5">
+                {isSpeedTesting ? (
+                  <button
+                    type="button"
+                    onClick={abortAllSpeedRequests}
+                    className="w-full cursor-pointer active:scale-[0.97] transition-all duration-150 min-h-[40px] px-4 py-1.5 rounded-full bg-rose-500/12 hover:bg-rose-500/18 text-rose-600 dark:text-rose-400 border border-rose-500/20 text-[13px] font-semibold inline-flex items-center justify-center gap-1.5 whitespace-nowrap"
+                  >
+                    <Square className="w-3.5 h-3.5 fill-current" />
+                    <span>停止测速</span>
+                  </button>
+                ) : (
+                  <button
+                    type="button"
+                    onClick={() => {
+                      void runSpeedTest();
+                    }}
+                    className="w-full cursor-pointer active:scale-[0.97] transition-all duration-150 min-h-[40px] px-4 py-1.5 rounded-full bg-[#007AFF] hover:brightness-105 dark:bg-[#0A84FF] text-white text-[13px] font-semibold inline-flex items-center justify-center gap-1.5 whitespace-nowrap shadow-[inset_0_1px_0_rgba(255,255,255,0.28),0_4px_14px_rgba(0,122,255,0.28)]"
+                  >
+                    {speedPhase === 'done' ? (
+                      <>
+                        <RefreshCw className="w-3.5 h-3.5" strokeWidth={2.2} />
+                        <span>重新测速</span>
+                      </>
+                    ) : (
+                      <>
+                        <Play className="w-3.5 h-3.5 fill-current" />
+                        <span>开始测速</span>
+                      </>
+                    )}
+                  </button>
+                )}
+
+                <div className="flex items-center justify-between gap-2 text-[10px] font-medium text-neutral-400 dark:text-neutral-500 px-0.5 tabular-nums">
+                  <span className="truncate">
+                    {speedPhase === 'done'
+                      ? `${downloadTag} · ${uploadTag}`
+                      : isSpeedTesting
+                      ? `${stageLabel} ${speedProgress}%`
+                      : `位置: ${netInfo.city || netInfo.country || '--'}`}
+                  </span>
+                  {deltaSummary ? (
+                    <span className="shrink-0 whitespace-nowrap">{deltaSummary.formattedLine}</span>
+                  ) : (
+                    <span className="inline-flex items-center gap-0.5 shrink-0 whitespace-nowrap">
+                      <MapPin className="w-2.5 h-2.5" />
+                      {netInfo.countryCode || '--'}
+                    </span>
+                  )}
+                </div>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        {/* Tier 2: Masked Exit Diagnostics + 2×3 Node Latency Micro-Pill Grid */}
+        <section
+          aria-label="链路诊断与节点延迟"
+          className="flex-1 min-h-0 flex flex-col gap-2.5 sm:gap-3"
+        >
+          {/* Card 1: Masked Exit & Route Diagnostics */}
+          <div className={`shrink-0 rounded-[20px] sm:rounded-[22px] ${surfaceClass} px-3.5 sm:px-5 py-2.5 sm:py-3`}>
+            <div className="flex items-center justify-between gap-2 pb-1.5 border-b border-black/[0.06] dark:border-white/[0.08]">
+              <h3 className="text-[12px] sm:text-[13px] font-semibold text-neutral-900 dark:text-neutral-100 tracking-tight whitespace-nowrap">
+                出口与分流诊断
+              </h3>
+              <div className="flex items-center gap-1 shrink-0">
+                <span className={`text-[10.5px] font-semibold whitespace-nowrap ${routeTextClass}`}>
+                  {netInfo.routeDiagnosis || '直连网络'}
+                </span>
+                <button
+                  type="button"
+                  onClick={() => setIsIpMasked((prev) => !prev)}
+                  aria-label={isIpMasked ? '显示完整 IP' : '隐藏完整 IP'}
+                  title={isIpMasked ? '显示完整 IP' : '隐藏完整 IP'}
+                  className="w-7 h-7 rounded-full text-neutral-500 dark:text-neutral-400 hover:text-[#007AFF] dark:hover:text-[#0A84FF] hover:bg-black/[0.04] dark:hover:bg-white/[0.08] flex items-center justify-center transition-colors cursor-pointer"
+                >
+                  {isIpMasked ? (
+                    <EyeOff className="w-3.5 h-3.5" strokeWidth={1.85} />
+                  ) : (
+                    <Eye className="w-3.5 h-3.5" strokeWidth={1.85} />
+                  )}
+                </button>
+                <button
+                  type="button"
+                  onClick={handleRefreshDiagnostics}
+                  aria-label="刷新出口与节点诊断"
+                  title="刷新出口与节点诊断"
+                  className="w-7 h-7 rounded-full text-neutral-500 dark:text-neutral-400 hover:text-[#007AFF] dark:hover:text-[#0A84FF] hover:bg-black/[0.04] dark:hover:bg-white/[0.08] flex items-center justify-center transition-colors cursor-pointer"
+                >
+                  <RefreshCw
+                    className={`w-3.5 h-3.5 ${isAnyProbing ? 'animate-spin text-[#007AFF] dark:text-[#0A84FF]' : ''}`}
+                    strokeWidth={2}
+                  />
+                </button>
+              </div>
+            </div>
+
+            <div className="divide-y divide-black/[0.05] dark:divide-white/[0.06] text-[11.5px] sm:text-[12.5px]">
+              {/* 公网 IP */}
+              <div className="flex items-center justify-between gap-2 py-1.5">
+                <span className="text-neutral-500 dark:text-neutral-400 shrink-0 whitespace-nowrap w-[62px] sm:w-[74px]">
+                  公网 IP
+                </span>
+                <div className="flex items-center gap-1 min-w-0 flex-1 justify-end">
+                  <span className="font-mono tabular-nums font-medium text-neutral-900 dark:text-neutral-100 truncate">
+                    {renderedPublicIp}
+                  </span>
+                  {publicIpDisplay && publicIpDisplay !== '--' && (
+                    <button
+                      type="button"
+                      onClick={() => {
+                        void handleCopyPublicIp();
+                      }}
+                      aria-label="复制公网 IP"
+                      title="复制公网 IP"
+                      className="w-6 h-6 rounded-full text-neutral-400 hover:text-neutral-800 dark:hover:text-neutral-100 hover:bg-black/[0.05] dark:hover:bg-white/[0.08] flex items-center justify-center transition-colors cursor-pointer shrink-0"
+                    >
+                      {ipCopied ? (
+                        <Check className="w-3 h-3 text-emerald-500" strokeWidth={2.2} />
+                      ) : (
+                        <Copy className="w-3 h-3" strokeWidth={1.75} />
+                      )}
+                    </button>
+                  )}
+                </div>
+              </div>
+
+              {/* DNS 出口 */}
+              <div className="flex items-center justify-between gap-2 py-1.5">
+                <span className="text-neutral-500 dark:text-neutral-400 shrink-0 whitespace-nowrap w-[62px] sm:w-[74px]">
+                  DNS 出口
+                </span>
+                <div className="flex items-center gap-2 min-w-0 flex-1 justify-end">
+                  <span className="font-mono tabular-nums text-neutral-900 dark:text-neutral-100 truncate">
+                    {renderedDnsExit}
+                  </span>
+                  {netInfo.isp && netInfo.isp !== '--' && (
+                    <span className="hidden sm:inline text-[10.5px] text-neutral-400 dark:text-neutral-500 shrink-0 whitespace-nowrap">
+                      {netInfo.isp}
+                    </span>
+                  )}
+                </div>
+              </div>
 
               {/* WebRTC 出口 */}
-              <div className="flex items-center justify-between gap-2 py-1.5 sm:py-2 [@media(orientation:landscape)_and_(max-height:540px)]:py-1 border-t border-black/[0.05] dark:border-white/[0.06]">
-                <div className="flex items-center gap-1.5 min-w-0 flex-1">
-                  <span className="text-neutral-500 dark:text-neutral-400 shrink-0 whitespace-nowrap w-[60px] sm:w-[74px] [@media(orientation:landscape)_and_(max-height:540px)]:w-[56px]">
-                    WebRTC
-                  </span>
-                  <span
-                    className="font-mono tabular-nums font-medium text-neutral-900 dark:text-neutral-100 min-w-0 truncate"
-                    title={webrtcIps.map((i) => i.display).join(', ')}
-                  >
-                    {webrtcDiagnosis.displayText}
+              <div className="flex items-center justify-between gap-2 py-1.5">
+                <span className="text-neutral-500 dark:text-neutral-400 shrink-0 whitespace-nowrap w-[62px] sm:w-[74px]">
+                  WebRTC
+                </span>
+                <div className="flex items-center gap-2 min-w-0 flex-1 justify-end">
+                  <span className="font-mono tabular-nums text-neutral-900 dark:text-neutral-100 truncate">
+                    {renderedWebRtcText}
                     {webrtcDiagnosis.extraCount > 0 ? ` +${webrtcDiagnosis.extraCount}` : ''}
                   </span>
+                  <span className={`text-[10.5px] font-semibold shrink-0 whitespace-nowrap ${webrtcTextClass}`}>
+                    {webrtcDiagnosis.badgeLabel}
+                  </span>
                 </div>
-                <span className={`text-[10.5px] sm:text-[11px] font-semibold shrink-0 whitespace-nowrap ${webrtcTextClass}`}>
-                  {webrtcDiagnosis.badgeLabel}
-                </span>
               </div>
             </div>
           </div>
 
-          {/* Card 2: 2×3 Isolated Node Latency Probe Matrix */}
-          <div
-            className={`rounded-[20px] sm:rounded-[26px] [@media(orientation:landscape)_and_(max-height:540px)]:rounded-[18px] ${surfaceClass} px-3 py-2 sm:px-5 sm:py-3.5 [@media(orientation:landscape)_and_(max-height:540px)]:px-3 [@media(orientation:landscape)_and_(max-height:540px)]:py-1.5 flex flex-col md:flex-1 md:min-h-0 [@media(orientation:landscape)_and_(min-width:560px)]:flex-1 [@media(orientation:landscape)_and_(min-width:560px)]:min-h-0`}
-          >
-            <div className="grid grid-cols-2 gap-2 mb-1.5 [@media(orientation:landscape)_and_(max-height:540px)]:mb-1 text-[10.5px] sm:text-[11px] [@media(orientation:landscape)_and_(max-height:540px)]:text-[10px] font-semibold text-neutral-500 dark:text-neutral-400">
-              <div className={`px-0.5 truncate ${isGlobalProxy ? 'text-[#007AFF] dark:text-[#0A84FF]' : ''}`}>
+          {/* Card 2: 2×3 Isolated Node Latency Micro-Capsule Grid */}
+          <div className={`shrink-0 md:flex-1 rounded-[20px] sm:rounded-[22px] ${surfaceClass} px-3.5 sm:px-5 py-2.5 sm:py-3 flex flex-col`}>
+            <div className="grid grid-cols-2 gap-2 mb-2 text-[11px] font-semibold text-neutral-500 dark:text-neutral-400">
+              <div className={`px-0.5 whitespace-nowrap ${isGlobalProxy ? 'text-[#007AFF] dark:text-[#0A84FF]' : ''}`}>
                 {domesticColumnTitle}
               </div>
-              <div className="px-0.5 truncate">国际节点</div>
+              <div className="px-0.5 whitespace-nowrap">国际节点</div>
             </div>
 
-            <div className="flex-1 min-h-0 grid grid-cols-2 gap-1.5 sm:gap-2 [@media(orientation:landscape)_and_(max-height:540px)]:gap-1">
+            <div className="grid grid-cols-2 gap-1.5 sm:gap-2 flex-1">
               {SPEED_MATRIX_NODES.map((node) => {
                 const state = nodeStates[node.id];
                 const tone = getLatencyToneClass(state.latencyMs, state.status);
@@ -1432,16 +1271,16 @@ export const SpeedTestPanel: React.FC<SpeedTestPanelProps> = ({
                     onClick={() => {
                       void probeNodeIsolated(node.id);
                     }}
-                    className="min-h-[29px] min-[390px]:min-h-[34px] sm:min-h-[42px] [@media(orientation:landscape)_and_(max-height:540px)]:min-h-[26px] rounded-[12px] sm:rounded-[13px] [@media(orientation:landscape)_and_(max-height:540px)]:rounded-[10px] bg-[#F2F2F7]/85 dark:bg-white/[0.06] hover:bg-[#E5E5EA]/90 dark:hover:bg-white/[0.11] px-2.5 py-0.5 sm:py-1.5 [@media(orientation:landscape)_and_(max-height:540px)]:px-2 [@media(orientation:landscape)_and_(max-height:540px)]:py-0.5 active:scale-[0.98] transition-all duration-150 flex items-center justify-between gap-1.5 cursor-pointer text-left min-w-0"
+                    className="min-h-[40px] sm:min-h-[44px] rounded-[14px] bg-[#F8F8FA] dark:bg-[#2C2C2E] hover:bg-black/[0.06] dark:hover:bg-white/[0.11] border border-black/[0.04] dark:border-white/[0.06] px-2.5 py-1.5 active:scale-[0.98] transition-all duration-150 flex items-center justify-between gap-1.5 cursor-pointer text-left min-w-0"
                     title={`点击单测 ${node.label}`}
                   >
-                    <div className="flex items-center gap-1.5 sm:gap-2 min-w-0">
+                    <div className="flex items-center gap-1.5 min-w-0">
                       <NodeBrandIcon nodeId={node.id} />
-                      <span className="text-[11.5px] sm:text-[12.5px] [@media(orientation:landscape)_and_(max-height:540px)]:text-[10.5px] font-medium text-neutral-900 dark:text-neutral-100 truncate">
+                      <span className="text-[12px] font-medium text-neutral-900 dark:text-neutral-100 truncate">
                         {node.label}
                       </span>
                     </div>
-                    <div className="flex items-center gap-1.5 shrink-0 font-mono tabular-nums">
+                    <span className="shrink-0 inline-flex items-center gap-1 px-2 py-0.5 rounded-full bg-white dark:bg-[#1C1C1E] border border-black/[0.05] dark:border-white/[0.08] font-mono tabular-nums whitespace-nowrap">
                       {state.status === 'probing' ? (
                         <Loader2 className="w-3 h-3 animate-spin text-[#007AFF] dark:text-[#0A84FF]" />
                       ) : (
@@ -1450,20 +1289,18 @@ export const SpeedTestPanel: React.FC<SpeedTestPanelProps> = ({
                             className={`w-[5px] h-[5px] rounded-full shrink-0 ${tone.dotClass}`}
                             aria-hidden="true"
                           />
-                          <span
-                            className={`text-[11px] sm:text-[11.5px] [@media(orientation:landscape)_and_(max-height:540px)]:text-[10px] font-semibold ${tone.textClass}`}
-                          >
+                          <span className={`text-[10.5px] font-semibold ${tone.textClass}`}>
                             {tone.displayText}
                           </span>
                         </>
                       )}
-                    </div>
+                    </span>
                   </button>
                 );
               })}
             </div>
           </div>
-        </aside>
+        </section>
       </main>
     </div>
   );

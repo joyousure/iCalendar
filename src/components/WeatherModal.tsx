@@ -12,7 +12,6 @@ import {
   normalizeDetailedWeatherData,
   detectCurrentLocation,
   searchCities,
-  getWeatherBackgroundClasses,
   analyzeFutureWeatherTrend,
   getSavedWeatherUnit,
   saveWeatherUnit,
@@ -888,17 +887,100 @@ function formatMidnightNextDayLabel(isoTime: string | undefined, fallbackDateStr
   return `${dt.getMonth() + 1}/${dt.getDate()}`;
 }
 
+function getAppleAtmosphereGradient(
+  code: number,
+  isDay: boolean,
+  isAppAmoled: boolean
+): { bg: string; glowTop: string; glowBottom: string } {
+  if (isAppAmoled) {
+    return {
+      bg: 'from-[#05070D] via-[#020307] to-[#000000]',
+      glowTop: isDay ? '#38BDF8' : '#3B82F6',
+      glowBottom: '#0F172A',
+    };
+  }
+  // Thunderstorm
+  if (code >= 95) {
+    return {
+      bg: isDay
+        ? 'from-[#1B243A] via-[#131929] to-[#0B0F1A]'
+        : 'from-[#111526] via-[#0B0E1A] to-[#05070D]',
+      glowTop: '#6366F1',
+      glowBottom: '#1E293B',
+    };
+  }
+  // Rain / Drizzle / Showers
+  if ((code >= 51 && code <= 67) || (code >= 80 && code <= 82)) {
+    return {
+      bg: isDay
+        ? 'from-[#2A425E] via-[#1E3149] to-[#132133]'
+        : 'from-[#121D2E] via-[#0C1422] to-[#070B14]',
+      glowTop: isDay ? '#7DD3FC' : '#3B82F6',
+      glowBottom: '#0F172A',
+    };
+  }
+  // Snow
+  if (code >= 71 && code <= 77) {
+    return {
+      bg: isDay
+        ? 'from-[#4B6E94] via-[#365475] to-[#213752]'
+        : 'from-[#1E2E45] via-[#152236] to-[#0C1524]',
+      glowTop: '#E0F2FE',
+      glowBottom: '#1E3A5F',
+    };
+  }
+  // Fog / Mist
+  if (code >= 45 && code <= 48) {
+    return {
+      bg: isDay
+        ? 'from-[#4A5A6E] via-[#344354] to-[#222E3D]'
+        : 'from-[#1E2532] via-[#141A25] to-[#0C1018]',
+      glowTop: '#CBD5E1',
+      glowBottom: '#1E293B',
+    };
+  }
+  // Overcast / Cloudy
+  if (code === 3) {
+    return {
+      bg: isDay
+        ? 'from-[#3D5A80] via-[#2B4363] to-[#1C2D45]'
+        : 'from-[#1A2438] via-[#11192A] to-[#0A0F1A]',
+      glowTop: isDay ? '#93C5FD' : '#64748B',
+      glowBottom: '#0F172A',
+    };
+  }
+  // Clear / Partly cloudy
+  if (!isDay) {
+    return {
+      bg: 'from-[#0E1833] via-[#0B1228] to-[#060916]',
+      glowTop: '#3B82F6',
+      glowBottom: '#1E1B4B',
+    };
+  }
+  if (code === 1 || code === 2) {
+    return {
+      bg: 'from-[#1D5B9E] via-[#214D88] to-[#163664]',
+      glowTop: '#7DD3FC',
+      glowBottom: '#0EA5E9',
+    };
+  }
+  return {
+    bg: 'from-[#1262B5] via-[#1B5196] to-[#133A70]',
+    glowTop: '#BAE6FD',
+    glowBottom: '#38BDF8',
+  };
+}
+
 const SpecularGlassCard: React.FC<{
   className?: string;
-  glassClass?: string;
   children: React.ReactNode;
 }> = ({ className = '', children }) => (
   <div
-    className={`relative overflow-hidden rounded-2xl bg-white/[0.12] backdrop-blur-2xl backdrop-saturate-180 border border-white/18 shadow-[0_8px_28px_rgba(0,0,0,0.12)] ${className}`}
+    className={`relative overflow-hidden rounded-[22px] bg-white/[0.11] backdrop-blur-2xl border border-white/[0.16] shadow-[0_8px_32px_rgba(0,0,0,0.14)] ${className}`}
   >
     <div
       aria-hidden="true"
-      className="pointer-events-none absolute inset-0 rounded-[inherit] bg-gradient-to-b from-white/[0.08] via-white/[0.01] to-transparent"
+      className="pointer-events-none absolute inset-0 rounded-[inherit] bg-gradient-to-b from-white/[0.10] via-white/[0.015] to-transparent"
     />
     <div className="relative z-10 h-full">{children}</div>
   </div>
@@ -1252,11 +1334,14 @@ export const WeatherModal: React.FC<WeatherModalProps> = ({
   const normCurrent = normalizedData?.current;
   const currentConditionCode = normCurrent?.weatherCode ?? 1;
   const isDayNow = normCurrent?.isDay ?? true;
-  const bgStyles = getWeatherBackgroundClasses(currentConditionCode, isDayNow, isAppDark);
-  const modalGradientClass = isAppAmoled
-    ? 'from-black via-neutral-950 to-[#0B1220]'
-    : bgStyles.bgGradient;
-  const glassCardClass = bgStyles.cardBg;
+  const atmosphere = getAppleAtmosphereGradient(
+    currentConditionCode,
+    isDayNow,
+    isAppAmoled
+  );
+  const modalGradientClass = isAppDark && !isAppAmoled && isDayNow
+    ? `${atmosphere.bg} brightness-[0.94]`
+    : atmosphere.bg;
   const todayForecast = tenDayForecast[0];
 
   // Hourly SVG Spline geometry (responsive viewBox)
@@ -1355,9 +1440,20 @@ export const WeatherModal: React.FC<WeatherModalProps> = ({
   const pressureHpa = normCurrent?.pressure ?? 1013;
   const pressureFormatted = fmtPressure(pressureHpa);
   const pressureRatio = Math.min(1, Math.max(0, (pressureHpa - 970) / 80));
-  const pressureRad = Math.PI * (1 - pressureRatio);
-  const pressureDotX = 60 + 42 * Math.cos(pressureRad);
-  const pressureDotY = 56 - 42 * Math.sin(pressureRad);
+  const pStartDeg = 150;
+  const pSweepDeg = 240;
+  const pAngleDeg = pStartDeg + pressureRatio * pSweepDeg;
+  const pCx = 60;
+  const pCy = 58;
+  const pRadius = 42;
+  const pCirc = 2 * Math.PI * pRadius;
+  const pArcLen = pCirc * (pSweepDeg / 360);
+  const pActiveOffset = pArcLen * (1 - pressureRatio);
+  const pNeedleRad = (pAngleDeg * Math.PI) / 180;
+  const pTipX = pCx + 36 * Math.cos(pNeedleRad);
+  const pTipY = pCy + 36 * Math.sin(pNeedleRad);
+  const pTailX = pCx - 9 * Math.cos(pNeedleRad);
+  const pTailY = pCy - 9 * Math.sin(pNeedleRad);
 
   const windFormatted = fmtWindSpeed(normCurrent?.windSpeed ?? 0);
 
@@ -1434,62 +1530,44 @@ export const WeatherModal: React.FC<WeatherModalProps> = ({
     }
 
     return (
-      <div className="flex flex-col items-center text-center pt-1 pb-2 space-y-1">
-        {/* Single 12px Location Badge */}
-        <button
-          type="button"
-          onClick={() => loadWeather(location, true)}
-          disabled={isLoading}
-          className="inline-flex items-center gap-1 text-[12px] font-semibold tracking-wide text-white/85 hover:text-white transition-colors cursor-pointer tabular-nums"
-          title={ui.toolRefreshLive}
-        >
-          {isGpsLocation && <Navigation className="w-3 h-3 fill-current shrink-0" />}
-          <span>
-            {isGpsLocation ? myLocationBadgeText : `${wCopy.localLabel} ${locationClockStr}`}
-          </span>
-          {isOfflineSnapshot && (
-            <span className="inline-flex items-center gap-1 text-amber-200/90 ms-1">
-              · <WifiOff className="w-3 h-3" /> {wCopy.offlineSnapshot}
-            </span>
-          )}
-          <RefreshCw className={`w-3 h-3 ms-0.5 opacity-75 ${isLoading ? 'animate-spin' : ''}`} />
-        </button>
-
-        {/* 30px City Name */}
+      <div className="flex flex-col items-center justify-center text-center pt-1 pb-2.5">
+        {/* 1. City Name */}
         <button
           type="button"
           onClick={() => setIsSearchingCity((v) => !v)}
-          className="text-[30px] leading-tight font-medium tracking-tight text-white hover:text-white/90 transition-colors cursor-pointer truncate max-w-full px-4"
+          className="inline-flex items-center justify-center gap-1.5 text-[28px] leading-tight font-medium tracking-[-0.02em] text-white hover:text-white/90 transition-colors cursor-pointer truncate max-w-full px-4 drop-shadow-[0_2px_10px_rgba(0,0,0,0.18)]"
           title={ui.weatherSearchPlaceholder}
         >
-          {location.name}
+          {isGpsLocation && (
+            <Navigation className="w-4 h-4 fill-white/90 text-white/90 shrink-0" />
+          )}
+          <span className="truncate">{location.name}</span>
         </button>
 
-        {/* 76px Ultralight Temperature */}
-        <div className="py-0.5 flex flex-col items-center">
-          <div className="inline-flex items-start justify-center font-extralight text-[76px] tracking-tighter tabular-nums leading-none drop-shadow-sm select-text">
-            <span>{fmtTemp(normCurrent.temp)}</span>
-            <span className="-mr-3">°</span>
-          </div>
+        {/* 2. Ultralight Large Live Temperature */}
+        <div className="mt-1 inline-flex items-start justify-center font-thin text-[76px] tracking-[-0.04em] tabular-nums leading-none text-white drop-shadow-[0_4px_18px_rgba(0,0,0,0.16)] select-text">
+          <span>{fmtTemp(normCurrent.temp)}</span>
+          <span className="-mr-4 text-[62px] font-extralight leading-[0.95]">°</span>
+        </div>
 
-          <div className="mt-1.5 flex items-center justify-center gap-1.5 text-[16px] font-medium text-white/95">
-            <PixelWeatherIllustration code={normCurrent.weatherCode} isDay={isDayNow} size="sm" />
-            <span>{normCurrent.weatherText}</span>
-          </div>
+        {/* 3. Weather Condition */}
+        <div className="mt-2 flex items-center justify-center gap-1.5 text-[17px] font-medium text-white/95">
+          <PixelWeatherIllustration code={normCurrent.weatherCode} isDay={isDayNow} size="sm" />
+          <span>{normCurrent.weatherText}</span>
+        </div>
 
-          <div className="mt-0.5 text-[13px] font-medium text-white/85 tabular-nums flex flex-wrap items-center justify-center gap-x-2">
-            {todayForecast && (
-              <span>
-                {wCopy.highShort} {fmtTemp(todayForecast.maxTemp)}° / {wCopy.lowShort}{' '}
-                {fmtTemp(todayForecast.minTemp)}°
-              </span>
-            )}
-            <span className="opacity-50" aria-hidden="true">·</span>
+        {/* 4. High / Low Temperature */}
+        {todayForecast && (
+          <div className="mt-1 text-[14px] font-medium text-white/85 tabular-nums flex items-center justify-center gap-2.5">
             <span>
-              {ui.weatherFeelsLike} {fmtTemp(normCurrent.feelsLike)}°
+              {wCopy.highShort} {fmtTemp(todayForecast.maxTemp)}°
+            </span>
+            <span className="text-white/40" aria-hidden="true">·</span>
+            <span>
+              {wCopy.lowShort} {fmtTemp(todayForecast.minTemp)}°
             </span>
           </div>
-        </div>
+        )}
       </div>
     );
   };
@@ -1497,12 +1575,12 @@ export const WeatherModal: React.FC<WeatherModalProps> = ({
   const renderAiSummaryCard = () => {
     if (!pixelInsightText) return null;
     return (
-      <SpecularGlassCard glassClass={glassCardClass} className="rounded-2xl px-3.5 py-2.5">
+      <SpecularGlassCard className="px-4 py-3">
         <div className="flex items-start gap-2.5">
-          <div className="w-6 h-6 rounded-lg bg-white/15 flex items-center justify-center shrink-0 mt-0.5">
+          <div className="w-6 h-6 rounded-full bg-white/[0.14] border border-white/[0.12] flex items-center justify-center shrink-0 mt-0.5">
             <Sparkles className="w-3.5 h-3.5 text-amber-200" />
           </div>
-          <p className="text-xs sm:text-[13px] text-white/95 leading-relaxed font-medium">
+          <p className="text-xs sm:text-[13px] text-white/95 leading-relaxed font-normal">
             {pixelInsightText}
           </p>
         </div>
@@ -1510,8 +1588,8 @@ export const WeatherModal: React.FC<WeatherModalProps> = ({
     );
   };
 
-  const renderHourlyForecastCard = () => (
-    <SpecularGlassCard glassClass={glassCardClass} className="p-3.5 sm:p-5">
+  const renderHourlyForecastCard = (idPrefix = 'main') => (
+    <SpecularGlassCard className="p-3.5 sm:p-4">
       <div className="space-y-3">
         <div className="flex flex-wrap items-center justify-between gap-2">
           <span className="text-xs sm:text-sm font-bold text-white/95 tracking-tight">
@@ -1567,17 +1645,17 @@ export const WeatherModal: React.FC<WeatherModalProps> = ({
                 aria-hidden="true"
               >
                 <defs>
-                  <linearGradient id="pxHourArea" x1="0" y1="0" x2="0" y2="1">
+                  <linearGradient id={`pxHourArea_${idPrefix}`} x1="0" y1="0" x2="0" y2="1">
                     <stop offset="0%" stopColor="#FDE047" stopOpacity="0.30" />
                     <stop offset="100%" stopColor="#FDE047" stopOpacity="0.0" />
                   </linearGradient>
-                  <radialGradient id="pxHourGlow" cx="50%" cy="50%" r="50%">
+                  <radialGradient id={`pxHourGlow_${idPrefix}`} cx="50%" cy="50%" r="50%">
                     <stop offset="0%" stopColor="#FFFFFF" stopOpacity="0.85" />
                     <stop offset="55%" stopColor="#FDE047" stopOpacity="0.45" />
                     <stop offset="100%" stopColor="#FDE047" stopOpacity="0" />
                   </radialGradient>
                 </defs>
-                <path d={splineArea} fill="url(#pxHourArea)" />
+                <path d={splineArea} fill={`url(#pxHourArea_${idPrefix})`} />
                 <path
                   d={splinePath}
                   fill="none"
@@ -1605,7 +1683,7 @@ export const WeatherModal: React.FC<WeatherModalProps> = ({
                   const cy = mapHourY(h.temp);
                   return (
                     <g key={`pt-${h.time}-${i}`}>
-                      {isSel && <circle cx={cx} cy={cy} r={10} fill="url(#pxHourGlow)" />}
+                      {isSel && <circle cx={cx} cy={cy} r={10} fill={`url(#pxHourGlow_${idPrefix})`} />}
                       <circle
                         cx={cx}
                         cy={cy}
@@ -1683,41 +1761,40 @@ export const WeatherModal: React.FC<WeatherModalProps> = ({
   );
 
   const renderTenDayForecastCard = () => (
-    <SpecularGlassCard glassClass={glassCardClass} className="p-3.5 sm:p-5">
-      <div className="space-y-2">
-        <div className="flex items-center justify-between pb-1">
-          <span className="text-xs sm:text-sm font-bold text-white/95 tracking-tight">
+    <SpecularGlassCard className="p-3.5 sm:p-4">
+      <div className="space-y-1.5">
+        <div className="flex items-center justify-between pb-1.5 border-b border-white/[0.10]">
+          <span className="text-[11px] sm:text-xs font-semibold uppercase tracking-wider text-white/75">
             {wCopy.tenDayTitle}
           </span>
-          <span className="text-[11px] text-white/65">{wCopy.tapDetails}</span>
+          <span className="text-[11px] text-white/55">{wCopy.tapDetails}</span>
         </div>
 
-        <div className="divide-y divide-white/10">
+        <div className="divide-y divide-white/[0.08]">
           {tenDayForecast.map((day, idx) => {
             const isExpanded = expandedDayDate === day.date;
             const span = Math.max(1, globalMax - globalMin);
-            const minPct = ((day.minTemp - globalMin) / span) * 100;
-            const maxPct = ((day.maxTemp - globalMin) / span) * 100;
-            const barStartX = Math.max(0, Math.min(92, minPct));
-            const barW = Math.max(8, Math.min(100 - barStartX, maxPct - minPct));
+            const minPct = Math.max(0, Math.min(92, ((day.minTemp - globalMin) / span) * 100));
+            const maxPct = Math.max(minPct + 8, Math.min(100, ((day.maxTemp - globalMin) / span) * 100));
+            const rightInset = Math.max(0, 100 - maxPct);
             const curTempPct =
               idx === 0 && normCurrent
-                ? Math.max(4, Math.min(96, ((normCurrent.temp - globalMin) / span) * 100))
+                ? Math.max(3, Math.min(97, ((normCurrent.temp - globalMin) / span) * 100))
                 : null;
             const dayWind = typeof day.windSpeedMax === 'number' ? fmtWindSpeed(day.windSpeedMax) : null;
 
             return (
-              <div key={day.date} className="py-1.5">
+              <div key={day.date} className="py-1">
                 <button
                   type="button"
                   onClick={() => setExpandedDayDate(isExpanded ? null : day.date)}
-                  className="w-full py-1.5 px-1.5 -mx-1.5 rounded-xl hover:bg-white/10 transition-colors flex items-center gap-2 text-xs cursor-pointer"
+                  className="w-full py-1.5 px-2 -mx-2 rounded-[14px] hover:bg-white/[0.08] transition-colors flex items-center gap-2 text-xs cursor-pointer"
                 >
-                  <div className="w-14 sm:w-20 text-start shrink-0">
-                    <div className="font-bold text-white leading-tight truncate">
+                  <div className="w-14 sm:w-[70px] text-start shrink-0">
+                    <div className="font-semibold text-[13px] text-white leading-tight truncate">
                       {formatDayLabel(day.date, idx)}
                     </div>
-                    <div className="text-[10px] font-mono tabular-nums text-white/65">
+                    <div className="text-[10px] tabular-nums text-white/55">
                       {day.date.slice(5)}
                     </div>
                   </div>
@@ -1729,47 +1806,38 @@ export const WeatherModal: React.FC<WeatherModalProps> = ({
                       size="sm"
                     />
                     {day.precipitationProbability >= 15 && (
-                      <span className="text-[10px] font-mono font-semibold text-sky-200 tabular-nums">
+                      <span className="text-[10px] font-semibold text-sky-200 tabular-nums">
                         {day.precipitationProbability}%
                       </span>
                     )}
                   </div>
 
-                  <span className="w-8 text-end font-mono font-semibold text-white/80 tabular-nums shrink-0">
+                  <span className="w-8 text-end text-[13px] font-medium text-white/65 tabular-nums shrink-0">
                     {fmtTemp(day.minTemp)}°
                   </span>
 
-                  {/* Gradient Thermal Bar (No redundant chevron on rows) */}
-                  <svg viewBox="0 0 100 8" className="flex-1 h-2 min-w-[44px]" aria-hidden="true">
-                    <defs>
-                      <linearGradient id={`pxRange_${idx}`} x1="0" y1="0" x2="1" y2="0">
-                        <stop offset="0%" stopColor="#38BDF8" />
-                        <stop offset="50%" stopColor="#FACC15" />
-                        <stop offset="100%" stopColor="#F97316" />
-                      </linearGradient>
-                    </defs>
-                    <rect x="0" y="1" width="100" height="6" rx="3" fill="rgba(255,255,255,0.14)" />
-                    <rect
-                      x={barStartX}
-                      y="1"
-                      width={barW}
-                      height="6"
-                      rx="3"
-                      fill={`url(#pxRange_${idx})`}
+                  {/* Global Spectral Gradient Capsule Bar (Glacier Blue -> Emerald -> Warm Sun Yellow -> Coral Orange) */}
+                  <div
+                    className="relative flex-1 h-[6px] min-w-[52px] rounded-full bg-black/25 shadow-[inset_0_1px_2px_rgba(0,0,0,0.22)]"
+                    aria-hidden="true"
+                  >
+                    <div
+                      className="absolute inset-0 rounded-full"
+                      style={{
+                        background:
+                          'linear-gradient(90deg, #38BDF8 0%, #34D399 35%, #FACC15 68%, #FF7849 100%)',
+                        clipPath: `inset(0 ${rightInset}% 0 ${minPct}% round 9999px)`,
+                      }}
                     />
                     {curTempPct !== null && (
-                      <circle
-                        cx={curTempPct}
-                        cy="4"
-                        r="3.4"
-                        fill="#FFFFFF"
-                        stroke="#0F172A"
-                        strokeWidth="1.2"
+                      <span
+                        className="absolute top-1/2 -translate-y-1/2 -translate-x-1/2 w-[10px] h-[10px] rounded-full bg-white shadow-[0_0_8px_rgba(255,255,255,0.95),0_0_0_2px_rgba(15,23,42,0.32)]"
+                        style={{ left: `${curTempPct}%` }}
                       />
                     )}
-                  </svg>
+                  </div>
 
-                  <span className="w-8 text-start font-mono font-bold text-white tabular-nums shrink-0">
+                  <span className="w-8 text-start text-[13px] font-semibold text-white tabular-nums shrink-0">
                     {fmtTemp(day.maxTemp)}°
                   </span>
                 </button>
@@ -1824,67 +1892,85 @@ export const WeatherModal: React.FC<WeatherModalProps> = ({
     </SpecularGlassCard>
   );
 
+  const renderAqiBannerCard = () => {
+    if (!normCurrent) return null;
+    return (
+      <SpecularGlassCard className="p-3.5 sm:p-4">
+        <div className="space-y-2.5">
+          <div className="flex flex-wrap items-center justify-between gap-2">
+            <span className="text-[11px] sm:text-xs font-semibold uppercase tracking-wider text-white/75">
+              {wCopy.aqiTitle}
+            </span>
+            <span className="text-[11px] tabular-nums text-white/70">
+              PM2.5 {normCurrent.pm25 ?? '--'} · PM10 {normCurrent.pm10 ?? '--'} μg/m³
+            </span>
+          </div>
+
+          <div className="flex items-baseline gap-2.5 min-w-0">
+            <span className="text-2xl sm:text-3xl font-light tabular-nums text-white leading-none">
+              {aqiVal}
+            </span>
+            <span className="text-sm font-semibold text-emerald-300 shrink-0">{aqiMeta.label}</span>
+            <span className="text-xs text-white/75 truncate">{aqiMeta.tip}</span>
+          </div>
+
+          <svg viewBox="0 0 160 12" className="w-full h-3 block" aria-hidden="true">
+            <defs>
+              <linearGradient id="pxAqiGrad" x1="0" y1="0" x2="1" y2="0">
+                <stop offset="0%" stopColor="#34D399" />
+                <stop offset="35%" stopColor="#FACC15" />
+                <stop offset="68%" stopColor="#FB923C" />
+                <stop offset="100%" stopColor="#F43F5E" />
+              </linearGradient>
+            </defs>
+            <rect x="0" y="3.5" width="160" height="5" rx="2.5" fill="url(#pxAqiGrad)" />
+            <circle
+              cx={aqiMarkerX}
+              cy="6"
+              r="4.5"
+              fill="#FFFFFF"
+              stroke="rgba(15,23,42,0.35)"
+              strokeWidth="1.2"
+            />
+          </svg>
+        </div>
+      </SpecularGlassCard>
+    );
+  };
+
   const renderBentoMetricsSection = () => {
     if (!normCurrent) return null;
-    const isTabletGrid = viewportMode === 'tablet';
-    const gridColsClass = isTabletGrid
-      ? 'grid grid-cols-2 xl:grid-cols-3 gap-3 items-stretch'
-      : 'grid grid-cols-2 gap-3 items-stretch';
-    const aqiSpanClass = isTabletGrid ? 'col-span-2 xl:col-span-3' : 'col-span-2';
-    const tileMinH = viewportMode === 'phone-portrait' ? 'min-h-[148px]' : 'h-full';
+    const gridColsClass =
+      viewportMode === 'phone-landscape'
+        ? 'grid grid-cols-3 gap-2.5 items-stretch'
+        : 'grid grid-cols-2 lg:grid-cols-3 gap-3 items-stretch';
+    const tileMinH = viewportMode === 'phone-portrait' ? 'min-h-[154px]' : 'min-h-[158px] h-full';
 
     return (
       <div className={gridColsClass}>
-        {/* Bento 1: US AQI - Always Full Width */}
-        <SpecularGlassCard glassClass={glassCardClass} className={`${aqiSpanClass} p-4`}>
-          <div className="space-y-2.5">
-            <div className="flex flex-wrap items-center justify-between gap-2">
-              <span className="text-xs font-bold text-white/85">{wCopy.aqiTitle}</span>
-              <span className="text-[11px] font-mono tabular-nums text-white/75">
-                PM2.5: {normCurrent.pm25 ?? '--'} · PM10: {normCurrent.pm10 ?? '--'} μg/m³
-              </span>
-            </div>
-
-            <div className="flex items-baseline gap-2.5">
-              <span className="text-3xl font-black font-mono tabular-nums">{aqiVal}</span>
-              <span className="text-sm font-bold text-emerald-300">{aqiMeta.label}</span>
-              <span className="text-xs text-white/75 truncate">{aqiMeta.tip}</span>
-            </div>
-
-            <svg viewBox="0 0 160 12" className="w-full h-3 block" aria-hidden="true">
-              <defs>
-                <linearGradient id="pxAqiGrad" x1="0" y1="0" x2="1" y2="0">
-                  <stop offset="0%" stopColor="#4ADE80" />
-                  <stop offset="35%" stopColor="#FACC15" />
-                  <stop offset="65%" stopColor="#FB923C" />
-                  <stop offset="100%" stopColor="#EF4444" />
-                </linearGradient>
-              </defs>
-              <rect x="0" y="3" width="160" height="6" rx="3" fill="url(#pxAqiGrad)" />
-              <circle cx={aqiMarkerX} cy="6" r="5" fill="#FFFFFF" stroke="#0F172A" strokeWidth="1.5" />
-            </svg>
-          </div>
-        </SpecularGlassCard>
-
-        {/* Bento 2: UV Index Arc */}
-        <SpecularGlassCard glassClass={glassCardClass} className={`${tileMinH} p-3.5 sm:p-4`}>
+        {/* Gauge 1: UV Index Arc */}
+        <SpecularGlassCard className={`${tileMinH} p-3.5 sm:p-4`}>
           <div className="h-full flex flex-col justify-between gap-2">
-            <div className="flex items-center gap-1.5 text-xs font-bold text-white/85">
+            <div className="flex items-center gap-1.5 text-[11px] font-semibold uppercase tracking-wider text-white/75">
               <Sun className="w-3.5 h-3.5 text-amber-300 shrink-0" />
               <span className="truncate">{wCopy.uvTitle}</span>
             </div>
 
             <div className="flex items-center justify-between gap-2">
               <div className="min-w-0">
-                <div className="text-2xl sm:text-3xl font-black font-mono tabular-nums">{uvVal}</div>
-                <div className="text-xs font-bold text-amber-200 truncate">{uvMeta.label}</div>
+                <div className="text-2xl sm:text-[28px] font-light tabular-nums leading-none">
+                  {uvVal}
+                </div>
+                <div className="mt-1 text-xs font-semibold text-amber-200 truncate">
+                  {uvMeta.label}
+                </div>
               </div>
-              <svg viewBox="0 0 120 68" className="w-20 sm:w-24 h-12 sm:h-14 shrink-0" aria-hidden="true">
+              <svg viewBox="0 0 120 68" className="w-[74px] sm:w-[84px] h-11 sm:h-12 shrink-0" aria-hidden="true">
                 <defs>
                   <linearGradient id="pxUvGrad" x1="0" y1="0" x2="1" y2="0">
-                    <stop offset="0%" stopColor="#4ADE80" />
+                    <stop offset="0%" stopColor="#34D399" />
                     <stop offset="50%" stopColor="#FACC15" />
-                    <stop offset="100%" stopColor="#F87171" />
+                    <stop offset="100%" stopColor="#FB7185" />
                   </linearGradient>
                 </defs>
                 <path
@@ -1894,115 +1980,117 @@ export const WeatherModal: React.FC<WeatherModalProps> = ({
                   strokeWidth="7"
                   strokeLinecap="round"
                 />
-                <circle cx={uvDotX} cy={uvDotY} r="5.5" fill="#FFFFFF" stroke="#0F172A" strokeWidth="1.5" />
+                <circle cx={uvDotX} cy={uvDotY} r="5.5" fill="#FFFFFF" stroke="rgba(15,23,42,0.35)" strokeWidth="1.4" />
               </svg>
             </div>
 
-            <p className="text-[11px] text-white/75 leading-snug">{uvMeta.tip}</p>
+            <p className="text-[11px] text-white/70 leading-snug">{uvMeta.tip}</p>
           </div>
         </SpecularGlassCard>
 
-        {/* Bento 3: Wind Compass (Dual-Unit Synced km/h <-> mph) */}
-        <SpecularGlassCard glassClass={glassCardClass} className={`${tileMinH} p-3.5 sm:p-4`}>
+        {/* Gauge 2: Wind Compass (Dual-Unit Synced km/h <-> mph) */}
+        <SpecularGlassCard className={`${tileMinH} p-3.5 sm:p-4`}>
           <div className="h-full flex flex-col justify-between gap-2">
-            <div className="flex items-center gap-1.5 text-xs font-bold text-white/85">
+            <div className="flex items-center gap-1.5 text-[11px] font-semibold uppercase tracking-wider text-white/75">
               <Wind className="w-3.5 h-3.5 text-cyan-300 shrink-0" />
               <span className="truncate">{ui.weatherWind}</span>
             </div>
 
             <div className="flex items-center justify-between gap-2">
               <div className="min-w-0">
-                <div className="text-xl sm:text-2xl font-black font-mono tabular-nums">
+                <div className="text-2xl sm:text-[26px] font-light tabular-nums leading-none">
                   {windFormatted.value}
-                  <span className="text-[11px] font-semibold ms-1 text-white/75">
+                  <span className="text-[11px] font-normal ms-1 text-white/70">
                     {windFormatted.unit}
                   </span>
                 </div>
-                <div className="text-xs font-bold text-cyan-200 truncate">
+                <div className="mt-1 text-xs font-semibold text-cyan-200 truncate">
                   {getWindCompassName(normCurrent.windDirection)}
                 </div>
               </div>
 
-              <svg viewBox="0 0 80 80" className="w-14 h-14 sm:w-16 sm:h-16 shrink-0" aria-hidden="true">
+              <svg viewBox="0 0 80 80" className="w-14 h-14 sm:w-[60px] sm:h-[60px] shrink-0" aria-hidden="true">
                 <circle
                   cx="40"
                   cy="40"
-                  r="32"
-                  fill="rgba(255,255,255,0.06)"
+                  r="33"
+                  fill="rgba(255,255,255,0.05)"
                   stroke="rgba(255,255,255,0.22)"
-                  strokeWidth="1.5"
+                  strokeWidth="1.4"
                 />
-                <text x="40" y="16" textAnchor="middle" className="fill-white/75 text-[8px] font-bold">
-                  N
-                </text>
-                <text x="66" y="43" textAnchor="middle" className="fill-white/60 text-[8px] font-bold">
-                  E
-                </text>
-                <text x="40" y="70" textAnchor="middle" className="fill-white/60 text-[8px] font-bold">
-                  S
-                </text>
-                <text x="14" y="43" textAnchor="middle" className="fill-white/60 text-[8px] font-bold">
-                  W
-                </text>
+                {Array.from({ length: 12 }).map((_, ti) => {
+                  const deg = ti * 30;
+                  const rad = ((deg - 90) * Math.PI) / 180;
+                  const r1 = ti % 3 === 0 ? 27 : 29.5;
+                  return (
+                    <line
+                      key={deg}
+                      x1={40 + r1 * Math.cos(rad)}
+                      y1={40 + r1 * Math.sin(rad)}
+                      x2={40 + 32.5 * Math.cos(rad)}
+                      y2={40 + 32.5 * Math.sin(rad)}
+                      stroke="rgba(255,255,255,0.4)"
+                      strokeWidth={ti % 3 === 0 ? 1.2 : 0.8}
+                    />
+                  );
+                })}
+                <text x="40" y="18" textAnchor="middle" className="fill-white/80 text-[7px] font-bold">N</text>
+                <text x="64" y="42.5" textAnchor="middle" className="fill-white/55 text-[7px] font-bold">E</text>
+                <text x="40" y="68" textAnchor="middle" className="fill-white/55 text-[7px] font-bold">S</text>
+                <text x="16" y="42.5" textAnchor="middle" className="fill-white/55 text-[7px] font-bold">W</text>
                 <g transform={`rotate(${normCurrent.windDirection} 40 40)`}>
-                  <line
-                    x1="40"
-                    y1="54"
-                    x2="40"
-                    y2="24"
-                    stroke="#67E8F9"
-                    strokeWidth="2.4"
-                    strokeLinecap="round"
-                  />
-                  <polygon points="40,18 35.5,27 44.5,27" fill="#FFFFFF" />
+                  <line x1="40" y1="53" x2="40" y2="25" stroke="#67E8F9" strokeWidth="2.2" strokeLinecap="round" />
+                  <polygon points="40,18 35.8,26.5 44.2,26.5" fill="#FFFFFF" />
                 </g>
+                <circle cx="40" cy="40" r="2.8" fill="#FFFFFF" opacity="0.9" />
               </svg>
             </div>
 
-            <p className="text-[11px] text-white/75 leading-snug">
+            <p className="text-[11px] text-white/70 leading-snug">
               {getWindScaleLabel(normCurrent.windSpeed)}
             </p>
           </div>
         </SpecularGlassCard>
 
-        {/* Bento 4: Sunrise & Sunset Solar Arc */}
-        <SpecularGlassCard glassClass={glassCardClass} className={`${tileMinH} p-3.5 sm:p-4`}>
+        {/* Gauge 3: Sunrise & Sunset Solar Arc */}
+        <SpecularGlassCard className={`${tileMinH} p-3.5 sm:p-4`}>
           <div className="h-full flex flex-col justify-between gap-2">
-            <div className="flex items-center justify-between gap-1 text-xs font-bold text-white/85">
+            <div className="flex items-center justify-between gap-1 text-[11px] font-semibold uppercase tracking-wider text-white/75">
               <span className="flex items-center gap-1.5 min-w-0">
                 <Sunrise className="w-3.5 h-3.5 text-amber-300 shrink-0" />
                 <span className="truncate">{wCopy.sunPathTitle}</span>
               </span>
-              <span className="text-[10px] font-mono tabular-nums text-white/65 shrink-0">
-                {daylightH}h {daylightM}m
+              <span className="text-[10px] font-normal tabular-nums text-white/60 shrink-0">
+                {daylightH}h{daylightM}m
               </span>
             </div>
 
-            <svg viewBox="0 0 140 62" className="w-full h-13 sm:h-14" aria-hidden="true">
+            <svg viewBox="0 0 140 62" className="w-full h-12 sm:h-14" aria-hidden="true">
               <line
                 x1="8"
-                y1="54"
+                y1="52"
                 x2="132"
-                y2="54"
-                stroke="rgba(255,255,255,0.2)"
-                strokeWidth="1.5"
+                y2="52"
+                stroke="rgba(255,255,255,0.22)"
+                strokeWidth="1.2"
                 strokeDasharray="3 3"
               />
               <path
-                d="M 12 54 Q 70 -26 128 54"
+                d="M 12 52 Q 70 -24 128 52"
                 fill="none"
-                stroke="rgba(253,224,71,0.45)"
-                strokeWidth="2.5"
+                stroke="rgba(253,224,71,0.48)"
+                strokeWidth="2.4"
               />
-              <circle cx={solarArcX} cy={solarArcY} r="5.5" fill="#FDE047" stroke="#FFFFFF" strokeWidth="1.5" />
+              <circle cx={solarArcX} cy={solarArcY} r="9" fill="rgba(253,224,71,0.22)" />
+              <circle cx={solarArcX} cy={solarArcY} r="5" fill="#FDE047" stroke="#FFFFFF" strokeWidth="1.5" />
             </svg>
 
-            <div className="flex items-center justify-between text-[11px] sm:text-xs font-mono tabular-nums">
-              <span className="flex items-center gap-1">
+            <div className="flex items-center justify-between text-[11px] sm:text-xs font-medium tabular-nums">
+              <span className="flex items-center gap-1 text-white/90">
                 <Sunrise className="w-3.5 h-3.5 text-amber-300 shrink-0" />
                 {normCurrent.sunrise}
               </span>
-              <span className="flex items-center gap-1">
+              <span className="flex items-center gap-1 text-white/90">
                 <Sunset className="w-3.5 h-3.5 text-orange-300 shrink-0" />
                 {normCurrent.sunset}
               </span>
@@ -2010,36 +2098,31 @@ export const WeatherModal: React.FC<WeatherModalProps> = ({
           </div>
         </SpecularGlassCard>
 
-        {/* Bento 5: Humidity & Dew Point */}
-        <SpecularGlassCard glassClass={glassCardClass} className={`${tileMinH} p-3.5 sm:p-4`}>
+        {/* Gauge 4: Humidity & Dew Point */}
+        <SpecularGlassCard className={`${tileMinH} p-3.5 sm:p-4`}>
           <div className="h-full flex flex-col justify-between gap-2">
-            <div className="flex items-center gap-1.5 text-xs font-bold text-white/85">
+            <div className="flex items-center gap-1.5 text-[11px] font-semibold uppercase tracking-wider text-white/75">
               <Droplets className="w-3.5 h-3.5 text-sky-300 shrink-0" />
               <span className="truncate">{ui.weatherHumidity}</span>
             </div>
 
             <div className="flex items-baseline justify-between gap-1.5">
-              <div className="text-2xl sm:text-3xl font-black font-mono tabular-nums">
+              <div className="text-2xl sm:text-[28px] font-light tabular-nums leading-none">
                 {normCurrent.humidity}%
               </div>
-              <span className="text-[11px] font-mono tabular-nums text-sky-200 truncate">
+              <span className="text-[11px] tabular-nums text-sky-200 truncate">
                 {wCopy.dewLabel} {fmtTemp(normCurrent.dewPoint ?? normCurrent.temp - 4)}°
               </span>
             </div>
 
-            <svg viewBox="0 0 120 8" className="w-full h-2" aria-hidden="true">
-              <rect x="0" y="1" width="120" height="6" rx="3" fill="rgba(255,255,255,0.14)" />
-              <rect
-                x="0"
-                y="1"
-                width={Math.max(8, (normCurrent.humidity / 100) * 120)}
-                height="6"
-                rx="3"
-                fill="#38BDF8"
+            <div className="w-full h-[6px] rounded-full bg-black/20 overflow-hidden" aria-hidden="true">
+              <div
+                className="h-full rounded-full bg-gradient-to-r from-sky-400 to-cyan-200 transition-all duration-500"
+                style={{ width: `${Math.max(8, Math.min(100, normCurrent.humidity))}%` }}
               />
-            </svg>
+            </div>
 
-            <p className="text-[11px] text-white/75 leading-snug">
+            <p className="text-[11px] text-white/70 leading-snug">
               {normCurrent.humidity < 40
                 ? wCopy.humDry
                 : normCurrent.humidity <= 70
@@ -2049,41 +2132,122 @@ export const WeatherModal: React.FC<WeatherModalProps> = ({
           </div>
         </SpecularGlassCard>
 
-        {/* Bento 6: Atmospheric Pressure Gauge (Dual-Unit Synced hPa <-> inHg) */}
-        <SpecularGlassCard glassClass={glassCardClass} className={`${tileMinH} p-3.5 sm:p-4`}>
-          <div className="h-full flex flex-col justify-between gap-2">
-            <div className="flex items-center gap-1.5 text-xs font-bold text-white/85">
-              <Gauge className="w-3.5 h-3.5 text-indigo-200 shrink-0" />
+        {/* Gauge 5: Precision 240° Radial Barometer Gauge (Dual-Unit Synced hPa <-> inHg) */}
+        <SpecularGlassCard className={`${tileMinH} p-3.5 sm:p-4`}>
+          <div className="h-full flex flex-col justify-between gap-1">
+            <div className="flex items-center gap-1.5 text-[11px] font-semibold uppercase tracking-wider text-white/75">
+              <Gauge className="w-3.5 h-3.5 text-sky-200 shrink-0" />
               <span className="truncate">{wCopy.pressureTitle}</span>
             </div>
 
-            <div className="flex items-center justify-between gap-2">
-              <div className="min-w-0">
-                <div className="text-xl sm:text-2xl font-black font-mono tabular-nums">
-                  {pressureFormatted.value}
-                </div>
-                <div className="text-[11px] font-mono text-white/70">{pressureFormatted.unit}</div>
-              </div>
-              <svg viewBox="0 0 120 66" className="w-20 sm:w-24 h-12 sm:h-13 shrink-0" aria-hidden="true">
-                <path
-                  d="M 18 56 A 42 42 0 0 1 102 56"
+            <div className="flex items-center justify-center">
+              <svg viewBox="0 0 120 100" className="w-[106px] h-[88px] shrink-0" aria-hidden="true">
+                <defs>
+                  <linearGradient id="pxBaroGrad" x1="0%" y1="100%" x2="100%" y2="0%">
+                    <stop offset="0%" stopColor="#38BDF8" />
+                    <stop offset="55%" stopColor="#818CF8" />
+                    <stop offset="100%" stopColor="#E0E7FF" />
+                  </linearGradient>
+                </defs>
+
+                {/* 240° Radial Scale Ticks (37 ticks from 150° to 390°) */}
+                {Array.from({ length: 37 }).map((_, ti) => {
+                  const frac = ti / 36;
+                  const deg = pStartDeg + frac * pSweepDeg;
+                  const rad = (deg * Math.PI) / 180;
+                  const isMajor = ti % 6 === 0;
+                  const rInner = isMajor ? 34 : 37.5;
+                  const rOuter = 43.5;
+                  const activeTick = frac <= pressureRatio + 0.005;
+                  return (
+                    <line
+                      key={ti}
+                      x1={pCx + rInner * Math.cos(rad)}
+                      y1={pCy + rInner * Math.sin(rad)}
+                      x2={pCx + rOuter * Math.cos(rad)}
+                      y2={pCy + rOuter * Math.sin(rad)}
+                      stroke={
+                        activeTick
+                          ? isMajor
+                            ? 'rgba(255,255,255,0.95)'
+                            : 'rgba(125,211,252,0.85)'
+                          : isMajor
+                          ? 'rgba(255,255,255,0.34)'
+                          : 'rgba(255,255,255,0.16)'
+                      }
+                      strokeWidth={isMajor ? 1.8 : 1.05}
+                      strokeLinecap="round"
+                    />
+                  );
+                })}
+
+                {/* Outer Hairline Groove + Luminous Active Arc */}
+                <circle
+                  cx={pCx}
+                  cy={pCy}
+                  r={pRadius}
                   fill="none"
-                  stroke="rgba(255,255,255,0.22)"
-                  strokeWidth="7"
+                  stroke="rgba(255,255,255,0.12)"
+                  strokeWidth="2.6"
                   strokeLinecap="round"
+                  strokeDasharray={`${pArcLen} ${pCirc}`}
+                  transform={`rotate(${pStartDeg} ${pCx} ${pCy})`}
                 />
                 <circle
-                  cx={pressureDotX}
-                  cy={pressureDotY}
-                  r="5.5"
-                  fill="#A5B4FC"
-                  stroke="#FFFFFF"
-                  strokeWidth="1.5"
+                  cx={pCx}
+                  cy={pCy}
+                  r={pRadius}
+                  fill="none"
+                  stroke="url(#pxBaroGrad)"
+                  strokeWidth="2.8"
+                  strokeLinecap="round"
+                  strokeDasharray={`${pArcLen} ${pCirc}`}
+                  strokeDashoffset={pActiveOffset}
+                  transform={`rotate(${pStartDeg} ${pCx} ${pCy})`}
                 />
+
+                {/* Precision Highlighted Pointer Needle */}
+                <line
+                  x1={pTailX}
+                  y1={pTailY}
+                  x2={pTipX}
+                  y2={pTipY}
+                  stroke="#FFFFFF"
+                  strokeWidth="2.2"
+                  strokeLinecap="round"
+                />
+                <circle cx={pTipX} cy={pTipY} r="3" fill="#7DD3FC" stroke="#FFFFFF" strokeWidth="1" />
+                <circle cx={pCx} cy={pCy} r="3.2" fill="#FFFFFF" stroke="rgba(15,23,42,0.45)" strokeWidth="1.2" />
+
+                {/* Endpoint L / H labels */}
+                <text x="20" y="88" textAnchor="middle" className="fill-white/50 text-[7px] font-semibold">
+                  L
+                </text>
+                <text x="100" y="88" textAnchor="middle" className="fill-white/50 text-[7px] font-semibold">
+                  H
+                </text>
+
+                {/* Tabular-nums Live Readout */}
+                <text
+                  x={pCx}
+                  y="78"
+                  textAnchor="middle"
+                  className="fill-white text-[13px] font-semibold tabular-nums"
+                >
+                  {pressureFormatted.value}
+                </text>
+                <text
+                  x={pCx}
+                  y="89"
+                  textAnchor="middle"
+                  className="fill-white/60 text-[7px] font-medium"
+                >
+                  {pressureFormatted.unit}
+                </text>
               </svg>
             </div>
 
-            <p className="text-[11px] text-white/75 leading-snug">
+            <p className="text-[11px] text-white/70 leading-snug text-center truncate">
               {pressureHpa >= 1018
                 ? wCopy.pressHigh
                 : pressureHpa <= 1005
@@ -2093,21 +2257,21 @@ export const WeatherModal: React.FC<WeatherModalProps> = ({
           </div>
         </SpecularGlassCard>
 
-        {/* Bento 7: Visibility & Feels Like */}
-        <SpecularGlassCard glassClass={glassCardClass} className={`${tileMinH} p-3.5 sm:p-4`}>
+        {/* Gauge 6: Visibility & Feels Like */}
+        <SpecularGlassCard className={`${tileMinH} p-3.5 sm:p-4`}>
           <div className="h-full flex flex-col justify-between gap-2">
-            <div className="flex items-center gap-1.5 text-xs font-bold text-white/85">
+            <div className="flex items-center gap-1.5 text-[11px] font-semibold uppercase tracking-wider text-white/75">
               <Eye className="w-3.5 h-3.5 text-teal-200 shrink-0" />
               <span className="truncate">{wCopy.visibilityTitle}</span>
             </div>
 
             <div className="flex items-baseline justify-between gap-2">
               <div className="min-w-0">
-                <div className="text-xl sm:text-2xl font-black font-mono tabular-nums">
+                <div className="text-2xl sm:text-[26px] font-light tabular-nums leading-none">
                   {normCurrent.visibility}
-                  <span className="text-[11px] font-semibold ms-1 text-white/75">km</span>
+                  <span className="text-[11px] font-normal ms-1 text-white/70">km</span>
                 </div>
-                <div className="text-[11px] text-teal-200 font-semibold truncate">
+                <div className="mt-1 text-[11px] text-teal-200 font-semibold truncate">
                   {normCurrent.visibility >= 12
                     ? wCopy.visClear
                     : normCurrent.visibility >= 5
@@ -2117,17 +2281,17 @@ export const WeatherModal: React.FC<WeatherModalProps> = ({
               </div>
 
               <div className="text-end shrink-0">
-                <div className="flex items-center justify-end gap-0.5 text-[11px] text-white/70">
+                <div className="flex items-center justify-end gap-0.5 text-[10px] text-white/65">
                   <Thermometer className="w-3 h-3" />
                   <span>{ui.weatherFeelsLike}</span>
                 </div>
-                <div className="text-base sm:text-lg font-black font-mono tabular-nums">
+                <div className="text-base sm:text-lg font-medium tabular-nums">
                   {fmtTemp(normCurrent.feelsLike)}°{tempUnit}
                 </div>
               </div>
             </div>
 
-            <p className="text-[11px] text-white/75 leading-snug">
+            <p className="text-[11px] text-white/70 leading-snug">
               {Math.abs(normCurrent.feelsLike - normCurrent.temp) <= 1
                 ? wCopy.feelSame
                 : normCurrent.feelsLike < normCurrent.temp
@@ -2162,18 +2326,19 @@ export const WeatherModal: React.FC<WeatherModalProps> = ({
           aria-hidden="true"
         >
           <defs>
-            <radialGradient id="pxSkyDepth" cx="50%" cy="10%" r="70%">
+            <radialGradient id="pxSkyDepth" cx="50%" cy="8%" r="72%">
               <stop
                 offset="0%"
-                stopColor={isDayNow ? '#BAE6FD' : '#3B82F6'}
-                stopOpacity={isDayNow ? '0.32' : '0.26'}
+                stopColor={atmosphere.glowTop}
+                stopOpacity={isDayNow ? '0.36' : '0.28'}
               />
+              <stop offset="65%" stopColor={atmosphere.glowBottom} stopOpacity="0.10" />
               <stop offset="100%" stopColor="#FFFFFF" stopOpacity="0" />
             </radialGradient>
           </defs>
           <rect x="0" y="0" width="800" height="320" fill="url(#pxSkyDepth)" />
           {!isDayNow && currentConditionCode <= 2 && (
-            <g fill="#FFFFFF" opacity="0.62">
+            <g fill="#FFFFFF" opacity="0.65">
               <circle cx="95" cy="48" r="1.4" />
               <circle cx="190" cy="78" r="1" />
               <circle cx="310" cy="36" r="1.6" />
@@ -2186,28 +2351,46 @@ export const WeatherModal: React.FC<WeatherModalProps> = ({
           )}
         </svg>
 
-        {/* Sticky Collapsing Liquid Glass Top Header Bar */}
-        <div
-          className={`relative z-30 pl-[max(1rem,env(safe-area-inset-left))] pr-[max(1rem,env(safe-area-inset-right))] py-2.5 phone-land:py-1.5 flex items-center justify-between gap-2 shrink-0 transition-all duration-300 ease-[cubic-bezier(0.32,0.72,0,1)] ${
+        {/* Independent Floating Top Header Bar (Never overlaps Hero) */}
+        <header
+          className={`relative z-30 pl-[max(1rem,env(safe-area-inset-left))] pr-[max(1rem,env(safe-area-inset-right))] pt-2.5 pb-2 phone-land:py-1.5 flex items-center justify-between gap-2 shrink-0 transition-all duration-300 ease-[cubic-bezier(0.32,0.72,0,1)] ${
             isHeaderCollapsed
-              ? 'bg-black/30 backdrop-blur-2xl backdrop-saturate-180 border-b border-white/15 shadow-sm'
+              ? 'bg-black/28 backdrop-blur-2xl border-b border-white/[0.14] shadow-sm'
               : 'bg-transparent border-b border-transparent'
           }`}
         >
-          {/* Fixed Left Controls */}
+          {/* Independent Left Search + Subtle Refresh Trigger */}
           <div className="flex items-center gap-1.5 shrink-0 min-w-0">
             <button
               type="button"
               onClick={() => setIsSearchingCity((v) => !v)}
-              className="min-h-[40px] min-w-[40px] px-2.5 rounded-full bg-white/[0.12] hover:bg-white/[0.20] border border-white/15 border-t-white/25 active:scale-[0.98] flex items-center justify-center gap-1.5 transition-all cursor-pointer shrink-0"
+              className="h-9 min-w-[36px] px-3 rounded-full bg-white/[0.14] hover:bg-white/[0.22] backdrop-blur-md border border-white/[0.16] active:scale-[0.97] flex items-center justify-center gap-1.5 transition-all cursor-pointer shrink-0"
               aria-label={wCopy.searchToggleLabel}
               title={ui.weatherSearchPlaceholder}
             >
-              <Search className="w-4 h-4 text-white/90" strokeWidth={1.75} />
-              <span className="hidden sm:inline text-xs font-semibold truncate max-w-[110px]">
+              <Search className="w-3.5 h-3.5 text-white/95" strokeWidth={1.8} />
+              <span className="hidden sm:inline text-xs font-medium truncate max-w-[100px] text-white/95">
                 {location.name}
               </span>
             </button>
+            <button
+              type="button"
+              onClick={() => loadWeather(location, true)}
+              disabled={isLoading}
+              className="h-9 w-9 rounded-full bg-white/[0.11] hover:bg-white/[0.20] backdrop-blur-md border border-white/[0.14] active:scale-[0.96] flex items-center justify-center transition-all cursor-pointer shrink-0"
+              title={ui.toolRefreshLive}
+              aria-label={ui.toolRefreshLive}
+            >
+              <RefreshCw className={`w-3.5 h-3.5 text-white/85 ${isLoading ? 'animate-spin' : ''}`} strokeWidth={1.8} />
+            </button>
+            {isOfflineSnapshot && (
+              <span
+                className="inline-flex items-center gap-1 px-2 py-1 rounded-full bg-amber-400/20 border border-amber-300/30 text-[10px] font-medium text-amber-100 shrink-0"
+                title={wCopy.offlineSnapshot}
+              >
+                <WifiOff className="w-3 h-3" />
+              </span>
+            )}
           </div>
 
           {/* Center Sticky Collapsing Title (> 80px scrollTop) */}
@@ -2219,23 +2402,25 @@ export const WeatherModal: React.FC<WeatherModalProps> = ({
             }`}
           >
             {normCurrent && (
-              <div className="px-3.5 py-1 rounded-full bg-white/[0.12] border border-white/18 backdrop-blur-xl text-xs sm:text-sm font-medium tabular-nums truncate max-w-full">
-                {location.name} · {fmtTemp(normCurrent.temp)}° {normCurrent.weatherText}
+              <div className="px-3.5 py-1 rounded-full bg-white/[0.14] border border-white/[0.18] backdrop-blur-xl text-xs font-medium tabular-nums truncate max-w-full">
+                {location.name} · {fmtTemp(normCurrent.temp)}°
               </div>
             )}
           </div>
 
-          {/* Fixed Right Controls: Animated `[°C | °F]` Segmented Capsule + `X` Close */}
+          {/* Independent Right Controls: Frosted Glass `[°C / °F]` Groove + `×` Close */}
           <div className="flex items-center gap-2 shrink-0">
             <div
               role="group"
               aria-label="Temperature Unit"
-              className="relative inline-grid grid-cols-2 p-0.5 rounded-full bg-white/[0.14] border border-white/18 backdrop-blur-xl"
+              className="relative inline-grid grid-cols-2 bg-white/[0.14] backdrop-blur-md p-[2px] rounded-full border border-white/[0.16]"
             >
               <span
                 aria-hidden="true"
-                className={`pointer-events-none absolute top-0.5 bottom-0.5 w-[calc(50%-2px)] rounded-full bg-white shadow-xs transition-transform duration-300 ease-[cubic-bezier(0.32,0.72,0,1)] ${
-                  tempUnit === 'F' ? 'translate-x-[calc(100%+2px)] rtl:-translate-x-[calc(100%+2px)]' : 'translate-x-0.5 rtl:-translate-x-0.5'
+                className={`pointer-events-none absolute top-[2px] bottom-[2px] w-[calc(50%-2px)] rounded-full bg-white shadow-xs transition-transform duration-300 ease-[cubic-bezier(0.32,0.72,0,1)] ${
+                  tempUnit === 'F'
+                    ? 'translate-x-[calc(100%+2px)] rtl:-translate-x-[calc(100%+2px)]'
+                    : 'translate-x-[2px] rtl:-translate-x-[2px]'
                 }`}
               />
               {(['C', 'F'] as const).map((unit) => {
@@ -2246,7 +2431,7 @@ export const WeatherModal: React.FC<WeatherModalProps> = ({
                     type="button"
                     onClick={() => handleUnitChange(unit)}
                     aria-pressed={active}
-                    className={`relative z-10 min-h-[34px] px-3 rounded-full text-xs font-bold tabular-nums transition-colors duration-200 cursor-pointer ${
+                    className={`relative z-10 h-8 px-3 rounded-full text-xs font-semibold tabular-nums transition-colors duration-200 cursor-pointer ${
                       active ? 'text-slate-900' : 'text-white/85 hover:text-white'
                     }`}
                   >
@@ -2264,7 +2449,7 @@ export const WeatherModal: React.FC<WeatherModalProps> = ({
               title="关闭"
             />
           </div>
-        </div>
+        </header>
 
         {/* Collapsible City Search + Saved Favorite Cities Overlay */}
         {isSearchingCity && (
@@ -2439,21 +2624,8 @@ export const WeatherModal: React.FC<WeatherModalProps> = ({
               </div>
             ) : normalizedData ? (
               <>
-                {viewportMode === 'tablet' ? (
-                  /* Tablet (>=768px portrait & landscape): Asymmetric Left 5 Cols + Right 7 Cols */
-                  <div className="grid grid-cols-12 gap-5 items-start">
-                    <div className="col-span-5 space-y-4">
-                      {renderHeroSection(false)}
-                      {renderAiSummaryCard()}
-                      {renderTenDayForecastCard()}
-                    </div>
-                    <div className="col-span-7 space-y-4">
-                      {renderHourlyForecastCard()}
-                      {renderBentoMetricsSection()}
-                    </div>
-                  </div>
-                ) : viewportMode === 'phone-landscape' ? (
-                  /* Phone Landscape (strict orientation:landscape & max-height:500px): Compact Row Hero + 2-Col Split */
+                {viewportMode === 'phone-landscape' ? (
+                  /* Phone Landscape: Compact Row Hero + 12-Col Split (Left 5 / Right 7 with 3x2 Gauges) */
                   <div className="space-y-3">
                     {renderHeroSection(true)}
                     <div className="grid grid-cols-12 gap-3.5 items-start">
@@ -2462,19 +2634,26 @@ export const WeatherModal: React.FC<WeatherModalProps> = ({
                         {renderTenDayForecastCard()}
                       </div>
                       <div className="col-span-7 space-y-3">
-                        {renderHourlyForecastCard()}
+                        {renderHourlyForecastCard('land')}
+                        {renderAqiBannerCard()}
                         {renderBentoMetricsSection()}
                       </div>
                     </div>
                   </div>
                 ) : (
-                  /* Phone Portrait (<768px vertical): Single-Column Flow + Full-Width AQI + 2x2 Bento Grid */
-                  <div className="space-y-3.5">
-                    {renderHeroSection(false)}
-                    {renderAiSummaryCard()}
-                    {renderHourlyForecastCard()}
-                    {renderTenDayForecastCard()}
-                    {renderBentoMetricsSection()}
+                  /* Portrait Flow -> Landscape/Wide `lg:` Bento 12-Col Grid (col-span-5 Hero+Forecast | col-span-7 3x2 Gauges) */
+                  <div className="grid grid-cols-1 lg:grid-cols-12 gap-4 lg:gap-5 items-start">
+                    <div className="lg:col-span-5 space-y-4">
+                      {renderHeroSection(false)}
+                      {renderAiSummaryCard()}
+                      <div className="lg:hidden">{renderHourlyForecastCard('sm')}</div>
+                      {renderTenDayForecastCard()}
+                    </div>
+                    <div className="lg:col-span-7 space-y-4">
+                      <div className="hidden lg:block">{renderHourlyForecastCard('lg')}</div>
+                      {renderAqiBannerCard()}
+                      {renderBentoMetricsSection()}
+                    </div>
                   </div>
                 )}
 

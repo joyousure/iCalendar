@@ -5,7 +5,6 @@ import {
   Building2,
   CalendarCheck2,
   CheckCircle2,
-  ChevronDown,
   ClipboardPaste,
   Globe2,
   Loader2,
@@ -287,7 +286,7 @@ function countStoredTaxEvents(): number {
 }
 
 const RECESSED_INPUT_CLASS =
-  'w-full rounded-[12px] border border-transparent bg-black/[0.04] px-3 py-2 text-[14px] font-semibold text-neutral-900 tabular-nums outline-none transition-all focus:bg-white focus:border-[#007AFF]/40 focus:ring-4 focus:ring-[#007AFF]/12 dark:bg-white/[0.07] dark:text-neutral-50 dark:focus:bg-[#1C1C1E] dark:focus:border-[#0A84FF]/50 dark:focus:ring-[#0A84FF]/15';
+  'w-full h-9 rounded-[10px] border border-transparent bg-black/[0.04] px-3 text-[13.5px] font-semibold text-neutral-900 tabular-nums outline-none transition-all focus:bg-white focus:border-[#007AFF]/40 focus:ring-4 focus:ring-[#007AFF]/12 dark:bg-white/[0.07] dark:text-neutral-50 dark:focus:bg-[#1C1C1E] dark:focus:border-[#0A84FF]/50 dark:focus:ring-[#0A84FF]/15';
 
 const PRIMARY_OPTICAL_BTN_CLASS =
   'bg-[#007AFF] hover:bg-[#006BE6] dark:bg-[#0A84FF] dark:hover:bg-[#1A8CFF] text-white shadow-[inset_0_1px_0_rgba(255,255,255,0.28),0_2px_8px_rgba(0,122,255,0.22)] active:scale-[0.98] transition-all';
@@ -849,9 +848,9 @@ export const TaxCustomsPanel: React.FC<TaxCustomsPanelProps> = ({
   ];
 
   const mainCardClass =
-    'rounded-[22px] border border-black/[0.05] bg-white p-4 sm:p-5 shadow-[0_2px_12px_rgba(0,0,0,0.028)] dark:border-white/[0.08] dark:bg-[#1C1C1E] [.amoled-mode_&]:bg-[#1C1C1E] dark:shadow-[0_6px_24px_rgba(0,0,0,0.38)]';
+    'rounded-[20px] border border-black/[0.05] bg-white p-3.5 shadow-[0_2px_10px_rgba(0,0,0,0.026)] dark:border-white/[0.08] dark:bg-[#1C1C1E] [.amoled-mode_&]:bg-[#1C1C1E] dark:shadow-[0_6px_22px_rgba(0,0,0,0.36)]';
   const subBlockClass =
-    'rounded-[14px] bg-[#F8F8FA] p-3 dark:bg-[#2C2C2E]';
+    'rounded-[12px] bg-[#F8F8FA] p-2.5 dark:bg-[#2C2C2E]';
 
   const seProgressPct = Math.min(100, Math.round((seResult.projectedTotal / seResult.threshold) * 100));
   const seColorClass =
@@ -871,8 +870,8 @@ export const TaxCustomsPanel: React.FC<TaxCustomsPanelProps> = ({
   return (
     <div className="flex-1 h-full min-h-0 flex flex-col overflow-hidden bg-[#F2F2F7] dark:bg-[#000000] text-neutral-900 dark:text-neutral-50 antialiased">
       {/* iOS / macOS 27.3.1 Frosted Sticky Header */}
-      <header className="sticky top-0 z-20 shrink-0 -mx-3 sm:-mx-5 px-3 sm:px-5 pb-2.5 pt-0.5 space-y-2.5 bg-[#F2F2F7]/85 dark:bg-[#000000]/80 backdrop-blur-2xl border-b border-black/[0.06] dark:border-white/[0.08]">
-        <div className="max-w-3xl mx-auto w-full min-h-[44px] [@media(max-height:580px)]:min-h-[38px] flex items-center justify-between gap-2">
+      <header className="sticky top-0 z-20 shrink-0 -mx-3 sm:-mx-5 px-3 sm:px-5 pb-2 pt-0.5 space-y-2 bg-[#F2F2F7]/85 dark:bg-[#000000]/80 backdrop-blur-2xl border-b border-black/[0.06] dark:border-white/[0.08]">
+        <div className="max-w-5xl mx-auto w-full min-h-[40px] [@media(max-height:580px)]:min-h-[36px] flex items-center justify-between gap-2">
           <div className="flex items-center gap-2 min-w-0">
             <h2 className="text-base sm:text-lg font-extrabold tracking-tight text-neutral-950 dark:text-neutral-50 flex items-center gap-2 truncate">
               <Scale className="w-4 h-4 text-[#007AFF] dark:text-[#0A84FF] shrink-0" strokeWidth={1.9} />
@@ -880,13 +879,109 @@ export const TaxCustomsPanel: React.FC<TaxCustomsPanelProps> = ({
             </h2>
           </div>
 
-          {onClose ? (
-            <CircleCloseButton onClick={handleBack} ariaLabel={labels.close} dataBack />
-          ) : null}
+          <div className="flex items-center gap-2 shrink-0">
+            {/* Compact Header Optical Compliance Calendar Micro-Pill */}
+            <div className="relative">
+              <button
+                type="button"
+                onClick={() => setIsLayerFilterOpen((v) => !v)}
+                aria-expanded={isLayerFilterOpen}
+                aria-label={labels.syncBtn}
+                className={`inline-flex items-center gap-1 h-7 px-2.5 rounded-full text-[11px] font-semibold tabular-nums whitespace-nowrap transition-all active:scale-95 cursor-pointer border backdrop-blur-md ${
+                  syncedCount > 0
+                    ? 'bg-[#007AFF]/10 border-[#007AFF]/20 text-[#007AFF] dark:bg-[#0A84FF]/18 dark:border-[#0A84FF]/30 dark:text-[#60A5FA]'
+                    : 'bg-black/[0.04] border-black/[0.06] text-neutral-700 hover:bg-black/[0.07] dark:bg-white/[0.08] dark:border-white/[0.10] dark:text-neutral-200'
+                }`}
+              >
+                <CalendarCheck2 className="h-3.5 w-3.5 shrink-0" />
+                <span>{labels.isZh ? `${syncYear}守护(${syncedCount})` : `${syncYear} (${syncedCount})`}</span>
+              </button>
+
+              {isLayerFilterOpen ? (
+                <>
+                  <div
+                    className="fixed inset-0 z-30"
+                    onClick={() => setIsLayerFilterOpen(false)}
+                    aria-hidden="true"
+                  />
+                  <div className="absolute right-0 top-[calc(100%+8px)] z-40 w-[290px] sm:w-[320px] rounded-[20px] bg-white/95 dark:bg-[#1C1C1E]/95 backdrop-blur-2xl border border-black/[0.08] dark:border-white/[0.12] shadow-[0_16px_44px_rgba(0,0,0,0.18)] p-3.5 space-y-2.5 text-start">
+                    <div className="flex items-center justify-between gap-2">
+                      <span className="text-[12.5px] font-bold text-neutral-900 dark:text-white flex items-center gap-1.5">
+                        <CalendarCheck2 className="h-3.5 w-3.5 text-[#007AFF] dark:text-[#0A84FF]" />
+                        <span>{labels.isZh ? '合规日历同步' : 'Compliance Sync'}</span>
+                      </span>
+                      <select
+                        aria-label={labels.yearLabel}
+                        value={syncYear}
+                        onChange={(e) => setSyncYear(Number(e.target.value))}
+                        className="h-7 rounded-[8px] border border-transparent bg-black/[0.05] px-2 text-[11.5px] font-bold text-neutral-800 tabular-nums outline-none focus:border-[#007AFF]/40 dark:bg-white/[0.08] dark:text-neutral-100"
+                      >
+                        <option value={2026}>2026</option>
+                        <option value={2027}>2027</option>
+                      </select>
+                    </div>
+                    <p className="text-[10.5px] leading-relaxed text-neutral-500 dark:text-neutral-400">
+                      {labels.layerDesc}
+                    </p>
+                    <div className="flex flex-wrap gap-1.5">
+                      {COMPLIANCE_ROLES.map((role) => {
+                        const checked = selectedRoles.includes(role);
+                        return (
+                          <button
+                            key={role}
+                            type="button"
+                            onClick={() => toggleComplianceRole(role)}
+                            className={`rounded-[9px] px-2 py-1 text-[11px] font-semibold transition active:scale-95 cursor-pointer ${
+                              checked
+                                ? 'bg-[#007AFF] text-white shadow-[inset_0_1px_0_rgba(255,255,255,0.22)] dark:bg-[#0A84FF]'
+                                : 'bg-black/[0.04] text-neutral-600 hover:bg-black/[0.07] dark:bg-white/[0.07] dark:text-neutral-300'
+                            }`}
+                          >
+                            {labels.roles[role]}
+                          </button>
+                        );
+                      })}
+                    </div>
+                    <div className="text-[10.5px] font-medium text-neutral-500 tabular-nums dark:text-neutral-400">
+                      {labels.isZh
+                        ? `当前将同步 ${plannedLayerEvents.length} 条 ${syncYear} 日程`
+                        : `${plannedLayerEvents.length} events selected for ${syncYear}`}
+                    </div>
+                    <div className="flex items-center gap-2 pt-0.5">
+                      <button
+                        type="button"
+                        onClick={() => {
+                          handleSyncComplianceLayer();
+                          setIsLayerFilterOpen(false);
+                        }}
+                        className={`flex-1 flex items-center justify-center gap-1 h-8 rounded-[10px] px-3 text-[11.5px] font-semibold whitespace-nowrap cursor-pointer ${PRIMARY_OPTICAL_BTN_CLASS}`}
+                      >
+                        <CalendarCheck2 className="h-3.5 w-3.5" />
+                        <span>{labels.syncBtn}</span>
+                      </button>
+                      <button
+                        type="button"
+                        onClick={handleClearComplianceLayer}
+                        disabled={syncedCount === 0}
+                        className="flex items-center justify-center gap-1 h-8 rounded-[10px] bg-[#FF3B30]/10 px-2.5 text-[11.5px] font-semibold text-[#FF3B30] transition disabled:opacity-35 disabled:cursor-not-allowed active:scale-[0.98] dark:bg-[#FF453A]/15 dark:text-[#FF6961] cursor-pointer whitespace-nowrap"
+                      >
+                        <Trash2 className="h-3.5 w-3.5" />
+                        <span>{labels.clearBtn}</span>
+                      </button>
+                    </div>
+                  </div>
+                </>
+              ) : null}
+            </div>
+
+            {onClose ? (
+              <CircleCloseButton onClick={handleBack} ariaLabel={labels.close} dataBack />
+            ) : null}
+          </div>
         </div>
 
         {/* Native Frosted Segmented Groove: 个人 | 个体 | 企业 | 关务 */}
-        <div className="max-w-3xl mx-auto w-full shrink-0">
+        <div className="max-w-5xl mx-auto w-full shrink-0">
           <div
             role="tablist"
             className={`grid grid-cols-4 gap-0.5 w-full ${GROOVE_WRAP_CLASS}`}
@@ -900,7 +995,7 @@ export const TaxCustomsPanel: React.FC<TaxCustomsPanelProps> = ({
                   role="tab"
                   aria-selected={active}
                   onClick={() => handleTabChange(item.id)}
-                  className={`min-h-[34px] [@media(max-height:580px)]:min-h-[30px] flex items-center justify-center gap-1.5 py-1 px-2 sm:px-3 rounded-[9px] text-xs sm:text-[13.5px] transition-all cursor-pointer min-w-0 ${
+                  className={`min-h-[32px] [@media(max-height:580px)]:min-h-[28px] flex items-center justify-center gap-1.5 py-0.5 px-2 sm:px-3 rounded-[9px] text-xs sm:text-[13px] transition-all cursor-pointer min-w-0 ${
                     active ? GROOVE_ACTIVE_CLASS : GROOVE_IDLE_CLASS
                   }`}
                 >
@@ -915,329 +1010,249 @@ export const TaxCustomsPanel: React.FC<TaxCustomsPanelProps> = ({
 
       {/* Scrollable Body */}
       <main className="flex-1 min-h-0 overflow-y-auto overscroll-contain">
-        <div className="max-w-3xl mx-auto w-full space-y-4 pt-3 pb-28">
-          {/* Calendar Compliance Layer Compact Collapsible Card */}
-          <section className={`${mainCardClass} !p-3 sm:!p-3.5`}>
-            <div className="flex flex-wrap items-center justify-between gap-2">
-              <div className="flex items-center gap-2 min-w-0">
-                <CalendarCheck2 className="h-4 w-4 shrink-0 text-[#007AFF] dark:text-[#0A84FF]" />
-                <select
-                  aria-label={labels.yearLabel}
-                  value={syncYear}
-                  onChange={(e) => setSyncYear(Number(e.target.value))}
-                  className="rounded-[10px] border border-transparent bg-black/[0.04] px-2.5 py-1 text-[12px] font-bold text-neutral-800 tabular-nums outline-none transition-all focus:bg-white focus:border-[#007AFF]/40 focus:ring-4 focus:ring-[#007AFF]/12 dark:bg-white/[0.07] dark:text-neutral-100"
-                >
-                  <option value={2026}>2026</option>
-                  <option value={2027}>2027</option>
-                </select>
-                <span className="rounded-full bg-[#007AFF]/10 px-2 py-0.5 text-[11px] font-semibold text-[#007AFF] tabular-nums whitespace-nowrap dark:bg-[#0A84FF]/15 dark:text-[#60A5FA]">
-                  {labels.syncedCount(syncedCount)}
-                </span>
-              </div>
-
-              <div className="flex items-center gap-1.5 shrink-0">
-                <button
-                  type="button"
-                  onClick={handleSyncComplianceLayer}
-                  className={`flex items-center justify-center gap-1 rounded-[12px] px-3.5 py-1.5 text-[12px] font-semibold whitespace-nowrap cursor-pointer ${PRIMARY_OPTICAL_BTN_CLASS}`}
-                >
-                  <CalendarCheck2 className="h-3.5 w-3.5" />
-                  <span>{labels.syncBtn}</span>
-                </button>
-                <button
-                  type="button"
-                  onClick={() => setIsLayerFilterOpen((v) => !v)}
-                  aria-expanded={isLayerFilterOpen}
-                  className="flex items-center gap-0.5 rounded-[12px] bg-black/[0.04] hover:bg-black/[0.07] dark:bg-white/[0.08] dark:hover:bg-white/[0.12] px-2.5 py-1.5 text-[12px] font-semibold text-neutral-700 dark:text-neutral-200 transition active:scale-[0.98] whitespace-nowrap cursor-pointer"
-                >
-                  <span>{labels.filterBtn}</span>
-                  <ChevronDown
-                    className={`h-3.5 w-3.5 transition-transform duration-200 ${
-                      isLayerFilterOpen ? 'rotate-180' : ''
-                    }`}
-                  />
-                </button>
-              </div>
-            </div>
-
-            {isLayerFilterOpen ? (
-              <div className="mt-3 space-y-2.5 border-t border-black/[0.06] pt-3 dark:border-white/[0.08]">
-                <p className="text-[11px] leading-relaxed text-neutral-500 dark:text-neutral-400">
-                  {labels.layerDesc}
-                </p>
-                <div className="flex flex-wrap gap-1.5">
-                  {COMPLIANCE_ROLES.map((role) => {
-                    const checked = selectedRoles.includes(role);
-                    return (
-                      <button
-                        key={role}
-                        type="button"
-                        onClick={() => toggleComplianceRole(role)}
-                        className={`rounded-[10px] px-2.5 py-1.5 text-[11.5px] font-semibold transition active:scale-95 cursor-pointer ${
-                          checked
-                            ? 'bg-[#007AFF] text-white shadow-[inset_0_1px_0_rgba(255,255,255,0.22)] dark:bg-[#0A84FF]'
-                            : 'bg-black/[0.04] text-neutral-600 hover:bg-black/[0.07] dark:bg-white/[0.07] dark:text-neutral-300'
-                        }`}
-                      >
-                        {labels.roles[role]}
-                      </button>
-                    );
-                  })}
-                </div>
-                <div className="flex items-center justify-between gap-2 pt-0.5">
-                  <span className="text-[11px] font-medium text-neutral-500 tabular-nums dark:text-neutral-400">
-                    {labels.isZh
-                      ? `当前将同步 ${plannedLayerEvents.length} 条 ${syncYear} 日程`
-                      : `${plannedLayerEvents.length} events selected for ${syncYear}`}
-                  </span>
-                  <button
-                    type="button"
-                    onClick={handleClearComplianceLayer}
-                    disabled={syncedCount === 0}
-                    className="flex items-center justify-center gap-1 rounded-[10px] bg-[#FF3B30]/10 px-3 py-1.5 text-[11.5px] font-semibold text-[#FF3B30] transition disabled:opacity-35 disabled:cursor-not-allowed active:scale-[0.98] dark:bg-[#FF453A]/15 dark:text-[#FF6961] cursor-pointer"
-                  >
-                    <Trash2 className="h-3.5 w-3.5" />
-                    <span>{labels.clearBtn}</span>
-                  </button>
-                </div>
-              </div>
-            ) : null}
-          </section>
-
+        <div className="max-w-5xl mx-auto w-full space-y-2.5 pt-2.5 pb-24">
           {/* TAB 1: INDIVIDUAL */}
           {activeTab === 'individual' && (
-            <section className={mainCardClass}>
-              <div className="mb-3.5 flex flex-wrap items-center justify-between gap-2">
-                <h2 className="text-[15.5px] font-bold text-neutral-950 dark:text-white">
-                  {labels.indTitle}
-                </h2>
-                <div className={`flex items-center gap-0.5 ${GROOVE_WRAP_CLASS}`}>
-                  <button
-                    type="button"
-                    onClick={() => setAnnualBonusStr('36000')}
-                    className={`rounded-[9px] px-2.5 py-1 text-[11px] transition-all cursor-pointer tabular-nums ${
-                      isBonus36k ? GROOVE_ACTIVE_CLASS : GROOVE_IDLE_CLASS
-                    }`}
-                  >
-                    3.6万
-                  </button>
-                  <button
-                    type="button"
-                    onClick={() => setAnnualBonusStr('37000')}
-                    className={`rounded-[9px] px-2.5 py-1 text-[11px] transition-all cursor-pointer tabular-nums ${
-                      isBonus37k
-                        ? 'bg-[#FF9500]/18 text-[#C93400] dark:bg-[#FF9F0A]/25 dark:text-[#FFD60A] shadow-[0_1px_2px_rgba(255,149,0,0.16)] font-semibold'
-                        : 'text-amber-700/85 hover:text-amber-800 dark:text-amber-400/90 font-medium'
-                    }`}
-                  >
-                    {labels.isZh ? '3.7万断层' : '37k Trap'}
-                  </button>
+            <div className="grid grid-cols-1 lg:grid-cols-12 gap-2.5 lg:gap-4 items-start">
+              <section className={`${mainCardClass} lg:col-span-5`}>
+                <div className="mb-2.5 flex flex-wrap items-center justify-between gap-2">
+                  <h2 className="text-[14.5px] font-bold text-neutral-950 dark:text-white">
+                    {labels.indTitle}
+                  </h2>
+                  <div className={`flex items-center gap-0.5 ${GROOVE_WRAP_CLASS}`}>
+                    <button
+                      type="button"
+                      onClick={() => setAnnualBonusStr('36000')}
+                      className={`rounded-[9px] px-2 py-0.5 text-[11px] transition-all cursor-pointer tabular-nums ${
+                        isBonus36k ? GROOVE_ACTIVE_CLASS : GROOVE_IDLE_CLASS
+                      }`}
+                    >
+                      3.6万
+                    </button>
+                    <button
+                      type="button"
+                      onClick={() => setAnnualBonusStr('37000')}
+                      className={`rounded-[9px] px-2 py-0.5 text-[11px] transition-all cursor-pointer tabular-nums ${
+                        isBonus37k
+                          ? 'bg-[#FF9500]/18 text-[#C93400] dark:bg-[#FF9F0A]/25 dark:text-[#FFD60A] shadow-[0_1px_2px_rgba(255,149,0,0.16)] font-semibold'
+                          : 'text-amber-700/85 hover:text-amber-800 dark:text-amber-400/90 font-medium'
+                      }`}
+                    >
+                      {labels.isZh ? '3.7万断层' : '37k Trap'}
+                    </button>
+                  </div>
                 </div>
-              </div>
 
-              <div className="grid grid-cols-2 gap-3">
-                <DecimalField label={labels.annualIncome} value={annualIncomeStr} onChange={setAnnualIncomeStr} />
-                <DecimalField label={labels.annualBonus} value={annualBonusStr} onChange={setAnnualBonusStr} />
-                <DecimalField label={labels.specialDeduction} value={specialDeductStr} onChange={setSpecialDeductStr} />
-                <DecimalField label={labels.socialSecurity} value={socialSecStr} onChange={setSocialSecStr} />
-              </div>
+                <div className="grid grid-cols-2 gap-2">
+                  <DecimalField label={labels.annualIncome} value={annualIncomeStr} onChange={setAnnualIncomeStr} />
+                  <DecimalField label={labels.annualBonus} value={annualBonusStr} onChange={setAnnualBonusStr} />
+                  <DecimalField label={labels.specialDeduction} value={specialDeductStr} onChange={setSpecialDeductStr} />
+                  <DecimalField label={labels.socialSecurity} value={socialSecStr} onChange={setSocialSecStr} />
+                </div>
+              </section>
 
-              <div className="mt-4 grid grid-cols-2 gap-3">
-                {(
-                  [
-                    {
-                      key: 'separate' as const,
-                      title: labels.separateMethod,
-                      tax: indResult.separateTotalTax,
-                      net: indResult.separateNetIncome,
-                      active: indResult.recommendedMethod === 'separate',
-                    },
-                    {
-                      key: 'combined' as const,
-                      title: labels.combinedMethod,
-                      tax: indResult.combinedTotalTax,
-                      net: indResult.combinedNetIncome,
-                      active: indResult.recommendedMethod === 'combined',
-                    },
-                  ] as const
-                ).map((opt) => (
-                  <div
-                    key={opt.key}
-                    className={`rounded-[16px] p-3.5 transition ${
-                      opt.active
-                        ? 'border border-[#007AFF]/25 bg-[#007AFF]/[0.05] dark:border-[#0A84FF]/35 dark:bg-[#0A84FF]/[0.1]'
-                        : `${subBlockClass} border border-transparent`
-                    }`}
-                  >
-                    <div className="flex items-center justify-between gap-1">
-                      <span className="text-[12px] font-bold text-neutral-900 dark:text-neutral-100">
-                        {opt.title}
-                      </span>
-                      {opt.active ? (
-                        <span className="rounded-md bg-[#007AFF] px-1.5 py-0.5 text-[10px] font-bold text-white dark:bg-[#0A84FF]">
-                          {labels.recommended}
+              <section className={`${mainCardClass} lg:col-span-7 space-y-2.5`}>
+                <div className="grid grid-cols-2 gap-2">
+                  {(
+                    [
+                      {
+                        key: 'separate' as const,
+                        title: labels.separateMethod,
+                        tax: indResult.separateTotalTax,
+                        net: indResult.separateNetIncome,
+                        active: indResult.recommendedMethod === 'separate',
+                      },
+                      {
+                        key: 'combined' as const,
+                        title: labels.combinedMethod,
+                        tax: indResult.combinedTotalTax,
+                        net: indResult.combinedNetIncome,
+                        active: indResult.recommendedMethod === 'combined',
+                      },
+                    ] as const
+                  ).map((opt) => (
+                    <div
+                      key={opt.key}
+                      className={`rounded-[14px] p-2.5 transition ${
+                        opt.active
+                          ? 'border border-[#007AFF]/25 bg-[#007AFF]/[0.05] dark:border-[#0A84FF]/35 dark:bg-[#0A84FF]/[0.1]'
+                          : `${subBlockClass} border border-transparent`
+                      }`}
+                    >
+                      <div className="flex items-center justify-between gap-1">
+                        <span className="text-[11.5px] font-bold text-neutral-900 dark:text-neutral-100 truncate">
+                          {opt.title}
                         </span>
-                      ) : null}
+                        {opt.active ? (
+                          <span className="rounded-md bg-[#007AFF] px-1.5 py-0.5 text-[9.5px] font-bold text-white dark:bg-[#0A84FF] shrink-0">
+                            {labels.recommended}
+                          </span>
+                        ) : null}
+                      </div>
+                      <div className="mt-1.5 space-y-0.5">
+                        <div className="text-[10.5px] text-neutral-500 dark:text-neutral-400">
+                          {labels.taxPayable}
+                        </div>
+                        <div className="text-[17px] font-bold text-neutral-950 tabular-nums dark:text-white leading-tight">
+                          {formatCny(opt.tax)}
+                        </div>
+                        <div className="text-[10.5px] font-medium text-neutral-600 tabular-nums dark:text-neutral-300">
+                          {labels.netCash}: {formatCny(opt.net)}
+                        </div>
+                      </div>
                     </div>
-                    <div className="mt-2 space-y-1">
-                      <div className="text-[11px] text-neutral-500 dark:text-neutral-400">
-                        {labels.taxPayable}
-                      </div>
-                      <div className="text-[18px] font-bold text-neutral-950 tabular-nums dark:text-white">
-                        {formatCny(opt.tax)}
-                      </div>
-                      <div className="text-[11px] font-medium text-neutral-600 tabular-nums dark:text-neutral-300">
-                        {labels.netCash}: {formatCny(opt.net)}
-                      </div>
-                    </div>
-                  </div>
-                ))}
-              </div>
-
-              <div className={`mt-3 p-3 text-[12.5px] font-medium leading-relaxed text-emerald-950 dark:text-emerald-200 ${railAlertClass('emerald')}`}>
-                <div className="flex items-start gap-2">
-                  <CheckCircle2 className="mt-0.5 h-4 w-4 shrink-0 text-[#34C759] dark:text-[#30D158]" />
-                  <span>
-                    {labels.isZh &&
-                    indResult.recommendedMethod === 'separate' &&
-                    indResult.taxSaved >= 0.01
-                      ? `推荐「年终奖单独计税」，直接少交个税 ¥${indResult.taxSaved.toLocaleString('zh-CN')}（多拿回 ¥${indResult.taxSaved.toLocaleString('zh-CN')} 现金）`
-                      : indResult.advice}
-                  </span>
+                  ))}
                 </div>
-              </div>
 
-              {indResult.bonusTrapWarning ? (
-                <div className={`mt-3 p-3 text-[12.5px] font-medium leading-relaxed text-amber-950 dark:text-amber-200 ${railAlertClass('amber')}`}>
+                <div className={`p-2.5 text-[12px] font-medium leading-relaxed text-emerald-950 dark:text-emerald-200 ${railAlertClass('emerald')}`}>
                   <div className="flex items-start gap-2">
-                    <AlertTriangle className="mt-0.5 h-4 w-4 shrink-0 text-[#FF9500] dark:text-[#FF9F0A]" />
-                    <div>
-                      <div className="font-bold">{labels.bonusTrapTitle}</div>
-                      <div className="mt-0.5">{indResult.bonusTrapWarning}</div>
-                    </div>
+                    <CheckCircle2 className="mt-0.5 h-3.5 w-3.5 shrink-0 text-[#34C759] dark:text-[#30D158]" />
+                    <span>
+                      {labels.isZh &&
+                      indResult.recommendedMethod === 'separate' &&
+                      indResult.taxSaved >= 0.01
+                        ? `推荐「年终奖单独计税」，直接少交个税 ¥${indResult.taxSaved.toLocaleString('zh-CN')}（多拿回 ¥${indResult.taxSaved.toLocaleString('zh-CN')} 现金）`
+                        : indResult.advice}
+                    </span>
                   </div>
                 </div>
-              ) : null}
-            </section>
+
+                {indResult.bonusTrapWarning ? (
+                  <div className={`p-2.5 text-[12px] font-medium leading-relaxed text-amber-950 dark:text-amber-200 ${railAlertClass('amber')}`}>
+                    <div className="flex items-start gap-2">
+                      <AlertTriangle className="mt-0.5 h-3.5 w-3.5 shrink-0 text-[#FF9500] dark:text-[#FF9F0A]" />
+                      <div>
+                        <div className="font-bold">{labels.bonusTrapTitle}</div>
+                        <div className="mt-0.5">{indResult.bonusTrapWarning}</div>
+                      </div>
+                    </div>
+                  </div>
+                ) : null}
+              </section>
+            </div>
           )}
 
           {/* TAB 2: SELF-EMPLOYED */}
           {activeTab === 'self_employed' && (
-            <section className={mainCardClass}>
-              <div className="mb-3.5">
-                <h2 className="text-[15.5px] font-bold text-neutral-950 dark:text-white">
-                  {labels.seTitle}
-                </h2>
-                <p className="mt-0.5 text-[11px] text-neutral-500 dark:text-neutral-400">{labels.seSub}</p>
-              </div>
+            <div className="grid grid-cols-1 lg:grid-cols-12 gap-2.5 lg:gap-4 items-start">
+              <section className={`${mainCardClass} lg:col-span-5`}>
+                <div className="mb-2.5">
+                  <h2 className="text-[14.5px] font-bold text-neutral-950 dark:text-white">
+                    {labels.seTitle}
+                  </h2>
+                  <p className="mt-0.5 text-[11px] text-neutral-500 dark:text-neutral-400">{labels.seSub}</p>
+                </div>
 
-              {/* 普票第一顺位（默认 225000），专票第二顺位（默认 0） */}
-              <div className="grid grid-cols-2 gap-3">
-                <DecimalField label={labels.invoicedNormal} value={invNormalStr} onChange={setInvNormalStr} />
-                <DecimalField label={labels.invoicedSpecial} value={invSpecialStr} onChange={setInvSpecialStr} />
-                <DecimalField label={labels.plannedInvoice} value={plannedInvStr} onChange={setPlannedInvStr} />
-                <div className="space-y-1">
-                  <span className="text-[11px] font-medium text-neutral-600 dark:text-neutral-400">
-                    {labels.plannedType}
-                  </span>
-                  <div className={`grid grid-cols-2 gap-0.5 ${GROOVE_WRAP_CLASS}`}>
-                    <button
-                      type="button"
-                      onClick={() => setIsPlannedSpecial(false)}
-                      className={`rounded-[9px] py-1.5 text-[12px] transition-all cursor-pointer ${
-                        !isPlannedSpecial ? GROOVE_ACTIVE_CLASS : GROOVE_IDLE_CLASS
-                      }`}
-                    >
-                      {labels.normalInv}
-                    </button>
-                    <button
-                      type="button"
-                      onClick={() => setIsPlannedSpecial(true)}
-                      className={`rounded-[9px] py-1.5 text-[12px] transition-all cursor-pointer ${
-                        isPlannedSpecial ? GROOVE_ACTIVE_CLASS : GROOVE_IDLE_CLASS
-                      }`}
-                    >
-                      {labels.specialInv}
-                    </button>
+                {/* 普票第一顺位（默认 225000），专票第二顺位（默认 0） */}
+                <div className="grid grid-cols-2 gap-2">
+                  <DecimalField label={labels.invoicedNormal} value={invNormalStr} onChange={setInvNormalStr} />
+                  <DecimalField label={labels.invoicedSpecial} value={invSpecialStr} onChange={setInvSpecialStr} />
+                  <DecimalField label={labels.plannedInvoice} value={plannedInvStr} onChange={setPlannedInvStr} />
+                  <div className="space-y-1">
+                    <span className="text-[11px] font-medium text-neutral-600 dark:text-neutral-400">
+                      {labels.plannedType}
+                    </span>
+                    <div className={`grid grid-cols-2 gap-0.5 h-9 items-center ${GROOVE_WRAP_CLASS}`}>
+                      <button
+                        type="button"
+                        onClick={() => setIsPlannedSpecial(false)}
+                        className={`h-full rounded-[9px] text-[12px] transition-all cursor-pointer ${
+                          !isPlannedSpecial ? GROOVE_ACTIVE_CLASS : GROOVE_IDLE_CLASS
+                        }`}
+                      >
+                        {labels.normalInv}
+                      </button>
+                      <button
+                        type="button"
+                        onClick={() => setIsPlannedSpecial(true)}
+                        className={`h-full rounded-[9px] text-[12px] transition-all cursor-pointer ${
+                          isPlannedSpecial ? GROOVE_ACTIVE_CLASS : GROOVE_IDLE_CLASS
+                        }`}
+                      >
+                        {labels.specialInv}
+                      </button>
+                    </div>
                   </div>
                 </div>
-              </div>
+              </section>
 
-              {/* Left-Rail Traffic Light Meter */}
-              <div className={`mt-4 p-4 ${railAlertClass(seRailTone)}`}>
-                <div className="flex flex-wrap items-center justify-between gap-2">
-                  <div className="flex items-center gap-2">
-                    <span className={`h-2.5 w-2.5 rounded-full ${seColorClass}`} />
-                    <span className="text-[14px] font-bold text-neutral-950 dark:text-white">
-                      {seResult.status === 'red'
-                        ? labels.isZh
-                          ? '红灯 · 已突破 30 万免征线'
-                          : 'Red · Above 300k'
-                        : seResult.status === 'yellow'
-                        ? labels.isZh
-                          ? '黄灯 · 逼近起征点预警'
-                          : 'Yellow · Near 300k'
-                        : labels.isZh
-                        ? '绿灯 · 普票免征安全区'
-                        : 'Green · Exempt Safe'}
+              <section className={`${mainCardClass} lg:col-span-7 space-y-2.5`}>
+                {/* Left-Rail Traffic Light Meter */}
+                <div className={`p-3 ${railAlertClass(seRailTone)}`}>
+                  <div className="flex flex-wrap items-center justify-between gap-2">
+                    <div className="flex items-center gap-2">
+                      <span className={`h-2.5 w-2.5 rounded-full ${seColorClass}`} />
+                      <span className="text-[13.5px] font-bold text-neutral-950 dark:text-white">
+                        {seResult.status === 'red'
+                          ? labels.isZh
+                            ? '红灯 · 已突破 30 万免征线'
+                            : 'Red · Above 300k'
+                          : seResult.status === 'yellow'
+                          ? labels.isZh
+                            ? '黄灯 · 逼近起征点预警'
+                            : 'Yellow · Near 300k'
+                          : labels.isZh
+                          ? '绿灯 · 普票免征安全区'
+                          : 'Green · Exempt Safe'}
+                      </span>
+                    </div>
+                    <span className="text-[13.5px] font-bold tabular-nums text-neutral-900 dark:text-white">
+                      {formatCny(seResult.projectedTotal)} / ¥300,000
                     </span>
                   </div>
-                  <span className="text-[14px] font-bold tabular-nums text-neutral-900 dark:text-white">
-                    {formatCny(seResult.projectedTotal)} / ¥300,000
-                  </span>
+                  <div className="mt-2 h-2 w-full overflow-hidden rounded-full bg-black/[0.08] dark:bg-white/[0.12]">
+                    <div
+                      className={`h-full rounded-full transition-all duration-300 ${seColorClass}`}
+                      style={{ width: `${seProgressPct}%` }}
+                    />
+                  </div>
+                  <div className="mt-2 flex flex-wrap items-center justify-between gap-1.5">
+                    <p className="text-[11.5px] font-medium leading-relaxed text-neutral-700 dark:text-neutral-200">
+                      {seResult.warning}
+                    </p>
+                    <span className="text-[10.5px] font-semibold text-[#007AFF] dark:text-[#60A5FA] whitespace-nowrap">
+                      {labels.seTaxRuleNote}
+                    </span>
+                  </div>
                 </div>
-                <div className="mt-3 h-2 w-full overflow-hidden rounded-full bg-black/[0.08] dark:bg-white/[0.12]">
-                  <div
-                    className={`h-full rounded-full transition-all duration-300 ${seColorClass}`}
-                    style={{ width: `${seProgressPct}%` }}
-                  />
-                </div>
-                <div className="mt-2.5 flex flex-wrap items-center justify-between gap-2">
-                  <p className="text-[12px] font-medium leading-relaxed text-neutral-700 dark:text-neutral-200">
-                    {seResult.warning}
-                  </p>
-                  <span className="text-[11px] font-semibold text-[#007AFF] dark:text-[#60A5FA] whitespace-nowrap">
-                    {labels.seTaxRuleNote}
-                  </span>
-                </div>
-              </div>
 
-              <div className="mt-3 grid grid-cols-3 gap-2.5">
-                <div className={subBlockClass}>
-                  <div className="text-[11px] text-neutral-500 dark:text-neutral-400">
-                    {labels.remainingQuota}
+                <div className="grid grid-cols-3 gap-2">
+                  <div className={subBlockClass}>
+                    <div className="text-[10.5px] text-neutral-500 dark:text-neutral-400">
+                      {labels.remainingQuota}
+                    </div>
+                    <div className="mt-0.5 text-[14.5px] font-bold tabular-nums text-neutral-950 dark:text-white">
+                      {formatCny(seResult.remainingExemptQuota)}
+                    </div>
                   </div>
-                  <div className="mt-1 text-[15px] font-bold tabular-nums text-neutral-950 dark:text-white">
-                    {formatCny(seResult.remainingExemptQuota)}
+                  <div className={subBlockClass}>
+                    <div className="text-[10.5px] text-neutral-500 dark:text-neutral-400">
+                      {labels.vatPayable}
+                    </div>
+                    <div className="mt-0.5 text-[14.5px] font-bold tabular-nums text-neutral-950 dark:text-white">
+                      {formatCny(seResult.vatPayable)}
+                    </div>
+                  </div>
+                  <div className={subBlockClass}>
+                    <div className="text-[10.5px] text-neutral-500 dark:text-neutral-400">
+                      {labels.exemptSavings}
+                    </div>
+                    <div className="mt-0.5 text-[14.5px] font-bold tabular-nums text-[#248A3D] dark:text-[#30D158]">
+                      {formatCny(seResult.normalExemptSavings)}
+                    </div>
                   </div>
                 </div>
-                <div className={subBlockClass}>
-                  <div className="text-[11px] text-neutral-500 dark:text-neutral-400">
-                    {labels.vatPayable}
-                  </div>
-                  <div className="mt-1 text-[15px] font-bold tabular-nums text-neutral-950 dark:text-white">
-                    {formatCny(seResult.vatPayable)}
-                  </div>
-                </div>
-                <div className={subBlockClass}>
-                  <div className="text-[11px] text-neutral-500 dark:text-neutral-400">
-                    {labels.exemptSavings}
-                  </div>
-                  <div className="mt-1 text-[15px] font-bold tabular-nums text-[#248A3D] dark:text-[#30D158]">
-                    {formatCny(seResult.normalExemptSavings)}
-                  </div>
-                </div>
-              </div>
-            </section>
+              </section>
+            </div>
           )}
 
           {/* TAB 3: BOSS / SME */}
           {activeTab === 'boss' && (
-            <div className="space-y-4">
+            <div className="space-y-2.5">
               {/* 2026 宏观税策风向标 */}
-              <div className={`p-3.5 text-[12px] leading-relaxed ${railAlertClass('blue')}`}>
+              <div className={`px-3 py-2 text-[11.5px] leading-snug ${railAlertClass('blue')}`}>
                 <div className="flex items-start gap-2">
-                  <TrendingUp className="mt-0.5 h-4 w-4 shrink-0 text-[#007AFF] dark:text-[#0A84FF]" />
+                  <TrendingUp className="mt-0.5 h-3.5 w-3.5 shrink-0 text-[#007AFF] dark:text-[#0A84FF]" />
                   <div>
                     <span className="font-bold text-neutral-950 dark:text-white mr-1.5">
                       {labels.macroWindTitle}
@@ -1249,187 +1264,189 @@ export const TaxCustomsPanel: React.FC<TaxCustomsPanelProps> = ({
                 </div>
               </div>
 
-              {/* Cashflow & Invoice Game */}
-              <section className={mainCardClass}>
-                <h2 className="mb-3.5 text-[15.5px] font-bold text-neutral-950 dark:text-white">
-                  {labels.bossSandTitle}
-                </h2>
-                <div className="grid grid-cols-3 gap-2.5">
-                  <DecimalField label={labels.profit} value={profitStr} onChange={setProfitStr} />
-                  <DecimalField label={labels.bossExtract} value={bossExtractStr} onChange={setBossExtractStr} />
-                  <DecimalField label={labels.rdExpense} value={rdExpenseStr} onChange={setRdExpenseStr} />
-                </div>
-
-                <div className={`mt-4 grid grid-cols-3 gap-2 p-3.5 ${railAlertClass('blue')}`}>
-                  <div>
-                    <div className="text-[10.5px] font-medium text-neutral-600 dark:text-neutral-300">
-                      {labels.optimalSplit} · {labels.salary}
-                    </div>
-                    <div className="mt-0.5 text-[15px] font-bold tabular-nums text-neutral-950 dark:text-white">
-                      {formatCny(bossResult.optimalSalary)}
-                    </div>
-                  </div>
-                  <div>
-                    <div className="text-[10.5px] font-medium text-neutral-600 dark:text-neutral-300">
-                      {labels.bonus}
-                    </div>
-                    <div className="mt-0.5 text-[15px] font-bold tabular-nums text-neutral-950 dark:text-white">
-                      {formatCny(bossResult.optimalBonus)}
-                    </div>
-                  </div>
-                  <div>
-                    <div className="text-[10.5px] font-medium text-neutral-600 dark:text-neutral-300">
-                      {labels.dividend}
-                    </div>
-                    <div className="mt-0.5 text-[15px] font-bold tabular-nums text-neutral-950 dark:text-white">
-                      {formatCny(bossResult.optimalDividend)}
-                    </div>
-                  </div>
-                </div>
-
-                <div className="mt-3 grid grid-cols-2 gap-2.5 sm:grid-cols-4">
-                  <div className={subBlockClass}>
-                    <div className="text-[10.5px] text-neutral-500 dark:text-neutral-400">{labels.totalTax}</div>
-                    <div className="mt-0.5 text-[14px] font-bold tabular-nums text-neutral-950 dark:text-white">
-                      {formatCny(bossResult.totalTaxBurden)}
-                    </div>
-                  </div>
-                  <div className={subBlockClass}>
-                    <div className="text-[10.5px] text-neutral-500 dark:text-neutral-400">{labels.effectiveRate}</div>
-                    <div className="mt-0.5 text-[14px] font-bold tabular-nums text-neutral-950 dark:text-white">
-                      {bossResult.effectiveTaxRate.toFixed(2)}%
-                    </div>
-                  </div>
-                  <div className={subBlockClass}>
-                    <div className="text-[10.5px] text-neutral-500 dark:text-neutral-400">{labels.netCash}</div>
-                    <div className="mt-0.5 text-[14px] font-bold tabular-nums text-neutral-950 dark:text-white">
-                      {formatCny(bossResult.bossNetCash)}
-                    </div>
-                  </div>
-                  <div className={`p-3 ${railAlertClass('emerald')}`}>
-                    <div className="text-[10.5px] text-[#248A3D] dark:text-[#30D158]">{labels.vsPureDiv}</div>
-                    <div className="mt-0.5 text-[14px] font-bold tabular-nums text-emerald-900 dark:text-emerald-200">
-                      +{formatCny(bossResult.savingsVsPureDividend)}
-                    </div>
-                  </div>
-                </div>
-
-                {/* Invoice Game */}
-                <div className="mt-4 border-t border-black/[0.06] pt-4 dark:border-white/[0.08]">
-                  <h3 className="mb-2.5 text-[13.5px] font-bold text-neutral-900 dark:text-white">
-                    {labels.invGameTitle}
-                  </h3>
-                  <div className="grid grid-cols-2 gap-3">
-                    <DecimalField label={labels.vatRate} value={vatRateStr} onChange={setVatRateStr} suffix="%" />
-                    <DecimalField label={labels.noInvDiscount} value={noInvDiscStr} onChange={setNoInvDiscStr} suffix="%" />
-                  </div>
-                  <div className="mt-3 grid grid-cols-3 gap-2">
-                    <div className={`${subBlockClass} !p-2.5`}>
-                      <div className="text-[10.5px] text-neutral-500 dark:text-neutral-400">{labels.withInvCost}</div>
-                      <div className="mt-0.5 text-[14px] font-bold tabular-nums text-neutral-950 dark:text-white">
-                        ¥{bossResult.invoiceComparison.withInvoiceNetCostPer100.toFixed(2)}
-                      </div>
-                    </div>
-                    <div className={`${subBlockClass} !p-2.5`}>
-                      <div className="text-[10.5px] text-neutral-500 dark:text-neutral-400">{labels.noInvCost}</div>
-                      <div className="mt-0.5 text-[14px] font-bold tabular-nums text-neutral-950 dark:text-white">
-                        ¥{bossResult.invoiceComparison.noInvoiceNetCostPer100.toFixed(2)}
-                      </div>
-                    </div>
-                    <div className={`${subBlockClass} !p-2.5`}>
-                      <div className="text-[10.5px] text-neutral-500 dark:text-neutral-400">{labels.breakEven}</div>
-                      <div className="mt-0.5 text-[14px] font-bold tabular-nums text-[#007AFF] dark:text-[#60A5FA]">
-                        {(bossResult.invoiceComparison.breakEvenDiscountRate * 100).toFixed(2)}%
-                      </div>
-                    </div>
-                  </div>
-                  <p className={`mt-2.5 px-3 py-2 text-[12px] font-medium leading-relaxed text-neutral-700 dark:text-neutral-200 ${railAlertClass('blue')}`}>
-                    {bossResult.invoiceComparison.verdict}（{labels.advPer100k}:{' '}
-                    <span className="font-bold tabular-nums">
-                      {formatCny(bossResult.invoiceComparison.netAdvantagePer100k)}
-                    </span>
-                    ）
-                  </p>
-                </div>
-              </section>
-
-              {/* Social Security Cap & 30-Staff Disability Fund Cliff */}
-              <section className={mainCardClass}>
-                <div className="mb-3.5 flex items-center gap-2">
-                  <Users className="h-4 w-4 text-[#007AFF] dark:text-[#0A84FF]" />
-                  <h2 className="text-[15.5px] font-bold text-neutral-950 dark:text-white">
-                    {labels.laborTitle}
+              <div className="grid grid-cols-1 lg:grid-cols-12 gap-2.5 lg:gap-4 items-start">
+                {/* Cashflow & Invoice Game */}
+                <section className={`${mainCardClass} lg:col-span-6`}>
+                  <h2 className="mb-2.5 text-[14.5px] font-bold text-neutral-950 dark:text-white">
+                    {labels.bossSandTitle}
                   </h2>
-                </div>
-                <div className="grid grid-cols-2 gap-3 sm:grid-cols-4">
-                  <DecimalField label={labels.curHeadcount} value={curHeadStr} onChange={setCurHeadStr} />
-                  <DecimalField label={labels.plannedHires} value={plannedHireStr} onChange={setPlannedHireStr} />
-                  <DecimalField label={labels.avgWage} value={avgWageStr} onChange={setAvgWageStr} />
-                  <DecimalField
-                    label={`${labels.disabledCnt}${labels.disabledHint}`}
-                    value={disabledCntStr}
-                    onChange={setDisabledCntStr}
-                  />
-                  <DecimalField label={labels.localRatio} value={localRatioStr} onChange={setLocalRatioStr} suffix="%" />
-                  <DecimalField label={labels.bossMonthlySal} value={bossMonthlySalStr} onChange={setBossMonthlySalStr} />
-                  <DecimalField label={labels.ssCap} value={ssCapStr} onChange={setSsCapStr} />
-                  <DecimalField label={labels.compSsRate} value={compSsRateStr} onChange={setCompSsRateStr} suffix="%" />
-                </div>
+                  <div className="grid grid-cols-2 sm:grid-cols-3 gap-2">
+                    <DecimalField label={labels.profit} value={profitStr} onChange={setProfitStr} />
+                    <DecimalField label={labels.bossExtract} value={bossExtractStr} onChange={setBossExtractStr} />
+                    <DecimalField label={labels.rdExpense} value={rdExpenseStr} onChange={setRdExpenseStr} />
+                  </div>
 
-                <div
-                  className={`mt-4 p-3.5 text-[12.5px] font-medium leading-relaxed ${
-                    laborResult.crossedExemptThreshold
-                      ? `${railAlertClass('red')} text-rose-950 dark:text-rose-200`
-                      : `${railAlertClass('emerald')} text-emerald-950 dark:text-emerald-200`
-                  }`}
-                >
-                  <div className="flex items-start gap-2">
-                    {laborResult.crossedExemptThreshold ? (
-                      <ShieldAlert className="mt-0.5 h-4 w-4 shrink-0 text-[#FF3B30] dark:text-[#FF453A]" />
-                    ) : (
-                      <ShieldCheck className="mt-0.5 h-4 w-4 shrink-0 text-[#34C759] dark:text-[#30D158]" />
-                    )}
-                    <span>{laborResult.summary}</span>
+                  <div className={`mt-2.5 grid grid-cols-3 gap-2 p-2.5 ${railAlertClass('blue')}`}>
+                    <div>
+                      <div className="text-[10px] font-medium text-neutral-600 dark:text-neutral-300 truncate">
+                        {labels.optimalSplit} · {labels.salary}
+                      </div>
+                      <div className="mt-0.5 text-[14px] font-bold tabular-nums text-neutral-950 dark:text-white">
+                        {formatCny(bossResult.optimalSalary)}
+                      </div>
+                    </div>
+                    <div>
+                      <div className="text-[10px] font-medium text-neutral-600 dark:text-neutral-300">
+                        {labels.bonus}
+                      </div>
+                      <div className="mt-0.5 text-[14px] font-bold tabular-nums text-neutral-950 dark:text-white">
+                        {formatCny(bossResult.optimalBonus)}
+                      </div>
+                    </div>
+                    <div>
+                      <div className="text-[10px] font-medium text-neutral-600 dark:text-neutral-300">
+                        {labels.dividend}
+                      </div>
+                      <div className="mt-0.5 text-[14px] font-bold tabular-nums text-neutral-950 dark:text-white">
+                        {formatCny(bossResult.optimalDividend)}
+                      </div>
+                    </div>
                   </div>
-                </div>
 
-                <div className="mt-3 grid grid-cols-2 gap-2.5 sm:grid-cols-4">
-                  <div className={`${subBlockClass} !p-2.5`}>
-                    <div className="text-[10.5px] text-neutral-500 dark:text-neutral-400">{labels.cappedBase}</div>
-                    <div className="mt-0.5 text-[14px] font-bold tabular-nums text-neutral-950 dark:text-white">
-                      {formatCny(laborResult.cappedBossBase)}
+                  <div className="mt-2 grid grid-cols-2 gap-2 sm:grid-cols-4">
+                    <div className={subBlockClass}>
+                      <div className="text-[10px] text-neutral-500 dark:text-neutral-400">{labels.totalTax}</div>
+                      <div className="mt-0.5 text-[13.5px] font-bold tabular-nums text-neutral-950 dark:text-white">
+                        {formatCny(bossResult.totalTaxBurden)}
+                      </div>
+                    </div>
+                    <div className={subBlockClass}>
+                      <div className="text-[10px] text-neutral-500 dark:text-neutral-400">{labels.effectiveRate}</div>
+                      <div className="mt-0.5 text-[13.5px] font-bold tabular-nums text-neutral-950 dark:text-white">
+                        {bossResult.effectiveTaxRate.toFixed(2)}%
+                      </div>
+                    </div>
+                    <div className={subBlockClass}>
+                      <div className="text-[10px] text-neutral-500 dark:text-neutral-400">{labels.netCash}</div>
+                      <div className="mt-0.5 text-[13.5px] font-bold tabular-nums text-neutral-950 dark:text-white">
+                        {formatCny(bossResult.bossNetCash)}
+                      </div>
+                    </div>
+                    <div className={`p-2.5 ${railAlertClass('emerald')}`}>
+                      <div className="text-[10px] text-[#248A3D] dark:text-[#30D158]">{labels.vsPureDiv}</div>
+                      <div className="mt-0.5 text-[13.5px] font-bold tabular-nums text-emerald-900 dark:text-emerald-200">
+                        +{formatCny(bossResult.savingsVsPureDividend)}
+                      </div>
                     </div>
                   </div>
-                  <div className={`${subBlockClass} !p-2.5`}>
-                    <div className="text-[10.5px] text-neutral-500 dark:text-neutral-400">{labels.annualSavedByCap}</div>
-                    <div className="mt-0.5 text-[14px] font-bold tabular-nums text-[#248A3D] dark:text-[#30D158]">
-                      {formatCny(laborResult.bossAnnualSavedByCap)}
+
+                  {/* Invoice Game */}
+                  <div className="mt-3 border-t border-black/[0.06] pt-3 dark:border-white/[0.08]">
+                    <h3 className="mb-2 text-[13px] font-bold text-neutral-900 dark:text-white">
+                      {labels.invGameTitle}
+                    </h3>
+                    <div className="grid grid-cols-2 gap-2">
+                      <DecimalField label={labels.vatRate} value={vatRateStr} onChange={setVatRateStr} suffix="%" />
+                      <DecimalField label={labels.noInvDiscount} value={noInvDiscStr} onChange={setNoInvDiscStr} suffix="%" />
+                    </div>
+                    <div className="mt-2 grid grid-cols-3 gap-2">
+                      <div className={`${subBlockClass} !p-2`}>
+                        <div className="text-[10px] text-neutral-500 dark:text-neutral-400">{labels.withInvCost}</div>
+                        <div className="mt-0.5 text-[13.5px] font-bold tabular-nums text-neutral-950 dark:text-white">
+                          ¥{bossResult.invoiceComparison.withInvoiceNetCostPer100.toFixed(2)}
+                        </div>
+                      </div>
+                      <div className={`${subBlockClass} !p-2`}>
+                        <div className="text-[10px] text-neutral-500 dark:text-neutral-400">{labels.noInvCost}</div>
+                        <div className="mt-0.5 text-[13.5px] font-bold tabular-nums text-neutral-950 dark:text-white">
+                          ¥{bossResult.invoiceComparison.noInvoiceNetCostPer100.toFixed(2)}
+                        </div>
+                      </div>
+                      <div className={`${subBlockClass} !p-2`}>
+                        <div className="text-[10px] text-neutral-500 dark:text-neutral-400">{labels.breakEven}</div>
+                        <div className="mt-0.5 text-[13.5px] font-bold tabular-nums text-[#007AFF] dark:text-[#60A5FA]">
+                          {(bossResult.invoiceComparison.breakEvenDiscountRate * 100).toFixed(2)}%
+                        </div>
+                      </div>
+                    </div>
+                    <p className={`mt-2 px-2.5 py-1.5 text-[11.5px] font-medium leading-relaxed text-neutral-700 dark:text-neutral-200 ${railAlertClass('blue')}`}>
+                      {bossResult.invoiceComparison.verdict}（{labels.advPer100k}:{' '}
+                      <span className="font-bold tabular-nums">
+                        {formatCny(bossResult.invoiceComparison.netAdvantagePer100k)}
+                      </span>
+                      ）
+                    </p>
+                  </div>
+                </section>
+
+                {/* Social Security Cap & 30-Staff Disability Fund Cliff */}
+                <section className={`${mainCardClass} lg:col-span-6`}>
+                  <div className="mb-2.5 flex items-center gap-2">
+                    <Users className="h-4 w-4 text-[#007AFF] dark:text-[#0A84FF]" />
+                    <h2 className="text-[14.5px] font-bold text-neutral-950 dark:text-white">
+                      {labels.laborTitle}
+                    </h2>
+                  </div>
+                  <div className="grid grid-cols-2 gap-2">
+                    <DecimalField label={labels.curHeadcount} value={curHeadStr} onChange={setCurHeadStr} />
+                    <DecimalField label={labels.plannedHires} value={plannedHireStr} onChange={setPlannedHireStr} />
+                    <DecimalField label={labels.avgWage} value={avgWageStr} onChange={setAvgWageStr} />
+                    <DecimalField
+                      label={`${labels.disabledCnt}${labels.disabledHint}`}
+                      value={disabledCntStr}
+                      onChange={setDisabledCntStr}
+                    />
+                    <DecimalField label={labels.localRatio} value={localRatioStr} onChange={setLocalRatioStr} suffix="%" />
+                    <DecimalField label={labels.bossMonthlySal} value={bossMonthlySalStr} onChange={setBossMonthlySalStr} />
+                    <DecimalField label={labels.ssCap} value={ssCapStr} onChange={setSsCapStr} />
+                    <DecimalField label={labels.compSsRate} value={compSsRateStr} onChange={setCompSsRateStr} suffix="%" />
+                  </div>
+
+                  <div
+                    className={`mt-2.5 p-2.5 text-[12px] font-medium leading-relaxed ${
+                      laborResult.crossedExemptThreshold
+                        ? `${railAlertClass('red')} text-rose-950 dark:text-rose-200`
+                        : `${railAlertClass('emerald')} text-emerald-950 dark:text-emerald-200`
+                    }`}
+                  >
+                    <div className="flex items-start gap-2">
+                      {laborResult.crossedExemptThreshold ? (
+                        <ShieldAlert className="mt-0.5 h-3.5 w-3.5 shrink-0 text-[#FF3B30] dark:text-[#FF453A]" />
+                      ) : (
+                        <ShieldCheck className="mt-0.5 h-3.5 w-3.5 shrink-0 text-[#34C759] dark:text-[#30D158]" />
+                      )}
+                      <span>{laborResult.summary}</span>
                     </div>
                   </div>
-                  <div className={`${subBlockClass} !p-2.5`}>
-                    <div className="text-[10.5px] text-neutral-500 dark:text-neutral-400">{labels.annualDisability}</div>
-                    <div className="mt-0.5 text-[14px] font-bold tabular-nums text-neutral-950 dark:text-white">
-                      {formatCny(laborResult.annualDisabilityFund)}
+
+                  <div className="mt-2 grid grid-cols-2 gap-2 sm:grid-cols-4 lg:grid-cols-2">
+                    <div className={`${subBlockClass} !p-2`}>
+                      <div className="text-[10px] text-neutral-500 dark:text-neutral-400">{labels.cappedBase}</div>
+                      <div className="mt-0.5 text-[13.5px] font-bold tabular-nums text-neutral-950 dark:text-white">
+                        {formatCny(laborResult.cappedBossBase)}
+                      </div>
+                    </div>
+                    <div className={`${subBlockClass} !p-2`}>
+                      <div className="text-[10px] text-neutral-500 dark:text-neutral-400">{labels.annualSavedByCap}</div>
+                      <div className="mt-0.5 text-[13.5px] font-bold tabular-nums text-[#248A3D] dark:text-[#30D158]">
+                        {formatCny(laborResult.bossAnnualSavedByCap)}
+                      </div>
+                    </div>
+                    <div className={`${subBlockClass} !p-2`}>
+                      <div className="text-[10px] text-neutral-500 dark:text-neutral-400">{labels.annualDisability}</div>
+                      <div className="mt-0.5 text-[13.5px] font-bold tabular-nums text-neutral-950 dark:text-white">
+                        {formatCny(laborResult.annualDisabilityFund)}
+                      </div>
+                    </div>
+                    <div className={`${subBlockClass} !p-2`}>
+                      <div className="text-[10px] text-neutral-500 dark:text-neutral-400">{labels.cliffCostPerHire}</div>
+                      <div className="mt-0.5 text-[13.5px] font-bold tabular-nums text-[#FF3B30] dark:text-[#FF453A]">
+                        {formatCny(laborResult.marginalCliffCostPerHire)}
+                      </div>
                     </div>
                   </div>
-                  <div className={`${subBlockClass} !p-2.5`}>
-                    <div className="text-[10.5px] text-neutral-500 dark:text-neutral-400">{labels.cliffCostPerHire}</div>
-                    <div className="mt-0.5 text-[14px] font-bold tabular-nums text-[#FF3B30] dark:text-[#FF453A]">
-                      {formatCny(laborResult.marginalCliffCostPerHire)}
-                    </div>
-                  </div>
-                </div>
-              </section>
+                </section>
+              </div>
             </div>
           )}
 
           {/* TAB 4: CROSS-BORDER & CUSTOMS */}
           {activeTab === 'cross_border' && (
-            <div className="space-y-4">
+            <div className="space-y-2.5">
               {/* 2026 宏观税策风向标 */}
-              <div className={`p-3.5 text-[12px] leading-relaxed ${railAlertClass('blue')}`}>
+              <div className={`px-3 py-2 text-[11.5px] leading-snug ${railAlertClass('blue')}`}>
                 <div className="flex items-start gap-2">
-                  <TrendingUp className="mt-0.5 h-4 w-4 shrink-0 text-[#007AFF] dark:text-[#0A84FF]" />
+                  <TrendingUp className="mt-0.5 h-3.5 w-3.5 shrink-0 text-[#007AFF] dark:text-[#0A84FF]" />
                   <div>
                     <span className="font-bold text-neutral-950 dark:text-white mr-1.5">
                       {labels.macroWindTitle}
@@ -1441,254 +1458,258 @@ export const TaxCustomsPanel: React.FC<TaxCustomsPanelProps> = ({
                 </div>
               </div>
 
-              {/* Reconciler */}
-              <section className={mainCardClass}>
-                <div className="mb-3 flex flex-wrap items-center justify-between gap-2">
-                  <h2 className="text-[15.5px] font-bold text-neutral-950 dark:text-white">
-                    {labels.reconcileTitle}
-                  </h2>
-                  <button
-                    type="button"
-                    onClick={() => void syncForexRates(true)}
-                    disabled={fxLoading}
-                    className="flex items-center gap-1 rounded-[10px] bg-black/[0.04] hover:bg-black/[0.07] dark:bg-white/[0.08] dark:hover:bg-white/[0.12] px-2.5 py-1.5 text-[11px] font-semibold text-neutral-700 dark:text-neutral-200 transition active:scale-95 disabled:opacity-50 cursor-pointer"
-                  >
-                    <RefreshCw className={`h-3 w-3 ${fxLoading ? 'animate-spin' : ''}`} />
-                    <span>{labels.syncLiveFxBtn}</span>
-                  </button>
-                </div>
-
-                {/* Native Frosted Term & Currency selectors */}
-                <div className="mb-3 flex flex-wrap items-center justify-between gap-2">
-                  <div className={`flex gap-0.5 ${GROOVE_WRAP_CLASS}`}>
-                    {TRADE_TERMS.map((term) => (
-                      <button
-                        key={term}
-                        type="button"
-                        onClick={() => setTradeTerm(term)}
-                        className={`rounded-[9px] px-3 py-1 text-[12px] transition-all cursor-pointer ${
-                          tradeTerm === term ? GROOVE_ACTIVE_CLASS : GROOVE_IDLE_CLASS
-                        }`}
-                      >
-                        {term}
-                      </button>
-                    ))}
-                  </div>
-                  <div className={`flex gap-0.5 ${GROOVE_WRAP_CLASS}`}>
-                    {FX_CURRENCIES.map((cur) => (
-                      <button
-                        key={cur}
-                        type="button"
-                        onClick={() => handleCurrencyChange(cur)}
-                        className={`rounded-[9px] px-2.5 py-1 text-[11px] transition-all cursor-pointer ${
-                          fxCurrency === cur ? GROOVE_ACTIVE_CLASS : GROOVE_IDLE_CLASS
-                        }`}
-                      >
-                        {cur}
-                      </button>
-                    ))}
-                  </div>
-                </div>
-
-                <div className="grid grid-cols-2 gap-3 sm:grid-cols-3">
-                  <DecimalField
-                    label={`${labels.declaredForeign} (${fxCurrency})`}
-                    value={declaredForeignStr}
-                    onChange={setDeclaredForeignStr}
-                  />
-                  <DecimalField
-                    label={`${labels.freightForeign} (${fxCurrency})`}
-                    value={freightForeignStr}
-                    onChange={setFreightForeignStr}
-                  />
-                  <DecimalField
-                    label={`${labels.insuranceForeign} (${fxCurrency})`}
-                    value={insuranceForeignStr}
-                    onChange={setInsuranceForeignStr}
-                  />
-                  <DecimalField label={labels.fxRate} value={fxRateStr} onChange={setFxRateStr} />
-                  <DecimalField label={labels.actualEInvoice} value={actualEInvoiceStr} onChange={setActualEInvoiceStr} />
-                  <DecimalField label={labels.exportRebateRate} value={exportRebateRateStr} onChange={setExportRebateRateStr} suffix="%" />
-                </div>
-
-                <p className="mt-2 text-[10.5px] font-medium text-neutral-500 dark:text-neutral-400">
-                  {labels.fxDisclaimer}
-                </p>
-
-                <div className="mt-3.5 grid grid-cols-3 gap-2.5">
-                  <div className={`${subBlockClass} !p-2.5`}>
-                    <div className="text-[10.5px] text-neutral-500 dark:text-neutral-400">{labels.restoredFob}</div>
-                    <div className="mt-0.5 text-[14px] font-bold tabular-nums text-neutral-950 dark:text-white">
-                      {formatCny(reconcileResult.restoredFobCNY)}
-                    </div>
-                    <div className="text-[10px] tabular-nums text-neutral-500 dark:text-neutral-400">
-                      {reconcileResult.restoredFobForeign.toLocaleString()} {fxCurrency}
-                    </div>
-                  </div>
-                  <div className={`${subBlockClass} !p-2.5`}>
-                    <div className="text-[10.5px] text-neutral-500 dark:text-neutral-400">{labels.expectedRebate}</div>
-                    <div className="mt-0.5 text-[14px] font-bold tabular-nums text-[#248A3D] dark:text-[#30D158]">
-                      {formatCny(reconcileResult.expectedRebateCNY)}
-                    </div>
-                  </div>
-                  <div className={`${subBlockClass} !p-2.5`}>
-                    <div className="text-[10.5px] text-neutral-500 dark:text-neutral-400">{labels.overClaimRisk}</div>
-                    <div className="mt-0.5 text-[14px] font-bold tabular-nums text-[#FF3B30] dark:text-[#FF453A]">
-                      {formatCny(reconcileResult.overClaimedRebateRiskCNY)}
-                    </div>
-                  </div>
-                </div>
-
-                <div
-                  className={`mt-3 p-3 text-[12px] font-medium leading-relaxed ${
-                    reconcileResult.riskLevel === 'high'
-                      ? `${railAlertClass('red')} text-rose-950 dark:text-rose-200`
-                      : reconcileResult.riskLevel === 'warning'
-                      ? `${railAlertClass('amber')} text-amber-950 dark:text-amber-200`
-                      : `${railAlertClass('emerald')} text-emerald-950 dark:text-emerald-200`
-                  }`}
-                >
-                  {reconcileResult.note}
-                </div>
-              </section>
-
-              {/* Import Duty Cascade */}
-              <section className={mainCardClass}>
-                <div className="mb-3.5 flex flex-wrap items-center justify-between gap-2">
-                  <h2 className="text-[15.5px] font-bold text-neutral-950 dark:text-white">
-                    {labels.customsCalcTitle}
-                  </h2>
-                  <button
-                    type="button"
-                    onClick={() => {
-                      const nextFob = String(Math.max(0, Math.round(reconcileResult.restoredFobCNY)));
-                      setFobOutCnyStr(nextFob);
-                      notify(
-                        labels.isZh
-                          ? `已引用上方核销 FOB：¥${Number(nextFob).toLocaleString('zh-CN')}`
-                          : `Imported FOB: ¥${Number(nextFob).toLocaleString('zh-CN')}`
-                      );
-                    }}
-                    className="flex items-center gap-1 rounded-[10px] bg-[#007AFF]/10 hover:bg-[#007AFF]/16 dark:bg-[#0A84FF]/15 dark:hover:bg-[#0A84FF]/25 px-2.5 py-1.5 text-[11px] font-semibold text-[#007AFF] dark:text-[#60A5FA] transition active:scale-95 cursor-pointer whitespace-nowrap"
-                  >
-                    <ArrowDownRight className="h-3.5 w-3.5" />
-                    <span>{labels.quoteAboveFobBtn}</span>
-                  </button>
-                </div>
-
-                <div className="grid grid-cols-2 gap-3 sm:grid-cols-3">
-                  <DecimalField label={labels.cifCNY} value={cifCnyStr} onChange={setCifCnyStr} />
-                  <DecimalField label={labels.tariffRate} value={tariffRateStr} onChange={setTariffRateStr} suffix="%" />
-                  <DecimalField label={labels.exciseRate} value={exciseRateStr} onChange={setExciseRateStr} suffix="%" />
-                  <DecimalField label={labels.importVatRate} value={importVatRateStr} onChange={setImportVatRateStr} suffix="%" />
-                  <DecimalField label={labels.fobExportCNY} value={fobOutCnyStr} onChange={setFobOutCnyStr} />
-                  <DecimalField label={labels.exportRebateRate} value={customsRebateRateStr} onChange={setCustomsRebateRateStr} suffix="%" />
-                </div>
-                <div className="mt-3 grid grid-cols-2 gap-2.5 sm:grid-cols-4">
-                  <div className={`${subBlockClass} !p-2.5`}>
-                    <div className="text-[10.5px] text-neutral-500 dark:text-neutral-400">{labels.exciseComposite}</div>
-                    <div className="mt-0.5 text-[13.5px] font-bold tabular-nums text-neutral-950 dark:text-white">
-                      {formatCny(customsResult.exciseCompositePriceCNY)}
-                    </div>
-                  </div>
-                  <div className={`${subBlockClass} !p-2.5`}>
-                    <div className="text-[10.5px] text-neutral-500 dark:text-neutral-400">{labels.totalImportTax}</div>
-                    <div className="mt-0.5 text-[13.5px] font-bold tabular-nums text-neutral-950 dark:text-white">
-                      {formatCny(customsResult.totalImportTaxCNY)}
-                    </div>
-                  </div>
-                  <div className={`${subBlockClass} !p-2.5`}>
-                    <div className="text-[10.5px] text-neutral-500 dark:text-neutral-400">{labels.landedTotal}</div>
-                    <div className="mt-0.5 text-[13.5px] font-bold tabular-nums text-neutral-950 dark:text-white">
-                      {formatCny(customsResult.landedTotalCNY)}
-                    </div>
-                  </div>
-                  <div className={`${subBlockClass} !p-2.5`}>
-                    <div className="text-[10.5px] text-neutral-500 dark:text-neutral-400">{labels.nonRefundVat}</div>
-                    <div
-                      className={`mt-0.5 text-[13.5px] font-bold tabular-nums ${
-                        customsResult.nonRefundableVatCostCNY > 0
-                          ? 'text-[#FF3B30] dark:text-[#FF453A]'
-                          : 'text-neutral-950 dark:text-white'
-                      }`}
-                    >
-                      {formatCny(customsResult.nonRefundableVatCostCNY)}
-                    </div>
-                  </div>
-                </div>
-              </section>
-
-              {/* DTA Withholding Shield */}
-              <section className={mainCardClass}>
-                <h2 className="mb-3 text-[15.5px] font-bold text-neutral-950 dark:text-white">
-                  {labels.dtaTitle}
-                </h2>
-                <div className={`mb-3 inline-flex flex-wrap gap-0.5 max-w-full ${GROOVE_WRAP_CLASS}`}>
-                  {JURISDICTIONS.map((jur) => (
+              <div className="grid grid-cols-1 lg:grid-cols-12 gap-2.5 lg:gap-4 items-start">
+                {/* Reconciler */}
+                <section className={`${mainCardClass} lg:col-span-6`}>
+                  <div className="mb-2.5 flex flex-wrap items-center justify-between gap-2">
+                    <h2 className="text-[14.5px] font-bold text-neutral-950 dark:text-white">
+                      {labels.reconcileTitle}
+                    </h2>
                     <button
-                      key={jur}
                       type="button"
-                      onClick={() => setDtaJurisdiction(jur)}
-                      className={`rounded-[9px] px-3 py-1 text-[12px] transition-all cursor-pointer ${
-                        dtaJurisdiction === jur ? GROOVE_ACTIVE_CLASS : GROOVE_IDLE_CLASS
-                      }`}
+                      onClick={() => void syncForexRates(true)}
+                      disabled={fxLoading}
+                      className="flex items-center gap-1 rounded-[9px] bg-black/[0.04] hover:bg-black/[0.07] dark:bg-white/[0.08] dark:hover:bg-white/[0.12] px-2 py-1 text-[11px] font-semibold text-neutral-700 dark:text-neutral-200 transition active:scale-95 disabled:opacity-50 cursor-pointer"
                     >
-                      {jur}
+                      <RefreshCw className={`h-3 w-3 ${fxLoading ? 'animate-spin' : ''}`} />
+                      <span>{labels.syncLiveFxBtn}</span>
                     </button>
-                  ))}
-                </div>
-                <div className="grid grid-cols-1 gap-3 sm:grid-cols-3">
-                  <label className="block space-y-1">
-                    <span className="text-[11px] font-medium text-neutral-600 dark:text-neutral-400">
-                      {labels.incomeType}
-                    </span>
-                    <select
-                      value={dtaIncomeType}
-                      onChange={(e) => setDtaIncomeType(e.target.value as DtaIncomeType)}
-                      className={RECESSED_INPUT_CLASS}
-                    >
-                      <option value="dividend">{labels.incomeTypes.dividend}</option>
-                      <option value="interest">{labels.incomeTypes.interest}</option>
-                      <option value="royalty">{labels.incomeTypes.royalty}</option>
-                    </select>
-                  </label>
-                  <DecimalField label={labels.amountCNY} value={dtaAmountStr} onChange={setDtaAmountStr} />
-                  <DecimalField label={labels.holdingRatio} value={holdingRatioStr} onChange={setHoldingRatioStr} suffix="%" />
-                </div>
+                  </div>
 
-                <div className={`mt-3 p-3.5 ${railAlertClass('blue')}`}>
-                  <div className="flex flex-wrap items-center justify-between gap-2">
-                    <span className="text-[13px] font-bold text-neutral-950 dark:text-white">
-                      {dtaResult.treatyName}
-                    </span>
-                    <span className="text-[12px] font-bold tabular-nums text-[#007AFF] dark:text-[#60A5FA]">
-                      {labels.statutoryVsTreaty}: {(dtaResult.statutoryRate * 100).toFixed(0)}% →{' '}
-                      {(dtaResult.appliedRate * 100).toFixed(0)}%
-                    </span>
-                  </div>
-                  <div className="mt-2 flex flex-wrap items-baseline justify-between gap-2">
-                    <span className="text-[12px] text-neutral-700 dark:text-neutral-300">{dtaResult.summary}</span>
-                    <span className="text-[16px] font-bold tabular-nums text-[#248A3D] dark:text-[#30D158]">
-                      {labels.dtaSavings}: {formatCny(dtaResult.taxSavingsCNY)}
-                    </span>
-                  </div>
-                </div>
-
-                <div className="mt-3 space-y-1.5">
-                  <div className="text-[11.5px] font-bold text-neutral-700 dark:text-neutral-300">
-                    {labels.boTitle}
-                  </div>
-                  {dtaResult.beneficialOwnerChecklist.map((item, idx) => (
-                    <div
-                      key={idx}
-                      className={`flex items-start gap-2 !py-2 text-[11.5px] text-neutral-700 dark:text-neutral-300 ${subBlockClass}`}
-                    >
-                      <ShieldCheck className="mt-0.5 h-3.5 w-3.5 shrink-0 text-[#007AFF] dark:text-[#0A84FF]" />
-                      <span>{item}</span>
+                  {/* Native Frosted Term & Currency selectors */}
+                  <div className="mb-2.5 flex flex-wrap items-center justify-between gap-1.5">
+                    <div className={`flex gap-0.5 ${GROOVE_WRAP_CLASS}`}>
+                      {TRADE_TERMS.map((term) => (
+                        <button
+                          key={term}
+                          type="button"
+                          onClick={() => setTradeTerm(term)}
+                          className={`rounded-[8px] px-2.5 py-0.5 text-[11.5px] transition-all cursor-pointer ${
+                            tradeTerm === term ? GROOVE_ACTIVE_CLASS : GROOVE_IDLE_CLASS
+                          }`}
+                        >
+                          {term}
+                        </button>
+                      ))}
                     </div>
-                  ))}
+                    <div className={`flex gap-0.5 ${GROOVE_WRAP_CLASS}`}>
+                      {FX_CURRENCIES.map((cur) => (
+                        <button
+                          key={cur}
+                          type="button"
+                          onClick={() => handleCurrencyChange(cur)}
+                          className={`rounded-[8px] px-2 py-0.5 text-[10.5px] transition-all cursor-pointer ${
+                            fxCurrency === cur ? GROOVE_ACTIVE_CLASS : GROOVE_IDLE_CLASS
+                          }`}
+                        >
+                          {cur}
+                        </button>
+                      ))}
+                    </div>
+                  </div>
+
+                  <div className="grid grid-cols-2 gap-2">
+                    <DecimalField
+                      label={`${labels.declaredForeign} (${fxCurrency})`}
+                      value={declaredForeignStr}
+                      onChange={setDeclaredForeignStr}
+                    />
+                    <DecimalField
+                      label={`${labels.freightForeign} (${fxCurrency})`}
+                      value={freightForeignStr}
+                      onChange={setFreightForeignStr}
+                    />
+                    <DecimalField
+                      label={`${labels.insuranceForeign} (${fxCurrency})`}
+                      value={insuranceForeignStr}
+                      onChange={setInsuranceForeignStr}
+                    />
+                    <DecimalField label={labels.fxRate} value={fxRateStr} onChange={setFxRateStr} />
+                    <DecimalField label={labels.actualEInvoice} value={actualEInvoiceStr} onChange={setActualEInvoiceStr} />
+                    <DecimalField label={labels.exportRebateRate} value={exportRebateRateStr} onChange={setExportRebateRateStr} suffix="%" />
+                  </div>
+
+                  <p className="mt-1.5 text-[10px] font-medium text-neutral-500 dark:text-neutral-400">
+                    {labels.fxDisclaimer}
+                  </p>
+
+                  <div className="mt-2.5 grid grid-cols-3 gap-2">
+                    <div className={`${subBlockClass} !p-2`}>
+                      <div className="text-[10px] text-neutral-500 dark:text-neutral-400">{labels.restoredFob}</div>
+                      <div className="mt-0.5 text-[13.5px] font-bold tabular-nums text-neutral-950 dark:text-white">
+                        {formatCny(reconcileResult.restoredFobCNY)}
+                      </div>
+                      <div className="text-[9.5px] tabular-nums text-neutral-500 dark:text-neutral-400 truncate">
+                        {reconcileResult.restoredFobForeign.toLocaleString()} {fxCurrency}
+                      </div>
+                    </div>
+                    <div className={`${subBlockClass} !p-2`}>
+                      <div className="text-[10px] text-neutral-500 dark:text-neutral-400">{labels.expectedRebate}</div>
+                      <div className="mt-0.5 text-[13.5px] font-bold tabular-nums text-[#248A3D] dark:text-[#30D158]">
+                        {formatCny(reconcileResult.expectedRebateCNY)}
+                      </div>
+                    </div>
+                    <div className={`${subBlockClass} !p-2`}>
+                      <div className="text-[10px] text-neutral-500 dark:text-neutral-400">{labels.overClaimRisk}</div>
+                      <div className="mt-0.5 text-[13.5px] font-bold tabular-nums text-[#FF3B30] dark:text-[#FF453A]">
+                        {formatCny(reconcileResult.overClaimedRebateRiskCNY)}
+                      </div>
+                    </div>
+                  </div>
+
+                  <div
+                    className={`mt-2 p-2.5 text-[11.5px] font-medium leading-relaxed ${
+                      reconcileResult.riskLevel === 'high'
+                        ? `${railAlertClass('red')} text-rose-950 dark:text-rose-200`
+                        : reconcileResult.riskLevel === 'warning'
+                        ? `${railAlertClass('amber')} text-amber-950 dark:text-amber-200`
+                        : `${railAlertClass('emerald')} text-emerald-950 dark:text-emerald-200`
+                    }`}
+                  >
+                    {reconcileResult.note}
+                  </div>
+                </section>
+
+                <div className="lg:col-span-6 space-y-2.5">
+                  {/* Import Duty Cascade */}
+                  <section className={mainCardClass}>
+                    <div className="mb-2.5 flex flex-wrap items-center justify-between gap-2">
+                      <h2 className="text-[14.5px] font-bold text-neutral-950 dark:text-white">
+                        {labels.customsCalcTitle}
+                      </h2>
+                      <button
+                        type="button"
+                        onClick={() => {
+                          const nextFob = String(Math.max(0, Math.round(reconcileResult.restoredFobCNY)));
+                          setFobOutCnyStr(nextFob);
+                          notify(
+                            labels.isZh
+                              ? `已引用上方核销 FOB：¥${Number(nextFob).toLocaleString('zh-CN')}`
+                              : `Imported FOB: ¥${Number(nextFob).toLocaleString('zh-CN')}`
+                          );
+                        }}
+                        className="flex items-center gap-1 rounded-[9px] bg-[#007AFF]/10 hover:bg-[#007AFF]/16 dark:bg-[#0A84FF]/15 dark:hover:bg-[#0A84FF]/25 px-2 py-1 text-[10.5px] font-semibold text-[#007AFF] dark:text-[#60A5FA] transition active:scale-95 cursor-pointer whitespace-nowrap"
+                      >
+                        <ArrowDownRight className="h-3 w-3" />
+                        <span>{labels.quoteAboveFobBtn}</span>
+                      </button>
+                    </div>
+
+                    <div className="grid grid-cols-2 gap-2">
+                      <DecimalField label={labels.cifCNY} value={cifCnyStr} onChange={setCifCnyStr} />
+                      <DecimalField label={labels.tariffRate} value={tariffRateStr} onChange={setTariffRateStr} suffix="%" />
+                      <DecimalField label={labels.exciseRate} value={exciseRateStr} onChange={setExciseRateStr} suffix="%" />
+                      <DecimalField label={labels.importVatRate} value={importVatRateStr} onChange={setImportVatRateStr} suffix="%" />
+                      <DecimalField label={labels.fobExportCNY} value={fobOutCnyStr} onChange={setFobOutCnyStr} />
+                      <DecimalField label={labels.exportRebateRate} value={customsRebateRateStr} onChange={setCustomsRebateRateStr} suffix="%" />
+                    </div>
+                    <div className="mt-2.5 grid grid-cols-2 gap-2 sm:grid-cols-4 lg:grid-cols-2">
+                      <div className={`${subBlockClass} !p-2`}>
+                        <div className="text-[10px] text-neutral-500 dark:text-neutral-400">{labels.exciseComposite}</div>
+                        <div className="mt-0.5 text-[13px] font-bold tabular-nums text-neutral-950 dark:text-white">
+                          {formatCny(customsResult.exciseCompositePriceCNY)}
+                        </div>
+                      </div>
+                      <div className={`${subBlockClass} !p-2`}>
+                        <div className="text-[10px] text-neutral-500 dark:text-neutral-400">{labels.totalImportTax}</div>
+                        <div className="mt-0.5 text-[13px] font-bold tabular-nums text-neutral-950 dark:text-white">
+                          {formatCny(customsResult.totalImportTaxCNY)}
+                        </div>
+                      </div>
+                      <div className={`${subBlockClass} !p-2`}>
+                        <div className="text-[10px] text-neutral-500 dark:text-neutral-400">{labels.landedTotal}</div>
+                        <div className="mt-0.5 text-[13px] font-bold tabular-nums text-neutral-950 dark:text-white">
+                          {formatCny(customsResult.landedTotalCNY)}
+                        </div>
+                      </div>
+                      <div className={`${subBlockClass} !p-2`}>
+                        <div className="text-[10px] text-neutral-500 dark:text-neutral-400">{labels.nonRefundVat}</div>
+                        <div
+                          className={`mt-0.5 text-[13px] font-bold tabular-nums ${
+                            customsResult.nonRefundableVatCostCNY > 0
+                              ? 'text-[#FF3B30] dark:text-[#FF453A]'
+                              : 'text-neutral-950 dark:text-white'
+                          }`}
+                        >
+                          {formatCny(customsResult.nonRefundableVatCostCNY)}
+                        </div>
+                      </div>
+                    </div>
+                  </section>
+
+                  {/* DTA Withholding Shield */}
+                  <section className={mainCardClass}>
+                    <h2 className="mb-2 text-[14.5px] font-bold text-neutral-950 dark:text-white">
+                      {labels.dtaTitle}
+                    </h2>
+                    <div className={`mb-2 inline-flex flex-wrap gap-0.5 max-w-full ${GROOVE_WRAP_CLASS}`}>
+                      {JURISDICTIONS.map((jur) => (
+                        <button
+                          key={jur}
+                          type="button"
+                          onClick={() => setDtaJurisdiction(jur)}
+                          className={`rounded-[8px] px-2.5 py-0.5 text-[11.5px] transition-all cursor-pointer ${
+                            dtaJurisdiction === jur ? GROOVE_ACTIVE_CLASS : GROOVE_IDLE_CLASS
+                          }`}
+                        >
+                          {jur}
+                        </button>
+                      ))}
+                    </div>
+                    <div className="grid grid-cols-2 gap-2">
+                      <label className="block space-y-1 col-span-2">
+                        <span className="text-[11px] font-medium text-neutral-600 dark:text-neutral-400">
+                          {labels.incomeType}
+                        </span>
+                        <select
+                          value={dtaIncomeType}
+                          onChange={(e) => setDtaIncomeType(e.target.value as DtaIncomeType)}
+                          className={RECESSED_INPUT_CLASS}
+                        >
+                          <option value="dividend">{labels.incomeTypes.dividend}</option>
+                          <option value="interest">{labels.incomeTypes.interest}</option>
+                          <option value="royalty">{labels.incomeTypes.royalty}</option>
+                        </select>
+                      </label>
+                      <DecimalField label={labels.amountCNY} value={dtaAmountStr} onChange={setDtaAmountStr} />
+                      <DecimalField label={labels.holdingRatio} value={holdingRatioStr} onChange={setHoldingRatioStr} suffix="%" />
+                    </div>
+
+                    <div className={`mt-2.5 p-2.5 ${railAlertClass('blue')}`}>
+                      <div className="flex flex-wrap items-center justify-between gap-1.5">
+                        <span className="text-[12.5px] font-bold text-neutral-950 dark:text-white">
+                          {dtaResult.treatyName}
+                        </span>
+                        <span className="text-[11.5px] font-bold tabular-nums text-[#007AFF] dark:text-[#60A5FA]">
+                          {labels.statutoryVsTreaty}: {(dtaResult.statutoryRate * 100).toFixed(0)}% →{' '}
+                          {(dtaResult.appliedRate * 100).toFixed(0)}%
+                        </span>
+                      </div>
+                      <div className="mt-1.5 flex flex-wrap items-baseline justify-between gap-2">
+                        <span className="text-[11.5px] text-neutral-700 dark:text-neutral-300">{dtaResult.summary}</span>
+                        <span className="text-[15px] font-bold tabular-nums text-[#248A3D] dark:text-[#30D158]">
+                          {labels.dtaSavings}: {formatCny(dtaResult.taxSavingsCNY)}
+                        </span>
+                      </div>
+                    </div>
+
+                    <div className="mt-2.5 space-y-1">
+                      <div className="text-[11px] font-bold text-neutral-700 dark:text-neutral-300">
+                        {labels.boTitle}
+                      </div>
+                      {dtaResult.beneficialOwnerChecklist.map((item, idx) => (
+                        <div
+                          key={idx}
+                          className={`flex items-start gap-2 !py-1.5 text-[11px] text-neutral-700 dark:text-neutral-300 ${subBlockClass}`}
+                        >
+                          <ShieldCheck className="mt-0.5 h-3.5 w-3.5 shrink-0 text-[#007AFF] dark:text-[#0A84FF]" />
+                          <span>{item}</span>
+                        </div>
+                      ))}
+                    </div>
+                  </section>
                 </div>
-              </section>
+              </div>
             </div>
           )}
 

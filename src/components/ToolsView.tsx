@@ -204,8 +204,8 @@ const TOOL_ICON_SURFACES: Record<ToolSubTab, string> = {
 };
 
 const ToolBentoIcon: React.FC<{ id: ToolSubTab }> = ({ id }) => {
-  const boxClass = 'w-10 h-10 rounded-[12px]';
-  const svgClass = id === 'tax_customs' ? 'w-[26px] h-[26px]' : 'w-[22px] h-[22px]';
+  const boxClass = 'w-9 h-9 rounded-[10px]';
+  const svgClass = id === 'tax_customs' ? 'w-[22px] h-[22px]' : 'w-[20px] h-[20px]';
 
   const renderGlyph = () => {
     switch (id) {
@@ -1632,56 +1632,60 @@ export const ToolsView: React.FC<ToolsViewProps> = ({
       )}
 
       {viewMode === 'hub' ? (
-        /* Symmetric 3 Groups × 4 Cards (2×2) Native iOS / macOS 27.3.1 Hub */
-        <div className="flex-1 min-h-0 overflow-y-auto overflow-x-hidden pb-28 [@media(max-height:560px)]:pb-24">
-          <div className="w-full max-w-5xl mx-auto flex flex-col gap-5 sm:gap-6 py-2 sm:py-4">
+        /* Zero-scroll 100dvh Single-Screen Symmetric 3 Groups × 4 Cards (2×2) Hub */
+        <div className="-mx-3 sm:-mx-5 h-[calc(100dvh-78px)] max-h-[calc(100dvh-78px)] flex flex-col justify-between overflow-hidden px-4 pt-2 pb-2">
+          <div className="w-full max-w-5xl mx-auto h-full flex flex-col justify-between gap-2">
             {toolGroups.map((group) => (
-              <section key={group.id} aria-labelledby={`tools-group-${group.id}`}>
+              <section key={group.id} aria-labelledby={`tools-group-${group.id}`} className="flex flex-col min-h-0">
                 <h2
                   id={`tools-group-${group.id}`}
-                  className="text-[12.5px] sm:text-[13px] font-semibold text-neutral-500 dark:text-neutral-400 px-1 mb-2.5 tracking-wide"
+                  className="text-[11px] font-semibold text-[#86868B] dark:text-neutral-400 px-0.5 mb-1.5 tracking-wide shrink-0"
                 >
                   {group.title}
                 </h2>
-                <div className="grid grid-cols-2 gap-3 sm:gap-3.5 items-stretch">
+                <div className="grid grid-cols-2 gap-2 items-stretch">
                   {group.items.map((tab) => (
                     <button
                       key={tab.id}
                       type="button"
                       onClick={() => handleOpenTool(tab.id)}
                       style={sharedTransitionStyle(`hero-tool-${tab.id}`)}
-                      className="group relative h-full w-full text-start bg-white dark:bg-[#1C1C1E] rounded-[20px] p-4 border border-black/[0.05] dark:border-white/[0.08] shadow-[0_2px_10px_rgba(0,0,0,0.025)] hover:shadow-[0_6px_18px_rgba(0,0,0,0.05)] dark:hover:border-white/[0.14] transition-all duration-200 ease-out active:scale-[0.97] motion-reduce:transition-none motion-reduce:active:scale-100 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--ios-accent)]/50 cursor-pointer flex flex-col justify-between gap-3"
+                      className="group relative w-full text-start px-3 py-2.5 rounded-[18px] bg-white dark:bg-[#1C1C1E] border border-black/[0.05] dark:border-white/[0.08] shadow-[0_1px_6px_rgba(0,0,0,0.025)] hover:shadow-[0_4px_14px_rgba(0,0,0,0.05)] dark:hover:border-white/[0.14] transition-all duration-200 ease-out active:scale-[0.97] motion-reduce:transition-none motion-reduce:active:scale-100 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--ios-accent)]/50 cursor-pointer flex items-center gap-2.5 min-w-0"
                     >
-                      <div className="flex items-start justify-between gap-2 w-full">
-                        <ToolBentoIcon id={tab.id} />
-                        {tab.id === 'tax_customs' && (
-                          taxGuardCount > 0 ? (
-                            <span className="inline-flex items-center gap-1 px-1.5 py-0.5 rounded-full bg-emerald-500/10 dark:bg-emerald-400/15 text-[10px] sm:text-[11px] font-semibold text-emerald-700 dark:text-emerald-300 whitespace-nowrap tabular-nums shrink-0">
-                              <span
-                                className="w-1.5 h-1.5 rounded-full bg-emerald-500 dark:bg-emerald-400 shrink-0"
-                                aria-hidden="true"
-                              />
-                              <span>
-                                {isChinese ? `已守护${taxGuardCount}项` : `Guarded ${taxGuardCount}`}
-                              </span>
-                            </span>
-                          ) : (
-                            <span className="inline-flex items-center gap-1 px-1.5 py-0.5 rounded-full bg-black/[0.04] dark:bg-white/[0.07] text-[10px] sm:text-[11px] font-medium text-neutral-500 dark:text-neutral-400 whitespace-nowrap shrink-0">
-                              <span
-                                className="w-1.5 h-1.5 rounded-full bg-neutral-300 dark:bg-neutral-600 shrink-0"
-                                aria-hidden="true"
-                              />
-                              <span>{isChinese ? '未开启' : 'Off'}</span>
-                            </span>
-                          )
-                        )}
-                      </div>
+                      <ToolBentoIcon id={tab.id} />
 
-                      <div className="min-w-0 w-full">
-                        <div className="text-[15px] font-bold tracking-tight text-neutral-900 dark:text-white leading-snug break-words">
-                          {tab.label}
+                      <div className="min-w-0 flex-1">
+                        <div className="flex items-center justify-between gap-1 min-w-0">
+                          <span className="text-[14px] font-semibold tracking-tight text-neutral-900 dark:text-white leading-tight truncate">
+                            {tab.label}
+                          </span>
+                          {tab.id === 'tax_customs' && (
+                            taxGuardCount > 0 ? (
+                              <span
+                                className="inline-flex items-center gap-1 px-1.5 py-0.5 rounded-full bg-emerald-500/10 dark:bg-emerald-400/15 text-[9.5px] font-semibold text-emerald-700 dark:text-emerald-300 whitespace-nowrap tabular-nums shrink-0 leading-none"
+                                title={isChinese ? `已守护${taxGuardCount}项` : `Guarded ${taxGuardCount}`}
+                              >
+                                <span
+                                  className="w-1.5 h-1.5 rounded-full bg-emerald-500 dark:bg-emerald-400 shrink-0"
+                                  aria-hidden="true"
+                                />
+                                <span>{taxGuardCount}</span>
+                              </span>
+                            ) : (
+                              <span
+                                className="inline-flex items-center gap-1 px-1.5 py-0.5 rounded-full bg-black/[0.04] dark:bg-white/[0.07] text-[9.5px] font-medium text-neutral-500 dark:text-neutral-400 whitespace-nowrap shrink-0 leading-none"
+                                title={isChinese ? '未开启' : 'Off'}
+                              >
+                                <span
+                                  className="w-1.5 h-1.5 rounded-full bg-neutral-300 dark:bg-neutral-600 shrink-0"
+                                  aria-hidden="true"
+                                />
+                                <span>{isChinese ? '关' : 'Off'}</span>
+                              </span>
+                            )
+                          )}
                         </div>
-                        <div className="text-[11px] sm:text-[12px] font-medium text-neutral-500 dark:text-neutral-400 mt-0.5 leading-relaxed break-words">
+                        <div className="text-[11px] font-medium text-[#86868B] dark:text-neutral-400 mt-0.5 leading-tight truncate">
                           {tab.desc}
                         </div>
                       </div>

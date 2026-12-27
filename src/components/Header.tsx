@@ -408,7 +408,7 @@ export const Header: React.FC<HeaderProps> = ({
           </button>
 
           {isViewMenuOpen && (
-            <div className="absolute start-0 top-full mt-1.5 w-44 rounded-2xl bg-white/92 dark:bg-[#1C1C1E]/92 backdrop-blur-2xl backdrop-saturate-[180%] border border-black/[0.08] dark:border-white/[0.14] shadow-[0_14px_36px_rgba(0,0,0,0.16),inset_0_1px_0_rgba(255,255,255,0.75)] dark:shadow-[0_16px_40px_rgba(0,0,0,0.55),inset_0_1px_0_rgba(255,255,255,0.16)] p-1.5 z-50 animate-fade-in">
+            <div className="absolute start-0 top-full mt-1.5 w-44 rounded-2xl bg-white/95 dark:bg-[#1C1C1E]/95 backdrop-blur-2xl shadow-xl border border-black/[0.08] dark:border-white/[0.12] p-1.5 z-50 animate-fade-in">
               <div className="grid grid-cols-2 gap-1 pb-1.5 mb-1.5 border-b border-black/[0.06] dark:border-white/[0.08]">
                 {(
                   [
@@ -559,7 +559,7 @@ export const Header: React.FC<HeaderProps> = ({
             {isSettingsMenuOpen && (
               <div
                 role="menu"
-                className="absolute end-0 top-full mt-2 w-40 rounded-2xl bg-white/92 dark:bg-[#1C1C1E]/92 backdrop-blur-2xl backdrop-saturate-[180%] border border-black/[0.08] dark:border-white/[0.14] shadow-[0_14px_38px_rgba(0,0,0,0.16),inset_0_1px_0_rgba(255,255,255,0.75)] dark:shadow-[0_16px_44px_rgba(0,0,0,0.58),inset_0_1px_0_rgba(255,255,255,0.16)] p-1.5 z-50 animate-fade-in space-y-0.5"
+                className="absolute end-0 top-full mt-2 w-40 rounded-2xl bg-white/95 dark:bg-[#1C1C1E]/95 backdrop-blur-2xl shadow-xl border border-black/[0.08] dark:border-white/[0.12] p-1.5 z-50 animate-fade-in space-y-0.5"
               >
                 <button
                   type="button"

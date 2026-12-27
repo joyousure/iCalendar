@@ -174,16 +174,16 @@ export const BankNimModal: React.FC<BankNimModalProps> = ({ open, language, onCl
       dir={isRtl ? 'rtl' : 'ltr'}
     >
       <div
-        className="w-full max-w-[780px] max-h-[92vh] sm:max-h-[88vh] flex flex-col gap-2 [@media(max-height:540px)]:gap-1.5 rounded-[24px] sm:rounded-[28px] bg-[#F5F5F7]/95 dark:bg-[#1C1C1E]/95 [.amoled-mode_&]:bg-[#09090B]/96 backdrop-blur-2xl border border-black/[0.08] dark:border-white/[0.1] shadow-[0_24px_60px_rgba(0,0,0,0.28)] p-3 sm:p-4 [@media(max-height:540px)]:p-2.5 overflow-y-auto overscroll-contain"
+        className="w-full max-w-[780px] max-h-[94dvh] sm:max-h-[88vh] flex flex-col gap-1.5 sm:gap-2 [@media(max-height:540px)]:gap-1 rounded-[22px] sm:rounded-[28px] bg-[#F5F5F7]/95 dark:bg-[#1C1C1E]/95 [.amoled-mode_&]:bg-[#09090B]/96 backdrop-blur-2xl border border-black/[0.08] dark:border-white/[0.1] shadow-[0_24px_60px_rgba(0,0,0,0.28)] p-3 sm:p-3.5 [@media(max-height:540px)]:p-2 overflow-y-auto overscroll-contain"
         onClick={(e) => e.stopPropagation()}
       >
         {/* Header */}
         <div className="shrink-0 flex items-center justify-between gap-2 px-0.5">
           <div className="min-w-0">
-            <h3 className="text-[15px] sm:text-[17px] font-bold tracking-tight text-neutral-900 dark:text-neutral-50 truncate">
+            <h3 className="text-[15px] sm:text-[17px] font-bold tracking-tight text-neutral-900 dark:text-neutral-50 truncate leading-tight">
               {title}
             </h3>
-            <div className="flex items-center gap-1.5 text-[11px] sm:text-xs text-neutral-500 dark:text-neutral-400 truncate mt-0.5">
+            <div className="flex items-center gap-1.5 text-[10.5px] sm:text-xs text-neutral-500 dark:text-neutral-400 truncate mt-0.5">
               <span>{subtitle}</span>
               <span aria-hidden="true">·</span>
               <span className="truncate">
@@ -195,7 +195,7 @@ export const BankNimModal: React.FC<BankNimModalProps> = ({ open, language, onCl
         </div>
 
         {/* View Toggle */}
-        <div className="shrink-0 grid grid-cols-2 gap-1 p-1 rounded-xl bg-black/[0.05] dark:bg-white/[0.07]">
+        <div className="shrink-0 grid grid-cols-2 gap-1 p-0.5 rounded-xl bg-black/[0.05] dark:bg-white/[0.07]">
           {(
             [
               { id: 'quarterly' as const, label: isTw ? '季度走勢（2016Q1–最新）' : isZh ? '季度走势（2016Q1–最新）' : 'Quarterly (2016Q1–Now)' },
@@ -208,7 +208,7 @@ export const BankNimModal: React.FC<BankNimModalProps> = ({ open, language, onCl
                 key={tab.id}
                 type="button"
                 onClick={() => setViewMode(tab.id)}
-                className={`py-1.5 [@media(max-height:540px)]:py-1 rounded-lg text-[11.5px] sm:text-xs font-bold transition-all cursor-pointer truncate ${
+                className={`py-1 sm:py-1.5 rounded-[10px] text-[11px] sm:text-xs font-bold transition-all cursor-pointer truncate ${
                   active
                     ? 'bg-white dark:bg-[#2C2C2E] text-neutral-900 dark:text-neutral-50 shadow-xs'
                     : 'text-neutral-500 dark:text-neutral-400 hover:text-neutral-800 dark:hover:text-neutral-200'
@@ -226,10 +226,10 @@ export const BankNimModal: React.FC<BankNimModalProps> = ({ open, language, onCl
             <div className="text-[9.5px] sm:text-[10px] font-medium text-neutral-500 dark:text-neutral-400 truncate">
               {isTw ? '最新淨息差' : isZh ? '最新净息差' : 'Latest NIM'}
             </div>
-            <div className="text-sm sm:text-base font-extrabold text-amber-600 dark:text-amber-400 leading-tight mt-0.5">
+            <div className="text-[13.5px] sm:text-base font-extrabold text-amber-600 dark:text-amber-400 leading-tight mt-0.5">
               {latest.nimPct.toFixed(2)}%
             </div>
-            <div className={`text-[9.5px] font-semibold ${getSignedTextClass(qoqDelta)}`}>
+            <div className={`text-[9.5px] font-semibold leading-tight ${getSignedTextClass(qoqDelta)}`}>
               {isZh ? '环比 ' : 'QoQ '}
               {fmtBps(qoqDelta)}
             </div>
@@ -239,10 +239,10 @@ export const BankNimModal: React.FC<BankNimModalProps> = ({ open, language, onCl
             <div className="text-[9.5px] sm:text-[10px] font-medium text-neutral-500 dark:text-neutral-400 truncate">
               {isTw ? '2016至今高點' : isZh ? '2016至今高点' : '2016+ High'}
             </div>
-            <div className="text-sm sm:text-base font-extrabold text-neutral-900 dark:text-neutral-50 leading-tight mt-0.5">
+            <div className="text-[13.5px] sm:text-base font-extrabold text-neutral-900 dark:text-neutral-50 leading-tight mt-0.5">
               {stats.high.nimPct.toFixed(2)}%
             </div>
-            <div className="text-[9.5px] font-medium text-neutral-500 dark:text-neutral-400 truncate">
+            <div className="text-[9.5px] font-medium text-neutral-500 dark:text-neutral-400 truncate leading-tight">
               {stats.high.period}
             </div>
           </div>
@@ -251,10 +251,10 @@ export const BankNimModal: React.FC<BankNimModalProps> = ({ open, language, onCl
             <div className="text-[9.5px] sm:text-[10px] font-medium text-neutral-500 dark:text-neutral-400 truncate">
               {isTw ? '區間低點' : isZh ? '区间低点' : 'Period Low'}
             </div>
-            <div className="text-sm sm:text-base font-extrabold text-neutral-900 dark:text-neutral-50 leading-tight mt-0.5">
+            <div className="text-[13.5px] sm:text-base font-extrabold text-neutral-900 dark:text-neutral-50 leading-tight mt-0.5">
               {stats.low.nimPct.toFixed(2)}%
             </div>
-            <div className="text-[9.5px] font-medium text-neutral-500 dark:text-neutral-400 truncate">
+            <div className="text-[9.5px] font-medium text-neutral-500 dark:text-neutral-400 truncate leading-tight">
               {stats.low.period}
             </div>
           </div>
@@ -263,10 +263,10 @@ export const BankNimModal: React.FC<BankNimModalProps> = ({ open, language, onCl
             <div className="text-[9.5px] sm:text-[10px] font-medium text-neutral-500 dark:text-neutral-400 truncate">
               {isTw ? '較2021末' : isZh ? '较2021末' : 'vs 2021Q4'}
             </div>
-            <div className={`text-sm sm:text-base font-extrabold leading-tight mt-0.5 ${getSignedTextClass(stats.diffVs2021)}`}>
+            <div className={`text-[13.5px] sm:text-base font-extrabold leading-tight mt-0.5 ${getSignedTextClass(stats.diffVs2021)}`}>
               {fmtBps(stats.diffVs2021)}
             </div>
-            <div className="text-[9.5px] font-medium text-neutral-500 dark:text-neutral-400 truncate">
+            <div className="text-[9.5px] font-medium text-neutral-500 dark:text-neutral-400 truncate leading-tight">
               {isZh ? '累计收窄' : 'Cum. shift'}
             </div>
           </div>
@@ -275,7 +275,7 @@ export const BankNimModal: React.FC<BankNimModalProps> = ({ open, language, onCl
         {/* Chart Card */}
         <div className="rounded-2xl bg-white/90 dark:bg-white/[0.04] border border-black/[0.05] dark:border-white/[0.07] p-2.5 sm:p-3.5">
           {/* Interactive focused readout */}
-          <div className="flex flex-wrap items-center justify-between gap-2 text-[11px] sm:text-xs tabular-nums mb-1.5">
+          <div className="flex flex-wrap items-center justify-between gap-2 text-[11px] sm:text-xs tabular-nums mb-1">
             <span className="font-bold text-neutral-900 dark:text-neutral-50">
               {viewMode === 'annual' ? `${focusedPt.year}年 (${focusedPt.shortLabel})` : focusedPt.labelZh}
             </span>
@@ -297,7 +297,7 @@ export const BankNimModal: React.FC<BankNimModalProps> = ({ open, language, onCl
           <svg
             ref={svgRef}
             viewBox={`0 0 ${W} ${H}`}
-            className="w-full h-[185px] sm:h-[225px] [@media(max-height:540px)]:h-[145px] touch-none select-none overflow-visible"
+            className="w-full h-[155px] sm:h-[212px] [@media(max-height:540px)]:h-[130px] touch-none select-none overflow-visible"
             onPointerMove={(e) => updatePointerIdx(e.clientX)}
             onPointerDown={(e) => updatePointerIdx(e.clientX)}
             onPointerLeave={() => setActiveIdx(null)}
@@ -433,8 +433,8 @@ export const BankNimModal: React.FC<BankNimModalProps> = ({ open, language, onCl
         </div>
 
         {/* Bank-Type Breakdown Strip (2026Q3 NFRA) */}
-        <div className="shrink-0 rounded-2xl bg-white/85 dark:bg-white/[0.04] border border-black/[0.05] dark:border-white/[0.07] p-2.5 sm:p-3">
-          <div className="flex items-center justify-between gap-2 mb-2">
+        <div className="shrink-0 rounded-2xl bg-white/85 dark:bg-white/[0.04] border border-black/[0.05] dark:border-white/[0.07] p-2.5">
+          <div className="flex items-center justify-between gap-2 mb-1.5">
             <span className="text-[11.5px] sm:text-xs font-bold text-neutral-800 dark:text-neutral-100">
               {isTw ? '各類型商業銀行淨息差' : isZh ? '各类型商业银行净息差' : 'NIM by Bank Category'}
             </span>
@@ -442,7 +442,7 @@ export const BankNimModal: React.FC<BankNimModalProps> = ({ open, language, onCl
               {isTw ? BANK_NIM_TYPE_PERIOD.tw : isZh ? BANK_NIM_TYPE_PERIOD.zh : BANK_NIM_TYPE_PERIOD.en}
             </span>
           </div>
-          <div className="space-y-1.5 tabular-nums">
+          <div className="space-y-1 tabular-nums">
             {BANK_NIM_TYPE_BREAKDOWN_LATEST.map((item) => {
               const barPct = Math.max(12, Math.min(100, ((item.nimPct - 1.0) / 0.75) * 100));
               const qoq = item.nimPct - item.prevNimPct;
