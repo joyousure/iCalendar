@@ -1,6 +1,6 @@
 import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
-import { ChevronRight, RefreshCw } from 'lucide-react';
+import { ChevronRight, Compass, RefreshCw } from 'lucide-react';
 import { Language } from '../types/calendar';
 import {
   DEFAULT_MACRO_INDICATORS,
@@ -31,6 +31,7 @@ import { CircleCloseButton } from './IosNavChrome';
 import { MacroAnalysisModal } from './MacroAnalysisModal';
 import { HouseholdLoansModal } from './HouseholdLoansModal';
 import { MacroComparisonModal, MacroComparisonMode } from './MacroComparisonModal';
+import { MacroPanoramaCurtain } from './MacroPanoramaCurtain';
 
 interface MajorMacroMatrixModalProps {
   open: boolean;
@@ -153,6 +154,8 @@ export const MajorMacroMatrixModal: React.FC<MajorMacroMatrixModalProps> = ({
   const [matrixHouseholdOpen, setMatrixHouseholdOpen] = useState(false);
   const [matrixSubLoanIndicator, setMatrixSubLoanIndicator] = useState<MacroIndicator | null>(null);
   const [matrixComparisonMode, setMatrixComparisonMode] = useState<MacroComparisonMode | null>(null);
+  const [panoramaOpen, setPanoramaOpen] = useState(false);
+  const hasAutoShownPanoramaRef = useRef(false);
   const lastTapRef = useRef<{ rowId: string; ts: number }>({ rowId: '', ts: 0 });
   const tableScrollRef = useRef<HTMLDivElement | null>(null);
 
@@ -198,6 +201,8 @@ export const MajorMacroMatrixModal: React.FC<MajorMacroMatrixModalProps> = ({
       setMatrixHouseholdOpen(false);
       setMatrixSubLoanIndicator(null);
       setMatrixComparisonMode(null);
+      setPanoramaOpen(false);
+      hasAutoShownPanoramaRef.current = false;
       return;
     }
     setLiveTrailingDataset(loadCachedMajorMacroMatrix());
@@ -240,7 +245,8 @@ export const MajorMacroMatrixModal: React.FC<MajorMacroMatrixModalProps> = ({
       !detailRowId &&
       !matrixHouseholdOpen &&
       !matrixSubLoanIndicator &&
-      !matrixComparisonMode,
+      !matrixComparisonMode &&
+      !panoramaOpen,
     onClose,
     BACK_PRIORITY.NESTED_MODAL,
     'major-macro-matrix-modal'
@@ -281,8 +287,42 @@ export const MajorMacroMatrixModal: React.FC<MajorMacroMatrixModalProps> = ({
   }, [detailRowId, dataset, liveIndicators, language]);
 
   const hasInnerModalOpen = Boolean(
-    analysisBundle || matrixHouseholdOpen || matrixSubLoanIndicator || matrixComparisonMode
+    analysisBundle ||
+      matrixHouseholdOpen ||
+      matrixSubLoanIndicator ||
+      matrixComparisonMode ||
+      panoramaOpen
   );
+
+  // Dwell 3 seconds on "主要宏观经济指标" to unveil the cinematic macro panorama briefing
+  useEffect(() => {
+    if (!open || hasInnerModalOpen || hasAutoShownPanoramaRef.current) return;
+    let dwellTimer: number | null = null;
+    const armTimer = () => {
+      if (dwellTimer !== null) window.clearTimeout(dwellTimer);
+      if (document.visibilityState !== 'visible') return;
+      dwellTimer = window.setTimeout(() => {
+        if (!hasAutoShownPanoramaRef.current && document.visibilityState === 'visible') {
+          hasAutoShownPanoramaRef.current = true;
+          setPanoramaOpen(true);
+        }
+      }, 3000);
+    };
+    armTimer();
+    const onVisibility = () => {
+      if (document.visibilityState === 'visible') {
+        armTimer();
+      } else if (dwellTimer !== null) {
+        window.clearTimeout(dwellTimer);
+        dwellTimer = null;
+      }
+    };
+    document.addEventListener('visibilitychange', onVisibility);
+    return () => {
+      if (dwellTimer !== null) window.clearTimeout(dwellTimer);
+      document.removeEventListener('visibilitychange', onVisibility);
+    };
+  }, [open, hasInnerModalOpen]);
 
   // Default scroll horizontally to the rightmost latest month when opening or switching span
   useEffect(() => {
@@ -386,6 +426,18 @@ export const MajorMacroMatrixModal: React.FC<MajorMacroMatrixModalProps> = ({
         </div>
 
         <div className="flex items-center gap-1 shrink-0">
+          <button
+            type="button"
+            onClick={() => {
+              hasAutoShownPanoramaRef.current = true;
+              setPanoramaOpen(true);
+            }}
+            title={isZh ? '宏观经济全景研判' : 'Macro Panorama Briefing'}
+            aria-label={isZh ? '宏观经济全景研判' : 'Macro Panorama Briefing'}
+            className="w-8 h-8 [@media(max-height:600px)]:w-7 [@media(max-height:600px)]:h-7 rounded-full flex items-center justify-center text-amber-600 dark:text-amber-400 hover:bg-amber-500/15 active:scale-[0.98] transition-all cursor-pointer"
+          >
+            <Compass className="w-3.5 h-3.5" strokeWidth={2} />
+          </button>
           <button
             type="button"
             onClick={() => syncMatrix(true)}
@@ -787,6 +839,14 @@ export const MajorMacroMatrixModal: React.FC<MajorMacroMatrixModalProps> = ({
         zIndexClass="z-[70]"
         backPriority={BACK_PRIORITY.INNER_OVERLAY + 10}
         onClose={() => setMatrixComparisonMode(null)}
+      />
+
+      {/* 3-Second Dwell Cinematic Macro Panorama Curtain */}
+      <MacroPanoramaCurtain
+        open={panoramaOpen}
+        dataset={dataset}
+        language={language}
+        onClose={() => setPanoramaOpen(false)}
       />
     </>
   );

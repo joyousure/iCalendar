@@ -1000,6 +1000,7 @@ async function startServer() {
     'RPT_ECONOMY_CURRENCY_SUPPLY',
     'RPT_ECONOMY_RMB_LOAN',
     'RPT_ECONOMY_GDP',
+    'RPT_ECONOMY_HOUSE_PRICE',
     'RPTA_WEB_TREASURYYIELD',
     'RPTA_WEB_RATE',
   ]);
@@ -1177,6 +1178,21 @@ async function startServer() {
       periodKey: string;
       rate: number;
       sourceUrl: string;
+    };
+    unemploymentBreakdown?: {
+      year: number;
+      month: number;
+      periodKey: string;
+      national?: number;
+      cities31?: number;
+      age16_24?: number;
+      age25_29?: number;
+      age30_59?: number;
+      localHukou?: number;
+      nonLocalHukou?: number;
+      nonLocalAgriHukou?: number;
+      sourceUrl?: string;
+      ageSourceUrl?: string;
     };
     onlineRetail?: {
       year: number;
@@ -1817,6 +1833,8 @@ async function startServer() {
     let retailTitle = '';
     let summaryUrl = '';
     let summaryTitle = '';
+    let ageUnempUrl = '';
+    let ageUnempTitle = '';
     while ((match = linkRe.exec(idxRes.text)) !== null) {
       const rel = match[1].slice(2);
       const title = match[2];
@@ -1836,14 +1854,19 @@ async function startServer() {
         summaryUrl = `https://www.stats.gov.cn/sj/zxfb/${rel}`;
         summaryTitle = title;
       }
-      if (faiUrl && reUrl && retailUrl && summaryUrl) break;
+      if (!ageUnempUrl && /分年龄组失业率/.test(title)) {
+        ageUnempUrl = `https://www.stats.gov.cn/sj/zxfb/${rel}`;
+        ageUnempTitle = title;
+      }
+      if (faiUrl && reUrl && retailUrl && summaryUrl && ageUnempUrl) break;
     }
 
-    const [faiRes, reRes, retailRes, sumRes] = await Promise.all([
+    const [faiRes, reRes, retailRes, sumRes, ageUnempRes] = await Promise.all([
       faiUrl ? fetchTextSafe(faiUrl, 6500) : Promise.resolve({ ok: false, text: '', latencyMs: 0 }),
       reUrl ? fetchTextSafe(reUrl, 6500) : Promise.resolve({ ok: false, text: '', latencyMs: 0 }),
       retailUrl ? fetchTextSafe(retailUrl, 6500) : Promise.resolve({ ok: false, text: '', latencyMs: 0 }),
       summaryUrl ? fetchTextSafe(summaryUrl, 6500) : Promise.resolve({ ok: false, text: '', latencyMs: 0 }),
+      ageUnempUrl ? fetchTextSafe(ageUnempUrl, 6500) : Promise.resolve({ ok: false, text: '', latencyMs: 0 }),
     ]);
 
     if (faiRes.ok && faiRes.text) {
@@ -1918,15 +1941,85 @@ async function startServer() {
         const yearGuess = urlYearM ? Number(urlYearM[1]) : new Date().getFullYear();
         const year = month === 12 && summaryUrl.includes(`${yearGuess}01/`) ? yearGuess - 1 : yearGuess;
         if (month >= 1 && month <= 12 && rate >= 3.0 && rate <= 8.5) {
+          const periodKey = `${year}-${String(month).padStart(2, '0')}`;
           payload.unemployment = {
             year,
             month,
-            periodKey: `${year}-${String(month).padStart(2, '0')}`,
+            periodKey,
             rate: Number(rate.toFixed(1)),
+            sourceUrl: summaryUrl,
+          };
+          const cities31M = plain.match(/31个大城市城镇调查失业率为\s*(\d+(?:\.\d+)?)\s*%/);
+          const localM = plain.match(/本地户籍劳动力调查失业率为\s*(\d+(?:\.\d+)?)\s*%/);
+          const nonLocalM = plain.match(/外来户籍劳动力调查失业率为\s*(\d+(?:\.\d+)?)\s*%/);
+          const nonLocalAgriM = plain.match(/外来农业户籍劳动力调查失业率为\s*(\d+(?:\.\d+)?)\s*%/);
+          const parseRate = (m: RegExpMatchArray | null) => {
+            if (!m) return undefined;
+            const n = Number(m[1]);
+            return Number.isFinite(n) && n >= 1.5 && n <= 35 ? Number(n.toFixed(1)) : undefined;
+          };
+          payload.unemploymentBreakdown = {
+            year,
+            month,
+            periodKey,
+            national: Number(rate.toFixed(1)),
+            cities31: parseRate(cities31M),
+            localHukou: parseRate(localM),
+            nonLocalHukou: parseRate(nonLocalM),
+            nonLocalAgriHukou: parseRate(nonLocalAgriM),
             sourceUrl: summaryUrl,
           };
           payload.ok = true;
         }
+      }
+    }
+
+    if (ageUnempRes.ok && ageUnempRes.text) {
+      const plain = stripHtmlForNbs(ageUnempRes.text);
+      const urlYearM = ageUnempUrl.match(/\/(20\d{2})\d{2}\//);
+      const titlePeriodM = ageUnempTitle.match(/(20\d{2})年\s*(\d{1,2})月份/) || plain.match(/(20\d{2})年\s*(\d{1,2})月份/);
+      const titleMonthOnlyM = ageUnempTitle.match(/(\d{1,2})月份/) || plain.match(/(\d{1,2})月份/);
+      const month = titlePeriodM ? Number(titlePeriodM[2]) : titleMonthOnlyM ? Number(titleMonthOnlyM[1]) : 0;
+      const yearGuess = titlePeriodM
+        ? Number(titlePeriodM[1])
+        : urlYearM
+        ? Number(urlYearM[1])
+        : new Date().getFullYear();
+      const year =
+        !titlePeriodM && month === 12 && ageUnempUrl.includes(`${yearGuess}01/`)
+          ? yearGuess - 1
+          : yearGuess;
+      const parseAge = (re: RegExp) => {
+        const m = plain.match(re);
+        if (!m) return undefined;
+        const n = Number(m[1]);
+        return Number.isFinite(n) && n >= 1 && n <= 40 ? Number(n.toFixed(1)) : undefined;
+      };
+      const age16_24 = parseAge(/16\s*[—–\-]\s*24\s*岁劳动力失业率为\s*(\d+(?:\.\d+)?)\s*%/);
+      const age25_29 = parseAge(/25\s*[—–\-]\s*29\s*岁劳动力失业率为\s*(\d+(?:\.\d+)?)\s*%/);
+      const age30_59 = parseAge(/30\s*[—–\-]\s*59\s*岁劳动力失业率为\s*(\d+(?:\.\d+)?)\s*%/);
+      if (month >= 1 && month <= 12 && (age16_24 !== undefined || age25_29 !== undefined || age30_59 !== undefined)) {
+        const periodKey = `${year}-${String(month).padStart(2, '0')}`;
+        if (payload.unemploymentBreakdown && payload.unemploymentBreakdown.periodKey === periodKey) {
+          payload.unemploymentBreakdown = {
+            ...payload.unemploymentBreakdown,
+            age16_24: age16_24 ?? payload.unemploymentBreakdown.age16_24,
+            age25_29: age25_29 ?? payload.unemploymentBreakdown.age25_29,
+            age30_59: age30_59 ?? payload.unemploymentBreakdown.age30_59,
+            ageSourceUrl: ageUnempUrl,
+          };
+        } else if (!payload.unemploymentBreakdown || periodKey >= payload.unemploymentBreakdown.periodKey) {
+          payload.unemploymentBreakdown = {
+            year,
+            month,
+            periodKey,
+            age16_24,
+            age25_29,
+            age30_59,
+            ageSourceUrl: ageUnempUrl,
+          };
+        }
+        payload.ok = true;
       }
     }
 
@@ -2053,6 +2146,1157 @@ async function startServer() {
     } catch {
       res.status(200).json({ ok: false, syncedAt: Date.now() });
     }
+  });
+
+  // -------------------------------------------------------------------------
+  // Live NBS 70-City Home Price YoY (New & Second-Hand via RPT_ECONOMY_HOUSE_PRICE)
+  // -------------------------------------------------------------------------
+  const HOUSE_PRICE_70_URL =
+    'https://datacenter-web.eastmoney.com/api/data/v1/get?reportName=RPT_ECONOMY_HOUSE_PRICE&columns=REPORT_DATE,CITY,FIRST_COMHOUSE_SAME,FIRST_COMHOUSE_SEQUENTIAL,SECOND_HOUSE_SAME,SECOND_HOUSE_SEQUENTIAL&pageSize=160&sortColumns=REPORT_DATE&sortTypes=-1';
+  type HousePrice70Kind = 'resale' | 'new';
+  interface HousePrice70ItemPayload {
+    rank: number;
+    city: string;
+    yoyPct: number;
+    momPct: number | null;
+  }
+  interface HousePrice70Payload {
+    ok: boolean;
+    kind: HousePrice70Kind;
+    reportDate: string;
+    periodLabel: string;
+    syncedAt: number;
+    source: string;
+    medianRank: number;
+    items: HousePrice70ItemPayload[];
+  }
+  let cachedHousePrice70Bundle: {
+    ts: number;
+    resale: HousePrice70Payload | null;
+    new: HousePrice70Payload | null;
+  } | null = null;
+  const HOUSE_PRICE_70_TTL_MS = 10 * 60 * 1000;
+
+  const round1Clean = (n: number): number => {
+    const r = Number(n.toFixed(1));
+    return Object.is(r, -0) ? 0 : r;
+  };
+
+  function buildHousePrice70Payload(
+    rows: Record<string, unknown>[],
+    kind: HousePrice70Kind,
+    syncedAt: number
+  ): HousePrice70Payload | null {
+    const yoyField = kind === 'new' ? 'FIRST_COMHOUSE_SAME' : 'SECOND_HOUSE_SAME';
+    const momField = kind === 'new' ? 'FIRST_COMHOUSE_SEQUENTIAL' : 'SECOND_HOUSE_SEQUENTIAL';
+
+    const byDate = new Map<string, Record<string, unknown>[]>();
+    for (const row of rows) {
+      const rawDate = typeof row.REPORT_DATE === 'string' ? row.REPORT_DATE.slice(0, 10) : '';
+      if (!/^\d{4}-\d{2}-\d{2}$/.test(rawDate)) continue;
+      const list = byDate.get(rawDate);
+      if (list) list.push(row);
+      else byDate.set(rawDate, [row]);
+    }
+
+    const sortedDates = Array.from(byDate.keys()).sort((a, b) => (a < b ? 1 : a > b ? -1 : 0));
+    let chosenDate = '';
+    let chosenRows: Record<string, unknown>[] = [];
+    for (const d of sortedDates) {
+      const group = byDate.get(d) || [];
+      const validCount = group.filter((r) => {
+        const v = Number(r[yoyField]);
+        return typeof r.CITY === 'string' && r.CITY.trim() && Number.isFinite(v);
+      }).length;
+      if (validCount >= 60) {
+        chosenDate = d;
+        chosenRows = group;
+        break;
+      }
+    }
+    if (!chosenDate && sortedDates.length > 0) {
+      chosenDate = sortedDates[0];
+      chosenRows = byDate.get(chosenDate) || [];
+    }
+
+    const cityMap = new Map<string, { city: string; yoyPct: number; momPct: number | null }>();
+    for (const r of chosenRows) {
+      const city = typeof r.CITY === 'string' ? r.CITY.trim() : '';
+      const yoyIdx = Number(r[yoyField]);
+      if (!city || !Number.isFinite(yoyIdx)) continue;
+      const momIdx = Number(r[momField]);
+      cityMap.set(city, {
+        city,
+        yoyPct: round1Clean(yoyIdx - 100),
+        momPct: Number.isFinite(momIdx) ? round1Clean(momIdx - 100) : null,
+      });
+    }
+
+    const sorted = Array.from(cityMap.values()).sort((a, b) => {
+      if (b.yoyPct !== a.yoyPct) return b.yoyPct - a.yoyPct;
+      const ma = a.momPct ?? -999;
+      const mb = b.momPct ?? -999;
+      if (mb !== ma) return mb - ma;
+      return a.city.localeCompare(b.city, 'zh-CN');
+    });
+
+    if (sorted.length === 0) return null;
+
+    const dm = /^(\d{4})-(\d{2})/.exec(chosenDate);
+    const periodLabel = dm ? `${dm[1]}年${Number(dm[2])}月` : chosenDate;
+    const items: HousePrice70ItemPayload[] = sorted.map((item, idx) => ({
+      rank: idx + 1,
+      city: item.city,
+      yoyPct: item.yoyPct,
+      momPct: item.momPct,
+    }));
+    const medianRank = Math.max(1, Math.floor(items.length / 2));
+
+    return {
+      ok: true,
+      kind,
+      reportDate: chosenDate,
+      periodLabel,
+      syncedAt,
+      source: '国家统计局',
+      medianRank,
+      items,
+    };
+  }
+
+  app.get('/api/macro/house-price-70', async (req, res) => {
+    res.setHeader('Cache-Control', 'no-store');
+    const force = req.query.force === '1';
+    const kind: HousePrice70Kind = req.query.type === 'new' ? 'new' : 'resale';
+
+    if (
+      !force &&
+      cachedHousePrice70Bundle &&
+      Date.now() - cachedHousePrice70Bundle.ts < HOUSE_PRICE_70_TTL_MS
+    ) {
+      const hit = cachedHousePrice70Bundle[kind];
+      if (hit) {
+        res.json(hit);
+        return;
+      }
+    }
+    try {
+      const upstream = await fetchJsonSafe(HOUSE_PRICE_70_URL, 9000);
+      const rows = (
+        (upstream.data as { result?: { data?: Record<string, unknown>[] } })?.result?.data || []
+      );
+      if (!Array.isArray(rows) || rows.length === 0) {
+        const fallback = cachedHousePrice70Bundle?.[kind];
+        if (fallback) {
+          res.json(fallback);
+          return;
+        }
+        res.status(200).json({ ok: false, kind, syncedAt: Date.now(), items: [] });
+        return;
+      }
+
+      const now = Date.now();
+      const resalePayload = buildHousePrice70Payload(rows, 'resale', now);
+      const newPayload = buildHousePrice70Payload(rows, 'new', now);
+      cachedHousePrice70Bundle = {
+        ts: now,
+        resale: resalePayload ?? cachedHousePrice70Bundle?.resale ?? null,
+        new: newPayload ?? cachedHousePrice70Bundle?.new ?? null,
+      };
+      const out = cachedHousePrice70Bundle[kind];
+      if (out) {
+        res.json(out);
+        return;
+      }
+      res.status(200).json({ ok: false, kind, syncedAt: now, items: [] });
+    } catch {
+      const fallback = cachedHousePrice70Bundle?.[kind];
+      if (fallback) {
+        res.json(fallback);
+        return;
+      }
+      res.status(200).json({ ok: false, kind, syncedAt: Date.now(), items: [] });
+    }
+  });
+
+  // -------------------------------------------------------------------------
+  // Live NBS 70-City Resale Home Price YoY Up/Down City Counts (2014–present)
+  // -------------------------------------------------------------------------
+  interface ResaleBreadth70Point {
+    d: string; // YYYY-MM
+    up: number;
+    flat: number;
+    down: number;
+    topCity: string;
+    topYoY: number;
+  }
+  interface ResaleBreadth70Payload {
+    ok: boolean;
+    syncedAt: number;
+    source: string;
+    items: ResaleBreadth70Point[];
+  }
+  const HOUSE_PRICE_70_BREADTH_LATEST_URL =
+    'https://datacenter-web.eastmoney.com/api/data/v1/get?reportName=RPT_ECONOMY_HOUSE_PRICE&columns=REPORT_DATE,CITY,SECOND_HOUSE_SAME&pageSize=500&sortColumns=REPORT_DATE&sortTypes=-1';
+  let cachedResaleBreadth70: ResaleBreadth70Payload | null = null;
+  const RESALE_BREADTH_TTL_MS = 10 * 60 * 1000;
+
+  function loadResaleBreadthBaseline(): ResaleBreadth70Point[] {
+    try {
+      const filePath = path.resolve(__dirname, 'public', 'data', 'house_price_70_breadth.json');
+      const raw = fs.readFileSync(filePath, 'utf8');
+      const parsed = JSON.parse(raw);
+      if (Array.isArray(parsed)) {
+        return parsed.filter(
+          (x): x is ResaleBreadth70Point =>
+            x &&
+            typeof x.d === 'string' &&
+            /^\d{4}-\d{2}$/.test(x.d) &&
+            Number.isFinite(Number(x.up)) &&
+            Number.isFinite(Number(x.down))
+        );
+      }
+    } catch {}
+    return [];
+  }
+
+  app.get('/api/macro/house-price-70-breadth', async (req, res) => {
+    res.setHeader('Cache-Control', 'no-store');
+    const force = req.query.force === '1';
+
+    if (
+      !force &&
+      cachedResaleBreadth70 &&
+      Date.now() - cachedResaleBreadth70.syncedAt < RESALE_BREADTH_TTL_MS
+    ) {
+      res.json(cachedResaleBreadth70);
+      return;
+    }
+
+    const baseMap = new Map<string, ResaleBreadth70Point>();
+    for (const pt of cachedResaleBreadth70?.items?.length
+      ? cachedResaleBreadth70.items
+      : loadResaleBreadthBaseline()) {
+      baseMap.set(pt.d, pt);
+    }
+
+    try {
+      const upstream = await fetchJsonSafe(HOUSE_PRICE_70_BREADTH_LATEST_URL, 9000);
+      const rows = (
+        (upstream.data as { result?: { data?: Record<string, unknown>[] } })?.result?.data || []
+      );
+      if (Array.isArray(rows) && rows.length > 0) {
+        const byMonth = new Map<string, Map<string, number>>();
+        for (const r of rows) {
+          const d = typeof r.REPORT_DATE === 'string' ? r.REPORT_DATE.slice(0, 7) : '';
+          const city = typeof r.CITY === 'string' ? r.CITY.trim() : '';
+          const idxVal = Number(r.SECOND_HOUSE_SAME);
+          if (!/^\d{4}-\d{2}$/.test(d) || !city || !Number.isFinite(idxVal)) continue;
+          let cityMap = byMonth.get(d);
+          if (!cityMap) {
+            cityMap = new Map<string, number>();
+            byMonth.set(d, cityMap);
+          }
+          cityMap.set(city, round1Clean(idxVal - 100));
+        }
+
+        for (const [d, cityMap] of byMonth.entries()) {
+          if (cityMap.size < 60) continue;
+          let up = 0;
+          let flat = 0;
+          let down = 0;
+          let topCity = '';
+          let topYoY = -999;
+          for (const [city, yoy] of cityMap.entries()) {
+            if (yoy > 0) up++;
+            else if (yoy === 0) flat++;
+            else down++;
+            if (yoy > topYoY || (yoy === topYoY && city.localeCompare(topCity, 'zh-CN') < 0)) {
+              topYoY = yoy;
+              topCity = city;
+            }
+          }
+          baseMap.set(d, { d, up, flat, down, topCity, topYoY });
+        }
+      }
+    } catch {}
+
+    const items = Array.from(baseMap.values()).sort((a, b) => (a.d < b.d ? -1 : a.d > b.d ? 1 : 0));
+    const payload: ResaleBreadth70Payload = {
+      ok: items.length > 0,
+      syncedAt: Date.now(),
+      source: '国家统计局',
+      items,
+    };
+    if (items.length > 0) {
+      cachedResaleBreadth70 = payload;
+    }
+    res.json(payload);
+  });
+
+  // -------------------------------------------------------------------------
+  // Live NBS Industrial Enterprises Accounts Receivable & Avg Collection Days
+  // -------------------------------------------------------------------------
+  interface IndustrialReceivablesLiveEntry {
+    year: number;
+    month: number;
+    periodLabel: string;
+    publishDate?: string;
+    balanceTrillion: number;
+    balanceYoYPct: number | null;
+    collectionDays: number;
+    daysYoYDelta: number | null;
+    privateDays?: number | null;
+    soeDays?: number | null;
+    foreignDays?: number | null;
+    sourceUrl: string;
+  }
+  interface IndustrialReceivablesLivePayload {
+    ok: boolean;
+    syncedAt: number;
+    source: string;
+    latestLive?: IndustrialReceivablesLiveEntry;
+    history?: IndustrialReceivablesLiveEntry[];
+  }
+  const industrialReceivablesHistoryMap = new Map<string, IndustrialReceivablesLiveEntry>();
+  let cachedIndustrialReceivables: { ts: number; data: IndustrialReceivablesLivePayload } | null = null;
+  const INDUSTRIAL_RECEIVABLES_TTL_MS = 10 * 60 * 1000;
+
+  const isWafChallengeHtml = (html: string): boolean =>
+    !html || html.includes('Please enable JavaScript') || html.length < 400;
+
+  app.get('/api/macro/industrial-receivables', async (req, res) => {
+    res.setHeader('Cache-Control', 'no-store');
+    const force = req.query.force === '1';
+    if (
+      !force &&
+      cachedIndustrialReceivables &&
+      Date.now() - cachedIndustrialReceivables.ts < INDUSTRIAL_RECEIVABLES_TTL_MS
+    ) {
+      res.json(cachedIndustrialReceivables.data);
+      return;
+    }
+
+    try {
+      const indexPages = [
+        'https://www.stats.gov.cn/sj/zxfb/index.html',
+        'https://www.stats.gov.cn/sj/zxfb/index_1.html',
+      ];
+      let articleUrl = '';
+      let articleTitle = '';
+
+      for (const pageUrl of indexPages) {
+        const idxRes = await fetchTextSafe(pageUrl, 6500);
+        if (!idxRes.ok || isWafChallengeHtml(idxRes.text)) continue;
+        const re = /href=['"](\.\/[^'"]+\.html)['"][^>]*title=['"]([^'"]*全国规模以上工业企业利润[^'"]*)['"]/i;
+        const m = re.exec(idxRes.text);
+        if (m) {
+          articleUrl = `https://www.stats.gov.cn/sj/zxfb/${m[1].slice(2)}`;
+          articleTitle = m[2];
+          break;
+        }
+      }
+
+      if (!articleUrl) {
+        res.json(
+          cachedIndustrialReceivables?.data ?? {
+            ok: false,
+            syncedAt: Date.now(),
+            source: '国家统计局',
+            history: Array.from(industrialReceivablesHistoryMap.values()),
+          }
+        );
+        return;
+      }
+
+      const artRes = await fetchTextSafe(articleUrl, 7500);
+      if (!artRes.ok || isWafChallengeHtml(artRes.text)) {
+        res.json(
+          cachedIndustrialReceivables?.data ?? {
+            ok: false,
+            syncedAt: Date.now(),
+            source: '国家统计局',
+            history: Array.from(industrialReceivablesHistoryMap.values()),
+          }
+        );
+        return;
+      }
+
+      const plain = stripHtmlForNbs(artRes.text);
+      const ymMonthMatch = /(\d{4})\s*年\s*(?:1\s*[—\-–~至]\s*)?(\d{1,2})\s*月份?/.exec(articleTitle);
+      const ymFullYearMatch = /(\d{4})\s*年\s*全国规模以上工业企业利润/.exec(articleTitle);
+      const bodyMonthMatch = /(\d{4})\s*年\s*(\d{1,2})\s*月末/.exec(plain);
+
+      let year = 0;
+      let month = 0;
+      if (ymMonthMatch) {
+        year = Number(ymMonthMatch[1]);
+        month = Number(ymMonthMatch[2]);
+      } else if (ymFullYearMatch) {
+        year = Number(ymFullYearMatch[1]);
+        month = 12;
+      } else if (bodyMonthMatch) {
+        year = Number(bodyMonthMatch[1]);
+        month = Number(bodyMonthMatch[2]);
+      }
+
+      const balM =
+        /应收账款\s*([\d.]+)\s*万亿元(?:[，,]\s*(?:同比|比上年末)(增长|下降|持平)\s*([\d.]+)?\s*%)?/.exec(
+          plain
+        );
+      const daysM =
+        /应收账款平均回收期为\s*([\d.]+)\s*天(?:[，,]\s*(?:同比|比上年末)(增加|减少|持平)\s*([\d.]+)?\s*天)?/.exec(
+          plain
+        );
+
+      // Parse Table 2 ownership breakdown collection days (last numeric column per row)
+      const privRowM =
+        /其中[：:]\s*私营企业\s+[\d.]+\s+[\d.]+\s+[\d.]+\s+[\d.]+\s+[\d.]+\s+[\d.]+\s+[\d.]+\s+([\d.]+)/.exec(
+          plain
+        );
+      const soeRowM =
+        /国有控股企业\s+[\d.]+\s+[\d.]+\s+[\d.]+\s+[\d.]+\s+[\d.]+\s+[\d.]+\s+[\d.]+\s+([\d.]+)/.exec(
+          plain
+        );
+      const foreignRowM =
+        /外商及港澳台(?:投资|商投资)?企业\s+[\d.]+\s+[\d.]+\s+[\d.]+\s+[\d.]+\s+[\d.]+\s+[\d.]+\s+[\d.]+\s+([\d.]+)/.exec(
+          plain
+        );
+      const parseDaysVal = (raw?: string): number | null => {
+        if (!raw) return null;
+        const v = Number(raw);
+        return Number.isFinite(v) && v > 10 && v < 200 ? Number(v.toFixed(1)) : null;
+      };
+
+      const pubDateM = /\/t(\d{4})(\d{2})(\d{2})_/.exec(articleUrl);
+      const publishDate = pubDateM ? `${pubDateM[1]}-${pubDateM[2]}-${pubDateM[3]}` : undefined;
+
+      if (year >= 2020 && month >= 1 && month <= 12 && balM && daysM) {
+        const balanceTrillion = Number(balM[1]);
+        const collectionDays = Number(daysM[1]);
+        const balanceYoYPct = balM[2] ? parseSignedNbsVerb(balM[2], balM[3]) : null;
+        let daysYoYDelta: number | null = null;
+        if (daysM[2]) {
+          if (daysM[2] === '持平') daysYoYDelta = 0;
+          else if (daysM[3]) {
+            const v = Number(daysM[3]);
+            daysYoYDelta = Number.isFinite(v) ? (daysM[2] === '减少' ? -v : v) : null;
+          }
+        }
+
+        if (
+          Number.isFinite(balanceTrillion) &&
+          balanceTrillion > 5 &&
+          balanceTrillion < 100 &&
+          Number.isFinite(collectionDays) &&
+          collectionDays > 10 &&
+          collectionDays < 200
+        ) {
+          const entry: IndustrialReceivablesLiveEntry = {
+            year,
+            month,
+            periodLabel: month === 12 ? `${year}年末` : `${year}年${month}月末`,
+            publishDate,
+            balanceTrillion: Number(balanceTrillion.toFixed(2)),
+            balanceYoYPct,
+            collectionDays: Number(collectionDays.toFixed(1)),
+            daysYoYDelta,
+            privateDays: parseDaysVal(privRowM?.[1]),
+            soeDays: parseDaysVal(soeRowM?.[1]),
+            foreignDays: parseDaysVal(foreignRowM?.[1]),
+            sourceUrl: articleUrl,
+          };
+          const key = `${year}-${String(month).padStart(2, '0')}`;
+          industrialReceivablesHistoryMap.set(key, entry);
+
+          const history = Array.from(industrialReceivablesHistoryMap.values()).sort(
+            (a, b) => a.year - b.year || a.month - b.month
+          );
+          const payload: IndustrialReceivablesLivePayload = {
+            ok: true,
+            syncedAt: Date.now(),
+            source: '国家统计局',
+            latestLive: history[history.length - 1] || entry,
+            history,
+          };
+          cachedIndustrialReceivables = { ts: Date.now(), data: payload };
+          res.json(payload);
+          return;
+        }
+      }
+
+      res.json(
+        cachedIndustrialReceivables?.data ?? {
+          ok: false,
+          syncedAt: Date.now(),
+          source: '国家统计局',
+          history: Array.from(industrialReceivablesHistoryMap.values()),
+        }
+      );
+    } catch {
+      res.json(
+        cachedIndustrialReceivables?.data ?? {
+          ok: false,
+          syncedAt: Date.now(),
+          source: '国家统计局',
+          history: Array.from(industrialReceivablesHistoryMap.values()),
+        }
+      );
+    }
+  });
+
+  // -------------------------------------------------------------------------
+  // Industrial Enterprise Cumulative Revenue & Profit YoY (by Ownership)
+  // Parses latest NBS "全国规模以上工业企业利润" press release
+  // -------------------------------------------------------------------------
+  interface IndustrialProfitLiveEntry {
+    year: number;
+    month: number;
+    periodLabel: string;
+    publishDate?: string;
+    revenueYoYPct: number;
+    profitYoYPct: number;
+    soeProfitYoYPct: number | null;
+    jointStockProfitYoYPct: number | null;
+    privateProfitYoYPct: number | null;
+    foreignProfitYoYPct: number | null;
+    profitMarginPct: number | null;
+    revenueTrillion: number | null;
+    profitBillion: number | null;
+    sourceUrl: string;
+  }
+  interface IndustrialProfitLivePayload {
+    ok: boolean;
+    syncedAt: number;
+    source: string;
+    latestLive?: IndustrialProfitLiveEntry;
+    history?: IndustrialProfitLiveEntry[];
+  }
+  const industrialProfitHistoryMap = new Map<string, IndustrialProfitLiveEntry>();
+  let cachedIndustrialProfit: { ts: number; data: IndustrialProfitLivePayload } | null = null;
+  const INDUSTRIAL_PROFIT_TTL_MS = 10 * 60 * 1000;
+
+  const parseOwnershipProfitYoY = (plain: string, labelPattern: RegExp): number | null => {
+    const m = labelPattern.exec(plain);
+    if (!m) return null;
+    const verb = m[1];
+    const numStr = m[2];
+    const val = parseSignedNbsVerb(verb, numStr);
+    if (val === null || !Number.isFinite(val) || Math.abs(val) > 300) return null;
+    return Number(val.toFixed(1));
+  };
+
+  app.get('/api/macro/industrial-profit', async (req, res) => {
+    res.setHeader('Cache-Control', 'no-store');
+    const force = req.query.force === '1';
+    if (
+      !force &&
+      cachedIndustrialProfit &&
+      Date.now() - cachedIndustrialProfit.ts < INDUSTRIAL_PROFIT_TTL_MS
+    ) {
+      res.json(cachedIndustrialProfit.data);
+      return;
+    }
+
+    try {
+      const indexPages = [
+        'https://www.stats.gov.cn/sj/zxfb/index.html',
+        'https://www.stats.gov.cn/sj/zxfb/index_1.html',
+      ];
+      let articleUrl = '';
+      let articleTitle = '';
+
+      for (const pageUrl of indexPages) {
+        const idxRes = await fetchTextSafe(pageUrl, 6500);
+        if (!idxRes.ok || isWafChallengeHtml(idxRes.text)) continue;
+        const re =
+          /href=['"](\.\/[^'"]+\.html)['"][^>]*title=['"]([^'"]*全国规模以上工业企业利润[^'"]*)['"]/i;
+        const m = re.exec(idxRes.text);
+        if (m) {
+          articleUrl = `https://www.stats.gov.cn/sj/zxfb/${m[1].slice(2)}`;
+          articleTitle = m[2];
+          break;
+        }
+      }
+
+      if (!articleUrl) {
+        res.json(
+          cachedIndustrialProfit?.data ?? {
+            ok: false,
+            syncedAt: Date.now(),
+            source: '国家统计局',
+            history: Array.from(industrialProfitHistoryMap.values()),
+          }
+        );
+        return;
+      }
+
+      const artRes = await fetchTextSafe(articleUrl, 7500);
+      if (!artRes.ok || isWafChallengeHtml(artRes.text)) {
+        res.json(
+          cachedIndustrialProfit?.data ?? {
+            ok: false,
+            syncedAt: Date.now(),
+            source: '国家统计局',
+            history: Array.from(industrialProfitHistoryMap.values()),
+          }
+        );
+        return;
+      }
+
+      const plain = stripHtmlForNbs(artRes.text);
+      const ymMonthMatch = /(\d{4})\s*年\s*(?:1\s*[—\-–~至]\s*)?(\d{1,2})\s*月份?/.exec(articleTitle);
+      const ymFullYearMatch = /(\d{4})\s*年\s*全国规模以上工业企业利润/.exec(articleTitle);
+      const bodyMonthMatch = /(\d{4})\s*年\s*(?:1\s*[—\-–~至]\s*)?(\d{1,2})\s*月份/.exec(plain);
+
+      let year = 0;
+      let month = 0;
+      if (ymMonthMatch) {
+        year = Number(ymMonthMatch[1]);
+        month = Number(ymMonthMatch[2]);
+      } else if (ymFullYearMatch) {
+        year = Number(ymFullYearMatch[1]);
+        month = 12;
+      } else if (bodyMonthMatch) {
+        year = Number(bodyMonthMatch[1]);
+        month = Number(bodyMonthMatch[2]);
+      }
+
+      // Total profit YoY & value
+      const profitM =
+        /实现利润总额\s*([\d.]+)\s*亿元[，,]\s*(?:按可比口径计算[，,]\s*)?(?:同比|比上年)(增长|下降|持平)\s*([\d.]+)?\s*%/.exec(
+          plain
+        );
+      // Revenue YoY & value
+      const revM =
+        /实现营业收入\s*([\d.]+)\s*万亿元[，,]\s*(?:同比|比上年)(增长|下降|持平)\s*([\d.]+)?\s*%/.exec(
+          plain
+        );
+      // Profit margin
+      const marginM = /营业收入利润率为\s*([\d.]+)\s*%/.exec(plain);
+
+      const soeProfitYoYPct = parseOwnershipProfitYoY(
+        plain,
+        /国有控股企业实现利润总额\s*[\d.]+\s*亿元[，,]\s*(?:同比|比上年)(增长|下降|持平)\s*([\d.]+)?\s*%/
+      );
+      const jointStockProfitYoYPct = parseOwnershipProfitYoY(
+        plain,
+        /股份制企业实现利润总额\s*[\d.]+\s*亿元[，,]\s*(?:同比|比上年)(增长|下降|持平)\s*([\d.]+)?\s*%/
+      );
+      const privateProfitYoYPct = parseOwnershipProfitYoY(
+        plain,
+        /私营企业实现利润总额\s*[\d.]+\s*亿元[，,]\s*(?:同比|比上年)(增长|下降|持平)\s*([\d.]+)?\s*%/
+      );
+      const foreignProfitYoYPct = parseOwnershipProfitYoY(
+        plain,
+        /外商及港澳台(?:商)?投资企业实现利润总额\s*[\d.]+\s*亿元[，,]\s*(?:同比|比上年)(增长|下降|持平)\s*([\d.]+)?\s*%/
+      );
+
+      const pubDateM = /\/t(\d{4})(\d{2})(\d{2})_/.exec(articleUrl);
+      const publishDate = pubDateM ? `${pubDateM[1]}-${pubDateM[2]}-${pubDateM[3]}` : undefined;
+
+      const revenueYoYPct = revM ? parseSignedNbsVerb(revM[2], revM[3]) : null;
+      const profitYoYPct = profitM ? parseSignedNbsVerb(profitM[2], profitM[3]) : null;
+
+      if (
+        year >= 2024 &&
+        month >= 2 &&
+        month <= 12 &&
+        revenueYoYPct !== null &&
+        profitYoYPct !== null &&
+        Number.isFinite(revenueYoYPct) &&
+        Number.isFinite(profitYoYPct)
+      ) {
+        const revVal = revM ? Number(revM[1]) : null;
+        const profVal = profitM ? Number(profitM[1]) : null;
+        const marginVal = marginM ? Number(marginM[1]) : null;
+
+        const entry: IndustrialProfitLiveEntry = {
+          year,
+          month,
+          periodLabel: month === 12 ? `${year}年1-12月` : `${year}年1-${month}月`,
+          publishDate,
+          revenueYoYPct: Number(revenueYoYPct.toFixed(1)),
+          profitYoYPct: Number(profitYoYPct.toFixed(1)),
+          soeProfitYoYPct,
+          jointStockProfitYoYPct,
+          privateProfitYoYPct,
+          foreignProfitYoYPct,
+          profitMarginPct: marginVal !== null && Number.isFinite(marginVal) ? Number(marginVal.toFixed(2)) : null,
+          revenueTrillion: revVal !== null && Number.isFinite(revVal) ? Number(revVal.toFixed(2)) : null,
+          profitBillion: profVal !== null && Number.isFinite(profVal) ? Number(profVal.toFixed(1)) : null,
+          sourceUrl: articleUrl,
+        };
+        const key = `${year}-${String(month).padStart(2, '0')}`;
+        industrialProfitHistoryMap.set(key, entry);
+
+        const history = Array.from(industrialProfitHistoryMap.values()).sort(
+          (a, b) => a.year - b.year || a.month - b.month
+        );
+        const payload: IndustrialProfitLivePayload = {
+          ok: true,
+          syncedAt: Date.now(),
+          source: '国家统计局',
+          latestLive: history[history.length - 1] || entry,
+          history,
+        };
+        cachedIndustrialProfit = { ts: Date.now(), data: payload };
+        res.json(payload);
+        return;
+      }
+
+      res.json(
+        cachedIndustrialProfit?.data ?? {
+          ok: false,
+          syncedAt: Date.now(),
+          source: '国家统计局',
+          history: Array.from(industrialProfitHistoryMap.values()),
+        }
+      );
+    } catch {
+      res.json(
+        cachedIndustrialProfit?.data ?? {
+          ok: false,
+          syncedAt: Date.now(),
+          source: '国家统计局',
+          history: Array.from(industrialProfitHistoryMap.values()),
+        }
+      );
+    }
+  });
+
+  // -------------------------------------------------------------------------
+  // Live LPR Pricing & Loan Share Distribution (/api/macro/lpr-pricing)
+  // Primary: ChinaMoney LprHis + Eastmoney RPTA_WEB_RATE_LIST fallback
+  // Secondary: Best-effort PBOC monetary policy report loan share parser
+  // -------------------------------------------------------------------------
+  interface LprHisEntry {
+    ym: string; // 'YYYY-MM'
+    date: string; // 'YYYY-MM-DD'
+    lpr1Y: number;
+    lpr5Y: number | null;
+  }
+  interface LprLoanShareUpdate {
+    ym: string;
+    aboveLprPct: number;
+    belowLprPct: number;
+    sourceUrl?: string;
+  }
+  interface LprPricingLivePayload {
+    ok: boolean;
+    syncedAt: number;
+    isLive: boolean;
+    source: string;
+    latestLpr1Y: number;
+    latestLpr5Y: number;
+    latestLprDate: string;
+    latestLprYm: string;
+    lastAdjustYm: string;
+    lastAdjustDate: string;
+    unchangedMonths: number;
+    lprHistory: LprHisEntry[];
+    loanShareUpdates: LprLoanShareUpdate[];
+  }
+
+  let cachedLprPricing: { ts: number; data: LprPricingLivePayload } | null = null;
+  const LPR_PRICING_TTL_MS = 15 * 60 * 1000;
+  const lprLoanShareLiveMap = new Map<string, LprLoanShareUpdate>();
+
+  app.get('/api/macro/lpr-pricing', async (req, res) => {
+    const force = req.query.force === '1';
+    const nowMs = Date.now();
+    if (!force && cachedLprPricing && nowMs - cachedLprPricing.ts < LPR_PRICING_TTL_MS) {
+      res.json(cachedLprPricing.data);
+      return;
+    }
+
+    try {
+      const [cmRes, emRes, pbocReportRes] = await Promise.all([
+        fetchJsonSafe(
+          'https://www.chinamoney.com.cn/ags/ms/cm-u-bk-currency/LprHis?lang=CN&pageNum=1&pageSize=120',
+          6000
+        ),
+        fetchJsonSafe(
+          'https://datacenter-web.eastmoney.com/api/data/v1/get?reportName=RPTA_WEB_RATE_LIST&columns=TRADE_DATE,LPR1Y,LPR5Y&sortColumns=TRADE_DATE&sortTypes=-1&pageSize=120',
+          6000
+        ),
+        fetchTextBufferAware(
+          'https://www.pbc.gov.cn/zhengcehuobisi/125207/125227/125957/index.html',
+          5000
+        ),
+      ]);
+
+      const mergedByYm = new Map<string, LprHisEntry>();
+      let sourceLabel = '';
+
+      // 1) Parse ChinaMoney official LprHis records
+      if (cmRes.ok && cmRes.data && typeof cmRes.data === 'object') {
+        const records = Array.isArray((cmRes.data as { records?: unknown[] }).records)
+          ? ((cmRes.data as { records: Array<Record<string, unknown>> }).records)
+          : [];
+        let cmCount = 0;
+        for (const r of records) {
+          const rawDate = String(r['showDateCN'] ?? r['date'] ?? '').trim();
+          const m = rawDate.match(/^(\d{4})[-/](\d{1,2})[-/](\d{1,2})/);
+          if (!m) continue;
+          const lpr1Y = toNum(r['1Y']);
+          if (!inRange(lpr1Y, 1.0, 8.0)) continue;
+          const lpr5YRaw = toNum(r['5Y']);
+          const lpr5Y = inRange(lpr5YRaw, 1.0, 8.0) ? Number(lpr5YRaw.toFixed(2)) : null;
+          const ym = `${m[1]}-${String(Number(m[2])).padStart(2, '0')}`;
+          const date = `${ym}-${String(Number(m[3])).padStart(2, '0')}`;
+          mergedByYm.set(ym, { ym, date, lpr1Y: Number(lpr1Y.toFixed(2)), lpr5Y });
+          cmCount++;
+        }
+        if (cmCount > 0) sourceLabel = '全国银行间同业拆借中心';
+      }
+
+      // 2) Merge/fallback Eastmoney RPTA_WEB_RATE_LIST LPR history
+      if (emRes.ok && emRes.data && typeof emRes.data === 'object') {
+        const resultObj = (emRes.data as { result?: { data?: unknown[] } }).result;
+        const rows = Array.isArray(resultObj?.data)
+          ? (resultObj.data as Array<Record<string, unknown>>)
+          : [];
+        let emCount = 0;
+        for (const r of rows) {
+          const rawDate = String(r['TRADE_DATE'] ?? '').trim();
+          const m = rawDate.match(/^(\d{4})[-/](\d{1,2})[-/](\d{1,2})/);
+          if (!m) continue;
+          const lpr1Y = toNum(r['LPR1Y']);
+          if (!inRange(lpr1Y, 1.0, 8.0)) continue;
+          const lpr5YRaw = toNum(r['LPR5Y']);
+          const lpr5Y = inRange(lpr5YRaw, 1.0, 8.0) ? Number(lpr5YRaw.toFixed(2)) : null;
+          const ym = `${m[1]}-${String(Number(m[2])).padStart(2, '0')}`;
+          const date = `${ym}-${String(Number(m[3])).padStart(2, '0')}`;
+          if (!mergedByYm.has(ym)) {
+            mergedByYm.set(ym, { ym, date, lpr1Y: Number(lpr1Y.toFixed(2)), lpr5Y });
+          }
+          emCount++;
+        }
+        if (!sourceLabel && emCount > 0) sourceLabel = '东方财富 · LPR数据中心';
+      }
+
+      // 3) Best-effort scan latest PBOC Monetary Policy Report page for LPR loan share
+      if (pbocReportRes.ok && pbocReportRes.text) {
+        const linkRe = /href="([^"]*\/zhengcehuobisi\/125207\/125227\/125957\/[^"]+\.html)"/gi;
+        const firstMatch = linkRe.exec(pbocReportRes.text);
+        if (firstMatch?.[1]) {
+          const reportUrl = firstMatch[1].startsWith('http')
+            ? firstMatch[1]
+            : `https://www.pbc.gov.cn${firstMatch[1]}`;
+          const detail = await fetchTextBufferAware(reportUrl, 5000);
+          if (detail.ok && detail.text) {
+            const plain = detail.text.replace(/<[^>]+>/g, ' ').replace(/\s+/g, ' ');
+            const ymMatch = plain.match(/(202[6-9]|203\d)\s*年\s*(\d{1,2})\s*月[\s\S]{0,80}?一般贷款中利率/);
+            const belowMatch = plain.match(/低于\s*LPR[^0-9]{0,20}(\d{1,2}\.\d{1,2})\s*%/i);
+            const aboveMatch = plain.match(/高于\s*LPR[^0-9]{0,20}(\d{1,2}\.\d{1,2})\s*%/i);
+            const below = belowMatch ? Number(belowMatch[1]) : null;
+            const above = aboveMatch ? Number(aboveMatch[1]) : null;
+            if (
+              ymMatch &&
+              inRange(below, 15, 85) &&
+              inRange(above, 10, 85) &&
+              below + above <= 100.5
+            ) {
+              const ym = `${ymMatch[1]}-${String(Number(ymMatch[2])).padStart(2, '0')}`;
+              lprLoanShareLiveMap.set(ym, {
+                ym,
+                aboveLprPct: Number(above.toFixed(2)),
+                belowLprPct: Number(below.toFixed(2)),
+                sourceUrl: reportUrl,
+              });
+            }
+          }
+        }
+      }
+
+      const lprHistory = Array.from(mergedByYm.values()).sort((a, b) => a.ym.localeCompare(b.ym));
+      const isLive = lprHistory.length > 0;
+
+      let latestLpr1Y = 3.0;
+      let latestLpr5Y = 3.5;
+      let latestLprDate = '2026-12-21';
+      let latestLprYm = '2026-12';
+      let lastAdjustYm = '2025-05';
+      let lastAdjustDate = '2025-05-20';
+
+      if (isLive) {
+        const latest = lprHistory[lprHistory.length - 1];
+        latestLpr1Y = latest.lpr1Y;
+        latestLpr5Y = latest.lpr5Y ?? 3.5;
+        latestLprDate = latest.date;
+        latestLprYm = latest.ym;
+
+        // Walk backward to find the exact month when 1Y LPR last changed
+        let adjEntry = latest;
+        for (let i = lprHistory.length - 2; i >= 0; i--) {
+          if (Math.abs(lprHistory[i].lpr1Y - latest.lpr1Y) >= 0.005) {
+            break;
+          }
+          adjEntry = lprHistory[i];
+        }
+        lastAdjustYm = adjEntry.ym;
+        lastAdjustDate = adjEntry.date;
+      }
+
+      const [ly, lm] = latestLprYm.split('-').map(Number);
+      const [ay, am] = lastAdjustYm.split('-').map(Number);
+      const unchangedMonths = Math.max(0, (ly - ay) * 12 + (lm - am));
+
+      const payload: LprPricingLivePayload = {
+        ok: true,
+        syncedAt: nowMs,
+        isLive,
+        source: sourceLabel || '全国银行间同业拆借中心',
+        latestLpr1Y,
+        latestLpr5Y,
+        latestLprDate,
+        latestLprYm,
+        lastAdjustYm,
+        lastAdjustDate,
+        unchangedMonths,
+        lprHistory,
+        loanShareUpdates: Array.from(lprLoanShareLiveMap.values()).sort((a, b) =>
+          a.ym.localeCompare(b.ym)
+        ),
+      };
+
+      cachedLprPricing = { ts: nowMs, data: payload };
+      res.json(payload);
+    } catch {
+      res.json(
+        cachedLprPricing?.data ?? {
+          ok: false,
+          syncedAt: nowMs,
+          isLive: false,
+          source: '全国银行间同业拆借中心',
+          latestLpr1Y: 3.0,
+          latestLpr5Y: 3.5,
+          latestLprDate: '2026-12-21',
+          latestLprYm: '2026-12',
+          lastAdjustYm: '2025-05',
+          lastAdjustDate: '2025-05-20',
+          unchangedMonths: 19,
+          lprHistory: [],
+          loanShareUpdates: Array.from(lprLoanShareLiveMap.values()),
+        }
+      );
+    }
+  });
+
+  // -------------------------------------------------------------------------
+  // Live Private-Sector Industry Annual Wage Growth (/api/macro/private-wages)
+  // -------------------------------------------------------------------------
+  interface PrivateWageUpdateEntry {
+    year: number;
+    totalAvgWageYuan: number;
+    totalNominalGrowthPct: number;
+    totalRealGrowthPct: number | null;
+    sectors: Array<{ sectorId: string; nominalGrowthPct: number; avgWageYuan: number | null }>;
+  }
+  let cachedPrivateWages: { ts: number; data: { ok: boolean; syncedAt: number; source: string; latestYear: number; updates: PrivateWageUpdateEntry[] } } | null = null;
+  const PRIVATE_WAGES_TTL_MS = 60 * 60 * 1000;
+
+  const PRIVATE_WAGE_NAME_MATCHERS: Array<{ id: string; re: RegExp }> = [
+    { id: 'agri', re: /农[、,]?林[、,]?牧[、,]?渔业/ },
+    { id: 'mining', re: /采矿业/ },
+    { id: 'mfg', re: /制造业/ },
+    { id: 'power', re: /电力[、,]?热力[、,]?燃气/ },
+    { id: 'constr', re: /建筑业/ },
+    { id: 'wholesale', re: /批发和零售业/ },
+    { id: 'transport', re: /交通运输[、,]?仓储/ },
+    { id: 'hotel', re: /住宿和餐饮业/ },
+    { id: 'it', re: /信息传输[、,]?软件/ },
+    { id: 'finance', re: /金融业/ },
+    { id: 'realty', re: /房地产业/ },
+    { id: 'leasing', re: /租赁和商务服务业/ },
+    { id: 'sci', re: /科学研究和技术服务业/ },
+    { id: 'water', re: /水利[、,]?环境/ },
+    { id: 'edu', re: /教育/ },
+    { id: 'health', re: /卫生和社会工作/ },
+    { id: 'culture', re: /文化[、,]?体育和娱乐业/ },
+  ];
+
+  app.get('/api/macro/private-wages', async (req, res) => {
+    const force = req.query.force === '1';
+    const nowMs = Date.now();
+    if (!force && cachedPrivateWages && nowMs - cachedPrivateWages.ts < PRIVATE_WAGES_TTL_MS) {
+      res.json(cachedPrivateWages.data);
+      return;
+    }
+
+    const updates: PrivateWageUpdateEntry[] = [];
+    try {
+      const listRes = await fetchTextBufferAware('https://www.stats.gov.cn/sj/zxfb/index.html', 5500);
+      if (listRes.ok && listRes.text) {
+        const match = listRes.text.match(/href="([^"]*\.html)"[^>]*>[\s\S]{0,60}?(202[6-9]|203\d)年城镇单位就业人员年平均工资情况/);
+        if (match?.[1] && match?.[2]) {
+          const year = Number(match[2]);
+          const href = match[1].startsWith('http')
+            ? match[1]
+            : `https://www.stats.gov.cn/sj/zxfb/${match[1].replace(/^\.\//, '')}`;
+          const detail = await fetchTextBufferAware(href, 6000);
+          if (detail.ok && detail.text) {
+            const plain = detail.text.replace(/<[^>]+>/g, ' ').replace(/\s+/g, ' ');
+            const totalWageMatch = plain.match(/城镇私营单位就业人员年平均工资为?\s*([\d,]+)\s*元/);
+            const totalNomMatch = plain.match(/城镇私营单位就业人员年平均工资[\s\S]{0,60}?名义增长\s*([+-]?\d+(?:\.\d+)?)\s*%/);
+            const totalRealMatch = plain.match(/城镇私营单位就业人员年平均工资[\s\S]{0,120}?实际增长\s*([+-]?\d+(?:\.\d+)?)\s*%/);
+            const totalAvgWageYuan = totalWageMatch ? Number(totalWageMatch[1].replace(/,/g, '')) : null;
+            const totalNominalGrowthPct = totalNomMatch ? Number(totalNomMatch[1]) : null;
+            if (inRange(totalAvgWageYuan, 30000, 300000) && inRange(totalNominalGrowthPct, -20, 30)) {
+              const sectors: Array<{ sectorId: string; nominalGrowthPct: number; avgWageYuan: number | null }> = [];
+              // Attempt to parse Table 5 rows if present
+              const table5Idx = plain.indexOf('城镇私营单位分行业');
+              const slice = table5Idx >= 0 ? plain.slice(table5Idx, table5Idx + 3500) : '';
+              if (slice) {
+                for (const mdef of PRIVATE_WAGE_NAME_MATCHERS) {
+                  const rowRe = new RegExp(`${mdef.re.source}[^\\d-]{0,20}([\\d,]+)\\s+([\\d,]+)\\s+([+-]?\\d+(?:\\.\\d+)?)`);
+                  const rm = slice.match(rowRe);
+                  if (rm) {
+                    const avg = Number(rm[1].replace(/,/g, ''));
+                    const g = Number(rm[3]);
+                    if (inRange(g, -30, 40)) {
+                      sectors.push({
+                        sectorId: mdef.id,
+                        nominalGrowthPct: Number(g.toFixed(1)),
+                        avgWageYuan: inRange(avg, 20000, 500000) ? avg : null,
+                      });
+                    }
+                  }
+                }
+              }
+              updates.push({
+                year,
+                totalAvgWageYuan,
+                totalNominalGrowthPct: Number(totalNominalGrowthPct.toFixed(1)),
+                totalRealGrowthPct: totalRealMatch ? Number(totalRealMatch[1]) : null,
+                sectors,
+              });
+            }
+          }
+        }
+      }
+    } catch {}
+
+    const latestYear = updates.length > 0 ? Math.max(2025, ...updates.map((u) => u.year)) : 2025;
+    const payload = {
+      ok: true,
+      syncedAt: nowMs,
+      source: '国家统计局',
+      latestYear,
+      updates,
+    };
+    cachedPrivateWages = { ts: nowMs, data: payload };
+    res.json(payload);
+  });
+
+  // -------------------------------------------------------------------------
+  // Live Manufacturing PMI Panorama (/api/macro/pmi-panorama)
+  // Parses latest NBS "中国采购经理指数运行情况" release (headline + 13 sub-indices)
+  // -------------------------------------------------------------------------
+  interface PmiLiveSnapshot {
+    ym: string; // 'YYYY-MM'
+    values: Record<string, number>;
+    deltas: Record<string, number>;
+    sourceUrl?: string;
+  }
+  let cachedPmiPanorama: { ts: number; data: { ok: boolean; syncedAt: number; source: string; updates: PmiLiveSnapshot[] } } | null = null;
+  const PMI_PANORAMA_TTL_MS = 30 * 60 * 1000;
+  const pmiPanoramaLiveMap = new Map<string, PmiLiveSnapshot>();
+
+  const PMI_COMPONENT_MATCHERS: Array<{ id: string; patterns: RegExp[] }> = [
+    { id: 'pmi', patterns: [/制造业采购经理指数（PMI）为\s*(\d{2}\.\d)\s*%[^。]{0,30}?(上升|下降|持平)(?:了)?\s*(\d+(?:\.\d+)?)?/] },
+    { id: 'prod', patterns: [/生产指数为\s*(\d{2}\.\d)\s*%[^。]{0,30}?(上升|下降|持平)(?:了)?\s*(\d+(?:\.\d+)?)?/] },
+    { id: 'new_orders', patterns: [/新订单指数为\s*(\d{2}\.\d)\s*%[^。]{0,30}?(上升|下降|持平)(?:了)?\s*(\d+(?:\.\d+)?)?/] },
+    { id: 'export_orders', patterns: [/新出口订单指数为\s*(\d{2}\.\d)\s*%[^。]{0,30}?(上升|下降|持平)(?:了)?\s*(\d+(?:\.\d+)?)?/] },
+    { id: 'backlog', patterns: [/在手订单指数为\s*(\d{2}\.\d)\s*%[^。]{0,30}?(上升|下降|持平)(?:了)?\s*(\d+(?:\.\d+)?)?/] },
+    { id: 'finished_inv', patterns: [/产成品库存指数为\s*(\d{2}\.\d)\s*%[^。]{0,30}?(上升|下降|持平)(?:了)?\s*(\d+(?:\.\d+)?)?/] },
+    { id: 'purch_qty', patterns: [/采购量指数为\s*(\d{2}\.\d)\s*%[^。]{0,30}?(上升|下降|持平)(?:了)?\s*(\d+(?:\.\d+)?)?/] },
+    { id: 'imports', patterns: [/进口指数为\s*(\d{2}\.\d)\s*%[^。]{0,30}?(上升|下降|持平)(?:了)?\s*(\d+(?:\.\d+)?)?/] },
+    { id: 'input_price', patterns: [/主要原材料购进价格指数为\s*(\d{2}\.\d)\s*%[^。]{0,30}?(上升|下降|持平)(?:了)?\s*(\d+(?:\.\d+)?)?/] },
+    { id: 'output_price', patterns: [/出厂价格指数为\s*(\d{2}\.\d)\s*%[^。]{0,30}?(上升|下降|持平)(?:了)?\s*(\d+(?:\.\d+)?)?/] },
+    { id: 'raw_inv', patterns: [/原材料库存指数为\s*(\d{2}\.\d)\s*%[^。]{0,30}?(上升|下降|持平)(?:了)?\s*(\d+(?:\.\d+)?)?/] },
+    { id: 'emp', patterns: [/从业人员指数为\s*(\d{2}\.\d)\s*%[^。]{0,30}?(上升|下降|持平)(?:了)?\s*(\d+(?:\.\d+)?)?/] },
+    { id: 'delivery', patterns: [/供应商配送时间指数为\s*(\d{2}\.\d)\s*%[^。]{0,30}?(上升|下降|持平)(?:了)?\s*(\d+(?:\.\d+)?)?/] },
+    { id: 'expect', patterns: [/生产经营活动预期指数为\s*(\d{2}\.\d)\s*%[^。]{0,30}?(上升|下降|持平)(?:了)?\s*(\d+(?:\.\d+)?)?/] },
+  ];
+
+  app.get('/api/macro/pmi-panorama', async (req, res) => {
+    const force = req.query.force === '1';
+    const nowMs = Date.now();
+    if (!force && cachedPmiPanorama && nowMs - cachedPmiPanorama.ts < PMI_PANORAMA_TTL_MS) {
+      res.json(cachedPmiPanorama.data);
+      return;
+    }
+
+    try {
+      const listRes = await fetchTextBufferAware('https://www.stats.gov.cn/sj/zxfb/index.html', 5500);
+      if (listRes.ok && listRes.text) {
+        const linkMatch = listRes.text.match(
+          /href="([^"]*\.html)"[^>]*>[\s\S]{0,60}?(202[6-9]|203\d)年(\d{1,2})月中国采购经理指数运行情况/
+        );
+        if (linkMatch?.[1] && linkMatch?.[2] && linkMatch?.[3]) {
+          const ym = `${linkMatch[2]}-${String(Number(linkMatch[3])).padStart(2, '0')}`;
+          const detailUrl = linkMatch[1].startsWith('http')
+            ? linkMatch[1]
+            : `https://www.stats.gov.cn/sj/zxfb/${linkMatch[1].replace(/^\.\//, '')}`;
+          const detailRes = await fetchTextBufferAware(detailUrl, 6000);
+          if (detailRes.ok && detailRes.text) {
+            const plain = detailRes.text.replace(/<[^>]+>/g, ' ').replace(/\s+/g, '');
+            const values: Record<string, number> = {};
+            const deltas: Record<string, number> = {};
+            const combinedPriceMatch = plain.match(
+              /主要原材料购进价格指数和出厂价格指数分别为(\d{2}\.\d)%和(\d{2}\.\d)%[^。]{0,20}?(上升|下降|持平)(?:了)?(\d+(?:\.\d+)?)?个?和(?:(\d+(?:\.\d+)?)?个?百分点)?/
+            );
+            if (combinedPriceMatch) {
+              const inVal = Number(combinedPriceMatch[1]);
+              const outVal = Number(combinedPriceMatch[2]);
+              const dir = combinedPriceMatch[3];
+              const inMag = combinedPriceMatch[4] ? Number(combinedPriceMatch[4]) : 0;
+              const outMag = combinedPriceMatch[5] ? Number(combinedPriceMatch[5]) : inMag;
+              const sign = dir === '上升' ? 1 : dir === '下降' ? -1 : 0;
+              if (inRange(inVal, 25, 75)) {
+                values.input_price = Number(inVal.toFixed(1));
+                deltas.input_price = Number((sign * inMag).toFixed(1));
+              }
+              if (inRange(outVal, 25, 75)) {
+                values.output_price = Number(outVal.toFixed(1));
+                deltas.output_price = Number((sign * outMag).toFixed(1));
+              }
+            }
+            for (const comp of PMI_COMPONENT_MATCHERS) {
+              if (typeof values[comp.id] === 'number') continue;
+              for (const pat of comp.patterns) {
+                const m = plain.match(pat);
+                if (m) {
+                  const val = Number(m[1]);
+                  if (inRange(val, 25, 75)) {
+                    values[comp.id] = Number(val.toFixed(1));
+                    const dir = m[2];
+                    const mag = m[3] ? Number(m[3]) : 0;
+                    deltas[comp.id] =
+                      dir === '上升' ? Number(mag.toFixed(1)) : dir === '下降' ? Number((-mag).toFixed(1)) : 0;
+                    break;
+                  }
+                }
+              }
+            }
+            if (Object.keys(values).length >= 5) {
+              pmiPanoramaLiveMap.set(ym, { ym, values, deltas, sourceUrl: detailUrl });
+            }
+          }
+        }
+      }
+    } catch {}
+
+    const payload = {
+      ok: true,
+      syncedAt: nowMs,
+      source: '国家统计局',
+      updates: Array.from(pmiPanoramaLiveMap.values()).sort((a, b) => a.ym.localeCompare(b.ym)),
+    };
+    cachedPmiPanorama = { ts: nowMs, data: payload };
+    res.json(payload);
   });
 
   // -------------------------------------------------------------------------
@@ -2858,11 +4102,275 @@ async function startServer() {
   let cachedPolymarketEvents: { ts: number; data: unknown[] } | null = null;
   const POLYMARKET_CACHE_TTL_MS = 60 * 1000;
 
+  // Bounded RAM translation cache & in-flight deduplication for ultra-fast zh-CN/zh-TW delivery
+  const PM_SERVER_TRANS_MAX = 4000;
+  const pmServerTransCache = new Map<string, string>();
+  const pmServerTransInflight = new Map<string, Promise<string | null>>();
+  let pmPrewarmRunning = false;
+  let pmLastPrewarmAt = 0;
+
+  const normalizePmKey = (raw: string): string => raw.replace(/\s+/g, ' ').trim();
+  const isValidPmZh = (en: string, zh: string): boolean => {
+    const c = zh.trim();
+    const k = en.trim();
+    return Boolean(c && c !== k && /[\u4e00-\u9fa5]/.test(c));
+  };
+
+  const setPmServerTransCache = (enKey: string, zh: string): void => {
+    if (!isValidPmZh(enKey, zh)) return;
+    if (pmServerTransCache.has(enKey)) {
+      pmServerTransCache.delete(enKey);
+    } else if (pmServerTransCache.size >= PM_SERVER_TRANS_MAX) {
+      const oldest = pmServerTransCache.keys().next().value;
+      if (oldest !== undefined) pmServerTransCache.delete(oldest);
+    }
+    pmServerTransCache.set(enKey, zh);
+  };
+
+  const fetchGoogleSingleTranslate = async (
+    text: string,
+    timeoutMs: number
+  ): Promise<string | null> => {
+    try {
+      const formBody = new URLSearchParams({
+        client: 'gtx',
+        sl: 'en',
+        tl: 'zh-CN',
+        dt: 't',
+        q: text,
+      });
+      const upstream = await fetch('https://translate.googleapis.com/translate_a/single', {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/x-www-form-urlencoded;charset=UTF-8',
+          'User-Agent': 'Mozilla/5.0 (compatible; MacroPulseBot/1.0)',
+        },
+        body: formBody.toString(),
+        signal: AbortSignal.timeout(timeoutMs),
+      });
+      if (!upstream.ok) return null;
+      const json = (await upstream.json()) as unknown;
+      if (!Array.isArray(json) || !Array.isArray(json[0])) return null;
+      const translatedText = (json[0] as Array<unknown>)
+        .map((seg) => (Array.isArray(seg) && typeof seg[0] === 'string' ? seg[0] : ''))
+        .join('');
+      return translatedText.trim() || null;
+    } catch {
+      return null;
+    }
+  };
+
+  const fetchGoogleMultiQTranslate = async (
+    texts: string[],
+    timeoutMs: number
+  ): Promise<string[] | null> => {
+    if (texts.length === 0) return [];
+    try {
+      const formBody = new URLSearchParams();
+      formBody.append('client', 'dict-chrome-ex');
+      formBody.append('sl', 'en');
+      formBody.append('tl', 'zh-CN');
+      for (const t of texts) {
+        formBody.append('q', t);
+      }
+      const upstream = await fetch('https://clients5.google.com/translate_a/t', {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/x-www-form-urlencoded;charset=UTF-8',
+          'User-Agent': 'Mozilla/5.0 (compatible; MacroPulseBot/1.0)',
+        },
+        body: formBody.toString(),
+        signal: AbortSignal.timeout(timeoutMs),
+      });
+      if (!upstream.ok) return null;
+      const json = (await upstream.json()) as unknown;
+      if (!Array.isArray(json)) return null;
+      if (texts.length === 1 && typeof json[0] === 'string') {
+        return [json[0]];
+      }
+      if (json.length !== texts.length) return null;
+      const out: string[] = [];
+      for (const item of json) {
+        if (typeof item === 'string') {
+          out.push(item);
+        } else if (Array.isArray(item) && typeof item[0] === 'string') {
+          out.push(item[0]);
+        } else {
+          return null;
+        }
+      }
+      return out;
+    } catch {
+      return null;
+    }
+  };
+
+  const translateChunkOnServer = async (chunk: string[]): Promise<Map<string, string>> => {
+    const out = new Map<string, string>();
+    if (chunk.length === 0) return out;
+
+    // Fast path 1: clients5 multi-q returns an exact array with zero delimiter-loss risk
+    const multiRes = await fetchGoogleMultiQTranslate(chunk, 3200);
+    if (multiRes && multiRes.length === chunk.length) {
+      let okCount = 0;
+      for (let i = 0; i < chunk.length; i += 1) {
+        const cleaned = (multiRes[i] || '').trim();
+        if (isValidPmZh(chunk[i], cleaned)) {
+          out.set(chunk[i], cleaned);
+          setPmServerTransCache(chunk[i], cleaned);
+          okCount += 1;
+        }
+      }
+      if (okCount >= Math.max(1, Math.floor(chunk.length * 0.6))) {
+        return out;
+      }
+    }
+
+    // Fast path 2: newline-joined translate_a/single (single HTTP round-trip)
+    const remaining = chunk.filter((t) => !out.has(t));
+    if (remaining.length > 0) {
+      const joined = remaining.join('\n');
+      const batchZh = await fetchGoogleSingleTranslate(joined, 3200);
+      if (batchZh) {
+        const lines = batchZh.split(/\r?\n/).map((l) => l.trim());
+        if (lines.length === remaining.length) {
+          for (let i = 0; i < remaining.length; i += 1) {
+            if (isValidPmZh(remaining[i], lines[i])) {
+              out.set(remaining[i], lines[i]);
+              setPmServerTransCache(remaining[i], lines[i]);
+            }
+          }
+          return out;
+        }
+      }
+    }
+
+    // Safety fallback: translate remaining items individually with high concurrency (cap 8)
+    const stillMissing = chunk.filter((t) => !out.has(t));
+    if (stillMissing.length > 0) {
+      let cursor = 0;
+      const workers = Array.from({ length: Math.min(8, stillMissing.length) }, async () => {
+        while (cursor < stillMissing.length) {
+          const idx = cursor++;
+          const key = stillMissing[idx];
+          let inflight = pmServerTransInflight.get(key);
+          if (!inflight) {
+            inflight = fetchGoogleSingleTranslate(key, 2800).finally(() => {
+              pmServerTransInflight.delete(key);
+            });
+            pmServerTransInflight.set(key, inflight);
+          }
+          const zh = await inflight;
+          if (zh && isValidPmZh(key, zh)) {
+            out.set(key, zh);
+            setPmServerTransCache(key, zh);
+          }
+        }
+      });
+      await Promise.all(workers);
+    }
+
+    return out;
+  };
+
+  const translateTextsBatchOnServer = async (
+    rawTexts: string[],
+    chunkSize = 24,
+    concurrency = 4
+  ): Promise<{ translations: Record<string, string>; cacheHits: number; fetchedCount: number }> => {
+    const translations: Record<string, string> = {};
+    const seen = new Set<string>();
+    const toFetch: string[] = [];
+    let cacheHits = 0;
+
+    for (const raw of rawTexts) {
+      if (typeof raw !== 'string') continue;
+      const key = normalizePmKey(raw);
+      if (!key || key.length > 500 || seen.has(key)) continue;
+      seen.add(key);
+      const cached = pmServerTransCache.get(key);
+      if (cached && isValidPmZh(key, cached)) {
+        translations[key] = cached;
+        cacheHits += 1;
+      } else {
+        toFetch.push(key);
+      }
+    }
+
+    if (toFetch.length === 0) {
+      return { translations, cacheHits, fetchedCount: 0 };
+    }
+
+    const chunks: string[][] = [];
+    for (let i = 0; i < toFetch.length; i += chunkSize) {
+      chunks.push(toFetch.slice(i, i + chunkSize));
+    }
+
+    let nextChunkIdx = 0;
+    let fetchedCount = 0;
+    const workers = Array.from({ length: Math.min(concurrency, chunks.length) }, async () => {
+      while (nextChunkIdx < chunks.length) {
+        const idx = nextChunkIdx++;
+        const chunkMap = await translateChunkOnServer(chunks[idx]);
+        for (const [k, v] of chunkMap.entries()) {
+          translations[k] = v;
+          fetchedCount += 1;
+        }
+      }
+    });
+    await Promise.all(workers);
+
+    return { translations, cacheHits, fetchedCount };
+  };
+
+  const prewarmPolymarketEventTranslations = async (eventsRaw: unknown[]): Promise<void> => {
+    if (pmPrewarmRunning || Date.now() - pmLastPrewarmAt < 15_000) return;
+    pmPrewarmRunning = true;
+    pmLastPrewarmAt = Date.now();
+    try {
+      const titles: string[] = [];
+      const optionLabels: string[] = [];
+      const sorted = eventsRaw
+        .filter((e): e is Record<string, unknown> => Boolean(e && typeof e === 'object'))
+        .slice()
+        .sort((a, b) => Number(b.volume24hr || 0) - Number(a.volume24hr || 0))
+        .slice(0, 60);
+
+      for (const ev of sorted) {
+        if (typeof ev.title === 'string') {
+          const t = normalizePmKey(ev.title);
+          if (t && !pmServerTransCache.has(t)) titles.push(t);
+        }
+        const markets = Array.isArray(ev.markets) ? (ev.markets as Array<Record<string, unknown>>) : [];
+        for (const m of markets.slice(0, 4)) {
+          if (!m || m.closed === true) continue;
+          const lbl =
+            typeof m.groupItemTitle === 'string' && m.groupItemTitle.trim()
+              ? normalizePmKey(m.groupItemTitle)
+              : typeof m.question === 'string'
+              ? normalizePmKey(m.question).replace(/\?$/, '').slice(0, 96)
+              : '';
+          if (lbl && !pmServerTransCache.has(lbl)) optionLabels.push(lbl);
+        }
+      }
+
+      const priorityTexts = [...titles, ...optionLabels].slice(0, 120);
+      if (priorityTexts.length > 0) {
+        await translateTextsBatchOnServer(priorityTexts, 24, 4);
+      }
+    } catch {
+      // Non-critical background warm-up; ignore failures
+    } finally {
+      pmPrewarmRunning = false;
+    }
+  };
+
   app.get('/api/polymarket/events', async (req, res) => {
     res.setHeader('Cache-Control', 'no-store');
     const force = req.query.force === '1';
     if (!force && cachedPolymarketEvents && Date.now() - cachedPolymarketEvents.ts < POLYMARKET_CACHE_TTL_MS) {
       res.json(cachedPolymarketEvents.data);
+      void prewarmPolymarketEventTranslations(cachedPolymarketEvents.data);
       return;
     }
     try {
@@ -2891,6 +4399,8 @@ async function startServer() {
       }
       cachedPolymarketEvents = { ts: Date.now(), data };
       res.json(data);
+      // Warm translation cache asynchronously without delaying events delivery
+      void prewarmPolymarketEventTranslations(data);
     } catch {
       if (cachedPolymarketEvents) {
         res.json(cachedPolymarketEvents.data);
@@ -2944,46 +4454,58 @@ async function startServer() {
     }
   });
 
+  app.post('/api/polymarket/translate-batch', async (req, res) => {
+    res.setHeader('Cache-Control', 'no-store');
+    const rawTexts = Array.isArray(req.body?.texts) ? req.body.texts : null;
+    if (!rawTexts || rawTexts.length === 0) {
+      res.status(400).json({ ok: false, error: 'Invalid texts array' });
+      return;
+    }
+    const capped = rawTexts
+      .filter((t): t is string => typeof t === 'string')
+      .map((t) => normalizePmKey(t))
+      .filter((t) => t.length > 0 && t.length <= 500)
+      .slice(0, 120);
+    if (capped.length === 0) {
+      res.json({ ok: true, translations: {}, cacheHits: 0, fetchedCount: 0 });
+      return;
+    }
+    const totalChars = capped.reduce((sum, s) => sum + s.length, 0);
+    if (totalChars > 24000) {
+      res.status(400).json({ ok: false, error: 'Batch payload too large' });
+      return;
+    }
+    try {
+      const result = await translateTextsBatchOnServer(capped, 24, 4);
+      res.json({ ok: true, ...result });
+    } catch {
+      res.status(502).json({ ok: false, error: 'Batch translation proxy unavailable' });
+    }
+  });
+
   app.post('/api/polymarket/translate', async (req, res) => {
     res.setHeader('Cache-Control', 'no-store');
     const rawText = typeof req.body?.text === 'string' ? req.body.text : '';
-    const trimmed = rawText.trim();
+    const trimmed = normalizePmKey(rawText);
     if (!trimmed || trimmed.length > 12000) {
       res.status(400).json({ ok: false, error: 'Invalid translation payload' });
       return;
     }
+    const cached = pmServerTransCache.get(trimmed);
+    if (cached && isValidPmZh(trimmed, cached)) {
+      res.json({ ok: true, translatedText: cached });
+      return;
+    }
     try {
-      const formBody = new URLSearchParams({
-        client: 'gtx',
-        sl: 'en',
-        tl: 'zh-CN',
-        dt: 't',
-        q: trimmed,
-      });
-      const upstream = await fetch('https://translate.googleapis.com/translate_a/single', {
-        method: 'POST',
-        headers: {
-          'Content-Type': 'application/x-www-form-urlencoded;charset=UTF-8',
-          'User-Agent': 'Mozilla/5.0 (compatible; MacroPulseBot/1.0)',
-        },
-        body: formBody.toString(),
-        signal: AbortSignal.timeout(8000),
-      });
-      if (!upstream.ok) {
-        res.status(502).json({ ok: false, error: `Translate HTTP ${upstream.status}` });
-        return;
-      }
-      const json = (await upstream.json()) as unknown;
-      let translatedText = '';
-      if (Array.isArray(json) && Array.isArray(json[0])) {
-        translatedText = (json[0] as Array<unknown>)
-          .map((seg) => (Array.isArray(seg) && typeof seg[0] === 'string' ? seg[0] : ''))
-          .join('');
-      }
+      const translatedText =
+        (await fetchGoogleSingleTranslate(trimmed, 4500)) ||
+        (await fetchGoogleMultiQTranslate([trimmed], 4000))?.[0] ||
+        '';
       if (!translatedText) {
         res.status(502).json({ ok: false, error: 'Empty translation output' });
         return;
       }
+      setPmServerTransCache(trimmed, translatedText);
       res.json({ ok: true, translatedText });
     } catch {
       res.status(502).json({ ok: false, error: 'Translation proxy unavailable' });
@@ -3485,7 +5007,10 @@ async function startServer() {
         const indexPath = path.resolve(__dirname, 'index.html');
         let template = fs.readFileSync(indexPath, 'utf-8');
         template = await vite.transformIndexHtml(req.originalUrl, template);
-        res.status(200).set({ 'Content-Type': 'text/html' }).end(template);
+        res
+          .status(200)
+          .set({ 'Content-Type': 'text/html', 'Cache-Control': 'no-store' })
+          .end(template);
       } catch (err) {
         next(err);
       }

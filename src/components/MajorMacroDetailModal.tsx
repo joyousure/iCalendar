@@ -13,6 +13,7 @@ import {
 import { getExtraLabels, isChineseLocale, isRtlLanguage } from '../utils/i18n';
 import { BACK_PRIORITY, useSystemBackLayer } from '../utils/systemBack';
 import { CircleCloseButton } from './IosNavChrome';
+import { useMarketColorPalette } from '../utils/useMarketColorScheme';
 
 interface MajorMacroDetailModalProps {
   open: boolean;
@@ -63,6 +64,7 @@ export const MajorMacroDetailModal: React.FC<MajorMacroDetailModalProps> = ({
   const [selectedPeriodKey, setSelectedPeriodKey] = useState<string>('');
   const [hoveredPeriodKey, setHoveredPeriodKey] = useState<string | null>(null);
   const [showDisclaimer, setShowDisclaimer] = useState(false);
+  const marketPalette = useMarketColorPalette(language);
 
   const unregisterBackSync = useSystemBackLayer(
     open,
@@ -711,10 +713,12 @@ export const MajorMacroDetailModal: React.FC<MajorMacroDetailModalProps> = ({
               <div
                 className={`font-mono font-bold tabular-nums ${
                   analysis.momDelta === null
-                    ? 'text-neutral-500'
-                    : analysis.momDelta >= 0
-                    ? 'text-rose-600 dark:text-rose-400'
-                    : 'text-emerald-600 dark:text-emerald-400'
+                    ? marketPalette.flatTextClass
+                    : analysis.momDelta > 0
+                    ? marketPalette.up.textClass
+                    : analysis.momDelta < 0
+                    ? marketPalette.down.textClass
+                    : marketPalette.flatTextClass
                 }`}
               >
                 {analysis.momDelta !== null

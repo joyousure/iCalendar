@@ -18,6 +18,7 @@ import {
 } from '../utils/macroLiveSources';
 import { isChineseLocale, isRtlLanguage } from '../utils/i18n';
 import { BACK_PRIORITY, useSystemBackLayer } from '../utils/systemBack';
+import { useMarketColorPalette } from '../utils/useMarketColorScheme';
 import { CircleCloseButton } from './IosNavChrome';
 
 interface HouseholdMonthlyChangeModalProps {
@@ -94,6 +95,21 @@ export const HouseholdMonthlyChangeModal: React.FC<HouseholdMonthlyChangeModalPr
   const isZh = isChineseLocale(language);
   const isTw = language === 'zh-TW';
   const isRtl = isRtlLanguage(language);
+  const palette = useMarketColorPalette(language);
+  const resolveBarColor = (role: DynamicBarRole) => {
+    if (role === 'latest_neg') return palette.down.barHex;
+    if (role === 'latest_pos') return palette.up.barHex;
+    return DYNAMIC_BAR_COLORS[role];
+  };
+  const resolveCalloutStyle = (tone: 'purple' | 'rose' | 'emerald') => {
+    if (tone === 'rose') {
+      return { stroke: palette.down.barHex, textClass: palette.down.fillTextClass };
+    }
+    if (tone === 'emerald') {
+      return { stroke: palette.up.barHex, textClass: palette.up.fillTextClass };
+    }
+    return CALLOUT_STYLES.purple;
+  };
   const [hoveredYear, setHoveredYear] = useState<number | null>(null);
   const [liveTick, setLiveTick] = useState(0);
   const [isSyncing, setIsSyncing] = useState(false);
@@ -456,8 +472,8 @@ export const HouseholdMonthlyChangeModal: React.FC<HouseholdMonthlyChangeModalPr
       label: isTw ? '當月最新' : isZh ? '当月最新' : 'Latest',
       color:
         bars[latestIdx]?.value < 0
-          ? DYNAMIC_BAR_COLORS.latest_neg
-          : DYNAMIC_BAR_COLORS.latest_pos,
+          ? palette.down.barHex
+          : palette.up.barHex,
     },
   ];
 
@@ -583,16 +599,16 @@ export const HouseholdMonthlyChangeModal: React.FC<HouseholdMonthlyChangeModalPr
                 const rectY = isPos ? yVal : yZero;
                 const rectH = Math.max(2, Math.abs(yVal - yZero));
                 const role = getBarRole(bar, idx);
-                const fillColor = DYNAMIC_BAR_COLORS[role];
+                const fillColor = resolveBarColor(role);
                 const isHovered = hoveredYear === bar.year;
 
                 const labelColorClass =
                   role === 'inflection'
                     ? 'fill-violet-700 dark:fill-violet-300 font-bold'
                     : role === 'latest_neg'
-                    ? 'fill-rose-600 dark:fill-rose-400 font-bold'
+                    ? `${palette.down.fillTextClass} font-bold`
                     : role === 'latest_pos'
-                    ? 'fill-emerald-600 dark:fill-emerald-400 font-bold'
+                    ? `${palette.up.fillTextClass} font-bold`
                     : role === 'negative'
                     ? 'fill-amber-700 dark:fill-amber-300 font-bold'
                     : role === 'peak'
@@ -652,7 +668,7 @@ export const HouseholdMonthlyChangeModal: React.FC<HouseholdMonthlyChangeModalPr
 
               {/* Dynamically Calculated Inflection & Current-Month Boxed Callouts */}
               {resolvedCallouts.map((c) => {
-                const style = CALLOUT_STYLES[c.tone];
+                const style = resolveCalloutStyle(c.tone);
                 const barTopOrBotY =
                   c.bar.value >= 0 ? c.anchorY - 14 : c.anchorY + 14;
                 const boxEdgeY =
@@ -752,7 +768,7 @@ export const HouseholdMonthlyChangeModal: React.FC<HouseholdMonthlyChangeModalPr
                   ? `央行快报 ${pbocLive.year}年${pbocLive.month}月${pbocLive.publishDate ? `（${pbocLive.publishDate}）` : ''} · ${bucketLabel}：`
                   : `PBOC ${pbocLive.periodKey}${pbocLive.publishDate ? ` (${pbocLive.publishDate})` : ''} · ${bucketLabel}: `}
                 {typeof bucketMonthYi === 'number' && (
-                  <span className={bucketMonthYi < 0 ? 'text-rose-600 dark:text-rose-400 font-mono' : 'text-emerald-600 dark:text-emerald-400 font-mono'}>
+                  <span className={`${bucketMonthYi < 0 ? palette.down.textClass : palette.up.textClass} font-mono`}>
                     {isTw ? '當月' : isZh ? '当月' : 'Month '}
                     {bucketMonthYi > 0 ? '+' : ''}
                     {Math.round(bucketMonthYi)}

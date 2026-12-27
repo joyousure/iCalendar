@@ -19,6 +19,7 @@ import {
 } from '../utils/macroLiveSources';
 import { isChineseLocale, isRtlLanguage } from '../utils/i18n';
 import { BACK_PRIORITY, useSystemBackLayer } from '../utils/systemBack';
+import { useMarketColorPalette } from '../utils/useMarketColorScheme';
 import { CircleCloseButton } from './IosNavChrome';
 
 interface HouseholdLoansModalProps {
@@ -509,6 +510,7 @@ export const HouseholdLoansModal: React.FC<HouseholdLoansModalProps> = ({
 }) => {
   const isRtl = isRtlLanguage(language);
   const isZh = isChineseLocale(language);
+  const palette = useMarketColorPalette(language);
   const copy = useMemo(() => getCopy(language), [language]);
   const [liveTick, setLiveTick] = useState(0);
   const [isSyncing, setIsSyncing] = useState(false);
@@ -657,7 +659,7 @@ export const HouseholdLoansModal: React.FC<HouseholdLoansModalProps> = ({
                   {unitT}
                 </strong>
                 {typeof pbocLive.householdLoanMonthYi === 'number' && (
-                  <span className={pbocLive.householdLoanMonthYi < 0 ? 'text-rose-600 dark:text-rose-400 font-semibold' : 'text-emerald-600 dark:text-emerald-400 font-semibold'}>
+                  <span className={`${pbocLive.householdLoanMonthYi < 0 ? palette.down.textClass : palette.up.textClass} font-semibold`}>
                     {isZh
                       ? `（${monthWord}${pbocLive.householdLoanMonthYi > 0 ? '+' : ''}${Math.round(pbocLive.householdLoanMonthYi)}${unitYi}）`
                       : ` (${monthWord}${pbocLive.householdLoanMonthYi > 0 ? '+' : ''}${Math.round(pbocLive.householdLoanMonthYi)}${unitYi})`}
@@ -673,7 +675,7 @@ export const HouseholdLoansModal: React.FC<HouseholdLoansModalProps> = ({
                     {unitT}
                   </strong>
                   {typeof pbocLive.householdShortMonthYi === 'number' && (
-                    <span className={pbocLive.householdShortMonthYi < 0 ? 'text-rose-600 dark:text-rose-400 font-semibold' : 'text-emerald-600 dark:text-emerald-400 font-semibold'}>
+                    <span className={`${pbocLive.householdShortMonthYi < 0 ? palette.down.textClass : palette.up.textClass} font-semibold`}>
                       {isZh
                         ? `（${monthWord}${pbocLive.householdShortMonthYi > 0 ? '+' : ''}${Math.round(pbocLive.householdShortMonthYi)}${unitYi}）`
                         : ` (${monthWord}${pbocLive.householdShortMonthYi > 0 ? '+' : ''}${Math.round(pbocLive.householdShortMonthYi)}${unitYi})`}
@@ -690,7 +692,7 @@ export const HouseholdLoansModal: React.FC<HouseholdLoansModalProps> = ({
                     {unitYi}
                   </strong>
                   {typeof pbocLive.householdMediumLongMonthYi === 'number' && (
-                    <span className={pbocLive.householdMediumLongMonthYi < 0 ? 'text-rose-600 dark:text-rose-400 font-semibold' : 'text-emerald-600 dark:text-emerald-400 font-semibold'}>
+                    <span className={`${pbocLive.householdMediumLongMonthYi < 0 ? palette.down.textClass : palette.up.textClass} font-semibold`}>
                       {isZh
                         ? `（${monthWord}${pbocLive.householdMediumLongMonthYi > 0 ? '+' : ''}${Math.round(pbocLive.householdMediumLongMonthYi)}${unitYi}）`
                         : ` (${monthWord}${pbocLive.householdMediumLongMonthYi > 0 ? '+' : ''}${Math.round(pbocLive.householdMediumLongMonthYi)}${unitYi})`}

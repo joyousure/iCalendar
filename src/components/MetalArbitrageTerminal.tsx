@@ -2,7 +2,9 @@ import React, { useState, useEffect, useMemo, useCallback, useRef } from 'react'
 import { createPortal } from 'react-dom';
 import { BACK_PRIORITY, useSystemBackLayer } from '../utils/systemBack';
 import { isNativeCapacitor, nativeHttpGetText } from '../utils/network';
+import { useMarketColorPalette } from '../utils/useMarketColorScheme';
 import { CircleCloseButton } from './IosNavChrome';
+import { MetalQuantDetailPanel } from './MetalQuantDetailPanel';
 
 const AU_PT_USD_OZ_TO_RMB_G = 0.03215075;
 const AG_USD_OZ_TO_RMB_KG = 32.1507466;
@@ -1225,6 +1227,7 @@ export const MetalArbitrageTerminal: React.FC<MetalArbitrageTerminalProps> = ({
     typeof document !== 'undefined' &&
     document.documentElement.classList.contains('dark');
 
+  const marketPalette = useMarketColorPalette('zh-CN');
   const isDesktopMd = useIsDesktopMd();
   const [state, setState] = useState<TerminalPersistedState>(() =>
     loadStateSafe(initialDarkDetected)
@@ -1512,30 +1515,6 @@ export const MetalArbitrageTerminal: React.FC<MetalArbitrageTerminalProps> = ({
 
   const selectedMetrics = activeDetailCode ? computedMap[activeDetailCode] : null;
 
-  // 3×3 敏感度分析矩阵 (汇率 -1%, 0%, +1% × 外盘价格 -2%, 0%, +2%)
-  const sensitivityMatrix = useMemo(() => {
-    if (!selectedMetrics) return null;
-    const fxDeltas = [-0.01, 0, 0.01];
-    const priceDeltas = [-0.02, 0, 0.02];
-    return fxDeltas.map((fxD) => ({
-      fxDelta: fxD,
-      fxValue: selectedMetrics.contractFx * (1 + fxD),
-      cells: priceDeltas.map((pD) => {
-        const res = computeMetalMetrics(
-          selectedMetrics.config,
-          engineParams,
-          selectedMetrics.contractFx * (1 + fxD),
-          1 + pD
-        );
-        return {
-          priceDelta: pD,
-          futPremiumPct: res.futPremiumPct,
-          signal: res.signal,
-        };
-      }),
-    }));
-  }, [selectedMetrics, engineParams]);
-
   // 双口径跨市对冲与保证金风控计算器
   const hedgeCalculation = useMemo(() => {
     if (!selectedMetrics) return null;
@@ -1673,402 +1652,30 @@ export const MetalArbitrageTerminal: React.FC<MetalArbitrageTerminalProps> = ({
     [d]
   );
 
-  const isPreciousZeroVat =
-    selectedMetrics?.config.code === 'AU' || selectedMetrics?.config.code === 'PT';
-
   const detailPanelBody =
-    selectedMetrics && hedgeCalculation && sensitivityMatrix ? (
-      <div className="space-y-3.5">
-        {/* 1. 四维价格与调期编辑 */}
-        <div className={`p-3 rounded-2xl border space-y-2.5 ${theme.surfaceSubtle}`}>
-          <div className="flex items-center justify-between gap-2">
-            <span className="text-xs font-extrabold">四维价格与调期编辑</span>
-            <span className="text-[11px] font-bold text-amber-500 tabular-nums">
-              期 {fmtSignedPct(selectedMetrics.futPremiumPct)} / 现 {fmtSignedPct(selectedMetrics.spotPremiumPct)}
-            </span>
-          </div>
-
-          <div className="grid grid-cols-2 gap-2.5">
-            <div>
-              <label className={`block text-[10px] font-bold mb-1 ${theme.textMuted}`}>
-                国内期货 ({selectedMetrics.config.domFutName})
-              </label>
-              <DecimalNumberInput
-                ariaLabel="国内期货价"
-                value={selectedMetrics.config.domFutPrice}
-                decimals={selectedMetrics.priceDecimals}
-                onChange={(v) =>
-                  updateMetalField(selectedMetrics.config.code, 'domFutPrice', v)
-                }
-                className={`w-full px-2.5 py-1.5 rounded-xl border text-base sm:text-xs font-extrabold tabular-nums focus:outline-none ${theme.input}`}
-              />
-            </div>
-
-            <div>
-              <label className={`block text-[10px] font-bold mb-1 ${theme.textMuted}`}>
-                国内现货 ({selectedMetrics.config.domSpotName})
-              </label>
-              <DecimalNumberInput
-                ariaLabel="国内现货价"
-                value={selectedMetrics.config.domSpotPrice}
-                decimals={selectedMetrics.priceDecimals}
-                onChange={(v) =>
-                  updateMetalField(selectedMetrics.config.code, 'domSpotPrice', v)
-                }
-                className={`w-full px-2.5 py-1.5 rounded-xl border text-base sm:text-xs font-extrabold tabular-nums focus:outline-none ${theme.input}`}
-              />
-            </div>
-
-            <div>
-              <label className={`block text-[10px] font-bold mb-1 ${theme.textMuted}`}>
-                外盘主锚 ({selectedMetrics.config.mainName})
-              </label>
-              <DecimalNumberInput
-                ariaLabel="外盘主锚价"
-                value={selectedMetrics.config.mainPrice}
-                decimals={2}
-                onChange={(v) =>
-                  updateMetalField(selectedMetrics.config.code, 'mainPrice', v)
-                }
-                className={`w-full px-2.5 py-1.5 rounded-xl border text-base sm:text-xs font-extrabold tabular-nums focus:outline-none ${theme.input}`}
-              />
-            </div>
-
-            {selectedMetrics.config.subPrice !== undefined ? (
-              <div>
-                <div className="flex items-center justify-between gap-1 mb-1">
-                  <label className={`text-[10px] font-bold truncate ${theme.textMuted}`}>
-                    外盘次锚 ({selectedMetrics.config.subName} ·{' '}
-                    {selectedMetrics.config.code === 'CU' &&
-                    state.comexCuUnit === 'cents_lb'
-                      ? '¢/lb'
-                      : selectedMetrics.config.subUnit}
-                    )
-                  </label>
-                  {selectedMetrics.config.code === 'CU' && (
-                    <button
-                      type="button"
-                      onClick={() =>
-                        setState((prev) => ({
-                          ...prev,
-                          comexCuUnit:
-                            prev.comexCuUnit === 'usd_t'
-                              ? 'cents_lb'
-                              : 'usd_t',
-                        }))
-                      }
-                      className="px-1.5 py-0.5 rounded bg-sky-500/15 text-sky-500 text-[9.5px] font-extrabold flex items-center gap-0.5 shrink-0 cursor-pointer whitespace-nowrap"
-                    >
-                      {SVG_ICONS.swap}
-                      <span>
-                        {state.comexCuUnit === 'usd_t' ? '切¢/lb' : '切$/t'}
-                      </span>
-                    </button>
-                  )}
-                </div>
-                {selectedMetrics.config.code === 'CU' &&
-                state.comexCuUnit === 'cents_lb' ? (
-                  <DecimalNumberInput
-                    ariaLabel="COMEX铜美分每磅"
-                    value={(selectedMetrics.config.subPrice / LB_TO_MT) * 100}
-                    decimals={2}
-                    onChange={(centsPerLb) =>
-                      updateMetalField(
-                        'CU',
-                        'subPrice',
-                        (centsPerLb / 100) * LB_TO_MT
-                      )
-                    }
-                    className={`w-full px-2.5 py-1.5 rounded-xl border text-base sm:text-xs font-extrabold tabular-nums focus:outline-none ${theme.input}`}
-                  />
-                ) : (
-                  <DecimalNumberInput
-                    ariaLabel="外盘次锚价"
-                    value={selectedMetrics.config.subPrice}
-                    decimals={2}
-                    onChange={(v) =>
-                      updateMetalField(selectedMetrics.config.code, 'subPrice', v)
-                    }
-                    className={`w-full px-2.5 py-1.5 rounded-xl border text-base sm:text-xs font-extrabold tabular-nums focus:outline-none ${theme.input}`}
-                  />
-                )}
-              </div>
-            ) : (
-              <div>
-                <label className={`block text-[10px] font-bold mb-1 ${theme.textMuted}`}>
-                  LME Cash-3M 调期 ($/t)
-                </label>
-                <DecimalNumberInput
-                  ariaLabel="LME Cash-3M 升贴水"
-                  value={selectedMetrics.config.lmeCash3M}
-                  decimals={0}
-                  allowNegative
-                  minVal={-5000}
-                  maxVal={5000}
-                  onChange={(v) =>
-                    updateMetalField(selectedMetrics.config.code, 'lmeCash3M', v)
-                  }
-                  className={`w-full px-2.5 py-1.5 rounded-xl border text-base sm:text-xs font-extrabold tabular-nums focus:outline-none ${theme.input}`}
-                />
-              </div>
-            )}
-
-            <div>
-              <label className={`block text-[10px] font-bold mb-1 ${theme.textMuted}`}>
-                CIF 升贴水 ({selectedMetrics.config.cifUnit})
-              </label>
-              <DecimalNumberInput
-                ariaLabel="CIF升贴水"
-                value={selectedMetrics.config.cifPremium}
-                decimals={selectedMetrics.config.category === 'precious' ? 2 : 0}
-                allowNegative
-                minVal={-5000}
-                maxVal={10000}
-                onChange={(v) =>
-                  updateMetalField(selectedMetrics.config.code, 'cifPremium', v)
-                }
-                className={`w-full px-2.5 py-1.5 rounded-xl border text-base sm:text-xs font-extrabold tabular-nums focus:outline-none ${theme.input}`}
-              />
-            </div>
-
-            {selectedMetrics.config.category === 'industrial' && (
-              <div>
-                <label className={`block text-[10px] font-bold mb-1 ${theme.textMuted}`}>
-                  品牌置换费 Brand_Swap ($/t)
-                </label>
-                <DecimalNumberInput
-                  ariaLabel="品牌置换费"
-                  value={selectedMetrics.config.brandSwapUsd}
-                  decimals={0}
-                  minVal={0}
-                  maxVal={5000}
-                  onChange={(v) =>
-                    updateMetalField(selectedMetrics.config.code, 'brandSwapUsd', v)
-                  }
-                  className={`w-full px-2.5 py-1.5 rounded-xl border text-base sm:text-xs font-extrabold tabular-nums focus:outline-none ${theme.input}`}
-                />
-              </div>
-            )}
-
-            {selectedMetrics.config.code === 'CU' && (
-              <div>
-                <label className={`block text-[10px] font-bold mb-1 ${theme.textMuted}`}>
-                  LME Cash-3M 调期 ($/t)
-                </label>
-                <DecimalNumberInput
-                  ariaLabel="铜 LME Cash-3M 升贴水"
-                  value={selectedMetrics.config.lmeCash3M}
-                  decimals={0}
-                  allowNegative
-                  minVal={-5000}
-                  maxVal={5000}
-                  onChange={(v) =>
-                    updateMetalField('CU', 'lmeCash3M', v)
-                  }
-                  className={`w-full px-2.5 py-1.5 rounded-xl border text-base sm:text-xs font-extrabold tabular-nums focus:outline-none ${theme.input}`}
-                />
-              </div>
-            )}
-          </div>
-        </div>
-
-        {/* 2. 双口径跨市对冲与保证金风控计算器 */}
-        <div className={`p-3 rounded-2xl border space-y-2.5 ${theme.surfaceSubtle}`}>
-          <div className="flex items-center justify-between gap-2">
-            <div className="flex items-center gap-1.5 text-xs font-extrabold">
-              <span className="text-amber-500">{SVG_ICONS.calculator}</span>
-              <span>跨市对冲与保证金风控</span>
-            </div>
-            <span className={`text-[10px] font-bold ${theme.textMuted}`}>
-              {selectedMetrics.config.domContractLabel} · {hedgeCalculation.foreignContractLabel}
-            </span>
-          </div>
-
-          <div className="grid grid-cols-2 gap-2">
-            <div>
-              <label className={`block text-[10px] font-bold mb-1 ${theme.textMuted}`}>
-                国内目标手数 ({selectedMetrics.config.domContractLabel})
-              </label>
-              <DecimalNumberInput
-                ariaLabel="国内目标手数"
-                value={hedgeDomLots}
-                decimals={1}
-                minVal={0}
-                maxVal={10000}
-                onChange={(v) => setHedgeDomLots(v)}
-                className={`w-full px-2.5 py-1.5 rounded-xl border text-base sm:text-xs font-extrabold tabular-nums focus:outline-none ${theme.input}`}
-              />
-            </div>
-
-            <div>
-              <label className={`block text-[10px] font-bold mb-1 ${theme.textMuted}`}>
-                国内保证金率 (%)
-              </label>
-              <DecimalNumberInput
-                ariaLabel="国内保证金率"
-                value={domMarginRatePct}
-                decimals={1}
-                minVal={1}
-                maxVal={100}
-                onChange={(v) => setDomMarginRatePct(v)}
-                className={`w-full px-2.5 py-1.5 rounded-xl border text-base sm:text-xs font-extrabold tabular-nums focus:outline-none ${theme.input}`}
-              />
-            </div>
-          </div>
-
-          <div className={`text-[10.5px] tabular-nums ${theme.textMuted}`}>
-            物理总量：{hedgeCalculation.totalDomQty.toLocaleString('en-US')}{' '}
-            {hedgeCalculation.domUnitLabel} ≈{' '}
-            {hedgeCalculation.physicalForeignUnitQty.toFixed(2)}{' '}
-            {hedgeCalculation.foreignUnitLabel}
-          </div>
-
-          <div className={`grid grid-cols-1 ${isPreciousZeroVat ? '' : 'sm:grid-cols-2'} gap-2`}>
-            <div className={`p-2.5 rounded-xl border ${theme.surface}`}>
-              <div className="text-[10.5px] font-extrabold text-sky-500">
-                ① 实物交割对冲 (1:1 物理重量)
-              </div>
-              <div className="text-base font-black tabular-nums mt-1 flex flex-wrap items-baseline gap-1.5">
-                <span>{hedgeCalculation.exactPhysicalForeignLots.toFixed(2)} 手</span>
-                <span className={`text-[11px] font-bold ${theme.textMuted}`}>
-                  ({hedgeCalculation.physicalWholeNote})
-                </span>
-              </div>
-              <div className={`text-[10px] font-bold tabular-nums mt-1 ${theme.textMuted}`}>
-                外盘名义：${Math.round(hedgeCalculation.foreignNotionalPhysicalUsd).toLocaleString('en-US')}
-              </div>
-              {isPreciousZeroVat && (
-                <div className="mt-1.5 px-2 py-1 rounded-lg bg-amber-500/12 border border-amber-500/25 text-[10.5px] font-bold text-amber-600 dark:text-amber-300">
-                  交易所通道增值税 0%，建议搭配微型合约补齐敞口
-                </div>
-              )}
-            </div>
-
-            {!isPreciousZeroVat && (
-              <div className={`p-2.5 rounded-xl border ${theme.surface}`}>
-                <div className="text-[10.5px] font-extrabold text-emerald-500">
-                  ② 含税价差博弈 (×{hedgeCalculation.vatFactor.toFixed(2)} VAT)
-                </div>
-                <div className="text-base font-black tabular-nums mt-1 flex flex-wrap items-baseline gap-1.5">
-                  <span>{hedgeCalculation.exactSpreadForeignLots.toFixed(2)} 手</span>
-                  <span className={`text-[11px] font-bold ${theme.textMuted}`}>
-                    ({hedgeCalculation.spreadWholeNote})
-                  </span>
-                </div>
-                <div className={`text-[10px] font-bold tabular-nums mt-1 ${theme.textMuted}`}>
-                  外盘名义：${Math.round(hedgeCalculation.foreignNotionalSpreadUsd).toLocaleString('en-US')}
-                </div>
-              </div>
-            )}
-          </div>
-
-          {/* 保证金、摩擦损耗与 10% 极端波动追加备用金 */}
-          <div className={`p-2.5 rounded-xl border space-y-1.5 text-[11px] tabular-nums ${theme.surface}`}>
-            <div className="flex items-center justify-between gap-2">
-              <span className={theme.textMuted}>
-                国内建仓保证金 ({domMarginRatePct.toFixed(1)}%)
-              </span>
-              <span className="font-extrabold">
-                ¥{Math.round(hedgeCalculation.domInitialMarginRmb).toLocaleString('en-US')}
-              </span>
-            </div>
-            <div className="flex items-center justify-between gap-2">
-              <span className={theme.textMuted}>
-                {isPreciousZeroVat
-                  ? '外盘初始保证金 (10% 名义)'
-                  : '外盘初始保证金 (10% 名义 · 1:1 / 含税)'}
-              </span>
-              <span className="font-extrabold">
-                {isPreciousZeroVat
-                  ? `$${Math.round(hedgeCalculation.foreignInitialMarginPhysicalUsd).toLocaleString('en-US')}`
-                  : `$${Math.round(hedgeCalculation.foreignInitialMarginPhysicalUsd).toLocaleString('en-US')} / $${Math.round(hedgeCalculation.foreignInitialMarginSpreadUsd).toLocaleString('en-US')}`}
-              </span>
-            </div>
-            <div className="flex items-center justify-between gap-2">
-              <span className={theme.textMuted}>
-                交易摩擦损耗 (双边2‱手续费 + 20bps锁汇滑点)
-              </span>
-              <span className="font-extrabold text-amber-500">
-                ¥{Math.round(hedgeCalculation.totalFrictionRmb).toLocaleString('en-US')}
-              </span>
-            </div>
-            <div className={`pt-1.5 border-t flex items-center justify-between gap-2 ${theme.divider}`}>
-              <span className="font-bold text-rose-500">
-                {isPreciousZeroVat
-                  ? '外盘反向波动 10% 追加备用金'
-                  : '外盘反向波动 10% 追加备用金 (1:1 / 含税)'}
-              </span>
-              <span className="font-black text-rose-500 text-right">
-                {isPreciousZeroVat
-                  ? `$${Math.round(hedgeCalculation.adverse10ReservePhysicalUsd).toLocaleString('en-US')}`
-                  : `$${Math.round(hedgeCalculation.adverse10ReservePhysicalUsd).toLocaleString('en-US')} / $${Math.round(hedgeCalculation.adverse10ReserveSpreadUsd).toLocaleString('en-US')}`}
-                <span className={`block text-[9.5px] font-semibold ${theme.textMuted}`}>
-                  (约 ¥{Math.round(hedgeCalculation.adverse10ReserveSpreadRmb).toLocaleString('en-US')})
-                </span>
-              </span>
-            </div>
-          </div>
-        </div>
-
-        {/* 3. 3×3 敏感度分析矩阵 */}
-        <div className={`p-3 rounded-2xl border space-y-2 ${theme.surfaceSubtle}`}>
-          <div className="flex items-center gap-1.5 text-xs font-extrabold">
-            <span className="text-amber-500">{SVG_ICONS.grid}</span>
-            <span>3×3 敏感度分析矩阵（预期期货盘面净溢价率）</span>
-          </div>
-
-          <div className="overflow-x-auto">
-            <table className="w-full text-center border-collapse tabular-nums text-[11px]">
-              <thead>
-                <tr className={`border-b ${theme.divider}`}>
-                  <th className={`py-1.5 px-1 text-left text-[10px] ${theme.textMuted}`}>
-                    汇率 \ 外盘
-                  </th>
-                  <th className={`py-1.5 px-1 font-bold ${theme.textMuted}`}>
-                    -2% (${(selectedMetrics.globalAlignedPrice * 0.98).toFixed(selectedMetrics.config.category === 'precious' ? 2 : 0)})
-                  </th>
-                  <th className={`py-1.5 px-1 font-bold ${theme.textMuted}`}>
-                    0% (${selectedMetrics.globalAlignedPrice.toFixed(selectedMetrics.config.category === 'precious' ? 2 : 0)})
-                  </th>
-                  <th className={`py-1.5 px-1 font-bold ${theme.textMuted}`}>
-                    +2% (${(selectedMetrics.globalAlignedPrice * 1.02).toFixed(selectedMetrics.config.category === 'precious' ? 2 : 0)})
-                  </th>
-                </tr>
-              </thead>
-              <tbody>
-                {sensitivityMatrix.map((row) => (
-                  <tr key={row.fxDelta} className={`border-b last:border-b-0 ${theme.divider}`}>
-                    <td className="py-2 px-1 text-left font-bold">
-                      {row.fxDelta === 0
-                        ? '0%'
-                        : `${row.fxDelta > 0 ? '+' : ''}${(row.fxDelta * 100).toFixed(0)}%`}
-                      <span className={`block text-[9.5px] font-normal ${theme.textMuted}`}>
-                        {row.fxValue.toFixed(4)}
-                      </span>
-                    </td>
-                    {row.cells.map((cell) => {
-                      const cellTone =
-                        cell.signal === 'IMPORT_OPEN'
-                          ? 'bg-emerald-500/15 text-emerald-500 font-extrabold'
-                          : cell.signal === 'EXPORT_OPEN'
-                          ? 'bg-rose-500/15 text-rose-500 font-extrabold'
-                          : theme.textSoft;
-                      return (
-                        <td
-                          key={cell.priceDelta}
-                          className={`py-2 px-1 rounded-md ${cellTone}`}
-                        >
-                          {fmtSignedPct(cell.futPremiumPct)}
-                        </td>
-                      );
-                    })}
-                  </tr>
-                ))}
-              </tbody>
-            </table>
-          </div>
-        </div>
-      </div>
+    selectedMetrics && hedgeCalculation ? (
+      <MetalQuantDetailPanel
+        selectedMetrics={selectedMetrics}
+        engineParams={engineParams}
+        telemetry={activeDetailCode ? liveTelemetry[activeDetailCode] : undefined}
+        hedgeCalculation={hedgeCalculation}
+        hedgeDomLots={hedgeDomLots}
+        domMarginRatePct={domMarginRatePct}
+        comexCuUnit={state.comexCuUnit}
+        darkMode={d}
+        theme={theme}
+        marketPalette={marketPalette}
+        onUpdateMetalField={updateMetalField}
+        onToggleComexCuUnit={() =>
+          setState((prev) => ({
+            ...prev,
+            comexCuUnit: prev.comexCuUnit === 'usd_t' ? 'cents_lb' : 'usd_t',
+          }))
+        }
+        onChangeHedgeDomLots={setHedgeDomLots}
+        onChangeDomMarginRatePct={setDomMarginRatePct}
+        renderDecimalInput={(props) => <DecimalNumberInput {...props} />}
+      />
     ) : null;
 
   return (
@@ -2724,8 +2331,8 @@ export const MetalArbitrageTerminal: React.FC<MetalArbitrageTerminalProps> = ({
                               domPct === undefined
                                 ? theme.textMuted
                                 : domPct >= 0
-                                ? 'text-rose-500'
-                                : 'text-emerald-500'
+                                ? marketPalette.up.textClass
+                                : marketPalette.down.textClass
                             }`}
                           >
                             {domPct !== undefined ? fmtSignedPct(domPct) : '--'}
@@ -2750,8 +2357,8 @@ export const MetalArbitrageTerminal: React.FC<MetalArbitrageTerminalProps> = ({
                               foreignPct === undefined
                                 ? theme.textMuted
                                 : foreignPct >= 0
-                                ? 'text-rose-500'
-                                : 'text-emerald-500'
+                                ? marketPalette.up.textClass
+                                : marketPalette.down.textClass
                             }`}
                           >
                             {foreignPct !== undefined ? fmtSignedPct(foreignPct) : '--'}
@@ -2891,7 +2498,7 @@ export const MetalArbitrageTerminal: React.FC<MetalArbitrageTerminalProps> = ({
                           {m.pureImpliedFx.toFixed(4)}{' '}
                           <span
                             className={`text-[10.5px] ${
-                              m.fxDevBps >= 0 ? 'text-emerald-500' : 'text-rose-500'
+                              m.fxDevBps >= 0 ? marketPalette.up.textClass : marketPalette.down.textClass
                             }`}
                           >
                             ({fmtSignedBps(m.fxDevBps)})
@@ -2931,7 +2538,7 @@ export const MetalArbitrageTerminal: React.FC<MetalArbitrageTerminalProps> = ({
                 <div className="flex items-center gap-2">
                   <span className="text-amber-500 shrink-0">{SVG_ICONS.anchor}</span>
                   <h3 className="text-sm font-black truncate">
-                    {selectedMetrics.config.name} ({selectedMetrics.config.code}) 四维精算详情
+                    {selectedMetrics.config.name} ({selectedMetrics.config.code}) 四维机构预测与精算
                   </h3>
                 </div>
                 <p className={`text-[10.5px] truncate tabular-nums ${theme.textMuted}`}>
@@ -2966,7 +2573,7 @@ export const MetalArbitrageTerminal: React.FC<MetalArbitrageTerminalProps> = ({
               <div
                 role="dialog"
                 aria-modal="true"
-                aria-label={`${selectedMetrics.config.name} (${selectedMetrics.config.code}) 四维精算抽屉`}
+                aria-label={`${selectedMetrics.config.name} (${selectedMetrics.config.code}) 四维机构预测与精算`}
                 onClick={(e) => e.stopPropagation()}
                 className={`w-full max-h-[90dvh] rounded-t-3xl border shadow-2xl flex flex-col overflow-hidden pb-[max(0.75rem,env(safe-area-inset-bottom))] ${theme.sheetBg}`}
               >
@@ -2976,7 +2583,7 @@ export const MetalArbitrageTerminal: React.FC<MetalArbitrageTerminalProps> = ({
                     <div className="flex items-center gap-2">
                       <span className="text-amber-500">{SVG_ICONS.anchor}</span>
                       <h3 className="text-base font-black truncate">
-                        {selectedMetrics.config.name} ({selectedMetrics.config.code}) 四维精算抽屉
+                        {selectedMetrics.config.name} ({selectedMetrics.config.code}) 四维机构预测与精算
                       </h3>
                     </div>
                     <p className={`text-[11px] truncate tabular-nums ${theme.textMuted}`}>

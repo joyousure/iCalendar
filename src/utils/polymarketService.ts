@@ -2444,6 +2444,38 @@ const EXACT_OPTION_DICT: Record<string, string> = {
   none: '无 / 不发生',
   'before 2027': '2027年前',
   'before 2028': '2028年前',
+  // Exact 0ms built-in snapshot titles & high-frequency options
+  'will u.s. congress pass the clarity market structure bill in 2026?': '美国国会会在2026年通过《CLARITY市场结构法案》吗？',
+  'us effective average import tariff rate tier by year-end': '年底美国有效平均进口关税税率区间',
+  '12% to 18% effective tariff': '12% 至 18% 有效关税',
+  'above 18% effective tariff': '高于 18% 有效关税',
+  'below 12% via bilateral exemptions': '双边豁免后低于 12%',
+  'will g7 & middle east maritime escort sanctions mechanism trigger waiver?': 'G7与中东海上护航制裁机制会触发豁免吗？',
+  'federal reserve fomc interest rate decision in december 2026': '2026年12月美联储FOMC利率决议',
+  '25 bps decrease': '降息 25 基点',
+  '50+ bps decrease': '降息 50+ 基点',
+  '25 bps increase': '加息 25 基点',
+  '50+ bps increase': '加息 50+ 基点',
+  'will u.s. core cpi yoy print below 2.7% in q1 2027?': '2027年Q1美国核心CPI同比会低于2.7%吗？',
+  'will lme copper exceed $13,200/t before march 2027?': '2027年3月前LME铜价会突破$13,200/吨吗？',
+  'which lab holds #1 overall arena ai model rank on jan 31, 2027?': '2027年1月31日哪家机构稳居Arena大模型总榜第一？',
+  'google deepmind gemini': '谷歌 DeepMind Gemini',
+  'anthropic claude': 'Anthropic Claude',
+  'openai': 'OpenAI',
+  'will tsmc raise 2027 ai packaging & 2nm capex guidance above $42b?': '台积电会将2027年AI封装及2nm资本开支指引上调至420亿美元以上吗？',
+  'arsenal vs manchester city': '阿森纳 vs 曼城',
+  'arsenal': '阿森纳',
+  'manchester city': '曼城',
+  'premier league match winner (1x2)': '英超 胜平负 (1X2)',
+  'over/under 2.5 total goals': '总进球大小 2.5',
+  'boston celtics vs los angeles lakers': '波士顿凯尔特人 vs 洛杉矶湖人',
+  'moneyline: boston celtics vs los angeles lakers': '独赢盘：波士顿凯尔特人 vs 洛杉矶湖人',
+  'handicap: celtics -4.5 vs lakers +4.5': '让分盘：凯尔特人 -4.5 vs 湖人 +4.5',
+  'over/under 223.5 total points': '总得分大小 223.5',
+  'real madrid vs bayern munich': '皇家马德里 vs 拜仁慕尼黑',
+  'real madrid': '皇家马德里',
+  'bayern munich': '拜仁慕尼黑',
+  'champions league match winner (1x2)': '欧冠 胜平负 (1X2)',
 };
 
 const ENTITY_PHRASE_PAIRS: Array<[string, string]> = [
@@ -2614,6 +2646,19 @@ export function tryZeroRequestRuleTranslate(rawEn: string): string | null {
     return `${isCut ? '降息' : '加息'} ${bpsMatch[1]} 基点`;
   }
 
+  const ouGoals = s.match(/^over\/under\s+([\d.]+)\s+total\s+(goals?|points?|runs?)$/i);
+  if (ouGoals) {
+    const unit = /goal/i.test(ouGoals[2]) ? '进球' : /run/i.test(ouGoals[2]) ? '得分' : '得分';
+    return `总${unit}大小 ${ouGoals[1]}`;
+  }
+
+  const overUnderSingle = s.match(/^(over|under|above|below)\s+(\$?[\d,]+(?:\.\d+)?[kKmMbB%]?)$/i);
+  if (overUnderSingle) {
+    const kw = overUnderSingle[1].toLowerCase();
+    const label = kw === 'over' ? '大于' : kw === 'under' ? '小于' : kw === 'above' ? '高于' : '低于';
+    return `${label} ${overUnderSingle[2]}`;
+  }
+
   const arrowNum = s.match(/^([↓↑<>≤≥+\-])\s*(\$?[\d,]+(?:\.\d+)?[kKmMbB%]?)$/);
   if (arrowNum) {
     const sym = arrowNum[1];
@@ -2622,11 +2667,19 @@ export function tryZeroRequestRuleTranslate(rawEn: string): string | null {
   }
 
   if (
-    /^[\s\d$€£¥.,%+\-–—~/()<>:↓↑kKmMbBtT]+$/.test(s) ||
     /^\d{4}[-/]\d{1,2}(?:[-/]\d{1,2})?$/.test(s) ||
     /^[Qq][1-4]\s*20\d{2}$/.test(s) ||
     /^20\d{2}\s*[Qq][1-4]$/.test(s)
   ) {
+    return s;
+  }
+
+  const rangeMatch = s.match(/^(?:between\s+)?(\$?[\d,]+(?:\.\d+)?[kKmMbB%]?)\s*(?:to|and|–)\s*(\$?[\d,]+(?:\.\d+)?[kKmMbB%]?)$/i);
+  if (rangeMatch) {
+    return `${rangeMatch[1]} 至 ${rangeMatch[2]}`;
+  }
+
+  if (/^[\s\d$€£¥.,%+\-–—~/()<>:↓↑kKmMbBtT]+$/.test(s)) {
     return s;
   }
 
@@ -2696,10 +2749,15 @@ export function calibrateSimplifiedFinanceTerms(zh: string): string {
 const PM_FIFO_MAX_ENTRIES = 1500;
 const PM_MEMORY_FIFO = new Map<string, string>(); // key: `${lang}::${rawEn}`
 let pmMemoryHydrated = false;
-let pmTranslateBreakerTripped = false;
+let pmMemoryHydratePromise: Promise<void> | null = null;
+let pmTranslateCooldownUntilMs = 0;
 
 export function resetPolymarketTranslateBreaker(): void {
-  pmTranslateBreakerTripped = false;
+  pmTranslateCooldownUntilMs = 0;
+}
+
+function isTranslateBreakerOpen(): boolean {
+  return Date.now() < pmTranslateCooldownUntilMs;
 }
 
 export function makeLangTextKey(lang: 'zh-CN' | 'zh-TW', rawEn: string): string {
@@ -2797,20 +2855,38 @@ export function flushValidZhCacheToLocalStorage(): void {
   } catch {}
 }
 
-async function hydrateMemoryDictOnce(): Promise<void> {
-  if (pmMemoryHydrated) return;
+function ensureMemoryDictHydrating(): void {
+  if (pmMemoryHydrated || pmMemoryHydratePromise) return;
   pmMemoryHydrated = true;
   loadValidZhCacheFromLocalStorage();
-  try {
-    const legacy = await loadAllTranslationCacheIdb();
-    for (const [k, rec] of legacy.entries()) {
-      if (rec?.zhCn && isValidChineseTranslation(k, rec.zhCn)) {
-        const cn = calibrateSimplifiedFinanceTerms(rec.zhCn);
-        fifoSetTranslation(makeLangTextKey('zh-CN', k), k, cn);
-        fifoSetTranslation(makeLangTextKey('zh-TW', k), k, convertZhCnToZhTw(cn));
+  pmMemoryHydratePromise = loadAllTranslationCacheIdb()
+    .then((legacy) => {
+      for (const [k, rec] of legacy.entries()) {
+        if (rec?.zhCn && isValidChineseTranslation(k, rec.zhCn)) {
+          const cn = calibrateSimplifiedFinanceTerms(rec.zhCn);
+          fifoSetTranslation(makeLangTextKey('zh-CN', k), k, cn);
+          fifoSetTranslation(makeLangTextKey('zh-TW', k), k, convertZhCnToZhTw(cn));
+        }
       }
-    }
-  } catch {}
+    })
+    .catch(() => {})
+    .finally(() => {
+      pmMemoryHydratePromise = null;
+    });
+}
+
+export function hasReadyChineseTranslation(
+  rawEn: string,
+  zhCnMap?: Map<string, string>
+): boolean {
+  const key = normalizeEnKey(rawEn);
+  if (!key) return true;
+  const exact = tryZeroRequestRuleTranslate(key);
+  if (exact !== null) return true;
+  const cached = zhCnMap?.get(key) || PM_MEMORY_FIFO.get(makeLangTextKey('zh-CN', key));
+  if (cached && isValidChineseTranslation(key, cached)) return true;
+  const localBaseline = translateWithLocalFinanceDict(key);
+  return isValidChineseTranslation(key, localBaseline) && !needsRemoteTranslation(key, localBaseline);
 }
 
 function needsRemoteTranslation(enText: string, localDictZh: string): boolean {
@@ -2886,16 +2962,129 @@ async function callSingleTranslateApi(
   return null;
 }
 
+async function callBatchTranslateApi(
+  textsEn: string[],
+  timeoutMs = 3800
+): Promise<Map<string, string>> {
+  const out = new Map<string, string>();
+  const cleaned = textsEn.map((t) => normalizeEnKey(t)).filter(Boolean);
+  if (cleaned.length === 0) return out;
+
+  // Primary (Web): Same-origin batch route backed by server RAM cache & multi-q upstream
+  if (!isNativeCapacitor()) {
+    try {
+      const apiRes = await fetchWithTimeout(
+        '/api/polymarket/translate-batch',
+        {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ texts: cleaned }),
+        },
+        timeoutMs
+      );
+      if (apiRes.ok) {
+        const parsed = (await apiRes.json()) as {
+          ok?: boolean;
+          translations?: Record<string, string>;
+        };
+        if (parsed.translations && typeof parsed.translations === 'object') {
+          for (const key of cleaned) {
+            const rawZh = parsed.translations[key];
+            if (typeof rawZh === 'string' && isValidChineseTranslation(key, rawZh)) {
+              out.set(key, calibrateSimplifiedFinanceTerms(rawZh));
+            }
+          }
+          if (out.size > 0) {
+            return out;
+          }
+        }
+      }
+    } catch {}
+  }
+
+  // Fallback 1 (Native or proxy unavailable): newline-joined single HTTP round-trip
+  const missing = cleaned.filter((k) => !out.has(k));
+  if (missing.length > 0 && missing.length <= 24) {
+    try {
+      const joined = missing.join('\n');
+      const gUrl = `https://translate.googleapis.com/translate_a/single?client=gtx&sl=en&tl=zh-CN&dt=t&q=${encodeURIComponent(joined)}`;
+      const gJson = await nativeHttpGetJson<unknown>(gUrl, { timeoutMs });
+      if (Array.isArray(gJson) && Array.isArray(gJson[0])) {
+        const joinedZh = (gJson[0] as Array<unknown>)
+          .map((seg) => (Array.isArray(seg) && typeof seg[0] === 'string' ? seg[0] : ''))
+          .join('');
+        const lines = joinedZh.split(/\r?\n/).map((l) => l.trim());
+        if (lines.length === missing.length) {
+          for (let i = 0; i < missing.length; i += 1) {
+            if (isValidChineseTranslation(missing[i], lines[i])) {
+              out.set(missing[i], calibrateSimplifiedFinanceTerms(lines[i]));
+            }
+          }
+          if (out.size >= Math.max(1, Math.floor(missing.length * 0.5))) {
+            return out;
+          }
+        }
+      }
+    } catch {}
+  }
+
+  // Fallback 2: Fast concurrent single requests for any remaining items (cap 8)
+  const stillMissing = cleaned.filter((k) => !out.has(k)).slice(0, 12);
+  if (stillMissing.length > 0) {
+    let cursor = 0;
+    const workers = Array.from({ length: Math.min(6, stillMissing.length) }, async () => {
+      while (cursor < stillMissing.length) {
+        const idx = cursor++;
+        const key = stillMissing[idx];
+        const zh = await callSingleTranslateApi(key, Math.min(2800, timeoutMs));
+        if (zh && isValidChineseTranslation(key, zh)) {
+          out.set(key, calibrateSimplifiedFinanceTerms(zh));
+        }
+      }
+    });
+    await Promise.all(workers);
+  }
+
+  return out;
+}
+
+function collectEventTranslationKeys(
+  events: PolymarketEventItem[],
+  previewOnly: boolean
+): string[] {
+  const keys: string[] = [];
+  for (const ev of events) {
+    if (ev.titleEn) keys.push(normalizeEnKey(ev.titleEn));
+    const opts = previewOnly ? ev.options.slice(0, 3) : ev.options;
+    for (const opt of opts) {
+      if (opt.labelEn) keys.push(normalizeEnKey(opt.labelEn));
+      if (opt.threeWayTriad) {
+        for (const c of opt.threeWayTriad) {
+          if (c.labelEn) keys.push(normalizeEnKey(c.labelEn));
+        }
+      }
+    }
+  }
+  return keys;
+}
+
 /**
- * Batch adapter wrapping existing translation API with concurrency limit & race-condition guard.
+ * High-speed batched translation pipeline with:
+ * - 0ms synchronous rule/dict & FIFO cache hydration
+ * - Strict priority waves (visible radar & top cards first, then rest of category, then background tabs)
+ * - Same-origin /api/polymarket/translate-batch (RAM cached + parallel multi-q) with newline/single fallback
+ * - Immediate wave flushing & self-healing 12s cooldown breaker
  */
 export async function resolveSimplifiedTranslations(
   events: PolymarketEventItem[],
   options: {
     translationEnabled: boolean;
     targetLang?: PolymarketLangMode;
+    priorityEvents?: PolymarketEventItem[];
+    backgroundEvents?: PolymarketEventItem[];
     sessionValid?: () => boolean;
     onPartialUpdate?: (zhCnMap: Map<string, string>) => void;
+    onNetworkStart?: () => void;
     maxTotalMs?: number;
   }
 ): Promise<Map<string, string>> {
@@ -2904,35 +3093,30 @@ export async function resolveSimplifiedTranslations(
     return resultMap;
   }
 
-  const uniqueKeys = new Set<string>();
-  for (const ev of events) {
-    if (ev.titleEn) uniqueKeys.add(normalizeEnKey(ev.titleEn));
-    for (const opt of ev.options) {
-      if (opt.labelEn) uniqueKeys.add(normalizeEnKey(opt.labelEn));
-      if (opt.threeWayTriad) {
-        for (const c of opt.threeWayTriad) {
-          if (c.labelEn) uniqueKeys.add(normalizeEnKey(c.labelEn));
-        }
-      }
-    }
-  }
+  ensureMemoryDictHydrating();
 
-  await hydrateMemoryDictOnce();
-  if (options.sessionValid && !options.sessionValid()) return resultMap;
+  const seenKeys = new Set<string>();
+  const wave1Queue: string[] = [];
+  const wave2Queue: string[] = [];
+  const bgQueue: string[] = [];
 
-  const uncachedQueue: string[] = [];
+  const enqueueKey = (raw: string, bucket: string[]) => {
+    const key = normalizeEnKey(raw);
+    if (!key || seenKeys.has(key)) return;
+    seenKeys.add(key);
 
-  for (const key of uniqueKeys) {
     const ruleHit = tryZeroRequestRuleTranslate(key);
-    if (ruleHit !== null && isValidChineseTranslation(key, ruleHit)) {
-      resultMap.set(key, ruleHit);
-      continue;
+    if (ruleHit !== null) {
+      if (isValidChineseTranslation(key, ruleHit)) {
+        resultMap.set(key, ruleHit);
+      }
+      return;
     }
 
     const fifoHit = PM_MEMORY_FIFO.get(makeLangTextKey('zh-CN', key));
     if (fifoHit && isValidChineseTranslation(key, fifoHit)) {
       resultMap.set(key, fifoHit);
-      continue;
+      return;
     }
 
     const localBaseline = translateWithLocalFinanceDict(key);
@@ -2940,85 +3124,140 @@ export async function resolveSimplifiedTranslations(
       resultMap.set(key, localBaseline);
       fifoSetTranslation(makeLangTextKey('zh-CN', key), key, localBaseline);
       fifoSetTranslation(makeLangTextKey('zh-TW', key), key, convertZhCnToZhTw(localBaseline));
-    } else {
-      if (isValidChineseTranslation(key, localBaseline)) {
-        resultMap.set(key, localBaseline);
-      }
-      uncachedQueue.push(key);
+      return;
+    }
+
+    if (isValidChineseTranslation(key, localBaseline)) {
+      resultMap.set(key, localBaseline);
+    }
+    bucket.push(key);
+  };
+
+  // Wave 1: radar/priority events + top 16 visible events (titles & first 3 options)
+  if (options.priorityEvents && options.priorityEvents.length > 0) {
+    for (const k of collectEventTranslationKeys(options.priorityEvents, true)) {
+      enqueueKey(k, wave1Queue);
+    }
+  }
+  for (const k of collectEventTranslationKeys(events.slice(0, 16), true)) {
+    enqueueKey(k, wave1Queue);
+  }
+  // Wave 2: remaining titles and options in active view
+  for (const k of collectEventTranslationKeys(events, false)) {
+    enqueueKey(k, wave2Queue);
+  }
+  // Wave 3 (background): pre-warm other categories so tab switches are instant
+  if (options.backgroundEvents && options.backgroundEvents.length > 0) {
+    for (const k of collectEventTranslationKeys(options.backgroundEvents.slice(0, 24), true)) {
+      enqueueKey(k, bgQueue);
     }
   }
 
-  if (options.onPartialUpdate) {
+  // 0ms immediate paint from rules/dict/FIFO cache
+  if (options.onPartialUpdate && resultMap.size > 0) {
     if (!options.sessionValid || options.sessionValid()) {
       options.onPartialUpdate(new Map(resultMap));
     }
   }
 
-  if (uncachedQueue.length === 0 || pmTranslateBreakerTripped) {
+  if (
+    (wave1Queue.length === 0 && wave2Queue.length === 0 && bgQueue.length === 0) ||
+    isTranslateBreakerOpen()
+  ) {
     return resultMap;
   }
 
-  const maxTotalMs = options.maxTotalMs ?? 5500;
+  const maxTotalMs = options.maxTotalMs ?? 7000;
   const deadlineMs = Date.now() + maxTotalMs;
-  const cappedItems = uncachedQueue.slice(0, 60);
-  let nextIdx = 0;
-  let consecutiveFailures = 0;
   let dirtyCount = 0;
-  let lastUiFlushAt = Date.now();
+  let consecutiveEmptyBatches = 0;
 
-  const maybeFlushUi = (force = false) => {
-    if (!options.onPartialUpdate) return;
-    if (options.sessionValid && !options.sessionValid()) return;
-    const now = Date.now();
-    if (force || now - lastUiFlushAt >= 250) {
-      lastUiFlushAt = now;
-      options.onPartialUpdate(new Map(resultMap));
-    }
-  };
-
-  const worker = async () => {
-    while (true) {
-      if (options.sessionValid && !options.sessionValid()) return;
-      if (pmTranslateBreakerTripped || Date.now() >= deadlineMs) return;
-      const idx = nextIdx++;
-      if (idx >= cappedItems.length) return;
-
-      const enKey = cappedItems[idx];
-      const translated = await callSingleTranslateApi(enKey, 3500);
-      // Race-condition check: discard if toggle turned off or target language switched while awaiting
-      if (options.sessionValid && !options.sessionValid()) return;
-
-      if (translated && isValidChineseTranslation(enKey, translated)) {
-        consecutiveFailures = 0;
-        const cleanZh = calibrateSimplifiedFinanceTerms(translated);
+  const commitBatch = (batchMap: Map<string, string>) => {
+    if (options.sessionValid && !options.sessionValid()) return 0;
+    let added = 0;
+    for (const [enKey, rawZh] of batchMap.entries()) {
+      if (isValidChineseTranslation(enKey, rawZh)) {
+        const cleanZh = calibrateSimplifiedFinanceTerms(rawZh);
         resultMap.set(enKey, cleanZh);
         fifoSetTranslation(makeLangTextKey('zh-CN', enKey), enKey, cleanZh);
         fifoSetTranslation(makeLangTextKey('zh-TW', enKey), enKey, convertZhCnToZhTw(cleanZh));
         dirtyCount += 1;
-        maybeFlushUi(false);
-      } else {
-        consecutiveFailures += 1;
-        if (consecutiveFailures >= 3) {
-          pmTranslateBreakerTripped = true;
-          return;
-        }
+        added += 1;
       }
     }
+    if (added > 0 && options.onPartialUpdate && (!options.sessionValid || options.sessionValid())) {
+      options.onPartialUpdate(new Map(resultMap));
+    }
+    return added;
   };
 
-  const concurrency = Math.min(3, cappedItems.length);
+  const runChunks = async (items: string[], chunkSize: number, parallel: number, timeoutMs: number) => {
+    if (items.length === 0) return;
+    const chunks: string[][] = [];
+    for (let i = 0; i < items.length; i += chunkSize) {
+      chunks.push(items.slice(i, i + chunkSize));
+    }
+    let cursor = 0;
+    const workers = Array.from({ length: Math.min(parallel, chunks.length) }, async () => {
+      while (cursor < chunks.length) {
+        if (options.sessionValid && !options.sessionValid()) return;
+        if (isTranslateBreakerOpen() || Date.now() >= deadlineMs) return;
+        const idx = cursor++;
+        const batchRes = await callBatchTranslateApi(chunks[idx], timeoutMs);
+        if (options.sessionValid && !options.sessionValid()) return;
+        const added = commitBatch(batchRes);
+        if (added > 0) {
+          consecutiveEmptyBatches = 0;
+        } else {
+          consecutiveEmptyBatches += 1;
+          if (consecutiveEmptyBatches >= 2) {
+            pmTranslateCooldownUntilMs = Date.now() + 12_000;
+            return;
+          }
+        }
+      }
+    });
+    await Promise.all(workers);
+  };
+
+  if (wave1Queue.length > 0 || wave2Queue.length > 0) {
+    options.onNetworkStart?.();
+  }
+
   try {
-    await Promise.race([
-      Promise.all(Array.from({ length: concurrency }, () => worker())),
-      new Promise<void>((resolve) => {
-        globalThis.setTimeout(resolve, maxTotalMs);
-      }),
-    ]);
-  } finally {
-    maybeFlushUi(true);
+    // Fire Wave 1 immediately (small 24-item chunks in parallel for fastest first-paint Chinese)
+    await runChunks(wave1Queue.slice(0, 72), 24, 3, 3500);
     if (dirtyCount > 0) {
       flushValidZhCacheToLocalStorage();
     }
+
+    // Fire Wave 2 for remaining active-category strings
+    if (wave2Queue.length > 0 && Date.now() < deadlineMs && !isTranslateBreakerOpen()) {
+      await runChunks(wave2Queue.slice(0, 96), 30, 3, 3800);
+    }
+  } finally {
+    if (dirtyCount > 0) {
+      flushValidZhCacheToLocalStorage();
+    }
+  }
+
+  // Fire Wave 3 silently in background (does not block UI completion)
+  if (bgQueue.length > 0 && !isTranslateBreakerOpen() && (!options.sessionValid || options.sessionValid())) {
+    void (async () => {
+      const bgChunks = bgQueue.slice(0, 60);
+      const batchRes = await callBatchTranslateApi(bgChunks.slice(0, 30), 4000);
+      if (options.sessionValid && !options.sessionValid()) return;
+      let bgAdded = commitBatch(batchRes);
+      if (bgChunks.length > 30 && (!options.sessionValid || options.sessionValid())) {
+        const batchRes2 = await callBatchTranslateApi(bgChunks.slice(30, 60), 4000);
+        if (!options.sessionValid || options.sessionValid()) {
+          bgAdded += commitBatch(batchRes2);
+        }
+      }
+      if (bgAdded > 0) {
+        flushValidZhCacheToLocalStorage();
+      }
+    })();
   }
 
   return resultMap;

@@ -1,10 +1,75 @@
-import { defineConfig } from 'vite';
+import { defineConfig, type PluginOption } from 'vite';
 import react from '@vitejs/plugin-react';
 import tailwindcss from '@tailwindcss/vite';
-import { VitePWA } from 'vite-plugin-pwa';
 
-export default defineConfig(({ command, mode }) => {
+export default defineConfig(async ({ command, mode }) => {
   const isCapacitorBuild = mode === 'capacitor' || process.env.CAPACITOR_BUILD === '1';
+  const pwaPlugins: PluginOption[] = [];
+  if (command === 'build' && !isCapacitorBuild) {
+    const { VitePWA } = await import('vite-plugin-pwa');
+    pwaPlugins.push(
+      VitePWA({
+        registerType: 'autoUpdate',
+        includeAssets: [
+          'icon.svg',
+          'apple-touch-icon.png',
+          'pwa-192x192.png',
+          'pwa-512x512.png',
+          'pwa-maskable-512x512.png',
+        ],
+        manifest: {
+          id: './',
+          name: 'iCalendar',
+          short_name: 'iCalendar',
+          description:
+            '高颜值智能日历与全功能待办应用，支持多维日程管理、跨时区世界时钟与本地离线数据存储。',
+          theme_color: '#FAFBF8',
+          background_color: '#FAFBF8',
+          display: 'standalone',
+          start_url: './',
+          scope: './',
+          icons: [
+            {
+              src: 'pwa-192x192.png',
+              sizes: '192x192',
+              type: 'image/png',
+              purpose: 'any',
+            },
+            {
+              src: 'pwa-512x512.png',
+              sizes: '512x512',
+              type: 'image/png',
+              purpose: 'any',
+            },
+            {
+              src: 'pwa-maskable-512x512.png',
+              sizes: '512x512',
+              type: 'image/png',
+              purpose: 'maskable',
+            },
+          ],
+        },
+        workbox: {
+          globPatterns: ['**/*.{js,css,html,ico,png,svg,woff,woff2}'],
+          globIgnores: [
+            'data/k12/**',
+            'data/life-guide/**',
+            '**/data/k12/**',
+            '**/data/life-guide/**',
+          ],
+          maximumFileSizeToCacheInBytes: 8 * 1024 * 1024,
+          navigateFallback: 'index.html',
+          navigateFallbackDenylist: [/^\/api\//],
+          cleanupOutdatedCaches: true,
+          clientsClaim: true,
+          skipWaiting: true,
+        },
+        devOptions: {
+          enabled: false,
+        },
+      }),
+    );
+  }
   return {
     base: './',
     plugins: [
@@ -25,73 +90,21 @@ export default defineConfig(({ command, mode }) => {
       },
       react(),
       tailwindcss(),
-      ...(command === 'build' && !isCapacitorBuild
-        ? [
-            VitePWA({
-              registerType: 'autoUpdate',
-              includeAssets: [
-                'icon.svg',
-                'apple-touch-icon.png',
-                'pwa-192x192.png',
-                'pwa-512x512.png',
-                'pwa-maskable-512x512.png',
-              ],
-              manifest: {
-                id: './',
-                name: 'iCalendar',
-                short_name: 'iCalendar',
-                description:
-                  '高颜值智能日历与全功能待办应用，支持多维日程管理、跨时区世界时钟与本地离线数据存储。',
-                theme_color: '#FAFBF8',
-                background_color: '#FAFBF8',
-                display: 'standalone',
-                start_url: './',
-                scope: './',
-                icons: [
-                  {
-                    src: 'pwa-192x192.png',
-                    sizes: '192x192',
-                    type: 'image/png',
-                    purpose: 'any',
-                  },
-                  {
-                    src: 'pwa-512x512.png',
-                    sizes: '512x512',
-                    type: 'image/png',
-                    purpose: 'any',
-                  },
-                  {
-                    src: 'pwa-maskable-512x512.png',
-                    sizes: '512x512',
-                    type: 'image/png',
-                    purpose: 'maskable',
-                  },
-                ],
-              },
-              workbox: {
-                globPatterns: ['**/*.{js,css,html,ico,png,svg,woff,woff2}'],
-                globIgnores: [
-                  'data/k12/**',
-                  'data/life-guide/**',
-                  '**/data/k12/**',
-                  '**/data/life-guide/**',
-                ],
-                maximumFileSizeToCacheInBytes: 8 * 1024 * 1024,
-                navigateFallback: 'index.html',
-                navigateFallbackDenylist: [/^\/api\//],
-                cleanupOutdatedCaches: true,
-                clientsClaim: true,
-                skipWaiting: true,
-              },
-              devOptions: {
-                enabled: false,
-              },
-            }),
-          ]
-        : []),
+      ...pwaPlugins,
     ],
+    resolve: {
+      dedupe: ['react', 'react-dom'],
+    },
     optimizeDeps: {
       entries: ['index.html', 'src/**/*.{ts,tsx}'],
+      include: [
+        'react',
+        'react-dom',
+        'react-dom/client',
+        'react/jsx-runtime',
+        'react/jsx-dev-runtime',
+        'lucide-react',
+      ],
     },
     server: {
       port: 3000,

@@ -100,7 +100,63 @@ const PRIVATE_INV_YOY_BASELINE: Record<
   2026: { throughMonth: 11, faiYoY: -8.9, privYoY: -12.1, faiAccumYi: 395107 },
 };
 
-// Official NBS online physical goods retail YoY growth baseline (2024–present)
+// Official NBS online physical goods retail YoY growth — Full-Year (2016–2025, 100% stats.gov.cn)
+const ONLINE_RETAIL_ANNUAL_BASELINE: Array<{
+  year: number;
+  throughMonth: number;
+  foodYoY: number;
+  clothingYoY: number;
+  dailyYoY: number;
+  totalYoY: number;
+  totalAccumYi: number;
+}> = [
+  { year: 2016, throughMonth: 12, foodYoY: 28.5, clothingYoY: 18.1, dailyYoY: 28.8, totalYoY: 25.6, totalAccumYi: 41944 },
+  { year: 2017, throughMonth: 12, foodYoY: 28.6, clothingYoY: 20.3, dailyYoY: 30.8, totalYoY: 28.0, totalAccumYi: 54806 },
+  { year: 2018, throughMonth: 12, foodYoY: 33.8, clothingYoY: 22.0, dailyYoY: 25.9, totalYoY: 25.4, totalAccumYi: 70198 },
+  { year: 2019, throughMonth: 12, foodYoY: 30.9, clothingYoY: 15.4, dailyYoY: 19.8, totalYoY: 19.5, totalAccumYi: 85239 },
+  { year: 2020, throughMonth: 12, foodYoY: 30.6, clothingYoY: 5.8, dailyYoY: 16.2, totalYoY: 14.8, totalAccumYi: 97590 },
+  { year: 2021, throughMonth: 12, foodYoY: 17.8, clothingYoY: 8.3, dailyYoY: 12.5, totalYoY: 12.0, totalAccumYi: 108042 },
+  { year: 2022, throughMonth: 12, foodYoY: 16.1, clothingYoY: 3.5, dailyYoY: 5.7, totalYoY: 6.2, totalAccumYi: 119642 },
+  { year: 2023, throughMonth: 12, foodYoY: 11.2, clothingYoY: 10.8, dailyYoY: 7.1, totalYoY: 8.4, totalAccumYi: 130174 },
+  { year: 2024, throughMonth: 12, foodYoY: 16.0, clothingYoY: 1.5, dailyYoY: 6.3, totalYoY: 6.5, totalAccumYi: 130816 },
+  { year: 2025, throughMonth: 12, foodYoY: 14.5, clothingYoY: 1.9, dailyYoY: 4.1, totalYoY: 5.2, totalAccumYi: 130923 },
+];
+
+// Official NBS cumulative monthly releases (吃类/穿类/用类/网上商品整体, 2025-11 through 2026-11 + historical 1-11月)
+interface OnlineRetailMonthlyEntry {
+  year: number;
+  throughMonth: number;
+  foodYoY: number;
+  clothingYoY: number;
+  dailyYoY: number;
+  totalYoY: number | null;
+  totalAccumYi: number | null;
+}
+
+const ONLINE_RETAIL_MONTHLY_BASELINE: OnlineRetailMonthlyEntry[] = [
+  // Historical same-month (1-11月) anchors (stats.gov.cn)
+  { year: 2021, throughMonth: 11, foodYoY: 18.8, clothingYoY: 11.1, dailyYoY: 13.1, totalYoY: 13.2, totalAccumYi: 98056 },
+  { year: 2022, throughMonth: 11, foodYoY: 15.1, clothingYoY: 3.4, dailyYoY: 6.1, totalYoY: 6.4, totalAccumYi: 108098 },
+  { year: 2023, throughMonth: 11, foodYoY: 12.0, clothingYoY: 9.2, dailyYoY: 7.5, totalYoY: 8.3, totalAccumYi: 117709 },
+  { year: 2024, throughMonth: 11, foodYoY: 16.2, clothingYoY: 2.8, dailyYoY: 6.3, totalYoY: 6.8, totalAccumYi: 118059 },
+  // Recent 12 official cumulative releases (2025-11 to 2026-11; Jan-Feb combined per NBS convention)
+  { year: 2025, throughMonth: 11, foodYoY: 14.9, clothingYoY: 3.5, dailyYoY: 4.4, totalYoY: 5.7, totalAccumYi: 118193 },
+  { year: 2025, throughMonth: 12, foodYoY: 14.5, clothingYoY: 1.9, dailyYoY: 4.1, totalYoY: 5.2, totalAccumYi: 130923 },
+  { year: 2026, throughMonth: 2, foodYoY: 20.7, clothingYoY: 18.0, dailyYoY: 4.7, totalYoY: 10.3, totalAccumYi: null },
+  { year: 2026, throughMonth: 3, foodYoY: 17.2, clothingYoY: 11.6, dailyYoY: 3.6, totalYoY: 7.5, totalAccumYi: 31614 },
+  { year: 2026, throughMonth: 4, foodYoY: 15.6, clothingYoY: 6.8, dailyYoY: 2.6, totalYoY: 5.7, totalAccumYi: 41185 },
+  { year: 2026, throughMonth: 5, foodYoY: 15.5, clothingYoY: 7.2, dailyYoY: 1.6, totalYoY: 5.0, totalAccumYi: 52718 },
+  { year: 2026, throughMonth: 6, foodYoY: 16.8, clothingYoY: 6.2, dailyYoY: 1.3, totalYoY: 4.8, totalAccumYi: 64296 },
+  { year: 2026, throughMonth: 7, foodYoY: 16.9, clothingYoY: 5.8, dailyYoY: 1.1, totalYoY: 4.6, totalAccumYi: 73965 },
+  { year: 2026, throughMonth: 8, foodYoY: 15.9, clothingYoY: 4.9, dailyYoY: 1.1, totalYoY: 4.3, totalAccumYi: 84195 },
+  { year: 2026, throughMonth: 9, foodYoY: 15.8, clothingYoY: 3.4, dailyYoY: 0.8, totalYoY: 3.8, totalAccumYi: 95060 },
+  { year: 2026, throughMonth: 10, foodYoY: 15.3, clothingYoY: 1.8, dailyYoY: 0.1, totalYoY: 2.9, totalAccumYi: 107274 },
+  { year: 2026, throughMonth: 11, foodYoY: 14.7, clothingYoY: 1.7, dailyYoY: -0.4, totalYoY: 2.5, totalAccumYi: 118710 },
+];
+
+const ONLINE_RETAIL_MONTHLY_CACHE_KEY = 'macro_online_retail_monthly_v1';
+
+// Legacy 3-point annual summary anchor used by buildOnlineRetailCategorySeries
 const ONLINE_RETAIL_BASELINE: Array<{
   year: number;
   throughMonth: number;
@@ -110,33 +166,9 @@ const ONLINE_RETAIL_BASELINE: Array<{
   totalYoY: number;
   totalAccumYi: number;
 }> = [
-  {
-    year: 2024,
-    throughMonth: 12,
-    foodYoY: 16.0,
-    clothingYoY: 1.5,
-    dailyYoY: 6.3,
-    totalYoY: 6.5,
-    totalAccumYi: 130816,
-  },
-  {
-    year: 2025,
-    throughMonth: 12,
-    foodYoY: 14.5,
-    clothingYoY: 1.9,
-    dailyYoY: 4.1,
-    totalYoY: 5.2,
-    totalAccumYi: 130923,
-  },
-  {
-    year: 2026,
-    throughMonth: 11,
-    foodYoY: 14.7,
-    clothingYoY: 1.7,
-    dailyYoY: -0.4,
-    totalYoY: 2.5,
-    totalAccumYi: 118710,
-  },
+  { year: 2024, throughMonth: 12, foodYoY: 16.0, clothingYoY: 1.5, dailyYoY: 6.3, totalYoY: 6.5, totalAccumYi: 130816 },
+  { year: 2025, throughMonth: 12, foodYoY: 14.5, clothingYoY: 1.9, dailyYoY: 4.1, totalYoY: 5.2, totalAccumYi: 130923 },
+  { year: 2026, throughMonth: 11, foodYoY: 14.7, clothingYoY: 1.7, dailyYoY: -0.4, totalYoY: 2.5, totalAccumYi: 118710 },
 ];
 
 const MONTHS_SHORT_EN = [
@@ -449,6 +481,172 @@ export async function fetchOnlineRetailCategorySeries(
   const extras = await fetchNbsExtrasLive(forceRefresh);
   return {
     points: buildOnlineRetailCategorySeries(extras),
+    syncedAt: extras?.syncedAt ?? null,
+  };
+}
+
+export interface OnlineRetailViews {
+  latestYear: number;
+  latestThroughMonth: number;
+  latestPeriodTagZh: string;
+  latestPeriodTagEn: string;
+  threeYearSameMonth: OnlineRetailCategoryPoint[];
+  fiveYearSameMonth: OnlineRetailCategoryPoint[];
+  recentYearMonthly: OnlineRetailCategoryPoint[];
+  since2016Annual: OnlineRetailCategoryPoint[];
+}
+
+function loadCachedOnlineRetailMonthly(): OnlineRetailMonthlyEntry[] {
+  try {
+    const raw = localStorage.getItem(ONLINE_RETAIL_MONTHLY_CACHE_KEY);
+    if (!raw) return [];
+    const parsed = JSON.parse(raw);
+    if (!Array.isArray(parsed)) return [];
+    return parsed.filter(
+      (x): x is OnlineRetailMonthlyEntry =>
+        x &&
+        Number.isFinite(x.year) &&
+        Number.isFinite(x.throughMonth) &&
+        Number.isFinite(x.foodYoY) &&
+        Number.isFinite(x.clothingYoY) &&
+        Number.isFinite(x.dailyYoY)
+    );
+  } catch {
+    return [];
+  }
+}
+
+function saveOnlineRetailMonthlyEntry(entry: OnlineRetailMonthlyEntry): void {
+  try {
+    const map = new Map<string, OnlineRetailMonthlyEntry>();
+    for (const item of loadCachedOnlineRetailMonthly()) {
+      map.set(`${item.year}-${String(item.throughMonth).padStart(2, '0')}`, item);
+    }
+    map.set(`${entry.year}-${String(entry.throughMonth).padStart(2, '0')}`, entry);
+    localStorage.setItem(ONLINE_RETAIL_MONTHLY_CACHE_KEY, JSON.stringify(Array.from(map.values())));
+  } catch {}
+}
+
+function toCategoryPoint(item: OnlineRetailMonthlyEntry): OnlineRetailCategoryPoint {
+  const tags = formatPeriodTags(item.throughMonth);
+  return {
+    year: item.year,
+    throughMonth: item.throughMonth,
+    isPartial: item.throughMonth < 12,
+    periodTagZh: tags.periodTagZh,
+    periodTagEn: tags.periodTagEn,
+    foodYoY: Number(item.foodYoY.toFixed(1)),
+    clothingYoY: Number(item.clothingYoY.toFixed(1)),
+    dailyYoY: Number(item.dailyYoY.toFixed(1)),
+    totalYoY:
+      typeof item.totalYoY === 'number' && Number.isFinite(item.totalYoY)
+        ? Number(item.totalYoY.toFixed(1))
+        : null,
+    totalAccumYi:
+      typeof item.totalAccumYi === 'number' && Number.isFinite(item.totalAccumYi)
+        ? item.totalAccumYi
+        : null,
+  };
+}
+
+export function buildOnlineRetailViews(extras?: NbsExtrasData | null): OnlineRetailViews {
+  // Merge annual baselines + monthly baselines + cached live entries + fresh live payload
+  const monthlyMap = new Map<string, OnlineRetailMonthlyEntry>();
+  const keyOf = (y: number, m: number) => `${y}-${String(m).padStart(2, '0')}`;
+
+  for (const row of ONLINE_RETAIL_ANNUAL_BASELINE) {
+    monthlyMap.set(keyOf(row.year, 12), { ...row });
+  }
+  for (const row of ONLINE_RETAIL_MONTHLY_BASELINE) {
+    monthlyMap.set(keyOf(row.year, row.throughMonth), { ...row });
+  }
+  for (const row of loadCachedOnlineRetailMonthly()) {
+    monthlyMap.set(keyOf(row.year, row.throughMonth), { ...row });
+  }
+
+  const live = extras?.onlineRetail;
+  if (live && live.year >= 2024 && live.throughMonth >= 1 && live.throughMonth <= 12) {
+    const k = keyOf(live.year, live.throughMonth);
+    const prev = monthlyMap.get(k);
+    const liveEntry: OnlineRetailMonthlyEntry = {
+      year: live.year,
+      throughMonth: live.throughMonth,
+      foodYoY: Number(live.foodYoY.toFixed(1)),
+      clothingYoY: Number(live.clothingYoY.toFixed(1)),
+      dailyYoY: Number(live.dailyYoY.toFixed(1)),
+      totalYoY:
+        typeof live.totalYoY === 'number' && Number.isFinite(live.totalYoY)
+          ? Number(live.totalYoY.toFixed(1))
+          : prev?.totalYoY ?? null,
+      totalAccumYi:
+        typeof live.totalAccumYi === 'number' && Number.isFinite(live.totalAccumYi)
+          ? live.totalAccumYi
+          : prev?.totalAccumYi ?? null,
+    };
+    monthlyMap.set(k, liveEntry);
+    saveOnlineRetailMonthlyEntry(liveEntry);
+  }
+
+  const allSorted = Array.from(monthlyMap.values()).sort((a, b) =>
+    a.year !== b.year ? a.year - b.year : a.throughMonth - b.throughMonth
+  );
+  const latestEntry = allSorted[allSorted.length - 1];
+  const latestYear = latestEntry.year;
+  const targetMonth = latestEntry.throughMonth;
+  const latestTags = formatPeriodTags(targetMonth);
+
+  // Helper to collect N years matching targetMonth (falling back to full-year only if exact month missing)
+  const buildSameMonthYears = (spanYears: number): OnlineRetailCategoryPoint[] => {
+    const res: OnlineRetailCategoryPoint[] = [];
+    for (let yr = latestYear - spanYears + 1; yr <= latestYear; yr++) {
+      const exact = monthlyMap.get(keyOf(yr, targetMonth));
+      if (exact) {
+        res.push(toCategoryPoint(exact));
+      } else {
+        const fullYear = monthlyMap.get(keyOf(yr, 12));
+        if (fullYear) res.push(toCategoryPoint(fullYear));
+      }
+    }
+    return res;
+  };
+
+  // Recent 12 published cumulative points
+  const recentYearMonthly = allSorted.slice(-12).map(toCategoryPoint);
+
+  // 2016 through latest statistical year (full-year for completed years, latest YTD for current incomplete year)
+  const annualByYear = new Map<number, OnlineRetailMonthlyEntry>();
+  for (const row of ONLINE_RETAIL_ANNUAL_BASELINE) {
+    annualByYear.set(row.year, { ...row });
+  }
+  for (const row of allSorted) {
+    if (row.year < 2016) continue;
+    const prev = annualByYear.get(row.year);
+    if (!prev || row.throughMonth >= prev.throughMonth) {
+      annualByYear.set(row.year, { ...row });
+    }
+  }
+  const since2016Annual = Array.from(annualByYear.values())
+    .sort((a, b) => a.year - b.year)
+    .map(toCategoryPoint);
+
+  return {
+    latestYear,
+    latestThroughMonth: targetMonth,
+    latestPeriodTagZh: latestTags.periodTagZh,
+    latestPeriodTagEn: latestTags.periodTagEn,
+    threeYearSameMonth: buildSameMonthYears(3),
+    fiveYearSameMonth: buildSameMonthYears(5),
+    recentYearMonthly,
+    since2016Annual,
+  };
+}
+
+export async function fetchOnlineRetailViews(
+  forceRefresh: boolean = false
+): Promise<{ views: OnlineRetailViews; syncedAt: number | null }> {
+  const extras = await fetchNbsExtrasLive(forceRefresh);
+  return {
+    views: buildOnlineRetailViews(extras),
     syncedAt: extras?.syncedAt ?? null,
   };
 }

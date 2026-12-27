@@ -730,7 +730,7 @@ export const PolymarketPulsePanel: React.FC<PolymarketPulsePanelProps> = ({
     }
   }, [refreshTrigger, syncFeed]);
 
-  // Zero-latency translation pipeline with race-condition session guard
+  // Zero-latency translation pipeline with priority waves, background pre-warm, and race-condition guard
   useEffect(() => {
     const mySession = ++sessionRef.current;
 
@@ -741,11 +741,40 @@ export const PolymarketPulsePanel: React.FC<PolymarketPulsePanelProps> = ({
     }
 
     let cancelled = false;
-    const targets = events.filter((ev) => {
+    const isTargetMatch = (ev: PolymarketEventItem) => {
       if (activeCategory === 'sports') return ev.category === 'sports';
       if (activeCategory === 'hot') return ev.category !== 'sports';
       return ev.category === activeCategory;
+    };
+
+    const targets = events.filter(isTargetMatch).sort((a, b) => {
+      if (activeCategory === 'sports' && a.isSettled !== b.isSettled) {
+        return a.isSettled ? 1 : -1;
+      }
+      return b.volume24hr - a.volume24hr;
     });
+
+    const backgroundEvents = events
+      .filter((ev) => !isTargetMatch(ev))
+      .sort((a, b) => b.volume24hr - a.volume24hr);
+
+    const nowMs = Date.now();
+    const priorityEvents =
+      activeCategory === 'sports'
+        ? targets.slice(0, 8)
+        : events
+            .filter(
+              (ev) =>
+                ev.category !== 'sports' &&
+                !ev.isOracleVerifying &&
+                !ev.isSettled &&
+                ev.volume24hr >= 100_000 &&
+                isListedAtLeast24h(ev, nowMs) &&
+                ev.oneDayChangePctPts !== null &&
+                Math.abs(ev.oneDayChangePctPts) >= 0.05
+            )
+            .sort((a, b) => Math.abs(b.oneDayChangePctPts || 0) - Math.abs(a.oneDayChangePctPts || 0))
+            .slice(0, 6);
 
     const isSessionActive = () =>
       !cancelled &&
@@ -754,12 +783,17 @@ export const PolymarketPulsePanel: React.FC<PolymarketPulsePanelProps> = ({
       translationEnabledRef.current &&
       localLangModeRef.current !== 'en';
 
-    setIsTranslating(true);
+    setIsTranslating(false);
     void resolveSimplifiedTranslations(targets, {
       translationEnabled: true,
       targetLang: localLangMode,
+      priorityEvents,
+      backgroundEvents,
       sessionValid: isSessionActive,
-      maxTotalMs: 5500,
+      maxTotalMs: 7000,
+      onNetworkStart: () => {
+        if (isSessionActive()) setIsTranslating(true);
+      },
       onPartialUpdate: (partialMap) => {
         if (!isSessionActive()) return;
         setZhCnMap((prev) => {

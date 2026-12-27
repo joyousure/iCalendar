@@ -28,6 +28,7 @@ import {
 } from '../utils/macroLiveSources';
 import { isChineseLocale, isRtlLanguage } from '../utils/i18n';
 import { BACK_PRIORITY, useSystemBackLayer } from '../utils/systemBack';
+import { useMarketColorPalette } from '../utils/useMarketColorScheme';
 import { CircleCloseButton } from './IosNavChrome';
 
 export type MacroComparisonMode =
@@ -230,6 +231,7 @@ export const MacroComparisonModal: React.FC<MacroComparisonModalProps> = ({
   backPriority,
 }) => {
   const isRtl = isRtlLanguage(language);
+  const palette = useMarketColorPalette(language);
   const copy = useMemo(() => getComparisonCopy(language), [language]);
 
   const [pmiData, setPmiData] = useState<PmiComparisonSeries | null>(null);
@@ -866,7 +868,7 @@ export const MacroComparisonModal: React.FC<MacroComparisonModalProps> = ({
               {typeof pbocLive.householdLoanAccumTrillion === 'number' && (
                 <span>
                   {isTwLocal ? '住戶貸款 ' : isZhLocal ? '住户贷款 ' : 'Household '}
-                  <strong className={`font-mono font-bold ${pbocLive.householdLoanAccumTrillion < 0 ? 'text-rose-600 dark:text-rose-400' : 'text-emerald-600 dark:text-emerald-400'}`}>
+                  <strong className={`font-mono font-bold ${pbocLive.householdLoanAccumTrillion < 0 ? palette.down.textClass : palette.up.textClass}`}>
                     {pbocLive.householdLoanAccumTrillion > 0 ? '+' : ''}
                     {pbocLive.householdLoanAccumTrillion.toFixed(2)}{unitT}
                   </strong>
@@ -1007,8 +1009,8 @@ export const MacroComparisonModal: React.FC<MacroComparisonModalProps> = ({
                     isIndRetail ? 'text-xs sm:text-base [@media(max-height:560px)]:text-xs' : 'text-sm sm:text-lg [@media(max-height:560px)]:text-sm'
                   } font-extrabold font-mono tabular-nums mt-0.5 truncate ${
                     (activeDualPt?.spread ?? 0) >= 0
-                      ? 'text-rose-600 dark:text-rose-400'
-                      : 'text-emerald-600 dark:text-emerald-400'
+                      ? palette.up.textClass
+                      : palette.down.textClass
                   }`}
                 >
                   {activeDualPt
@@ -1024,7 +1026,7 @@ export const MacroComparisonModal: React.FC<MacroComparisonModalProps> = ({
                   <div className="text-[9.5px] sm:text-[10px] font-medium text-neutral-500 dark:text-neutral-400 truncate">
                     {copy.avgGapLabel}
                   </div>
-                  <div className="text-xs sm:text-base [@media(max-height:560px)]:text-xs font-extrabold font-mono tabular-nums mt-0.5 text-emerald-600 dark:text-emerald-400 truncate">
+                  <div className={`text-xs sm:text-base [@media(max-height:560px)]:text-xs font-extrabold font-mono tabular-nums mt-0.5 truncate ${(indRetailData?.avgSpread ?? 0) >= 0 ? palette.up.textClass : palette.down.textClass}`}>
                     {indRetailData
                       ? `${indRetailData.avgSpread > 0 ? '+' : ''}${indRetailData.avgSpread.toFixed(1)} pt`
                       : '--'}

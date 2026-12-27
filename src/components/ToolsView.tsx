@@ -35,6 +35,7 @@ import {
   computeCanonicalPairDeskInfo,
 } from '../utils/forexDeskService';
 import { BACK_PRIORITY, useSystemBackLayer } from '../utils/systemBack';
+import { useMarketColorPalette } from '../utils/useMarketColorScheme';
 import {
   type PolymarketRelatedAsset,
   resolvePolymarketLangMode,
@@ -152,6 +153,7 @@ export const ToolsView: React.FC<ToolsViewProps> = ({
   onSuppressFabChange,
   onDetailModeChange,
 }) => {
+  const marketPalette = useMarketColorPalette(settings.language);
   const [, setI18nExtraTick] = useState(0);
   useEffect(() => {
     const onI18nLoaded = () => setI18nExtraTick((n) => n + 1);
@@ -2136,7 +2138,7 @@ export const ToolsView: React.FC<ToolsViewProps> = ({
                         >
                           <span>{hoverPt.date}</span>
                           <span className="mx-1.5 font-bold">{formatAdaptiveFx(hoverPt.rate)}</span>
-                          <span className={hoverDeltaPct >= 0 ? 'text-emerald-600 dark:text-emerald-400' : 'text-rose-600 dark:text-rose-400'}>
+                          <span className={hoverDeltaPct >= 0 ? marketPalette.up.textClass : marketPalette.down.textClass}>
                             {hoverDeltaPct >= 0 ? '+' : ''}
                             {hoverDeltaPct.toFixed(2)}%
                           </span>

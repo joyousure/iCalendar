@@ -14,12 +14,12 @@ import {
   formatMacroChangeMoM,
   formatMacroDisplaySource,
   getHouseholdLoanLatestMeta,
-  getMarketTrendTheme,
   syncLiveHouseholdLoanSheet,
 } from '../utils/financeService';
 import { getExtraLabels, isChineseLocale, isRtlLanguage } from '../utils/i18n';
 import { BACK_PRIORITY, useSystemBackLayer } from '../utils/systemBack';
 import { CircleCloseButton } from './IosNavChrome';
+import { useMarketColorPalette } from '../utils/useMarketColorScheme';
 import type { MacroComparisonMode } from './MacroComparisonModal';
 import { HouseholdMonthlyChangeModal } from './HouseholdMonthlyChangeModal';
 import { ConsumptionExpenditureModal } from './ConsumptionExpenditureModal';
@@ -27,6 +27,18 @@ import { RetailContributionModal } from './RetailContributionModal';
 import { MajorBondYieldsModal } from './MajorBondYieldsModal';
 import { PrivateInvShareModal } from './PrivateInvShareModal';
 import { OnlineRetailCategoriesModal } from './OnlineRetailCategoriesModal';
+import { SecondHandHomePrice70Modal } from './SecondHandHomePrice70Modal';
+import { ResaleBreadth70Modal } from './ResaleBreadth70Modal';
+import { IndustrialReceivablesModal } from './IndustrialReceivablesModal';
+import { FranchiseProfitModal } from './FranchiseProfitModal';
+import { YouthUnemploymentModal } from './YouthUnemploymentModal';
+import { UnemploymentBreakdownModal } from './UnemploymentBreakdownModal';
+import { IndustrialProfitModal } from './IndustrialProfitModal';
+import { BankNimModal } from './BankNimModal';
+import { LprPricingModal } from './LprPricingModal';
+import { CollegeGraduatesModal } from './CollegeGraduatesModal';
+import { PrivateWageGrowthModal } from './PrivateWageGrowthModal';
+import { PmiPanoramaModal } from './PmiPanoramaModal';
 
 interface MacroAnalysisModalProps {
   indicator: MacroIndicator | null;
@@ -252,6 +264,7 @@ export const MacroAnalysisModal: React.FC<MacroAnalysisModalProps> = ({
   const ui = getExtraLabels(language);
   const isZh = isChineseLocale(language);
   const isRtl = isRtlLanguage(language);
+  const marketPalette = useMarketColorPalette(language);
   const copy = useMemo(() => getMacroCopy(language, ui.gfAllTime), [language, ui.gfAllTime]);
 
   const [timeframe, setTimeframe] = useState<MacroTimeframeKey>('2Y');
@@ -265,6 +278,18 @@ export const MacroAnalysisModal: React.FC<MacroAnalysisModalProps> = ({
   const [showMajorBondYields, setShowMajorBondYields] = useState(false);
   const [showPrivInvShare, setShowPrivInvShare] = useState(false);
   const [showOnlineRetailCats, setShowOnlineRetailCats] = useState(false);
+  const [housePrice70Kind, setHousePrice70Kind] = useState<'new' | 'resale' | null>(null);
+  const [showResaleBreadth, setShowResaleBreadth] = useState(false);
+  const [showReceivables, setShowReceivables] = useState(false);
+  const [showIndProfit, setShowIndProfit] = useState(false);
+  const [showFranchiseProfit, setShowFranchiseProfit] = useState(false);
+  const [showYouthUnemp, setShowYouthUnemp] = useState(false);
+  const [showUnempBreakdown, setShowUnempBreakdown] = useState(false);
+  const [showBankNim, setShowBankNim] = useState(false);
+  const [showLprPricing, setShowLprPricing] = useState(false);
+  const [showCollegeGrads, setShowCollegeGrads] = useState(false);
+  const [showPrivateWages, setShowPrivateWages] = useState(false);
+  const [showPmiPanorama, setShowPmiPanorama] = useState(false);
   const [hoverIdx, setHoverIdx] = useState<number | null>(null);
   const svgRef = useRef<SVGSVGElement | null>(null);
 
@@ -299,6 +324,17 @@ export const MacroAnalysisModal: React.FC<MacroAnalysisModalProps> = ({
     setShowMajorBondYields(false);
     setShowPrivInvShare(false);
     setShowOnlineRetailCats(false);
+    setHousePrice70Kind(null);
+    setShowResaleBreadth(false);
+    setShowReceivables(false);
+    setShowFranchiseProfit(false);
+    setShowYouthUnemp(false);
+    setShowUnempBreakdown(false);
+    setShowBankNim(false);
+    setShowLprPricing(false);
+    setShowCollegeGrads(false);
+    setShowPrivateWages(false);
+    setShowPmiPanorama(false);
     if (indicator.id.startsWith('hh_')) {
       let active = true;
       void syncLiveHouseholdLoanSheet(false).then(() => {
@@ -422,10 +458,16 @@ export const MacroAnalysisModal: React.FC<MacroAnalysisModalProps> = ({
     ? (activeIndicator as Partial<HouseholdLoanSubIndicator>).accentHex
     : undefined;
   const isUp = periodDelta >= 0;
-  // For unemployment, an increase is negative macro signal; invert semantic direction before applying regional color convention
-  const isFavorableTrend =
-    activeIndicator.id === 'unemployment' || activeIndicator.id === 'urban_unemp' ? !isUp : isUp;
-  const trendTheme = getMarketTrendTheme(language, isFavorableTrend);
+  // Strictly follow regional market color convention (red-up/green-down, red-up/blue-down, or green-up/red-down)
+  const dirTone = isUp ? marketPalette.up : marketPalette.down;
+  const trendTheme = {
+    scheme: marketPalette.scheme,
+    schemeLabel: marketPalette.schemeLabel,
+    strokeHex: dirTone.hex,
+    textClass: dirTone.textClass,
+    badgeClass: dirTone.badgeClass,
+    iconBgClass: dirTone.iconBgClass,
+  };
   const strokeColor = hhAccentHex || trendTheme.strokeHex;
   const trendTextClass = trendTheme.textClass;
 
@@ -509,7 +551,7 @@ export const MacroAnalysisModal: React.FC<MacroAnalysisModalProps> = ({
         className="econ-modal-cq my-auto w-full max-w-xl sm:max-w-2xl lg:max-w-4xl xl:max-w-5xl [@media(max-height:560px)]:max-w-5xl max-h-[calc(100dvh-2.4rem-env(safe-area-inset-top)-env(safe-area-inset-bottom))] sm:max-h-[min(860px,calc(100dvh-3.2rem-env(safe-area-inset-top)-env(safe-area-inset-bottom)))] [@media(max-height:560px)]:max-h-[calc(100dvh-1.3rem-env(safe-area-inset-top)-env(safe-area-inset-bottom))] flex flex-col overflow-hidden rounded-2xl bg-[#F2F2F7]/95 dark:bg-[#1C1C1E]/95 [.amoled-mode_&]:bg-black backdrop-blur-2xl backdrop-saturate-180 border border-black/[0.06] dark:border-white/[0.08] shadow-2xl p-2.5 sm:p-3.5 lg:p-4 [@media(max-height:560px)]:p-2 gap-1.5 sm:gap-2 [@media(max-height:560px)]:gap-1.5 animate-modal-sheet"
       >
         {/* Top Title Header */}
-        <div className="shrink-0 flex items-center justify-between gap-2">
+        <div className="shrink-0 flex items-center justify-between gap-2 pb-1.5 border-b border-black/[0.08] dark:border-white/[0.1]">
           <div className="min-w-0">
             <h2 className="econ-modal-title [@media(max-height:560px)]:text-sm font-bold tracking-tight text-neutral-900 dark:text-neutral-50 leading-tight truncate">
               {activeIndicator.officialName}
@@ -541,7 +583,19 @@ export const MacroAnalysisModal: React.FC<MacroAnalysisModalProps> = ({
                 !showRetailContrib &&
                 !showMajorBondYields &&
                 !showPrivInvShare &&
-                !showOnlineRetailCats
+                !showOnlineRetailCats &&
+                housePrice70Kind === null &&
+                !showResaleBreadth &&
+                !showReceivables &&
+                !showIndProfit &&
+                !showFranchiseProfit &&
+                !showYouthUnemp &&
+                !showUnempBreakdown &&
+                !showBankNim &&
+                !showLprPricing &&
+                !showCollegeGrads &&
+                !showPrivateWages &&
+                !showPmiPanorama
               }
               ariaLabel="关闭"
             />
@@ -927,19 +981,39 @@ export const MacroAnalysisModal: React.FC<MacroAnalysisModalProps> = ({
             </div>
 
             {/* Contextual Comparison Drill-Down Triggers */}
-            {activeIndicator.id === 'pmi' && onOpenComparison && (
-              <div className="pt-1 border-t border-neutral-200/75 dark:border-neutral-700/70 [.amoled-mode_&]:border-white/10 flex justify-center">
+            {activeIndicator.id === 'pmi' && (
+              <div
+                className={`pt-1 border-t border-neutral-200/75 dark:border-neutral-700/70 [.amoled-mode_&]:border-white/10 ${
+                  onOpenComparison ? 'econ-action-grid grid grid-cols-2 gap-1.5' : 'flex justify-center'
+                }`}
+              >
+                {onOpenComparison && (
+                  <button
+                    type="button"
+                    onClick={() => onOpenComparison('pmi_compare')}
+                    className="w-full min-h-[38px] sm:min-h-[42px] [@media(max-height:560px)]:min-h-[32px] px-2.5 py-1.5 rounded-xl bg-indigo-500/10 hover:bg-indigo-500/18 active:scale-[0.99] border border-indigo-500/25 text-indigo-700 dark:text-indigo-300 text-[11px] sm:text-xs font-bold flex items-center justify-center gap-1 transition-all cursor-pointer truncate"
+                  >
+                    <span className="truncate">
+                      {language === 'zh-TW'
+                        ? '官方與民間口徑對比'
+                        : isZh
+                        ? '官方与民间口径对比'
+                        : 'Official vs Private'}
+                    </span>
+                    <ChevronRight className="w-3.5 h-3.5 shrink-0" strokeWidth={1.75} />
+                  </button>
+                )}
                 <button
                   type="button"
-                  onClick={() => onOpenComparison('pmi_compare')}
-                  className="w-full min-h-[38px] sm:min-h-[42px] [@media(max-height:560px)]:min-h-[32px] px-3 py-1.5 rounded-xl bg-indigo-500/10 hover:bg-indigo-500/18 active:scale-[0.99] border border-indigo-500/25 text-indigo-700 dark:text-indigo-300 text-xs font-bold flex items-center justify-center gap-1.5 transition-all cursor-pointer"
+                  onClick={() => setShowPmiPanorama(true)}
+                  className="w-full min-h-[38px] sm:min-h-[42px] [@media(max-height:560px)]:min-h-[32px] px-2.5 py-1.5 rounded-xl bg-sky-500/10 hover:bg-sky-500/18 active:scale-[0.99] border border-sky-500/25 text-sky-700 dark:text-sky-300 text-[11px] sm:text-xs font-bold flex items-center justify-center gap-1 transition-all cursor-pointer truncate"
                 >
-                  <span>
+                  <span className="truncate">
                     {language === 'zh-TW'
-                      ? '官方與民間口徑對比'
+                      ? '分項全景'
                       : isZh
-                      ? '官方与民间口径对比'
-                      : 'Official vs Private PMI Comparison'}
+                      ? '分项全景'
+                      : 'Components'}
                   </span>
                   <ChevronRight className="w-3.5 h-3.5 shrink-0" strokeWidth={1.75} />
                 </button>
@@ -1005,11 +1079,7 @@ export const MacroAnalysisModal: React.FC<MacroAnalysisModalProps> = ({
             )}
 
             {activeIndicator.id === 'rscg' && (
-              <div
-                className={`pt-1 border-t border-neutral-200/75 dark:border-neutral-700/70 [.amoled-mode_&]:border-white/10 econ-action-grid grid gap-1.5 ${
-                  onOpenComparison ? 'grid-cols-2 sm:grid-cols-3' : 'grid-cols-2'
-                }`}
-              >
+              <div className="pt-1 border-t border-neutral-200/75 dark:border-neutral-700/70 [.amoled-mode_&]:border-white/10 econ-action-grid grid grid-cols-2 gap-1.5">
                 {onOpenComparison && (
                   <button
                     type="button"
@@ -1043,9 +1113,7 @@ export const MacroAnalysisModal: React.FC<MacroAnalysisModalProps> = ({
                 <button
                   type="button"
                   onClick={() => setShowOnlineRetailCats(true)}
-                  className={`${
-                    onOpenComparison ? 'col-span-2 sm:col-span-1' : ''
-                  } w-full min-h-[38px] sm:min-h-[42px] [@media(max-height:560px)]:min-h-[32px] px-2.5 py-1.5 rounded-xl bg-amber-500/10 hover:bg-amber-500/18 active:scale-[0.99] border border-amber-500/25 text-amber-700 dark:text-amber-300 text-[11px] sm:text-xs font-bold flex items-center justify-center gap-1 transition-all cursor-pointer truncate`}
+                  className="w-full min-h-[38px] sm:min-h-[42px] [@media(max-height:560px)]:min-h-[32px] px-2.5 py-1.5 rounded-xl bg-amber-500/10 hover:bg-amber-500/18 active:scale-[0.99] border border-amber-500/25 text-amber-700 dark:text-amber-300 text-[11px] sm:text-xs font-bold flex items-center justify-center gap-1 transition-all cursor-pointer truncate"
                 >
                   <span className="truncate">
                     {language === 'zh-TW'
@@ -1053,6 +1121,34 @@ export const MacroAnalysisModal: React.FC<MacroAnalysisModalProps> = ({
                       : isZh
                       ? '网上吃穿用增速'
                       : 'Online Goods YoY'}
+                  </span>
+                  <ChevronRight className="w-3.5 h-3.5 shrink-0" strokeWidth={1.75} />
+                </button>
+                <button
+                  type="button"
+                  onClick={() => setShowFranchiseProfit(true)}
+                  className="w-full min-h-[38px] sm:min-h-[42px] [@media(max-height:560px)]:min-h-[32px] px-2.5 py-1.5 rounded-xl bg-rose-500/10 hover:bg-rose-500/18 active:scale-[0.99] border border-rose-500/25 text-rose-700 dark:text-rose-300 text-[11px] sm:text-xs font-bold flex items-center justify-center gap-1 transition-all cursor-pointer truncate"
+                >
+                  <span className="truncate">
+                    {language === 'zh-TW'
+                      ? '零售加盟店盈利'
+                      : isZh
+                      ? '零售加盟店盈利'
+                      : 'Franchise Store Profit'}
+                  </span>
+                  <ChevronRight className="w-3.5 h-3.5 shrink-0" strokeWidth={1.75} />
+                </button>
+                <button
+                  type="button"
+                  onClick={() => setShowPrivateWages(true)}
+                  className="col-span-2 w-full min-h-[38px] sm:min-h-[42px] [@media(max-height:560px)]:min-h-[32px] px-2.5 py-1.5 rounded-xl bg-indigo-500/10 hover:bg-indigo-500/18 active:scale-[0.99] border border-indigo-500/25 text-indigo-700 dark:text-indigo-300 text-[11px] sm:text-xs font-bold flex items-center justify-center gap-1 transition-all cursor-pointer truncate"
+                >
+                  <span className="truncate">
+                    {language === 'zh-TW'
+                      ? '行業工資'
+                      : isZh
+                      ? '行业工资'
+                      : 'Industry Wages'}
                   </span>
                   <ChevronRight className="w-3.5 h-3.5 shrink-0" strokeWidth={1.75} />
                 </button>
@@ -1078,12 +1174,121 @@ export const MacroAnalysisModal: React.FC<MacroAnalysisModalProps> = ({
               </div>
             )}
 
-            {activeIndicator.id === 'tsf' && (onOpenComparison || onOpenHouseholdLoans) && (
-              <div
-                className={`pt-1 border-t border-neutral-200/75 dark:border-neutral-700/70 [.amoled-mode_&]:border-white/10 ${
-                  onOpenComparison && onOpenHouseholdLoans ? 'econ-action-grid grid grid-cols-2 gap-1.5' : 'flex justify-center'
-                }`}
-              >
+            {activeIndicator.id === 'home_sales' && (
+              <div className="pt-1 border-t border-neutral-200/75 dark:border-neutral-700/70 [.amoled-mode_&]:border-white/10 econ-action-grid grid grid-cols-2 gap-1.5">
+                <button
+                  type="button"
+                  onClick={() => setHousePrice70Kind('new')}
+                  className="w-full min-h-[38px] sm:min-h-[42px] [@media(max-height:560px)]:min-h-[32px] px-2.5 py-1.5 rounded-xl bg-rose-500/10 hover:bg-rose-500/18 active:scale-[0.99] border border-rose-500/25 text-rose-700 dark:text-rose-300 text-[11px] sm:text-xs font-bold flex items-center justify-center gap-1 transition-all cursor-pointer truncate"
+                >
+                  <span className="truncate">
+                    {language === 'zh-TW'
+                      ? '70城房價對比'
+                      : isZh
+                      ? '70城房价对比'
+                      : '70-City Price Compare'}
+                  </span>
+                  <ChevronRight className="w-3.5 h-3.5 shrink-0" strokeWidth={1.75} />
+                </button>
+                <button
+                  type="button"
+                  onClick={() => setShowResaleBreadth(true)}
+                  className="w-full min-h-[38px] sm:min-h-[42px] [@media(max-height:560px)]:min-h-[32px] px-2.5 py-1.5 rounded-xl bg-sky-500/10 hover:bg-sky-500/18 active:scale-[0.99] border border-sky-500/25 text-sky-700 dark:text-sky-300 text-[11px] sm:text-xs font-bold flex items-center justify-center gap-1 transition-all cursor-pointer truncate"
+                >
+                  <span className="truncate">
+                    {language === 'zh-TW'
+                      ? '二手房漲跌城市'
+                      : isZh
+                      ? '二手房涨跌城市'
+                      : 'Resale Up/Down'}
+                  </span>
+                  <ChevronRight className="w-3.5 h-3.5 shrink-0" strokeWidth={1.75} />
+                </button>
+              </div>
+            )}
+
+            {activeIndicator.id === 'ind_va' && (
+              <div className="pt-1 border-t border-neutral-200/75 dark:border-neutral-700/70 [.amoled-mode_&]:border-white/10 econ-action-grid grid grid-cols-2 gap-1.5">
+                <button
+                  type="button"
+                  onClick={() => setShowReceivables(true)}
+                  className="w-full min-h-[38px] sm:min-h-[42px] [@media(max-height:560px)]:min-h-[32px] px-2.5 py-1.5 rounded-xl bg-sky-500/10 hover:bg-sky-500/18 active:scale-[0.99] border border-sky-500/25 text-sky-700 dark:text-sky-300 text-[11px] sm:text-xs font-bold flex items-center justify-center gap-1 transition-all cursor-pointer truncate"
+                >
+                  <span className="truncate">
+                    {language === 'zh-TW'
+                      ? '應收帳款規模與回收期'
+                      : isZh
+                      ? '应收账款规模与回收期'
+                      : 'Receivables & Days'}
+                  </span>
+                  <ChevronRight className="w-3.5 h-3.5 shrink-0" strokeWidth={1.75} />
+                </button>
+                <button
+                  type="button"
+                  onClick={() => setShowIndProfit(true)}
+                  className="w-full min-h-[38px] sm:min-h-[42px] [@media(max-height:560px)]:min-h-[32px] px-2.5 py-1.5 rounded-xl bg-rose-500/10 hover:bg-rose-500/18 active:scale-[0.99] border border-rose-500/25 text-rose-700 dark:text-rose-300 text-[11px] sm:text-xs font-bold flex items-center justify-center gap-1 transition-all cursor-pointer truncate"
+                >
+                  <span className="truncate">
+                    {language === 'zh-TW'
+                      ? '營收與利潤同比'
+                      : isZh
+                      ? '营收与利润同比'
+                      : 'Revenue & Profit YoY'}
+                  </span>
+                  <ChevronRight className="w-3.5 h-3.5 shrink-0" strokeWidth={1.75} />
+                </button>
+              </div>
+            )}
+
+            {activeIndicator.id === 'urban_unemp' && (
+              <div className="pt-1 border-t border-neutral-200/75 dark:border-neutral-700/70 [.amoled-mode_&]:border-white/10 econ-action-grid grid grid-cols-3 gap-1.5">
+                <button
+                  type="button"
+                  onClick={() => setShowYouthUnemp(true)}
+                  className="w-full min-h-[38px] sm:min-h-[42px] [@media(max-height:560px)]:min-h-[32px] px-2 py-1.5 rounded-xl bg-rose-500/10 hover:bg-rose-500/18 active:scale-[0.99] border border-rose-500/25 text-rose-700 dark:text-rose-300 text-[11px] sm:text-xs font-bold flex items-center justify-center gap-0.5 transition-all cursor-pointer truncate"
+                >
+                  <span className="truncate">
+                    {language === 'zh-TW'
+                      ? '青年失業率'
+                      : isZh
+                      ? '青年失业率'
+                      : 'Youth'}
+                  </span>
+                  <ChevronRight className="w-3.5 h-3.5 shrink-0" strokeWidth={1.75} />
+                </button>
+                <button
+                  type="button"
+                  onClick={() => setShowUnempBreakdown(true)}
+                  className="w-full min-h-[38px] sm:min-h-[42px] [@media(max-height:560px)]:min-h-[32px] px-2 py-1.5 rounded-xl bg-indigo-500/10 hover:bg-indigo-500/18 active:scale-[0.99] border border-indigo-500/25 text-indigo-700 dark:text-indigo-300 text-[11px] sm:text-xs font-bold flex items-center justify-center gap-0.5 transition-all cursor-pointer truncate"
+                >
+                  <span className="truncate">
+                    {language === 'zh-TW'
+                      ? '各口徑失業率'
+                      : isZh
+                      ? '各口径失业率'
+                      : 'By Scope'}
+                  </span>
+                  <ChevronRight className="w-3.5 h-3.5 shrink-0" strokeWidth={1.75} />
+                </button>
+                <button
+                  type="button"
+                  onClick={() => setShowCollegeGrads(true)}
+                  className="w-full min-h-[38px] sm:min-h-[42px] [@media(max-height:560px)]:min-h-[32px] px-2 py-1.5 rounded-xl bg-sky-500/10 hover:bg-sky-500/18 active:scale-[0.99] border border-sky-500/25 text-sky-700 dark:text-sky-300 text-[11px] sm:text-xs font-bold flex items-center justify-center gap-0.5 transition-all cursor-pointer truncate"
+                >
+                  <span className="truncate">
+                    {language === 'zh-TW'
+                      ? '高校畢業生'
+                      : isZh
+                      ? '高校毕业生'
+                      : 'Graduates'}
+                  </span>
+                  <ChevronRight className="w-3.5 h-3.5 shrink-0" strokeWidth={1.75} />
+                </button>
+              </div>
+            )}
+
+            {activeIndicator.id === 'tsf' && (
+              <div className="pt-1 border-t border-neutral-200/75 dark:border-neutral-700/70 [.amoled-mode_&]:border-white/10 econ-action-grid grid grid-cols-2 gap-1.5">
                 {onOpenComparison && (
                   <button
                     type="button"
@@ -1116,6 +1321,34 @@ export const MacroAnalysisModal: React.FC<MacroAnalysisModalProps> = ({
                     <ChevronRight className="w-3.5 h-3.5 shrink-0" strokeWidth={1.75} />
                   </button>
                 )}
+                <button
+                  type="button"
+                  onClick={() => setShowBankNim(true)}
+                  className="w-full min-h-[38px] sm:min-h-[42px] [@media(max-height:560px)]:min-h-[32px] px-2.5 py-1.5 rounded-xl bg-amber-500/10 hover:bg-amber-500/18 active:scale-[0.99] border border-amber-500/25 text-amber-700 dark:text-amber-300 text-[11px] sm:text-xs font-bold flex items-center justify-center gap-1 transition-all cursor-pointer truncate"
+                >
+                  <span className="truncate">
+                    {language === 'zh-TW'
+                      ? '銀行淨息差'
+                      : isZh
+                      ? '银行净息差'
+                      : 'Bank NIM'}
+                  </span>
+                  <ChevronRight className="w-3.5 h-3.5 shrink-0" strokeWidth={1.75} />
+                </button>
+                <button
+                  type="button"
+                  onClick={() => setShowLprPricing(true)}
+                  className="w-full min-h-[38px] sm:min-h-[42px] [@media(max-height:560px)]:min-h-[32px] px-2.5 py-1.5 rounded-xl bg-rose-500/10 hover:bg-rose-500/18 active:scale-[0.99] border border-rose-500/25 text-rose-700 dark:text-rose-300 text-[11px] sm:text-xs font-bold flex items-center justify-center gap-1 transition-all cursor-pointer truncate"
+                >
+                  <span className="truncate">
+                    {language === 'zh-TW'
+                      ? 'LPR定價'
+                      : isZh
+                      ? 'LPR定价'
+                      : 'LPR Pricing'}
+                  </span>
+                  <ChevronRight className="w-3.5 h-3.5 shrink-0" strokeWidth={1.75} />
+                </button>
               </div>
             )}
 
@@ -1235,6 +1468,19 @@ export const MacroAnalysisModal: React.FC<MacroAnalysisModalProps> = ({
             language={language}
             onClose={() => setShowOnlineRetailCats(false)}
           />
+          <FranchiseProfitModal
+            open={showFranchiseProfit}
+            language={language}
+            latestRetailVal={formatMetricValue(series?.latestValue ?? defaultLatestNumeric)}
+            latestRetailPeriod={activeIndicator.statPeriod}
+            onRefreshMacro={handleSyncLive}
+            onClose={() => setShowFranchiseProfit(false)}
+          />
+          <PrivateWageGrowthModal
+            open={showPrivateWages}
+            language={language}
+            onClose={() => setShowPrivateWages(false)}
+          />
         </>
       )}
 
@@ -1243,6 +1489,81 @@ export const MacroAnalysisModal: React.FC<MacroAnalysisModalProps> = ({
           open={showPrivInvShare}
           language={language}
           onClose={() => setShowPrivInvShare(false)}
+        />
+      )}
+
+      {activeIndicator.id === 'home_sales' && (
+        <>
+          <SecondHandHomePrice70Modal
+            open={housePrice70Kind !== null}
+            kind={housePrice70Kind ?? 'new'}
+            language={language}
+            onKindChange={setHousePrice70Kind}
+            onClose={() => setHousePrice70Kind(null)}
+          />
+          <ResaleBreadth70Modal
+            open={showResaleBreadth}
+            language={language}
+            onClose={() => setShowResaleBreadth(false)}
+          />
+        </>
+      )}
+
+      {activeIndicator.id === 'ind_va' && (
+        <>
+          <IndustrialReceivablesModal
+            open={showReceivables}
+            language={language}
+            onClose={() => setShowReceivables(false)}
+          />
+          <IndustrialProfitModal
+            open={showIndProfit}
+            language={language}
+            onClose={() => setShowIndProfit(false)}
+          />
+        </>
+      )}
+
+      {activeIndicator.id === 'urban_unemp' && (
+        <>
+          <YouthUnemploymentModal
+            open={showYouthUnemp}
+            language={language}
+            onClose={() => setShowYouthUnemp(false)}
+          />
+          <UnemploymentBreakdownModal
+            open={showUnempBreakdown}
+            language={language}
+            onClose={() => setShowUnempBreakdown(false)}
+          />
+          <CollegeGraduatesModal
+            open={showCollegeGrads}
+            language={language}
+            onClose={() => setShowCollegeGrads(false)}
+          />
+        </>
+      )}
+
+      {activeIndicator.id === 'tsf' && (
+        <>
+          <BankNimModal
+            open={showBankNim}
+            language={language}
+            onClose={() => setShowBankNim(false)}
+          />
+          <LprPricingModal
+            open={showLprPricing}
+            language={language}
+            onClose={() => setShowLprPricing(false)}
+          />
+        </>
+      )}
+
+      {activeIndicator.id === 'pmi' && (
+        <PmiPanoramaModal
+          open={showPmiPanorama}
+          language={language}
+          onClose={() => setShowPmiPanorama(false)}
         />
       )}
 

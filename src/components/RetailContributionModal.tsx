@@ -11,6 +11,7 @@ import {
 } from '../utils/financeService';
 import { isChineseLocale, isRtlLanguage } from '../utils/i18n';
 import { BACK_PRIORITY, useSystemBackLayer } from '../utils/systemBack';
+import { useMarketColorPalette } from '../utils/useMarketColorScheme';
 import { CircleCloseButton } from './IosNavChrome';
 
 interface RetailContributionModalProps {
@@ -20,8 +21,6 @@ interface RetailContributionModalProps {
 }
 
 const AUTO_POS_COLOR = '#4CA9E8';
-const STEP_POS_COLOR = '#E494B2';
-const STEP_NEG_COLOR = '#E05555';
 const TOTAL_BAR_COLOR = '#4CA9E8';
 
 function formatSignedPts(val: number, decimals = 2): string {
@@ -78,6 +77,7 @@ export const RetailContributionModal: React.FC<RetailContributionModalProps> = (
   const isZh = isChineseLocale(language);
   const isTw = language === 'zh-TW';
   const isRtl = isRtlLanguage(language);
+  const palette = useMarketColorPalette(language);
 
   const [monthlyList, setMonthlyList] = useState<RetailContributionMonthSeries[]>([]);
   const [selectedPeriodKey, setSelectedPeriodKey] = useState<string>('');
@@ -446,8 +446,8 @@ export const RetailContributionModal: React.FC<RetailContributionModalProps> = (
                     activeBar.isTotal
                       ? 'text-sky-600 dark:text-sky-400'
                       : activeBar.value >= 0
-                      ? 'text-rose-600 dark:text-rose-400'
-                      : 'text-red-600 dark:text-red-400'
+                      ? palette.up.textClass
+                      : palette.down.textClass
                   }`}
                 >
                   {getItemLabel(activeBar)}：
@@ -689,10 +689,10 @@ export const RetailContributionModal: React.FC<RetailContributionModalProps> = (
                   const fillColor = bar.isTotal
                     ? TOTAL_BAR_COLOR
                     : !isPosVal
-                    ? STEP_NEG_COLOR
+                    ? palette.down.barHex
                     : focusItem && bar.item.id === focusItem.id
                     ? AUTO_POS_COLOR
-                    : STEP_POS_COLOR;
+                    : palette.up.barHex;
 
                   const valLabel = bar.isTotal
                     ? bar.item.value.toFixed(1)
@@ -704,8 +704,8 @@ export const RetailContributionModal: React.FC<RetailContributionModalProps> = (
                   const labelClass = bar.isTotal
                     ? 'fill-sky-600 dark:fill-sky-400'
                     : isPosVal
-                    ? 'fill-rose-700 dark:fill-rose-300'
-                    : 'fill-red-600 dark:fill-red-400';
+                    ? palette.up.fillTextClass
+                    : palette.down.fillTextClass;
 
                   const lines = getShortLines(bar.item);
 
@@ -770,7 +770,7 @@ export const RetailContributionModal: React.FC<RetailContributionModalProps> = (
                       height={calloutH}
                       rx="4"
                       className="fill-white/95 dark:fill-[#1C1C1E]/95 [.amoled-mode_&]:fill-black"
-                      stroke={calloutIsDrag ? '#D14949' : '#2563EB'}
+                      stroke={calloutIsDrag ? palette.down.barHex : '#2563EB'}
                       strokeWidth="1.2"
                     />
                     {calloutLine1 && (
@@ -780,7 +780,7 @@ export const RetailContributionModal: React.FC<RetailContributionModalProps> = (
                         textAnchor="start"
                         className={`text-[10.5px] font-semibold tabular-nums ${
                           calloutIsDrag
-                            ? 'fill-rose-700 dark:fill-rose-300'
+                            ? palette.down.fillTextClass
                             : 'fill-sky-700 dark:fill-sky-300'
                         }`}
                       >
@@ -792,9 +792,9 @@ export const RetailContributionModal: React.FC<RetailContributionModalProps> = (
                         x={calloutX + 10}
                         y={calloutY + (calloutLine1 ? 30 : 15)}
                         textAnchor="start"
-                        className={`text-[10.5px] font-semibold tabular-nums ${
+                        className={`text-[10px] font-semibold tabular-nums ${
                           calloutIsDrag
-                            ? 'fill-rose-700 dark:fill-rose-300'
+                            ? palette.down.fillTextClass
                             : 'fill-sky-700 dark:fill-sky-300'
                         }`}
                       >
@@ -813,7 +813,7 @@ export const RetailContributionModal: React.FC<RetailContributionModalProps> = (
               <span
                 className={`px-2 py-0.5 rounded border text-[10px] font-semibold tabular-nums ${
                   calloutIsDrag
-                    ? 'border-rose-500/70 text-rose-700 dark:text-rose-300'
+                    ? `${palette.down.borderClass} ${palette.down.textClass}`
                     : 'border-sky-500/70 text-sky-700 dark:text-sky-300'
                 }`}
               >

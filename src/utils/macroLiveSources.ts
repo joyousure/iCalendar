@@ -40,6 +40,22 @@ export interface NbsUnemploymentLivePayload {
   sourceUrl?: string;
 }
 
+export interface NbsUnemploymentBreakdownPayload {
+  year: number;
+  month: number;
+  periodKey: string;
+  national?: number;
+  cities31?: number;
+  age16_24?: number;
+  age25_29?: number;
+  age30_59?: number;
+  localHukou?: number;
+  nonLocalHukou?: number;
+  nonLocalAgriHukou?: number;
+  sourceUrl?: string;
+  ageSourceUrl?: string;
+}
+
 export interface NbsOnlineRetailLivePayload {
   year: number;
   throughMonth: number;
@@ -146,6 +162,7 @@ export interface NbsLiveBundlePayload {
   fai?: NbsFaiLivePayload;
   realEstate?: NbsRealEstateLivePayload;
   unemployment?: NbsUnemploymentLivePayload;
+  unemploymentBreakdown?: NbsUnemploymentBreakdownPayload;
   onlineRetail?: NbsOnlineRetailLivePayload;
   retailBreakdown?: NbsRetailBreakdownLivePayload;
   consumptionExpenditure?: NbsConsumptionExpPayload;

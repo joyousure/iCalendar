@@ -1167,6 +1167,27 @@ export function getQuoteOfficialName(q: LiveMarketQuote, lang: Language): string
 
 export type MarketColorScheme = 'red_up_green_down' | 'red_up_blue_down' | 'green_up_red_down';
 
+export interface DirectionalTone {
+  hex: string;
+  barHex: string;
+  textClass: string;
+  fillTextClass: string;
+  badgeClass: string;
+  softCardClass: string;
+  iconBgClass: string;
+  borderClass: string;
+}
+
+export interface MarketColorPalette {
+  scheme: MarketColorScheme;
+  schemeLabel: string;
+  up: DirectionalTone;
+  down: DirectionalTone;
+  flatHex: string;
+  flatTextClass: string;
+  flatFillTextClass: string;
+}
+
 export interface MarketTrendTheme {
   scheme: MarketColorScheme;
   strokeHex: string;
@@ -1176,9 +1197,25 @@ export interface MarketTrendTheme {
   schemeLabel: string;
 }
 
+const TIMEZONE_TO_REGION: Record<string, string> = {
+  'Asia/Shanghai': 'CN',
+  'Asia/Chongqing': 'CN',
+  'Asia/Chungking': 'CN',
+  'Asia/Harbin': 'CN',
+  'Asia/Urumqi': 'CN',
+  'Asia/Taipei': 'TW',
+  'Asia/Tokyo': 'JP',
+  'Asia/Seoul': 'KR',
+  'Asia/Hong_Kong': 'HK',
+  'Asia/Macau': 'MO',
+  'Asia/Macao': 'MO',
+  'Asia/Singapore': 'SG',
+};
+
 /**
  * Detects the OS/device region subtag from system locale APIs ("语言与区域"),
  * prioritizing explicit country/region codes (e.g. zh-Hant-HK -> 'HK', zh-CN -> 'CN', en-US -> 'US').
+ * Falls back to system IANA timezone if no explicit region subtag is present in the locale string.
  */
 export function resolveSystemRegionCode(): string | null {
   if (typeof window === 'undefined') return null;
@@ -1213,6 +1250,15 @@ export function resolveSystemRegionCode(): string | null {
       }
     }
   }
+
+  // Secondary fallback when locale carries no explicit region code (e.g. bare 'zh' or 'en')
+  try {
+    const tz = Intl.DateTimeFormat().resolvedOptions().timeZone;
+    if (tz && TIMEZONE_TO_REGION[tz]) {
+      return TIMEZONE_TO_REGION[tz];
+    }
+  } catch {}
+
   return null;
 }
 
@@ -1229,11 +1275,11 @@ export function getMarketColorScheme(language: Language): MarketColorScheme {
     if (osRegion === 'CN' || osRegion === 'TW' || osRegion === 'JP') {
       return 'red_up_green_down';
     }
-    // Hong Kong (HK), Macau (MO), United States (US), UK (GB), Europe, etc. follow international Green Up / Red Down
+    // Hong Kong (HK), Macau (MO), United States (US), UK (GB), Europe, SG, etc. follow international Green Up / Red Down
     return 'green_up_red_down';
   }
 
-  // Fallback when OS locale carries no explicit region tag
+  // Fallback when OS locale & timezone carry no region hint
   if (language === 'ko') return 'red_up_blue_down';
   if (language === 'zh-CN' || language === 'zh-TW' || language === 'ja' || language === 'ug') {
     return 'red_up_green_down';
@@ -1255,76 +1301,72 @@ export function getMarketColorSchemeLabel(language: Language): string {
   if (language === 'ru') return 'Рост Зелён. · Пад. Красн.';
   if (language === 'fa') return 'صعود سبز · نزول قرمز';
   if (language === 'mn') return 'Өсөлт Ногоон · Уналт Улаан';
-  return 'Green Up · Red Down';
+  return language === 'zh-CN' ? '绿涨红跌' : language === 'zh-TW' ? '綠漲紅跌' : 'Green Up · Red Down';
+}
+
+const RED_TONE: DirectionalTone = {
+  hex: '#D93025',
+  barHex: '#E11D48',
+  textClass: 'text-[#D93025] dark:text-rose-400',
+  fillTextClass: 'fill-[#C62828] dark:fill-rose-400',
+  badgeClass:
+    'bg-[#D93025]/10 dark:bg-rose-500/20 text-[#D93025] dark:text-rose-300 border border-[#D93025]/20 dark:border-rose-400/25',
+  softCardClass: 'bg-rose-500/8 dark:bg-rose-500/12 border-rose-500/20 text-rose-700 dark:text-rose-300',
+  iconBgClass: 'bg-[#D93025]/12 text-[#D93025] dark:text-rose-400',
+  borderClass: 'border-rose-500/70',
+};
+
+const GREEN_TONE: DirectionalTone = {
+  hex: '#16A34A',
+  barHex: '#10B981',
+  textClass: 'text-[#16A34A] dark:text-emerald-400',
+  fillTextClass: 'fill-[#15803D] dark:fill-emerald-400',
+  badgeClass:
+    'bg-emerald-500/12 dark:bg-emerald-500/20 text-emerald-700 dark:text-emerald-300 border border-emerald-500/20 dark:border-emerald-400/25',
+  softCardClass: 'bg-emerald-500/8 dark:bg-emerald-500/12 border-emerald-500/20 text-emerald-700 dark:text-emerald-300',
+  iconBgClass: 'bg-emerald-500/12 text-emerald-600 dark:text-emerald-400',
+  borderClass: 'border-emerald-500/70',
+};
+
+const BLUE_TONE: DirectionalTone = {
+  hex: '#2563EB',
+  barHex: '#3B82F6',
+  textClass: 'text-[#2563EB] dark:text-sky-400',
+  fillTextClass: 'fill-[#1D4ED8] dark:fill-sky-400',
+  badgeClass:
+    'bg-[#2563EB]/10 dark:bg-blue-500/20 text-[#2563EB] dark:text-sky-300 border border-[#2563EB]/20 dark:border-sky-400/25',
+  softCardClass: 'bg-sky-500/8 dark:bg-sky-500/12 border-sky-500/20 text-sky-700 dark:text-sky-300',
+  iconBgClass: 'bg-[#2563EB]/12 text-[#2563EB] dark:text-sky-400',
+  borderClass: 'border-sky-500/70',
+};
+
+export function getMarketColorPalette(language: Language): MarketColorPalette {
+  const scheme = getMarketColorScheme(language);
+  const schemeLabel = getMarketColorSchemeLabel(language);
+  const flatHex = '#94A3B8';
+  const flatTextClass = 'text-neutral-500 dark:text-neutral-400';
+  const flatFillTextClass = 'fill-neutral-500 dark:fill-neutral-400';
+
+  if (scheme === 'red_up_green_down') {
+    return { scheme, schemeLabel, up: RED_TONE, down: GREEN_TONE, flatHex, flatTextClass, flatFillTextClass };
+  }
+  if (scheme === 'red_up_blue_down') {
+    return { scheme, schemeLabel, up: RED_TONE, down: BLUE_TONE, flatHex, flatTextClass, flatFillTextClass };
+  }
+  return { scheme, schemeLabel, up: GREEN_TONE, down: RED_TONE, flatHex, flatTextClass, flatFillTextClass };
 }
 
 export function getMarketTrendTheme(language: Language, isUp: boolean): MarketTrendTheme {
-  const scheme = getMarketColorScheme(language);
-  const schemeLabel = getMarketColorSchemeLabel(language);
-
-  if (scheme === 'red_up_green_down') {
-    return isUp
-      ? {
-          scheme,
-          schemeLabel,
-          strokeHex: '#D93025',
-          textClass: 'text-[#D93025] dark:text-rose-400',
-          badgeClass:
-            'bg-[#D93025]/10 dark:bg-rose-500/20 text-[#D93025] dark:text-rose-300 border border-[#D93025]/20 dark:border-rose-400/25',
-          iconBgClass: 'bg-[#D93025]/12 text-[#D93025] dark:text-rose-400',
-        }
-      : {
-          scheme,
-          schemeLabel,
-          strokeHex: '#188038',
-          textClass: 'text-[#188038] dark:text-emerald-400',
-          badgeClass:
-            'bg-[#188038]/10 dark:bg-emerald-500/20 text-[#188038] dark:text-emerald-300 border border-[#188038]/20 dark:border-emerald-400/25',
-          iconBgClass: 'bg-[#188038]/12 text-[#188038] dark:text-emerald-400',
-        };
-  }
-
-  if (scheme === 'red_up_blue_down') {
-    return isUp
-      ? {
-          scheme,
-          schemeLabel,
-          strokeHex: '#D93025',
-          textClass: 'text-[#D93025] dark:text-rose-400',
-          badgeClass:
-            'bg-[#D93025]/10 dark:bg-rose-500/20 text-[#D93025] dark:text-rose-300 border border-[#D93025]/20 dark:border-rose-400/25',
-          iconBgClass: 'bg-[#D93025]/12 text-[#D93025] dark:text-rose-400',
-        }
-      : {
-          scheme,
-          schemeLabel,
-          strokeHex: '#2563EB',
-          textClass: 'text-[#2563EB] dark:text-sky-400',
-          badgeClass:
-            'bg-[#2563EB]/10 dark:bg-blue-500/20 text-[#2563EB] dark:text-sky-300 border border-[#2563EB]/20 dark:border-sky-400/25',
-          iconBgClass: 'bg-[#2563EB]/12 text-[#2563EB] dark:text-sky-400',
-        };
-  }
-
-  return isUp
-    ? {
-        scheme,
-        schemeLabel,
-        strokeHex: '#16A34A',
-        textClass: 'text-[#16A34A] dark:text-emerald-400',
-        badgeClass:
-          'bg-emerald-500/12 dark:bg-emerald-500/20 text-emerald-700 dark:text-emerald-300 border border-emerald-500/20 dark:border-emerald-400/25',
-        iconBgClass: 'bg-emerald-500/12 text-emerald-600 dark:text-emerald-400',
-      }
-    : {
-        scheme,
-        schemeLabel,
-        strokeHex: '#DC2626',
-        textClass: 'text-[#DC2626] dark:text-rose-400',
-        badgeClass:
-          'bg-rose-500/12 dark:bg-rose-500/20 text-rose-700 dark:text-rose-300 border border-rose-500/20 dark:border-rose-400/25',
-        iconBgClass: 'bg-rose-500/12 text-rose-600 dark:text-rose-400',
-      };
+  const palette = getMarketColorPalette(language);
+  const tone = isUp ? palette.up : palette.down;
+  return {
+    scheme: palette.scheme,
+    schemeLabel: palette.schemeLabel,
+    strokeHex: tone.hex,
+    textClass: tone.textClass,
+    badgeClass: tone.badgeClass,
+    iconBgClass: tone.iconBgClass,
+  };
 }
 
 export function loadCachedMarketQuotes(): LiveMarketQuote[] {
