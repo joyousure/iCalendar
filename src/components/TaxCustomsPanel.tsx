@@ -1,6 +1,7 @@
 import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import {
   AlertTriangle,
+  ArrowDownRight,
   Building2,
   CalendarCheck2,
   CheckCircle2,
@@ -16,6 +17,7 @@ import {
   Sparkles,
   Store,
   Trash2,
+  TrendingUp,
   UserRound,
   Users,
 } from 'lucide-react';
@@ -43,12 +45,21 @@ import {
 } from '../utils/taxCustomsEngine';
 
 export type TaxPersonaTab = 'individual' | 'self_employed' | 'boss' | 'cross_border';
+export type TaxTabAlias = 'personal' | 'self' | 'enterprise' | 'customs';
+
+const TAB_ALIAS_MAP: Record<TaxTabAlias, TaxPersonaTab> = {
+  personal: 'individual',
+  self: 'self_employed',
+  enterprise: 'boss',
+  customs: 'cross_border',
+};
 
 export interface TaxCustomsPanelProps {
   settings?: AppSettings;
   onClose?: () => void;
   showToast?: (msg: string) => void;
   initialRole?: TaxPersonaTab;
+  initialTab?: TaxTabAlias;
   todayStr?: string;
 }
 
@@ -145,8 +156,9 @@ function getLabels(lang?: string) {
     seSub: isZh
       ? '依据《增值税法》及财税公告 2026 年第 10 号（1% 征收率）'
       : 'Per 2026 VAT Law & MOF/STA Notice No. 10 (1% rate)',
-    invoicedSpecial: isZh ? '本季已开专票（元）' : 'Issued Special Inv.',
-    invoicedNormal: isZh ? '本季已开普票（元）' : 'Issued Normal Inv.',
+    invoicedSpecial: isZh ? '其中已开专票（如有）' : 'Issued Special (if any)',
+    invoicedNormal: isZh ? '本季已开普票（元）' : 'Issued Normal (CNY)',
+    seTaxRuleNote: isZh ? '普票免税 · 专票按1%计税' : 'Normal exempt · Special 1% VAT',
     plannedInvoice: isZh ? '拟开新票金额（元）' : 'Planned Invoice',
     plannedType: isZh ? '拟开票种' : 'Invoice Type',
     specialInv: isZh ? '专票' : 'Special',
@@ -191,6 +203,9 @@ function getLabels(lang?: string) {
     reconcileTitle: isZh ? 'CIF / FOB 报关额与数电票核销器' : 'Export FOB & E-Invoice Reconciler',
     fxCurrency: isZh ? '报关币种' : 'Currency',
     fxRate: isZh ? '实时折算汇率' : 'FX Rate (→ CNY)',
+    fxDisclaimer: isZh
+      ? '参考市场实时汇率（报关以海关计征汇率为准）'
+      : 'Market reference rate (customs uses statutory FX rate)',
     fxLive: isZh ? '实时' : 'Live',
     fxCached: isZh ? '缓存' : 'Cached',
     fxFallback: isZh ? '参考' : 'Ref',
@@ -200,6 +215,7 @@ function getLabels(lang?: string) {
     actualEInvoice: isZh ? '实际出口数电票（元）' : 'Actual E-Invoice (CNY)',
     exportRebateRate: isZh ? '出口退税率（%）' : 'Rebate Rate (%)',
     syncLiveFxBtn: isZh ? '同步实时汇率' : 'Sync Live FX',
+    quoteAboveFobBtn: isZh ? '引用上方核销 FOB' : 'Use Verified FOB',
     restoredFob: isZh ? '还原纯 FOB' : 'Restored FOB',
     expectedRebate: isZh ? '合规应退税额' : 'Expected Rebate',
     overClaimRisk: isZh ? '虚增退税风险' : 'Over-Claim Risk',
@@ -213,6 +229,13 @@ function getLabels(lang?: string) {
     totalImportTax: isZh ? '进口综合税合计' : 'Total Import Tax',
     landedTotal: isZh ? '含税落地总成本' : 'Landed Total',
     nonRefundVat: isZh ? '征退税差额成本' : 'Unrefunded VAT Cost',
+    macroWindTitle: isZh ? '2026 宏观税策风向标' : '2026 Macro Tax Outlook',
+    macroWindEnterprise: isZh
+      ? '结合宏观扩内需与制造业升级窗口期，建议重点锁定研发费用加计扣除、小微优惠与留抵退税红利。'
+      : 'During the 2026 domestic demand & manufacturing upgrade cycle, prioritize R&D super-deductions and VAT credit refunds.',
+    macroWindCustoms: isZh
+      ? '结合扩内需与外贸稳规模升级窗口期，建议重点锁定留抵退税、研发加计扣除与双边税收协定（DTA）红利。'
+      : 'During the 2026 trade upgrade cycle, align VAT credit refunds, R&D deductions, and bilateral DTA treaty relief.',
     dtaTitle: isZh ? '双边税收协定（DTA）税盾' : 'Bilateral DTA Withholding Shield',
     jurisdiction: isZh ? '对方税收管辖区' : 'Jurisdiction',
     incomeType: isZh ? '跨境所得类型' : 'Income Type',
@@ -263,6 +286,42 @@ function countStoredTaxEvents(): number {
   return loadEventsFromStorage().filter((ev) => ev.id.startsWith(TAX_LAYER_PREFIX)).length;
 }
 
+const RECESSED_INPUT_CLASS =
+  'w-full rounded-[12px] border border-transparent bg-black/[0.04] px-3 py-2 text-[14px] font-semibold text-neutral-900 tabular-nums outline-none transition-all focus:bg-white focus:border-[#007AFF]/40 focus:ring-4 focus:ring-[#007AFF]/12 dark:bg-white/[0.07] dark:text-neutral-50 dark:focus:bg-[#1C1C1E] dark:focus:border-[#0A84FF]/50 dark:focus:ring-[#0A84FF]/15';
+
+const PRIMARY_OPTICAL_BTN_CLASS =
+  'bg-[#007AFF] hover:bg-[#006BE6] dark:bg-[#0A84FF] dark:hover:bg-[#1A8CFF] text-white shadow-[inset_0_1px_0_rgba(255,255,255,0.28),0_2px_8px_rgba(0,122,255,0.22)] active:scale-[0.98] transition-all';
+
+const DISABLED_BTN_CLASS =
+  'bg-black/[0.06] dark:bg-white/[0.08] text-black/25 dark:text-white/25 cursor-not-allowed shadow-none';
+
+const GROOVE_WRAP_CLASS =
+  'bg-black/[0.05] dark:bg-white/[0.08] p-[3px] rounded-[12px]';
+
+const GROOVE_ACTIVE_CLASS =
+  'bg-white text-neutral-950 dark:bg-[#3A3A3C] dark:text-white shadow-[0_1px_3px_rgba(0,0,0,0.08),0_0_0_0.5px_rgba(0,0,0,0.04)] font-semibold';
+
+const GROOVE_IDLE_CLASS =
+  'text-neutral-600 dark:text-neutral-400 hover:text-neutral-900 dark:hover:text-neutral-100 font-medium';
+
+type RailTone = 'emerald' | 'amber' | 'red' | 'blue';
+
+function railAlertClass(tone: RailTone): string {
+  const base =
+    'rounded-[14px] border border-black/[0.06] dark:border-white/[0.08] border-l-[3.5px]';
+  switch (tone) {
+    case 'emerald':
+      return `${base} border-l-[#34C759] bg-[#34C759]/[0.04] dark:bg-[#30D158]/[0.06]`;
+    case 'amber':
+      return `${base} border-l-[#FF9500] bg-[#FF9500]/[0.04] dark:bg-[#FF9F0A]/[0.06]`;
+    case 'red':
+      return `${base} border-l-[#FF3B30] bg-[#FF3B30]/[0.04] dark:bg-[#FF453A]/[0.06]`;
+    case 'blue':
+    default:
+      return `${base} border-l-[#007AFF] bg-[#007AFF]/[0.04] dark:border-l-[#0A84FF] dark:bg-[#0A84FF]/[0.06]`;
+  }
+}
+
 interface DecimalFieldProps {
   label: string;
   value: string;
@@ -272,17 +331,17 @@ interface DecimalFieldProps {
 
 const DecimalField: React.FC<DecimalFieldProps> = ({ label, value, onChange, suffix }) => (
   <label className="block space-y-1">
-    <span className="text-[11px] font-medium text-zinc-600 dark:text-zinc-400">{label}</span>
+    <span className="text-[11px] font-medium text-neutral-600 dark:text-neutral-400">{label}</span>
     <div className="relative flex items-center">
       <input
         type="text"
         inputMode="decimal"
         value={value}
         onChange={(e) => onChange(sanitizeDecimal(e.target.value))}
-        className="w-full rounded-xl border border-black/[0.08] bg-white/80 px-3 py-2 text-[14px] font-semibold text-zinc-900 tabular-nums outline-none transition focus:border-[#007AFF] focus:ring-2 focus:ring-[#007AFF]/20 dark:border-white/[0.12] dark:bg-zinc-950/60 dark:text-zinc-50 dark:focus:border-[#0A84FF]"
+        className={`${RECESSED_INPUT_CLASS} ${suffix ? 'pr-7' : ''}`}
       />
       {suffix ? (
-        <span className="pointer-events-none absolute right-2.5 text-[11px] font-medium text-zinc-500 dark:text-zinc-400">
+        <span className="pointer-events-none absolute right-2.5 text-[11px] font-medium text-neutral-500 dark:text-neutral-400">
           {suffix}
         </span>
       ) : null}
@@ -295,8 +354,10 @@ export const TaxCustomsPanel: React.FC<TaxCustomsPanelProps> = ({
   onClose,
   showToast,
   initialRole = 'individual',
+  initialTab,
   todayStr,
 }) => {
+  const resolvedInitialRole = initialTab ? TAB_ALIAS_MAP[initialTab] : initialRole;
   const labels = useMemo(() => getLabels(settings?.language), [settings?.language]);
   const defaultYear = useMemo(() => {
     const now = new Date();
@@ -331,15 +392,21 @@ export const TaxCustomsPanel: React.FC<TaxCustomsPanelProps> = ({
   useSystemBackLayer(true, handleBack, BACK_PRIORITY.MODAL, 'tax-customs-panel', labels.title);
 
   // Navigation
-  const [activeTab, setActiveTab] = useState<TaxPersonaTab>(initialRole);
+  const [activeTab, setActiveTab] = useState<TaxPersonaTab>(resolvedInitialRole);
 
   // Calendar compliance layer state
   const [syncYear, setSyncYear] = useState<number>(defaultYear);
   const [isLayerFilterOpen, setIsLayerFilterOpen] = useState(false);
   const [selectedRoles, setSelectedRoles] = useState<ComplianceRole[]>(
-    () => TAB_DEFAULT_ROLES[initialRole]
+    () => TAB_DEFAULT_ROLES[resolvedInitialRole]
   );
   const [syncedCount, setSyncedCount] = useState<number>(() => countStoredTaxEvents());
+
+  useEffect(() => {
+    const target = initialTab ? TAB_ALIAS_MAP[initialTab] : initialRole;
+    setActiveTab(target);
+    setSelectedRoles(TAB_DEFAULT_ROLES[target]);
+  }, [initialTab, initialRole]);
 
   const handleTabChange = useCallback((nextTab: TaxPersonaTab) => {
     setActiveTab(nextTab);
@@ -447,9 +514,9 @@ export const TaxCustomsPanel: React.FC<TaxCustomsPanelProps> = ({
     [annualIncomeStr, annualBonusStr, specialDeductStr, socialSecStr]
   );
 
-  // --- Tab 2: Self-Employed ---
-  const [invSpecialStr, setInvSpecialStr] = useState('40000');
-  const [invNormalStr, setInvNormalStr] = useState('185000');
+  // --- Tab 2: Self-Employed (普票第一顺位默认 225000，专票第二顺位默认 0) ---
+  const [invNormalStr, setInvNormalStr] = useState('225000');
+  const [invSpecialStr, setInvSpecialStr] = useState('0');
   const [plannedInvStr, setPlannedInvStr] = useState('60000');
   const [isPlannedSpecial, setIsPlannedSpecial] = useState(false);
 
@@ -781,31 +848,34 @@ export const TaxCustomsPanel: React.FC<TaxCustomsPanelProps> = ({
     { id: 'cross_border', icon: <Globe2 className="h-3.5 w-3.5" />, label: labels.tabs.cross_border },
   ];
 
-  const glassCard =
-    'rounded-3xl border border-black/[0.06] bg-white/90 p-4 shadow-[0_6px_24px_rgba(15,23,42,0.05)] backdrop-blur-2xl dark:border-white/[0.09] dark:bg-[#1C1C1E]/90 [.amoled-mode_&]:bg-[#1C1C1E]/95 dark:shadow-[0_12px_32px_rgba(0,0,0,0.45)]';
+  const mainCardClass =
+    'rounded-[22px] border border-black/[0.05] bg-white p-4 sm:p-5 shadow-[0_2px_12px_rgba(0,0,0,0.028)] dark:border-white/[0.08] dark:bg-[#1C1C1E] [.amoled-mode_&]:bg-[#1C1C1E] dark:shadow-[0_6px_24px_rgba(0,0,0,0.38)]';
+  const subBlockClass =
+    'rounded-[14px] bg-[#F8F8FA] p-3 dark:bg-[#2C2C2E]';
 
   const seProgressPct = Math.min(100, Math.round((seResult.projectedTotal / seResult.threshold) * 100));
   const seColorClass =
     seResult.status === 'red'
-      ? 'bg-rose-500'
+      ? 'bg-[#FF3B30]'
       : seResult.status === 'yellow'
-      ? 'bg-amber-500'
-      : 'bg-emerald-500';
-  const seBadgeStyle =
-    seResult.status === 'red'
-      ? 'border-rose-500/30 bg-rose-500/12 text-rose-700 dark:text-rose-300'
-      : seResult.status === 'yellow'
-      ? 'border-amber-500/30 bg-amber-500/12 text-amber-700 dark:text-amber-300'
-      : 'border-emerald-500/30 bg-emerald-500/12 text-emerald-700 dark:text-emerald-300';
+      ? 'bg-[#FF9500]'
+      : 'bg-[#34C759]';
+  const seRailTone: RailTone =
+    seResult.status === 'red' ? 'red' : seResult.status === 'yellow' ? 'amber' : 'emerald';
+
+  const bonusNum = toNum(annualBonusStr);
+  const isBonus36k = Math.abs(bonusNum - 36000) < 0.01;
+  const isBonus37k = Math.abs(bonusNum - 37000) < 0.01;
+  const isCopilotReady = copilotPrompt.trim().length > 0 && !copilotLoading;
 
   return (
-    <div className="flex-1 h-full min-h-0 flex flex-col overflow-hidden text-neutral-900 dark:text-neutral-50 antialiased">
-      {/* Apple-grade Frosted Sticky Navigation Header */}
-      <header className="sticky top-0 z-20 shrink-0 -mx-1 px-1 pb-2 space-y-2 bg-white/85 backdrop-blur-md border-b border-slate-200/70 dark:bg-[#1C1C1E]/85 dark:border-white/[0.08]">
-        <div className="min-h-[44px] [@media(max-height:580px)]:min-h-[38px] flex items-center justify-between gap-2 pb-0.5">
+    <div className="flex-1 h-full min-h-0 flex flex-col overflow-hidden bg-[#F2F2F7] dark:bg-[#000000] text-neutral-900 dark:text-neutral-50 antialiased">
+      {/* iOS / macOS 27.3.1 Frosted Sticky Header */}
+      <header className="sticky top-0 z-20 shrink-0 -mx-3 sm:-mx-5 px-3 sm:px-5 pb-2.5 pt-0.5 space-y-2.5 bg-[#F2F2F7]/85 dark:bg-[#000000]/80 backdrop-blur-2xl border-b border-black/[0.06] dark:border-white/[0.08]">
+        <div className="max-w-3xl mx-auto w-full min-h-[44px] [@media(max-height:580px)]:min-h-[38px] flex items-center justify-between gap-2">
           <div className="flex items-center gap-2 min-w-0">
             <h2 className="text-base sm:text-lg font-extrabold tracking-tight text-neutral-950 dark:text-neutral-50 flex items-center gap-2 truncate">
-              <Scale className="w-4 h-4 text-[var(--ios-accent)] shrink-0" strokeWidth={1.75} />
+              <Scale className="w-4 h-4 text-[#007AFF] dark:text-[#0A84FF] shrink-0" strokeWidth={1.9} />
               <span className="truncate">{labels.title}</span>
             </h2>
           </div>
@@ -815,11 +885,11 @@ export const TaxCustomsPanel: React.FC<TaxCustomsPanelProps> = ({
           ) : null}
         </div>
 
-        {/* 4-Segment Mode Switcher: 个人 | 个体 | 企业 | 关务 */}
-        <div className="max-w-6xl mx-auto w-full shrink-0">
+        {/* Native Frosted Segmented Groove: 个人 | 个体 | 企业 | 关务 */}
+        <div className="max-w-3xl mx-auto w-full shrink-0">
           <div
             role="tablist"
-            className="grid grid-cols-4 gap-1 p-1 rounded-full bg-[#E5E5EA]/75 dark:bg-black/50 border border-black/[0.06] dark:border-white/[0.08] w-full"
+            className={`grid grid-cols-4 gap-0.5 w-full ${GROOVE_WRAP_CLASS}`}
           >
             {tabItems.map((item) => {
               const active = activeTab === item.id;
@@ -830,10 +900,8 @@ export const TaxCustomsPanel: React.FC<TaxCustomsPanelProps> = ({
                   role="tab"
                   aria-selected={active}
                   onClick={() => handleTabChange(item.id)}
-                  className={`min-h-[34px] [@media(max-height:580px)]:min-h-[30px] flex items-center justify-center gap-1.5 py-1 px-2 sm:px-3 rounded-full text-xs sm:text-sm transition-all cursor-pointer min-w-0 ${
-                    active
-                      ? 'bg-white text-neutral-950 dark:bg-[#3A3A3C] dark:text-white shadow-[0_1px_4px_rgba(0,0,0,0.08),0_0_0_0.5px_rgba(0,0,0,0.04)] dark:shadow-[0_1px_4px_rgba(0,0,0,0.35),inset_0_1px_0_rgba(255,255,255,0.12)] font-bold'
-                      : 'text-neutral-600 dark:text-neutral-400 hover:text-neutral-900 dark:hover:text-neutral-100 font-semibold'
+                  className={`min-h-[34px] [@media(max-height:580px)]:min-h-[30px] flex items-center justify-center gap-1.5 py-1 px-2 sm:px-3 rounded-[9px] text-xs sm:text-[13.5px] transition-all cursor-pointer min-w-0 ${
+                    active ? GROOVE_ACTIVE_CLASS : GROOVE_IDLE_CLASS
                   }`}
                 >
                   {item.icon}
@@ -847,9 +915,9 @@ export const TaxCustomsPanel: React.FC<TaxCustomsPanelProps> = ({
 
       {/* Scrollable Body */}
       <main className="flex-1 min-h-0 overflow-y-auto overscroll-contain">
-        <div className="max-w-4xl mx-auto w-full space-y-4 pt-3 pb-28">
+        <div className="max-w-3xl mx-auto w-full space-y-4 pt-3 pb-28">
           {/* Calendar Compliance Layer Compact Collapsible Card */}
-          <section className={`${glassCard} !p-3 sm:!p-3.5`}>
+          <section className={`${mainCardClass} !p-3 sm:!p-3.5`}>
             <div className="flex flex-wrap items-center justify-between gap-2">
               <div className="flex items-center gap-2 min-w-0">
                 <CalendarCheck2 className="h-4 w-4 shrink-0 text-[#007AFF] dark:text-[#0A84FF]" />
@@ -857,7 +925,7 @@ export const TaxCustomsPanel: React.FC<TaxCustomsPanelProps> = ({
                   aria-label={labels.yearLabel}
                   value={syncYear}
                   onChange={(e) => setSyncYear(Number(e.target.value))}
-                  className="rounded-lg border border-black/[0.08] bg-white/85 px-2 py-1 text-[12px] font-bold text-zinc-800 tabular-nums outline-none dark:border-white/[0.12] dark:bg-zinc-800 dark:text-zinc-100"
+                  className="rounded-[10px] border border-transparent bg-black/[0.04] px-2.5 py-1 text-[12px] font-bold text-neutral-800 tabular-nums outline-none transition-all focus:bg-white focus:border-[#007AFF]/40 focus:ring-4 focus:ring-[#007AFF]/12 dark:bg-white/[0.07] dark:text-neutral-100"
                 >
                   <option value={2026}>2026</option>
                   <option value={2027}>2027</option>
@@ -871,7 +939,7 @@ export const TaxCustomsPanel: React.FC<TaxCustomsPanelProps> = ({
                 <button
                   type="button"
                   onClick={handleSyncComplianceLayer}
-                  className="flex items-center justify-center gap-1 rounded-xl bg-zinc-900 px-3 py-1.5 text-[12px] font-semibold text-white transition hover:bg-zinc-800 active:scale-[0.98] dark:bg-white dark:text-zinc-950 dark:hover:bg-zinc-200 whitespace-nowrap"
+                  className={`flex items-center justify-center gap-1 rounded-[12px] px-3.5 py-1.5 text-[12px] font-semibold whitespace-nowrap cursor-pointer ${PRIMARY_OPTICAL_BTN_CLASS}`}
                 >
                   <CalendarCheck2 className="h-3.5 w-3.5" />
                   <span>{labels.syncBtn}</span>
@@ -880,7 +948,7 @@ export const TaxCustomsPanel: React.FC<TaxCustomsPanelProps> = ({
                   type="button"
                   onClick={() => setIsLayerFilterOpen((v) => !v)}
                   aria-expanded={isLayerFilterOpen}
-                  className="flex items-center gap-0.5 rounded-xl border border-black/[0.08] bg-white/75 px-2.5 py-1.5 text-[12px] font-semibold text-zinc-700 transition active:scale-[0.98] dark:border-white/[0.12] dark:bg-zinc-800/80 dark:text-zinc-200 whitespace-nowrap"
+                  className="flex items-center gap-0.5 rounded-[12px] bg-black/[0.04] hover:bg-black/[0.07] dark:bg-white/[0.08] dark:hover:bg-white/[0.12] px-2.5 py-1.5 text-[12px] font-semibold text-neutral-700 dark:text-neutral-200 transition active:scale-[0.98] whitespace-nowrap cursor-pointer"
                 >
                   <span>{labels.filterBtn}</span>
                   <ChevronDown
@@ -894,7 +962,7 @@ export const TaxCustomsPanel: React.FC<TaxCustomsPanelProps> = ({
 
             {isLayerFilterOpen ? (
               <div className="mt-3 space-y-2.5 border-t border-black/[0.06] pt-3 dark:border-white/[0.08]">
-                <p className="text-[11px] leading-relaxed text-zinc-500 dark:text-zinc-400">
+                <p className="text-[11px] leading-relaxed text-neutral-500 dark:text-neutral-400">
                   {labels.layerDesc}
                 </p>
                 <div className="flex flex-wrap gap-1.5">
@@ -905,10 +973,10 @@ export const TaxCustomsPanel: React.FC<TaxCustomsPanelProps> = ({
                         key={role}
                         type="button"
                         onClick={() => toggleComplianceRole(role)}
-                        className={`rounded-xl border px-2.5 py-1.5 text-[11.5px] font-semibold transition active:scale-95 ${
+                        className={`rounded-[10px] px-2.5 py-1.5 text-[11.5px] font-semibold transition active:scale-95 cursor-pointer ${
                           checked
-                            ? 'border-[#007AFF]/40 bg-[#007AFF] text-white shadow-sm dark:border-[#0A84FF]/50 dark:bg-[#0A84FF]'
-                            : 'border-black/[0.08] bg-white/60 text-zinc-600 dark:border-white/[0.1] dark:bg-zinc-800/60 dark:text-zinc-300'
+                            ? 'bg-[#007AFF] text-white shadow-[inset_0_1px_0_rgba(255,255,255,0.22)] dark:bg-[#0A84FF]'
+                            : 'bg-black/[0.04] text-neutral-600 hover:bg-black/[0.07] dark:bg-white/[0.07] dark:text-neutral-300'
                         }`}
                       >
                         {labels.roles[role]}
@@ -917,7 +985,7 @@ export const TaxCustomsPanel: React.FC<TaxCustomsPanelProps> = ({
                   })}
                 </div>
                 <div className="flex items-center justify-between gap-2 pt-0.5">
-                  <span className="text-[11px] font-medium text-zinc-500 tabular-nums dark:text-zinc-400">
+                  <span className="text-[11px] font-medium text-neutral-500 tabular-nums dark:text-neutral-400">
                     {labels.isZh
                       ? `当前将同步 ${plannedLayerEvents.length} 条 ${syncYear} 日程`
                       : `${plannedLayerEvents.length} events selected for ${syncYear}`}
@@ -926,7 +994,7 @@ export const TaxCustomsPanel: React.FC<TaxCustomsPanelProps> = ({
                     type="button"
                     onClick={handleClearComplianceLayer}
                     disabled={syncedCount === 0}
-                    className="flex items-center justify-center gap-1 rounded-xl border border-rose-500/25 bg-rose-500/10 px-3 py-1.5 text-[11.5px] font-semibold text-rose-700 transition disabled:opacity-40 active:scale-[0.98] dark:text-rose-300"
+                    className="flex items-center justify-center gap-1 rounded-[10px] bg-[#FF3B30]/10 px-3 py-1.5 text-[11.5px] font-semibold text-[#FF3B30] transition disabled:opacity-35 disabled:cursor-not-allowed active:scale-[0.98] dark:bg-[#FF453A]/15 dark:text-[#FF6961] cursor-pointer"
                   >
                     <Trash2 className="h-3.5 w-3.5" />
                     <span>{labels.clearBtn}</span>
@@ -938,23 +1006,29 @@ export const TaxCustomsPanel: React.FC<TaxCustomsPanelProps> = ({
 
           {/* TAB 1: INDIVIDUAL */}
           {activeTab === 'individual' && (
-            <section className={glassCard}>
-              <div className="mb-3 flex items-center justify-between gap-2">
-                <h2 className="text-[15px] font-bold text-zinc-950 dark:text-white">
+            <section className={mainCardClass}>
+              <div className="mb-3.5 flex flex-wrap items-center justify-between gap-2">
+                <h2 className="text-[15.5px] font-bold text-neutral-950 dark:text-white">
                   {labels.indTitle}
                 </h2>
-                <div className="flex gap-1.5">
+                <div className={`flex items-center gap-0.5 ${GROOVE_WRAP_CLASS}`}>
                   <button
                     type="button"
                     onClick={() => setAnnualBonusStr('36000')}
-                    className="rounded-lg border border-black/[0.08] bg-white/70 px-2 py-1 text-[10.5px] font-semibold text-zinc-700 dark:border-white/[0.12] dark:bg-zinc-800 dark:text-zinc-200"
+                    className={`rounded-[9px] px-2.5 py-1 text-[11px] transition-all cursor-pointer tabular-nums ${
+                      isBonus36k ? GROOVE_ACTIVE_CLASS : GROOVE_IDLE_CLASS
+                    }`}
                   >
                     3.6万
                   </button>
                   <button
                     type="button"
                     onClick={() => setAnnualBonusStr('37000')}
-                    className="rounded-lg border border-amber-500/30 bg-amber-500/10 px-2 py-1 text-[10.5px] font-semibold text-amber-800 dark:text-amber-300"
+                    className={`rounded-[9px] px-2.5 py-1 text-[11px] transition-all cursor-pointer tabular-nums ${
+                      isBonus37k
+                        ? 'bg-[#FF9500]/18 text-[#C93400] dark:bg-[#FF9F0A]/25 dark:text-[#FFD60A] shadow-[0_1px_2px_rgba(255,149,0,0.16)] font-semibold'
+                        : 'text-amber-700/85 hover:text-amber-800 dark:text-amber-400/90 font-medium'
+                    }`}
                   >
                     {labels.isZh ? '3.7万断层' : '37k Trap'}
                   </button>
@@ -989,14 +1063,14 @@ export const TaxCustomsPanel: React.FC<TaxCustomsPanelProps> = ({
                 ).map((opt) => (
                   <div
                     key={opt.key}
-                    className={`rounded-2xl border p-3.5 transition ${
+                    className={`rounded-[16px] p-3.5 transition ${
                       opt.active
-                        ? 'border-[#007AFF]/45 bg-[#007AFF]/[0.08] dark:border-[#0A84FF]/55 dark:bg-[#0A84FF]/[0.14]'
-                        : 'border-black/[0.07] bg-white/55 dark:border-white/[0.09] dark:bg-zinc-950/40'
+                        ? 'border border-[#007AFF]/25 bg-[#007AFF]/[0.05] dark:border-[#0A84FF]/35 dark:bg-[#0A84FF]/[0.1]'
+                        : `${subBlockClass} border border-transparent`
                     }`}
                   >
                     <div className="flex items-center justify-between gap-1">
-                      <span className="text-[12px] font-bold text-zinc-900 dark:text-zinc-100">
+                      <span className="text-[12px] font-bold text-neutral-900 dark:text-neutral-100">
                         {opt.title}
                       </span>
                       {opt.active ? (
@@ -1006,13 +1080,13 @@ export const TaxCustomsPanel: React.FC<TaxCustomsPanelProps> = ({
                       ) : null}
                     </div>
                     <div className="mt-2 space-y-1">
-                      <div className="text-[11px] text-zinc-500 dark:text-zinc-400">
+                      <div className="text-[11px] text-neutral-500 dark:text-neutral-400">
                         {labels.taxPayable}
                       </div>
-                      <div className="text-[17px] font-bold text-zinc-950 tabular-nums dark:text-white">
+                      <div className="text-[18px] font-bold text-neutral-950 tabular-nums dark:text-white">
                         {formatCny(opt.tax)}
                       </div>
-                      <div className="text-[11px] font-medium text-zinc-600 tabular-nums dark:text-zinc-300">
+                      <div className="text-[11px] font-medium text-neutral-600 tabular-nums dark:text-neutral-300">
                         {labels.netCash}: {formatCny(opt.net)}
                       </div>
                     </div>
@@ -1020,9 +1094,9 @@ export const TaxCustomsPanel: React.FC<TaxCustomsPanelProps> = ({
                 ))}
               </div>
 
-              <div className="mt-3 rounded-2xl border border-emerald-500/25 bg-emerald-500/10 p-3 text-[12.5px] font-medium leading-relaxed text-emerald-900 dark:text-emerald-200">
+              <div className={`mt-3 p-3 text-[12.5px] font-medium leading-relaxed text-emerald-950 dark:text-emerald-200 ${railAlertClass('emerald')}`}>
                 <div className="flex items-start gap-2">
-                  <CheckCircle2 className="mt-0.5 h-4 w-4 shrink-0 text-emerald-600 dark:text-emerald-400" />
+                  <CheckCircle2 className="mt-0.5 h-4 w-4 shrink-0 text-[#34C759] dark:text-[#30D158]" />
                   <span>
                     {labels.isZh &&
                     indResult.recommendedMethod === 'separate' &&
@@ -1034,9 +1108,9 @@ export const TaxCustomsPanel: React.FC<TaxCustomsPanelProps> = ({
               </div>
 
               {indResult.bonusTrapWarning ? (
-                <div className="mt-3 rounded-2xl border border-amber-500/35 bg-amber-500/12 p-3 text-[12.5px] font-medium leading-relaxed text-amber-950 dark:text-amber-200">
+                <div className={`mt-3 p-3 text-[12.5px] font-medium leading-relaxed text-amber-950 dark:text-amber-200 ${railAlertClass('amber')}`}>
                   <div className="flex items-start gap-2">
-                    <AlertTriangle className="mt-0.5 h-4 w-4 shrink-0 text-amber-600 dark:text-amber-400" />
+                    <AlertTriangle className="mt-0.5 h-4 w-4 shrink-0 text-[#FF9500] dark:text-[#FF9F0A]" />
                     <div>
                       <div className="font-bold">{labels.bonusTrapTitle}</div>
                       <div className="mt-0.5">{indResult.bonusTrapWarning}</div>
@@ -1049,30 +1123,29 @@ export const TaxCustomsPanel: React.FC<TaxCustomsPanelProps> = ({
 
           {/* TAB 2: SELF-EMPLOYED */}
           {activeTab === 'self_employed' && (
-            <section className={glassCard}>
-              <div className="mb-3">
-                <h2 className="text-[15px] font-bold text-zinc-950 dark:text-white">
+            <section className={mainCardClass}>
+              <div className="mb-3.5">
+                <h2 className="text-[15.5px] font-bold text-neutral-950 dark:text-white">
                   {labels.seTitle}
                 </h2>
-                <p className="mt-0.5 text-[11px] text-zinc-500 dark:text-zinc-400">{labels.seSub}</p>
+                <p className="mt-0.5 text-[11px] text-neutral-500 dark:text-neutral-400">{labels.seSub}</p>
               </div>
 
+              {/* 普票第一顺位（默认 225000），专票第二顺位（默认 0） */}
               <div className="grid grid-cols-2 gap-3">
-                <DecimalField label={labels.invoicedSpecial} value={invSpecialStr} onChange={setInvSpecialStr} />
                 <DecimalField label={labels.invoicedNormal} value={invNormalStr} onChange={setInvNormalStr} />
+                <DecimalField label={labels.invoicedSpecial} value={invSpecialStr} onChange={setInvSpecialStr} />
                 <DecimalField label={labels.plannedInvoice} value={plannedInvStr} onChange={setPlannedInvStr} />
                 <div className="space-y-1">
-                  <span className="text-[11px] font-medium text-zinc-600 dark:text-zinc-400">
+                  <span className="text-[11px] font-medium text-neutral-600 dark:text-neutral-400">
                     {labels.plannedType}
                   </span>
-                  <div className="grid grid-cols-2 gap-1 rounded-xl border border-black/[0.08] bg-black/[0.04] p-1 dark:border-white/[0.1] dark:bg-white/[0.06]">
+                  <div className={`grid grid-cols-2 gap-0.5 ${GROOVE_WRAP_CLASS}`}>
                     <button
                       type="button"
                       onClick={() => setIsPlannedSpecial(false)}
-                      className={`rounded-lg py-1.5 text-[12px] font-semibold transition ${
-                        !isPlannedSpecial
-                          ? 'bg-white text-zinc-900 shadow-sm dark:bg-zinc-800 dark:text-white'
-                          : 'text-zinc-500 dark:text-zinc-400'
+                      className={`rounded-[9px] py-1.5 text-[12px] transition-all cursor-pointer ${
+                        !isPlannedSpecial ? GROOVE_ACTIVE_CLASS : GROOVE_IDLE_CLASS
                       }`}
                     >
                       {labels.normalInv}
@@ -1080,10 +1153,8 @@ export const TaxCustomsPanel: React.FC<TaxCustomsPanelProps> = ({
                     <button
                       type="button"
                       onClick={() => setIsPlannedSpecial(true)}
-                      className={`rounded-lg py-1.5 text-[12px] font-semibold transition ${
-                        isPlannedSpecial
-                          ? 'bg-white text-zinc-900 shadow-sm dark:bg-zinc-800 dark:text-white'
-                          : 'text-zinc-500 dark:text-zinc-400'
+                      className={`rounded-[9px] py-1.5 text-[12px] transition-all cursor-pointer ${
+                        isPlannedSpecial ? GROOVE_ACTIVE_CLASS : GROOVE_IDLE_CLASS
                       }`}
                     >
                       {labels.specialInv}
@@ -1092,12 +1163,12 @@ export const TaxCustomsPanel: React.FC<TaxCustomsPanelProps> = ({
                 </div>
               </div>
 
-              {/* Traffic Light Meter */}
-              <div className={`mt-4 rounded-2xl border p-4 ${seBadgeStyle}`}>
-                <div className="flex items-center justify-between gap-2">
+              {/* Left-Rail Traffic Light Meter */}
+              <div className={`mt-4 p-4 ${railAlertClass(seRailTone)}`}>
+                <div className="flex flex-wrap items-center justify-between gap-2">
                   <div className="flex items-center gap-2">
-                    <span className={`h-3.5 w-3.5 rounded-full ${seColorClass} shadow-sm`} />
-                    <span className="text-[14px] font-bold">
+                    <span className={`h-2.5 w-2.5 rounded-full ${seColorClass}`} />
+                    <span className="text-[14px] font-bold text-neutral-950 dark:text-white">
                       {seResult.status === 'red'
                         ? labels.isZh
                           ? '红灯 · 已突破 30 万免征线'
@@ -1111,41 +1182,48 @@ export const TaxCustomsPanel: React.FC<TaxCustomsPanelProps> = ({
                         : 'Green · Exempt Safe'}
                     </span>
                   </div>
-                  <span className="text-[15px] font-bold tabular-nums">
+                  <span className="text-[14px] font-bold tabular-nums text-neutral-900 dark:text-white">
                     {formatCny(seResult.projectedTotal)} / ¥300,000
                   </span>
                 </div>
-                <div className="mt-3 h-2.5 w-full overflow-hidden rounded-full bg-black/10 dark:bg-white/15">
+                <div className="mt-3 h-2 w-full overflow-hidden rounded-full bg-black/[0.08] dark:bg-white/[0.12]">
                   <div
                     className={`h-full rounded-full transition-all duration-300 ${seColorClass}`}
                     style={{ width: `${seProgressPct}%` }}
                   />
                 </div>
-                <p className="mt-2.5 text-[12px] font-medium leading-relaxed">{seResult.warning}</p>
+                <div className="mt-2.5 flex flex-wrap items-center justify-between gap-2">
+                  <p className="text-[12px] font-medium leading-relaxed text-neutral-700 dark:text-neutral-200">
+                    {seResult.warning}
+                  </p>
+                  <span className="text-[11px] font-semibold text-[#007AFF] dark:text-[#60A5FA] whitespace-nowrap">
+                    {labels.seTaxRuleNote}
+                  </span>
+                </div>
               </div>
 
               <div className="mt-3 grid grid-cols-3 gap-2.5">
-                <div className="rounded-2xl border border-black/[0.06] bg-white/60 p-3 dark:border-white/[0.08] dark:bg-zinc-950/45">
-                  <div className="text-[11px] text-zinc-500 dark:text-zinc-400">
+                <div className={subBlockClass}>
+                  <div className="text-[11px] text-neutral-500 dark:text-neutral-400">
                     {labels.remainingQuota}
                   </div>
-                  <div className="mt-1 text-[15px] font-bold tabular-nums text-zinc-950 dark:text-white">
+                  <div className="mt-1 text-[15px] font-bold tabular-nums text-neutral-950 dark:text-white">
                     {formatCny(seResult.remainingExemptQuota)}
                   </div>
                 </div>
-                <div className="rounded-2xl border border-black/[0.06] bg-white/60 p-3 dark:border-white/[0.08] dark:bg-zinc-950/45">
-                  <div className="text-[11px] text-zinc-500 dark:text-zinc-400">
+                <div className={subBlockClass}>
+                  <div className="text-[11px] text-neutral-500 dark:text-neutral-400">
                     {labels.vatPayable}
                   </div>
-                  <div className="mt-1 text-[15px] font-bold tabular-nums text-zinc-950 dark:text-white">
+                  <div className="mt-1 text-[15px] font-bold tabular-nums text-neutral-950 dark:text-white">
                     {formatCny(seResult.vatPayable)}
                   </div>
                 </div>
-                <div className="rounded-2xl border border-black/[0.06] bg-white/60 p-3 dark:border-white/[0.08] dark:bg-zinc-950/45">
-                  <div className="text-[11px] text-zinc-500 dark:text-zinc-400">
+                <div className={subBlockClass}>
+                  <div className="text-[11px] text-neutral-500 dark:text-neutral-400">
                     {labels.exemptSavings}
                   </div>
-                  <div className="mt-1 text-[15px] font-bold tabular-nums text-emerald-700 dark:text-emerald-400">
+                  <div className="mt-1 text-[15px] font-bold tabular-nums text-[#248A3D] dark:text-[#30D158]">
                     {formatCny(seResult.normalExemptSavings)}
                   </div>
                 </div>
@@ -1156,9 +1234,24 @@ export const TaxCustomsPanel: React.FC<TaxCustomsPanelProps> = ({
           {/* TAB 3: BOSS / SME */}
           {activeTab === 'boss' && (
             <div className="space-y-4">
+              {/* 2026 宏观税策风向标 */}
+              <div className={`p-3.5 text-[12px] leading-relaxed ${railAlertClass('blue')}`}>
+                <div className="flex items-start gap-2">
+                  <TrendingUp className="mt-0.5 h-4 w-4 shrink-0 text-[#007AFF] dark:text-[#0A84FF]" />
+                  <div>
+                    <span className="font-bold text-neutral-950 dark:text-white mr-1.5">
+                      {labels.macroWindTitle}
+                    </span>
+                    <span className="text-neutral-700 dark:text-neutral-300">
+                      {labels.macroWindEnterprise}
+                    </span>
+                  </div>
+                </div>
+              </div>
+
               {/* Cashflow & Invoice Game */}
-              <section className={glassCard}>
-                <h2 className="mb-3 text-[15px] font-bold text-zinc-950 dark:text-white">
+              <section className={mainCardClass}>
+                <h2 className="mb-3.5 text-[15.5px] font-bold text-neutral-950 dark:text-white">
                   {labels.bossSandTitle}
                 </h2>
                 <div className="grid grid-cols-3 gap-2.5">
@@ -1167,63 +1260,63 @@ export const TaxCustomsPanel: React.FC<TaxCustomsPanelProps> = ({
                   <DecimalField label={labels.rdExpense} value={rdExpenseStr} onChange={setRdExpenseStr} />
                 </div>
 
-                <div className="mt-4 grid grid-cols-3 gap-2 rounded-2xl border border-[#007AFF]/25 bg-[#007AFF]/[0.07] p-3.5 dark:border-[#0A84FF]/35 dark:bg-[#0A84FF]/[0.12]">
+                <div className={`mt-4 grid grid-cols-3 gap-2 p-3.5 ${railAlertClass('blue')}`}>
                   <div>
-                    <div className="text-[10.5px] font-medium text-zinc-600 dark:text-zinc-300">
+                    <div className="text-[10.5px] font-medium text-neutral-600 dark:text-neutral-300">
                       {labels.optimalSplit} · {labels.salary}
                     </div>
-                    <div className="mt-0.5 text-[15px] font-bold tabular-nums text-zinc-950 dark:text-white">
+                    <div className="mt-0.5 text-[15px] font-bold tabular-nums text-neutral-950 dark:text-white">
                       {formatCny(bossResult.optimalSalary)}
                     </div>
                   </div>
                   <div>
-                    <div className="text-[10.5px] font-medium text-zinc-600 dark:text-zinc-300">
+                    <div className="text-[10.5px] font-medium text-neutral-600 dark:text-neutral-300">
                       {labels.bonus}
                     </div>
-                    <div className="mt-0.5 text-[15px] font-bold tabular-nums text-zinc-950 dark:text-white">
+                    <div className="mt-0.5 text-[15px] font-bold tabular-nums text-neutral-950 dark:text-white">
                       {formatCny(bossResult.optimalBonus)}
                     </div>
                   </div>
                   <div>
-                    <div className="text-[10.5px] font-medium text-zinc-600 dark:text-zinc-300">
+                    <div className="text-[10.5px] font-medium text-neutral-600 dark:text-neutral-300">
                       {labels.dividend}
                     </div>
-                    <div className="mt-0.5 text-[15px] font-bold tabular-nums text-zinc-950 dark:text-white">
+                    <div className="mt-0.5 text-[15px] font-bold tabular-nums text-neutral-950 dark:text-white">
                       {formatCny(bossResult.optimalDividend)}
                     </div>
                   </div>
                 </div>
 
                 <div className="mt-3 grid grid-cols-2 gap-2.5 sm:grid-cols-4">
-                  <div className="rounded-2xl border border-black/[0.06] bg-white/60 p-3 dark:border-white/[0.08] dark:bg-zinc-950/45">
-                    <div className="text-[10.5px] text-zinc-500 dark:text-zinc-400">{labels.totalTax}</div>
-                    <div className="mt-0.5 text-[14px] font-bold tabular-nums text-zinc-950 dark:text-white">
+                  <div className={subBlockClass}>
+                    <div className="text-[10.5px] text-neutral-500 dark:text-neutral-400">{labels.totalTax}</div>
+                    <div className="mt-0.5 text-[14px] font-bold tabular-nums text-neutral-950 dark:text-white">
                       {formatCny(bossResult.totalTaxBurden)}
                     </div>
                   </div>
-                  <div className="rounded-2xl border border-black/[0.06] bg-white/60 p-3 dark:border-white/[0.08] dark:bg-zinc-950/45">
-                    <div className="text-[10.5px] text-zinc-500 dark:text-zinc-400">{labels.effectiveRate}</div>
-                    <div className="mt-0.5 text-[14px] font-bold tabular-nums text-zinc-950 dark:text-white">
+                  <div className={subBlockClass}>
+                    <div className="text-[10.5px] text-neutral-500 dark:text-neutral-400">{labels.effectiveRate}</div>
+                    <div className="mt-0.5 text-[14px] font-bold tabular-nums text-neutral-950 dark:text-white">
                       {bossResult.effectiveTaxRate.toFixed(2)}%
                     </div>
                   </div>
-                  <div className="rounded-2xl border border-black/[0.06] bg-white/60 p-3 dark:border-white/[0.08] dark:bg-zinc-950/45">
-                    <div className="text-[10.5px] text-zinc-500 dark:text-zinc-400">{labels.netCash}</div>
-                    <div className="mt-0.5 text-[14px] font-bold tabular-nums text-zinc-950 dark:text-white">
+                  <div className={subBlockClass}>
+                    <div className="text-[10.5px] text-neutral-500 dark:text-neutral-400">{labels.netCash}</div>
+                    <div className="mt-0.5 text-[14px] font-bold tabular-nums text-neutral-950 dark:text-white">
                       {formatCny(bossResult.bossNetCash)}
                     </div>
                   </div>
-                  <div className="rounded-2xl border border-emerald-500/25 bg-emerald-500/10 p-3">
-                    <div className="text-[10.5px] text-emerald-700 dark:text-emerald-300">{labels.vsPureDiv}</div>
-                    <div className="mt-0.5 text-[14px] font-bold tabular-nums text-emerald-800 dark:text-emerald-200">
+                  <div className={`p-3 ${railAlertClass('emerald')}`}>
+                    <div className="text-[10.5px] text-[#248A3D] dark:text-[#30D158]">{labels.vsPureDiv}</div>
+                    <div className="mt-0.5 text-[14px] font-bold tabular-nums text-emerald-900 dark:text-emerald-200">
                       +{formatCny(bossResult.savingsVsPureDividend)}
                     </div>
                   </div>
                 </div>
 
                 {/* Invoice Game */}
-                <div className="mt-4 border-t border-black/[0.07] pt-4 dark:border-white/[0.09]">
-                  <h3 className="mb-2.5 text-[13.5px] font-bold text-zinc-900 dark:text-white">
+                <div className="mt-4 border-t border-black/[0.06] pt-4 dark:border-white/[0.08]">
+                  <h3 className="mb-2.5 text-[13.5px] font-bold text-neutral-900 dark:text-white">
                     {labels.invGameTitle}
                   </h3>
                   <div className="grid grid-cols-2 gap-3">
@@ -1231,26 +1324,26 @@ export const TaxCustomsPanel: React.FC<TaxCustomsPanelProps> = ({
                     <DecimalField label={labels.noInvDiscount} value={noInvDiscStr} onChange={setNoInvDiscStr} suffix="%" />
                   </div>
                   <div className="mt-3 grid grid-cols-3 gap-2">
-                    <div className="rounded-xl border border-black/[0.06] bg-white/60 p-2.5 dark:border-white/[0.08] dark:bg-zinc-950/45">
-                      <div className="text-[10.5px] text-zinc-500 dark:text-zinc-400">{labels.withInvCost}</div>
-                      <div className="mt-0.5 text-[14px] font-bold tabular-nums text-zinc-950 dark:text-white">
+                    <div className={`${subBlockClass} !p-2.5`}>
+                      <div className="text-[10.5px] text-neutral-500 dark:text-neutral-400">{labels.withInvCost}</div>
+                      <div className="mt-0.5 text-[14px] font-bold tabular-nums text-neutral-950 dark:text-white">
                         ¥{bossResult.invoiceComparison.withInvoiceNetCostPer100.toFixed(2)}
                       </div>
                     </div>
-                    <div className="rounded-xl border border-black/[0.06] bg-white/60 p-2.5 dark:border-white/[0.08] dark:bg-zinc-950/45">
-                      <div className="text-[10.5px] text-zinc-500 dark:text-zinc-400">{labels.noInvCost}</div>
-                      <div className="mt-0.5 text-[14px] font-bold tabular-nums text-zinc-950 dark:text-white">
+                    <div className={`${subBlockClass} !p-2.5`}>
+                      <div className="text-[10.5px] text-neutral-500 dark:text-neutral-400">{labels.noInvCost}</div>
+                      <div className="mt-0.5 text-[14px] font-bold tabular-nums text-neutral-950 dark:text-white">
                         ¥{bossResult.invoiceComparison.noInvoiceNetCostPer100.toFixed(2)}
                       </div>
                     </div>
-                    <div className="rounded-xl border border-black/[0.06] bg-white/60 p-2.5 dark:border-white/[0.08] dark:bg-zinc-950/45">
-                      <div className="text-[10.5px] text-zinc-500 dark:text-zinc-400">{labels.breakEven}</div>
+                    <div className={`${subBlockClass} !p-2.5`}>
+                      <div className="text-[10.5px] text-neutral-500 dark:text-neutral-400">{labels.breakEven}</div>
                       <div className="mt-0.5 text-[14px] font-bold tabular-nums text-[#007AFF] dark:text-[#60A5FA]">
                         {(bossResult.invoiceComparison.breakEvenDiscountRate * 100).toFixed(2)}%
                       </div>
                     </div>
                   </div>
-                  <p className="mt-2.5 rounded-xl border border-black/[0.07] bg-white/55 px-3 py-2 text-[12px] font-medium leading-relaxed text-zinc-700 dark:border-white/[0.09] dark:bg-zinc-950/45 dark:text-zinc-200">
+                  <p className={`mt-2.5 px-3 py-2 text-[12px] font-medium leading-relaxed text-neutral-700 dark:text-neutral-200 ${railAlertClass('blue')}`}>
                     {bossResult.invoiceComparison.verdict}（{labels.advPer100k}:{' '}
                     <span className="font-bold tabular-nums">
                       {formatCny(bossResult.invoiceComparison.netAdvantagePer100k)}
@@ -1261,10 +1354,10 @@ export const TaxCustomsPanel: React.FC<TaxCustomsPanelProps> = ({
               </section>
 
               {/* Social Security Cap & 30-Staff Disability Fund Cliff */}
-              <section className={glassCard}>
-                <div className="mb-3 flex items-center gap-2">
+              <section className={mainCardClass}>
+                <div className="mb-3.5 flex items-center gap-2">
                   <Users className="h-4 w-4 text-[#007AFF] dark:text-[#0A84FF]" />
-                  <h2 className="text-[15px] font-bold text-zinc-950 dark:text-white">
+                  <h2 className="text-[15.5px] font-bold text-neutral-950 dark:text-white">
                     {labels.laborTitle}
                   </h2>
                 </div>
@@ -1284,44 +1377,44 @@ export const TaxCustomsPanel: React.FC<TaxCustomsPanelProps> = ({
                 </div>
 
                 <div
-                  className={`mt-4 rounded-2xl border p-3.5 text-[12.5px] font-medium leading-relaxed ${
+                  className={`mt-4 p-3.5 text-[12.5px] font-medium leading-relaxed ${
                     laborResult.crossedExemptThreshold
-                      ? 'border-rose-500/35 bg-rose-500/12 text-rose-900 dark:text-rose-200'
-                      : 'border-emerald-500/25 bg-emerald-500/10 text-emerald-900 dark:text-emerald-200'
+                      ? `${railAlertClass('red')} text-rose-950 dark:text-rose-200`
+                      : `${railAlertClass('emerald')} text-emerald-950 dark:text-emerald-200`
                   }`}
                 >
                   <div className="flex items-start gap-2">
                     {laborResult.crossedExemptThreshold ? (
-                      <ShieldAlert className="mt-0.5 h-4 w-4 shrink-0 text-rose-600 dark:text-rose-400" />
+                      <ShieldAlert className="mt-0.5 h-4 w-4 shrink-0 text-[#FF3B30] dark:text-[#FF453A]" />
                     ) : (
-                      <ShieldCheck className="mt-0.5 h-4 w-4 shrink-0 text-emerald-600 dark:text-emerald-400" />
+                      <ShieldCheck className="mt-0.5 h-4 w-4 shrink-0 text-[#34C759] dark:text-[#30D158]" />
                     )}
                     <span>{laborResult.summary}</span>
                   </div>
                 </div>
 
                 <div className="mt-3 grid grid-cols-2 gap-2.5 sm:grid-cols-4">
-                  <div className="rounded-xl border border-black/[0.06] bg-white/60 p-2.5 dark:border-white/[0.08] dark:bg-zinc-950/45">
-                    <div className="text-[10.5px] text-zinc-500 dark:text-zinc-400">{labels.cappedBase}</div>
-                    <div className="mt-0.5 text-[14px] font-bold tabular-nums text-zinc-950 dark:text-white">
+                  <div className={`${subBlockClass} !p-2.5`}>
+                    <div className="text-[10.5px] text-neutral-500 dark:text-neutral-400">{labels.cappedBase}</div>
+                    <div className="mt-0.5 text-[14px] font-bold tabular-nums text-neutral-950 dark:text-white">
                       {formatCny(laborResult.cappedBossBase)}
                     </div>
                   </div>
-                  <div className="rounded-xl border border-black/[0.06] bg-white/60 p-2.5 dark:border-white/[0.08] dark:bg-zinc-950/45">
-                    <div className="text-[10.5px] text-zinc-500 dark:text-zinc-400">{labels.annualSavedByCap}</div>
-                    <div className="mt-0.5 text-[14px] font-bold tabular-nums text-emerald-700 dark:text-emerald-400">
+                  <div className={`${subBlockClass} !p-2.5`}>
+                    <div className="text-[10.5px] text-neutral-500 dark:text-neutral-400">{labels.annualSavedByCap}</div>
+                    <div className="mt-0.5 text-[14px] font-bold tabular-nums text-[#248A3D] dark:text-[#30D158]">
                       {formatCny(laborResult.bossAnnualSavedByCap)}
                     </div>
                   </div>
-                  <div className="rounded-xl border border-black/[0.06] bg-white/60 p-2.5 dark:border-white/[0.08] dark:bg-zinc-950/45">
-                    <div className="text-[10.5px] text-zinc-500 dark:text-zinc-400">{labels.annualDisability}</div>
-                    <div className="mt-0.5 text-[14px] font-bold tabular-nums text-zinc-950 dark:text-white">
+                  <div className={`${subBlockClass} !p-2.5`}>
+                    <div className="text-[10.5px] text-neutral-500 dark:text-neutral-400">{labels.annualDisability}</div>
+                    <div className="mt-0.5 text-[14px] font-bold tabular-nums text-neutral-950 dark:text-white">
                       {formatCny(laborResult.annualDisabilityFund)}
                     </div>
                   </div>
-                  <div className="rounded-xl border border-black/[0.06] bg-white/60 p-2.5 dark:border-white/[0.08] dark:bg-zinc-950/45">
-                    <div className="text-[10.5px] text-zinc-500 dark:text-zinc-400">{labels.cliffCostPerHire}</div>
-                    <div className="mt-0.5 text-[14px] font-bold tabular-nums text-rose-700 dark:text-rose-400">
+                  <div className={`${subBlockClass} !p-2.5`}>
+                    <div className="text-[10.5px] text-neutral-500 dark:text-neutral-400">{labels.cliffCostPerHire}</div>
+                    <div className="mt-0.5 text-[14px] font-bold tabular-nums text-[#FF3B30] dark:text-[#FF453A]">
                       {formatCny(laborResult.marginalCliffCostPerHire)}
                     </div>
                   </div>
@@ -1333,51 +1426,62 @@ export const TaxCustomsPanel: React.FC<TaxCustomsPanelProps> = ({
           {/* TAB 4: CROSS-BORDER & CUSTOMS */}
           {activeTab === 'cross_border' && (
             <div className="space-y-4">
+              {/* 2026 宏观税策风向标 */}
+              <div className={`p-3.5 text-[12px] leading-relaxed ${railAlertClass('blue')}`}>
+                <div className="flex items-start gap-2">
+                  <TrendingUp className="mt-0.5 h-4 w-4 shrink-0 text-[#007AFF] dark:text-[#0A84FF]" />
+                  <div>
+                    <span className="font-bold text-neutral-950 dark:text-white mr-1.5">
+                      {labels.macroWindTitle}
+                    </span>
+                    <span className="text-neutral-700 dark:text-neutral-300">
+                      {labels.macroWindCustoms}
+                    </span>
+                  </div>
+                </div>
+              </div>
+
               {/* Reconciler */}
-              <section className={glassCard}>
+              <section className={mainCardClass}>
                 <div className="mb-3 flex flex-wrap items-center justify-between gap-2">
-                  <h2 className="text-[15px] font-bold text-zinc-950 dark:text-white">
+                  <h2 className="text-[15.5px] font-bold text-neutral-950 dark:text-white">
                     {labels.reconcileTitle}
                   </h2>
                   <button
                     type="button"
                     onClick={() => void syncForexRates(true)}
                     disabled={fxLoading}
-                    className="flex items-center gap-1 rounded-full border border-black/[0.08] bg-white/80 px-2.5 py-1 text-[11px] font-semibold text-zinc-700 transition active:scale-95 disabled:opacity-50 dark:border-white/[0.12] dark:bg-zinc-800 dark:text-zinc-200"
+                    className="flex items-center gap-1 rounded-[10px] bg-black/[0.04] hover:bg-black/[0.07] dark:bg-white/[0.08] dark:hover:bg-white/[0.12] px-2.5 py-1.5 text-[11px] font-semibold text-neutral-700 dark:text-neutral-200 transition active:scale-95 disabled:opacity-50 cursor-pointer"
                   >
                     <RefreshCw className={`h-3 w-3 ${fxLoading ? 'animate-spin' : ''}`} />
                     <span>{labels.syncLiveFxBtn}</span>
                   </button>
                 </div>
 
-                {/* Term & Currency selectors */}
+                {/* Native Frosted Term & Currency selectors */}
                 <div className="mb-3 flex flex-wrap items-center justify-between gap-2">
-                  <div className="flex gap-1 rounded-xl border border-black/[0.08] bg-black/[0.04] p-1 dark:border-white/[0.1] dark:bg-white/[0.06]">
+                  <div className={`flex gap-0.5 ${GROOVE_WRAP_CLASS}`}>
                     {TRADE_TERMS.map((term) => (
                       <button
                         key={term}
                         type="button"
                         onClick={() => setTradeTerm(term)}
-                        className={`rounded-lg px-3 py-1 text-[12px] font-bold transition ${
-                          tradeTerm === term
-                            ? 'bg-white text-zinc-950 shadow-sm dark:bg-zinc-800 dark:text-white'
-                            : 'text-zinc-500 dark:text-zinc-400'
+                        className={`rounded-[9px] px-3 py-1 text-[12px] transition-all cursor-pointer ${
+                          tradeTerm === term ? GROOVE_ACTIVE_CLASS : GROOVE_IDLE_CLASS
                         }`}
                       >
                         {term}
                       </button>
                     ))}
                   </div>
-                  <div className="flex gap-1">
+                  <div className={`flex gap-0.5 ${GROOVE_WRAP_CLASS}`}>
                     {FX_CURRENCIES.map((cur) => (
                       <button
                         key={cur}
                         type="button"
                         onClick={() => handleCurrencyChange(cur)}
-                        className={`rounded-lg border px-2 py-1 text-[11px] font-bold transition ${
-                          fxCurrency === cur
-                            ? 'border-[#007AFF] bg-[#007AFF] text-white dark:border-[#0A84FF] dark:bg-[#0A84FF]'
-                            : 'border-black/[0.08] bg-white/60 text-zinc-600 dark:border-white/[0.1] dark:bg-zinc-800 dark:text-zinc-300'
+                        className={`rounded-[9px] px-2.5 py-1 text-[11px] transition-all cursor-pointer ${
+                          fxCurrency === cur ? GROOVE_ACTIVE_CLASS : GROOVE_IDLE_CLASS
                         }`}
                       >
                         {cur}
@@ -1407,37 +1511,41 @@ export const TaxCustomsPanel: React.FC<TaxCustomsPanelProps> = ({
                   <DecimalField label={labels.exportRebateRate} value={exportRebateRateStr} onChange={setExportRebateRateStr} suffix="%" />
                 </div>
 
-                <div className="mt-4 grid grid-cols-3 gap-2.5">
-                  <div className="rounded-xl border border-black/[0.06] bg-white/60 p-2.5 dark:border-white/[0.08] dark:bg-zinc-950/45">
-                    <div className="text-[10.5px] text-zinc-500 dark:text-zinc-400">{labels.restoredFob}</div>
-                    <div className="mt-0.5 text-[14px] font-bold tabular-nums text-zinc-950 dark:text-white">
+                <p className="mt-2 text-[10.5px] font-medium text-neutral-500 dark:text-neutral-400">
+                  {labels.fxDisclaimer}
+                </p>
+
+                <div className="mt-3.5 grid grid-cols-3 gap-2.5">
+                  <div className={`${subBlockClass} !p-2.5`}>
+                    <div className="text-[10.5px] text-neutral-500 dark:text-neutral-400">{labels.restoredFob}</div>
+                    <div className="mt-0.5 text-[14px] font-bold tabular-nums text-neutral-950 dark:text-white">
                       {formatCny(reconcileResult.restoredFobCNY)}
                     </div>
-                    <div className="text-[10px] tabular-nums text-zinc-500 dark:text-zinc-400">
+                    <div className="text-[10px] tabular-nums text-neutral-500 dark:text-neutral-400">
                       {reconcileResult.restoredFobForeign.toLocaleString()} {fxCurrency}
                     </div>
                   </div>
-                  <div className="rounded-xl border border-black/[0.06] bg-white/60 p-2.5 dark:border-white/[0.08] dark:bg-zinc-950/45">
-                    <div className="text-[10.5px] text-zinc-500 dark:text-zinc-400">{labels.expectedRebate}</div>
-                    <div className="mt-0.5 text-[14px] font-bold tabular-nums text-emerald-700 dark:text-emerald-400">
+                  <div className={`${subBlockClass} !p-2.5`}>
+                    <div className="text-[10.5px] text-neutral-500 dark:text-neutral-400">{labels.expectedRebate}</div>
+                    <div className="mt-0.5 text-[14px] font-bold tabular-nums text-[#248A3D] dark:text-[#30D158]">
                       {formatCny(reconcileResult.expectedRebateCNY)}
                     </div>
                   </div>
-                  <div className="rounded-xl border border-black/[0.06] bg-white/60 p-2.5 dark:border-white/[0.08] dark:bg-zinc-950/45">
-                    <div className="text-[10.5px] text-zinc-500 dark:text-zinc-400">{labels.overClaimRisk}</div>
-                    <div className="mt-0.5 text-[14px] font-bold tabular-nums text-rose-700 dark:text-rose-400">
+                  <div className={`${subBlockClass} !p-2.5`}>
+                    <div className="text-[10.5px] text-neutral-500 dark:text-neutral-400">{labels.overClaimRisk}</div>
+                    <div className="mt-0.5 text-[14px] font-bold tabular-nums text-[#FF3B30] dark:text-[#FF453A]">
                       {formatCny(reconcileResult.overClaimedRebateRiskCNY)}
                     </div>
                   </div>
                 </div>
 
                 <div
-                  className={`mt-3 rounded-2xl border p-3 text-[12px] font-medium leading-relaxed ${
+                  className={`mt-3 p-3 text-[12px] font-medium leading-relaxed ${
                     reconcileResult.riskLevel === 'high'
-                      ? 'border-rose-500/35 bg-rose-500/12 text-rose-900 dark:text-rose-200'
+                      ? `${railAlertClass('red')} text-rose-950 dark:text-rose-200`
                       : reconcileResult.riskLevel === 'warning'
-                      ? 'border-amber-500/30 bg-amber-500/12 text-amber-900 dark:text-amber-200'
-                      : 'border-emerald-500/25 bg-emerald-500/10 text-emerald-900 dark:text-emerald-200'
+                      ? `${railAlertClass('amber')} text-amber-950 dark:text-amber-200`
+                      : `${railAlertClass('emerald')} text-emerald-950 dark:text-emerald-200`
                   }`}
                 >
                   {reconcileResult.note}
@@ -1445,10 +1553,29 @@ export const TaxCustomsPanel: React.FC<TaxCustomsPanelProps> = ({
               </section>
 
               {/* Import Duty Cascade */}
-              <section className={glassCard}>
-                <h2 className="mb-3 text-[15px] font-bold text-zinc-950 dark:text-white">
-                  {labels.customsCalcTitle}
-                </h2>
+              <section className={mainCardClass}>
+                <div className="mb-3.5 flex flex-wrap items-center justify-between gap-2">
+                  <h2 className="text-[15.5px] font-bold text-neutral-950 dark:text-white">
+                    {labels.customsCalcTitle}
+                  </h2>
+                  <button
+                    type="button"
+                    onClick={() => {
+                      const nextFob = String(Math.max(0, Math.round(reconcileResult.restoredFobCNY)));
+                      setFobOutCnyStr(nextFob);
+                      notify(
+                        labels.isZh
+                          ? `已引用上方核销 FOB：¥${Number(nextFob).toLocaleString('zh-CN')}`
+                          : `Imported FOB: ¥${Number(nextFob).toLocaleString('zh-CN')}`
+                      );
+                    }}
+                    className="flex items-center gap-1 rounded-[10px] bg-[#007AFF]/10 hover:bg-[#007AFF]/16 dark:bg-[#0A84FF]/15 dark:hover:bg-[#0A84FF]/25 px-2.5 py-1.5 text-[11px] font-semibold text-[#007AFF] dark:text-[#60A5FA] transition active:scale-95 cursor-pointer whitespace-nowrap"
+                  >
+                    <ArrowDownRight className="h-3.5 w-3.5" />
+                    <span>{labels.quoteAboveFobBtn}</span>
+                  </button>
+                </div>
+
                 <div className="grid grid-cols-2 gap-3 sm:grid-cols-3">
                   <DecimalField label={labels.cifCNY} value={cifCnyStr} onChange={setCifCnyStr} />
                   <DecimalField label={labels.tariffRate} value={tariffRateStr} onChange={setTariffRateStr} suffix="%" />
@@ -1458,31 +1585,31 @@ export const TaxCustomsPanel: React.FC<TaxCustomsPanelProps> = ({
                   <DecimalField label={labels.exportRebateRate} value={customsRebateRateStr} onChange={setCustomsRebateRateStr} suffix="%" />
                 </div>
                 <div className="mt-3 grid grid-cols-2 gap-2.5 sm:grid-cols-4">
-                  <div className="rounded-xl border border-black/[0.06] bg-white/60 p-2.5 dark:border-white/[0.08] dark:bg-zinc-950/45">
-                    <div className="text-[10.5px] text-zinc-500 dark:text-zinc-400">{labels.exciseComposite}</div>
-                    <div className="mt-0.5 text-[13.5px] font-bold tabular-nums text-zinc-950 dark:text-white">
+                  <div className={`${subBlockClass} !p-2.5`}>
+                    <div className="text-[10.5px] text-neutral-500 dark:text-neutral-400">{labels.exciseComposite}</div>
+                    <div className="mt-0.5 text-[13.5px] font-bold tabular-nums text-neutral-950 dark:text-white">
                       {formatCny(customsResult.exciseCompositePriceCNY)}
                     </div>
                   </div>
-                  <div className="rounded-xl border border-black/[0.06] bg-white/60 p-2.5 dark:border-white/[0.08] dark:bg-zinc-950/45">
-                    <div className="text-[10.5px] text-zinc-500 dark:text-zinc-400">{labels.totalImportTax}</div>
-                    <div className="mt-0.5 text-[13.5px] font-bold tabular-nums text-zinc-950 dark:text-white">
+                  <div className={`${subBlockClass} !p-2.5`}>
+                    <div className="text-[10.5px] text-neutral-500 dark:text-neutral-400">{labels.totalImportTax}</div>
+                    <div className="mt-0.5 text-[13.5px] font-bold tabular-nums text-neutral-950 dark:text-white">
                       {formatCny(customsResult.totalImportTaxCNY)}
                     </div>
                   </div>
-                  <div className="rounded-xl border border-black/[0.06] bg-white/60 p-2.5 dark:border-white/[0.08] dark:bg-zinc-950/45">
-                    <div className="text-[10.5px] text-zinc-500 dark:text-zinc-400">{labels.landedTotal}</div>
-                    <div className="mt-0.5 text-[13.5px] font-bold tabular-nums text-zinc-950 dark:text-white">
+                  <div className={`${subBlockClass} !p-2.5`}>
+                    <div className="text-[10.5px] text-neutral-500 dark:text-neutral-400">{labels.landedTotal}</div>
+                    <div className="mt-0.5 text-[13.5px] font-bold tabular-nums text-neutral-950 dark:text-white">
                       {formatCny(customsResult.landedTotalCNY)}
                     </div>
                   </div>
-                  <div className="rounded-xl border border-black/[0.06] bg-white/60 p-2.5 dark:border-white/[0.08] dark:bg-zinc-950/45">
-                    <div className="text-[10.5px] text-zinc-500 dark:text-zinc-400">{labels.nonRefundVat}</div>
+                  <div className={`${subBlockClass} !p-2.5`}>
+                    <div className="text-[10.5px] text-neutral-500 dark:text-neutral-400">{labels.nonRefundVat}</div>
                     <div
                       className={`mt-0.5 text-[13.5px] font-bold tabular-nums ${
                         customsResult.nonRefundableVatCostCNY > 0
-                          ? 'text-rose-600 dark:text-rose-400'
-                          : 'text-zinc-950 dark:text-white'
+                          ? 'text-[#FF3B30] dark:text-[#FF453A]'
+                          : 'text-neutral-950 dark:text-white'
                       }`}
                     >
                       {formatCny(customsResult.nonRefundableVatCostCNY)}
@@ -1492,20 +1619,18 @@ export const TaxCustomsPanel: React.FC<TaxCustomsPanelProps> = ({
               </section>
 
               {/* DTA Withholding Shield */}
-              <section className={glassCard}>
-                <h2 className="mb-3 text-[15px] font-bold text-zinc-950 dark:text-white">
+              <section className={mainCardClass}>
+                <h2 className="mb-3 text-[15.5px] font-bold text-neutral-950 dark:text-white">
                   {labels.dtaTitle}
                 </h2>
-                <div className="mb-3 flex flex-wrap gap-1.5">
+                <div className={`mb-3 inline-flex flex-wrap gap-0.5 max-w-full ${GROOVE_WRAP_CLASS}`}>
                   {JURISDICTIONS.map((jur) => (
                     <button
                       key={jur}
                       type="button"
                       onClick={() => setDtaJurisdiction(jur)}
-                      className={`rounded-xl border px-3 py-1.5 text-[12px] font-bold transition active:scale-95 ${
-                        dtaJurisdiction === jur
-                          ? 'border-[#007AFF] bg-[#007AFF] text-white dark:border-[#0A84FF] dark:bg-[#0A84FF]'
-                          : 'border-black/[0.08] bg-white/65 text-zinc-700 dark:border-white/[0.1] dark:bg-zinc-800 dark:text-zinc-200'
+                      className={`rounded-[9px] px-3 py-1 text-[12px] transition-all cursor-pointer ${
+                        dtaJurisdiction === jur ? GROOVE_ACTIVE_CLASS : GROOVE_IDLE_CLASS
                       }`}
                     >
                       {jur}
@@ -1514,13 +1639,13 @@ export const TaxCustomsPanel: React.FC<TaxCustomsPanelProps> = ({
                 </div>
                 <div className="grid grid-cols-1 gap-3 sm:grid-cols-3">
                   <label className="block space-y-1">
-                    <span className="text-[11px] font-medium text-zinc-600 dark:text-zinc-400">
+                    <span className="text-[11px] font-medium text-neutral-600 dark:text-neutral-400">
                       {labels.incomeType}
                     </span>
                     <select
                       value={dtaIncomeType}
                       onChange={(e) => setDtaIncomeType(e.target.value as DtaIncomeType)}
-                      className="w-full rounded-xl border border-black/[0.08] bg-white/80 px-3 py-2 text-[14px] font-semibold text-zinc-900 outline-none dark:border-white/[0.12] dark:bg-zinc-950/60 dark:text-zinc-50"
+                      className={RECESSED_INPUT_CLASS}
                     >
                       <option value="dividend">{labels.incomeTypes.dividend}</option>
                       <option value="interest">{labels.incomeTypes.interest}</option>
@@ -1531,9 +1656,9 @@ export const TaxCustomsPanel: React.FC<TaxCustomsPanelProps> = ({
                   <DecimalField label={labels.holdingRatio} value={holdingRatioStr} onChange={setHoldingRatioStr} suffix="%" />
                 </div>
 
-                <div className="mt-3 rounded-2xl border border-[#007AFF]/25 bg-[#007AFF]/[0.07] p-3.5 dark:border-[#0A84FF]/35 dark:bg-[#0A84FF]/[0.12]">
+                <div className={`mt-3 p-3.5 ${railAlertClass('blue')}`}>
                   <div className="flex flex-wrap items-center justify-between gap-2">
-                    <span className="text-[13px] font-bold text-zinc-950 dark:text-white">
+                    <span className="text-[13px] font-bold text-neutral-950 dark:text-white">
                       {dtaResult.treatyName}
                     </span>
                     <span className="text-[12px] font-bold tabular-nums text-[#007AFF] dark:text-[#60A5FA]">
@@ -1542,21 +1667,21 @@ export const TaxCustomsPanel: React.FC<TaxCustomsPanelProps> = ({
                     </span>
                   </div>
                   <div className="mt-2 flex flex-wrap items-baseline justify-between gap-2">
-                    <span className="text-[12px] text-zinc-700 dark:text-zinc-300">{dtaResult.summary}</span>
-                    <span className="text-[16px] font-bold tabular-nums text-emerald-700 dark:text-emerald-400">
+                    <span className="text-[12px] text-neutral-700 dark:text-neutral-300">{dtaResult.summary}</span>
+                    <span className="text-[16px] font-bold tabular-nums text-[#248A3D] dark:text-[#30D158]">
                       {labels.dtaSavings}: {formatCny(dtaResult.taxSavingsCNY)}
                     </span>
                   </div>
                 </div>
 
                 <div className="mt-3 space-y-1.5">
-                  <div className="text-[11.5px] font-bold text-zinc-700 dark:text-zinc-300">
+                  <div className="text-[11.5px] font-bold text-neutral-700 dark:text-neutral-300">
                     {labels.boTitle}
                   </div>
                   {dtaResult.beneficialOwnerChecklist.map((item, idx) => (
                     <div
                       key={idx}
-                      className="flex items-start gap-2 rounded-xl border border-black/[0.05] bg-white/55 px-3 py-2 text-[11.5px] text-zinc-700 dark:border-white/[0.07] dark:bg-zinc-950/40 dark:text-zinc-300"
+                      className={`flex items-start gap-2 !py-2 text-[11.5px] text-neutral-700 dark:text-neutral-300 ${subBlockClass}`}
                     >
                       <ShieldCheck className="mt-0.5 h-3.5 w-3.5 shrink-0 text-[#007AFF] dark:text-[#0A84FF]" />
                       <span>{item}</span>
@@ -1568,24 +1693,24 @@ export const TaxCustomsPanel: React.FC<TaxCustomsPanelProps> = ({
           )}
 
           {/* BOTTOM COPILOT REVIEW PANEL */}
-          <section className={glassCard}>
+          <section className={mainCardClass}>
             <div className="flex flex-wrap items-center justify-between gap-2">
               <div className="flex items-center gap-2">
                 <Sparkles className="h-4 w-4 text-[#007AFF] dark:text-[#0A84FF]" />
-                <h2 className="text-[15px] font-bold text-zinc-950 dark:text-white">
+                <h2 className="text-[15.5px] font-bold text-neutral-950 dark:text-white">
                   {labels.copilotTitle}
                 </h2>
               </div>
               <button
                 type="button"
                 onClick={() => void handlePasteClipboard()}
-                className="flex items-center gap-1 rounded-xl border border-black/[0.08] bg-white/80 px-2.5 py-1.5 text-[11.5px] font-semibold text-zinc-700 transition active:scale-95 dark:border-white/[0.12] dark:bg-zinc-800 dark:text-zinc-200"
+                className="flex items-center gap-1 rounded-[10px] bg-black/[0.04] hover:bg-black/[0.07] dark:bg-white/[0.08] dark:hover:bg-white/[0.12] px-2.5 py-1.5 text-[11.5px] font-semibold text-neutral-700 dark:text-neutral-200 transition active:scale-95 cursor-pointer"
               >
                 <ClipboardPaste className="h-3.5 w-3.5" />
                 <span>{labels.pasteBtn}</span>
               </button>
             </div>
-            <p className="mt-1 text-[11.5px] text-zinc-500 dark:text-zinc-400">{labels.copilotSub}</p>
+            <p className="mt-1 text-[11.5px] text-neutral-500 dark:text-neutral-400">{labels.copilotSub}</p>
 
             <textarea
               rows={3}
@@ -1593,18 +1718,20 @@ export const TaxCustomsPanel: React.FC<TaxCustomsPanelProps> = ({
               value={copilotPrompt}
               onChange={(e) => setCopilotPrompt(e.target.value)}
               placeholder={labels.placeholder}
-              className="mt-3 w-full resize-none rounded-2xl border border-black/[0.08] bg-white/80 px-3.5 py-2.5 text-[13.5px] leading-relaxed text-zinc-900 outline-none transition placeholder:text-zinc-400 focus:border-[#007AFF] focus:ring-2 focus:ring-[#007AFF]/20 dark:border-white/[0.12] dark:bg-zinc-950/60 dark:text-zinc-50 dark:focus:border-[#0A84FF]"
+              className="mt-3 w-full resize-none rounded-[12px] border border-transparent bg-black/[0.04] px-3.5 py-2.5 text-[13.5px] leading-relaxed text-neutral-900 outline-none transition-all placeholder:text-neutral-400 focus:bg-white focus:border-[#007AFF]/40 focus:ring-4 focus:ring-[#007AFF]/12 dark:bg-white/[0.07] dark:text-neutral-50 dark:focus:bg-[#1C1C1E] dark:focus:border-[#0A84FF]/50 dark:focus:ring-[#0A84FF]/15"
             />
 
             <div className="mt-3 flex items-center justify-between gap-3">
-              <span className="text-[11px] tabular-nums text-zinc-400">
+              <span className="text-[11px] tabular-nums text-neutral-400">
                 {copilotPrompt.length} / 2000
               </span>
               <button
                 type="button"
                 onClick={() => void handleSubmitCopilot()}
-                disabled={copilotLoading}
-                className="flex items-center gap-1.5 rounded-2xl bg-[#007AFF] px-4 py-2.5 text-[13px] font-semibold text-white shadow-sm transition hover:bg-[#0066D6] disabled:opacity-60 active:scale-[0.98] dark:bg-[#0A84FF] dark:hover:bg-[#0077ED]"
+                disabled={!isCopilotReady}
+                className={`flex items-center gap-1.5 rounded-[12px] px-4 py-2.5 text-[13px] font-semibold ${
+                  isCopilotReady ? `${PRIMARY_OPTICAL_BTN_CLASS} cursor-pointer` : DISABLED_BTN_CLASS
+                }`}
               >
                 {copilotLoading ? (
                   <Loader2 className="h-4 w-4 animate-spin" />
@@ -1616,17 +1743,17 @@ export const TaxCustomsPanel: React.FC<TaxCustomsPanelProps> = ({
             </div>
 
             {copilotError ? (
-              <div className="mt-3 rounded-2xl border border-rose-500/30 bg-rose-500/10 p-3 text-[12.5px] font-medium text-rose-800 dark:text-rose-200">
+              <div className={`mt-3 p-3 text-[12.5px] font-medium text-rose-900 dark:text-rose-200 ${railAlertClass('red')}`}>
                 {copilotError}
               </div>
             ) : null}
 
             {copilotResult ? (
-              <div className="mt-3 space-y-2.5 rounded-2xl border border-black/[0.08] bg-white/70 p-3.5 dark:border-white/[0.1] dark:bg-zinc-950/60">
+              <div className={`mt-3 space-y-2.5 p-3.5 ${subBlockClass}`}>
                 {copilotResult.warnings && copilotResult.warnings.length > 0 ? (
-                  <div className="space-y-1.5 rounded-xl border border-rose-500/35 bg-rose-500/12 p-3 text-[12px] font-medium leading-relaxed text-rose-900 dark:text-rose-200">
+                  <div className={`space-y-1.5 p-3 text-[12px] font-medium leading-relaxed text-rose-950 dark:text-rose-200 ${railAlertClass('red')}`}>
                     <div className="flex items-center gap-1.5 font-bold">
-                      <ShieldAlert className="h-4 w-4 shrink-0 text-rose-600 dark:text-rose-400" />
+                      <ShieldAlert className="h-4 w-4 shrink-0 text-[#FF3B30] dark:text-[#FF453A]" />
                       <span>{labels.warningsLabel}</span>
                     </div>
                     {copilotResult.warnings.map((w, i) => (
@@ -1636,21 +1763,21 @@ export const TaxCustomsPanel: React.FC<TaxCustomsPanelProps> = ({
                 ) : null}
 
                 {copilotResult.answer ? (
-                  <p className="whitespace-pre-wrap text-[13px] leading-relaxed text-zinc-800 dark:text-zinc-100">
+                  <p className="whitespace-pre-wrap text-[13px] leading-relaxed text-neutral-800 dark:text-neutral-100">
                     {copilotResult.answer}
                   </p>
                 ) : null}
 
                 {copilotResult.policyRefs && copilotResult.policyRefs.length > 0 ? (
                   <div className="space-y-1 pt-1">
-                    <div className="text-[11px] font-bold text-zinc-500 dark:text-zinc-400">
+                    <div className="text-[11px] font-bold text-neutral-500 dark:text-neutral-400">
                       {labels.policyRefsLabel}
                     </div>
                     <div className="flex flex-wrap gap-1.5">
                       {copilotResult.policyRefs.map((ref, i) => (
                         <span
                           key={i}
-                          className="rounded-lg border border-black/[0.07] bg-black/[0.04] px-2 py-0.5 text-[11px] font-medium text-zinc-700 dark:border-white/[0.1] dark:bg-white/[0.08] dark:text-zinc-200"
+                          className="rounded-lg bg-black/[0.05] px-2 py-0.5 text-[11px] font-medium text-neutral-700 dark:bg-white/[0.09] dark:text-neutral-200"
                         >
                           {ref}
                         </span>
@@ -1660,7 +1787,7 @@ export const TaxCustomsPanel: React.FC<TaxCustomsPanelProps> = ({
                 ) : null}
 
                 {copilotResult.disclaimer ? (
-                  <p className="border-t border-black/[0.06] pt-2 text-[10.5px] leading-relaxed text-zinc-500 dark:border-white/[0.08] dark:text-zinc-400">
+                  <p className="border-t border-black/[0.06] pt-2 text-[10.5px] leading-relaxed text-neutral-500 dark:border-white/[0.08] dark:text-neutral-400">
                     {copilotResult.disclaimer}
                   </p>
                 ) : null}

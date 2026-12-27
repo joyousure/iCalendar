@@ -1,6 +1,6 @@
 import React, { useState, useEffect, useMemo, useRef, useCallback } from 'react';
 import { createPortal } from 'react-dom';
-import { RefreshCw, ArrowUp, ArrowDown, ChevronRight, Info } from 'lucide-react';
+import { RefreshCw, ArrowUp, ArrowDown, ChevronLeft, ChevronRight, Info } from 'lucide-react';
 import { Language } from '../types/calendar';
 import {
   MacroIndicator,
@@ -40,6 +40,18 @@ import { CollegeGraduatesModal } from './CollegeGraduatesModal';
 import { PrivateWageGrowthModal } from './PrivateWageGrowthModal';
 import { PmiPanoramaModal } from './PmiPanoramaModal';
 
+export type MacroTaxTargetTab = 'personal' | 'self' | 'enterprise' | 'customs';
+
+const TAX_TAB_TO_LEGACY: Record<
+  MacroTaxTargetTab,
+  'individual' | 'self_employed' | 'boss' | 'cross_border'
+> = {
+  personal: 'individual',
+  self: 'self_employed',
+  enterprise: 'boss',
+  customs: 'cross_border',
+};
+
 interface MacroAnalysisModalProps {
   indicator: MacroIndicator | null;
   language: Language;
@@ -47,6 +59,7 @@ interface MacroAnalysisModalProps {
   onRefreshMacro?: () => void;
   onOpenComparison?: (mode: MacroComparisonMode) => void;
   onOpenHouseholdLoans?: () => void;
+  onNavigateToTaxCustoms?: (targetTab: MacroTaxTargetTab) => void;
   unpublishedNotice?: string;
   siblingPeers?: MatrixSiblingPeer[];
   onSelectSibling?: (rowId: string) => void;
@@ -246,6 +259,125 @@ function getMacroCopy(language: Language, uiAllTime: string): MacroCopy {
   };
 }
 
+function buildMacroTaxMapping(
+  indicator: MacroIndicator,
+  isUp: boolean,
+  language: Language
+): { targetTab: MacroTaxTargetTab; badge: string; hint: string } {
+  const isZh = isChineseLocale(language);
+  const isTw = language === 'zh-TW';
+  const key = `${indicator.id} ${indicator.code} ${indicator.officialName}`.toLowerCase();
+
+  if (/(export|import|trade|fx|usd|cny|rmb|customs|出口|进口|貿易|贸易|汇率|匯率|关税|關稅)/.test(key)) {
+    return {
+      targetTab: 'customs',
+      badge: isTw ? '關務退稅' : isZh ? '关务退税' : 'Customs',
+      hint: isUp
+        ? isTw
+          ? '出口高增期：核對 RCEP 原產地降稅與出口退稅單證備案，鎖定政策紅利。'
+          : isZh
+          ? '出口高增期：核对 RCEP 原产地降税与出口退税单证备案，锁定政策红利。'
+          : 'Export uptrend: check RCEP origin rules & export VAT rebate filing.'
+        : isTw
+        ? '外貿匯率波動期：測算保稅核銷與完稅成本，做好匯率計徵與單證合規。'
+        : isZh
+        ? '外贸汇率波动期：测算保税核销与完税成本，做好汇率计征与单证合规。'
+        : 'Trade/FX pressure: review bonded reconciliation & customs duty costs.',
+    };
+  }
+
+  if (['ppi', 'pmi', 'ind_va', 'priv_inv'].includes(indicator.id)) {
+    return {
+      targetTab: 'enterprise',
+      badge: isTw ? '企業減稅' : isZh ? '企业减税' : 'Enterprise',
+      hint: isUp
+        ? isTw
+          ? '製造業景氣修復：統籌先進製造加計抵減與薪酬分紅結構優化。'
+          : isZh
+          ? '制造业景气修复：统筹先进制造加计抵减与薪酬分红结构优化。'
+          : 'Manufacturing rebound: optimize VAT super-credit & comp/dividend mix.'
+        : isTw
+        ? 'PPI/製造業承壓期：善用研發費用加計扣除與增值稅留抵退稅窗口。'
+        : isZh
+        ? 'PPI/制造业承压期：善用研发费用加计扣除与增值税留抵退税窗口。'
+        : 'PPI/PMI pressure: leverage R&D super-deduction & VAT credit refund.',
+    };
+  }
+
+  if (indicator.id === 'rscg') {
+    return {
+      targetTab: 'self',
+      badge: isTw ? '個體免徵' : isZh ? '个体免征' : 'Self-Employed',
+      hint: isUp
+        ? isTw
+          ? '消費回暖期：監控季銷 30 萬免徵紅線，合理規劃普專票開具結構。'
+          : isZh
+          ? '消费回暖期：监控季销 30 万免征红线，合理规划普专票开具结构。'
+          : 'Retail recovery: track ¥300k quarterly VAT threshold & invoice mix.'
+        : isTw
+        ? '零售承壓期：優先用足小規模季度 30 萬普票免稅政策，緩釋現金流壓力。'
+        : isZh
+        ? '零售承压期：优先用足小规模季度 30 万普票免税政策，缓释现金流压力。'
+        : 'Retail softness: use ¥300k small-scale VAT exemption to protect cash.',
+    };
+  }
+
+  if (
+    indicator.id === 'cpi' ||
+    indicator.id === 'home_sales' ||
+    indicator.id === 'urban_unemp' ||
+    indicator.id.startsWith('hh_')
+  ) {
+    return {
+      targetTab: 'personal',
+      badge: isTw ? '個稅扣除' : isZh ? '个税扣除' : 'Personal Tax',
+      hint: isUp
+        ? isTw
+          ? '居民收支邊際回升：測算年終獎單獨計稅與併入綜合所得，避開跳檔斷層。'
+          : isZh
+          ? '居民收支边际回升：测算年终奖单独计税与并入综合所得，避开跳档断层。'
+          : 'Rising activity: compare bonus tax regimes to avoid bracket traps.'
+        : isTw
+        ? '生活與就業承壓期：復核房貸/子女/養老專項附加扣除，直接增厚到手現金。'
+        : isZh
+        ? '生活与就业承压期：复核房贷/子女/养老专项附加扣除，直接增厚到手现金。'
+        : 'Household pressure: review special tax deductions to boost net cash.',
+    };
+  }
+
+  if (indicator.id === 'tsf' || indicator.id === 'cn10y' || indicator.id === 'us10y') {
+    return isUp
+      ? {
+          targetTab: 'enterprise',
+          badge: isTw ? '企業結構' : isZh ? '企业结构' : 'Enterprise',
+          hint: isTw
+            ? '利率/社融上行期：對比小微所得稅優惠與成本票據管理，穩住淨現金流。'
+            : isZh
+            ? '利率/社融上行期：对比小微所得税优惠与成本票据管理，稳住净现金流。'
+            : 'Tighter credit/yields: align small-biz tax breaks & invoice compliance.',
+        }
+      : {
+          targetTab: 'personal',
+          badge: isTw ? '存貸節稅' : isZh ? '存贷节税' : 'Personal Tax',
+          hint: isTw
+            ? '低利率寬鬆窗口：同步檢視房貸利息抵扣與年終獎分拆節稅方案。'
+            : isZh
+            ? '低利率宽松窗口：同步检视房贷利息抵扣与年终奖分拆节税方案。'
+            : 'Low-rate window: review mortgage interest deduction & bonus split.',
+        };
+  }
+
+  return {
+    targetTab: 'enterprise',
+    badge: isTw ? '合規測算' : isZh ? '合规测算' : 'Tax & Customs',
+    hint: isTw
+      ? '結合當前宏觀週期，一鍵對比 2026 所得稅、增值稅與關務合規方案。'
+      : isZh
+      ? '结合当前宏观周期，一键对比 2026 所得税、增值税与关务合规方案。'
+      : 'Map this macro cycle to 2026 tax & customs optimization calculators.',
+  };
+}
+
 export const MacroAnalysisModal: React.FC<MacroAnalysisModalProps> = ({
   indicator,
   language,
@@ -253,6 +385,7 @@ export const MacroAnalysisModal: React.FC<MacroAnalysisModalProps> = ({
   onRefreshMacro,
   onOpenComparison,
   onOpenHouseholdLoans,
+  onNavigateToTaxCustoms,
   unpublishedNotice,
   siblingPeers,
   onSelectSibling,
@@ -291,6 +424,9 @@ export const MacroAnalysisModal: React.FC<MacroAnalysisModalProps> = ({
   const [showPrivateWages, setShowPrivateWages] = useState(false);
   const [showPmiPanorama, setShowPmiPanorama] = useState(false);
   const [hoverIdx, setHoverIdx] = useState<number | null>(null);
+  const [capsuleMode, setCapsuleMode] = useState<'macro' | 'tax'>('macro');
+  const [viewpointIdx, setViewpointIdx] = useState(0);
+  const [isCapsulePaused, setIsCapsulePaused] = useState(false);
   const svgRef = useRef<SVGSVGElement | null>(null);
 
   const activeIndicator = useMemo<MacroIndicator | null>(() => {
@@ -335,6 +471,8 @@ export const MacroAnalysisModal: React.FC<MacroAnalysisModalProps> = ({
     setShowCollegeGrads(false);
     setShowPrivateWages(false);
     setShowPmiPanorama(false);
+    setViewpointIdx(0);
+    setIsCapsulePaused(false);
     if (indicator.id.startsWith('hh_')) {
       let active = true;
       void syncLiveHouseholdLoanSheet(false).then(() => {
@@ -387,6 +525,83 @@ export const MacroAnalysisModal: React.FC<MacroAnalysisModalProps> = ({
     unregisterBackSync();
     onClose();
   }, [unregisterBackSync, onClose]);
+
+  const macroViewpoints = useMemo<string[]>(() => {
+    if (!activeIndicator) return [];
+    const tw = language === 'zh-TW';
+    const items: string[] = [];
+    const cleanSummary = (activeIndicator.summary || '').replace(/\s+/g, ' ').trim();
+    if (cleanSummary) {
+      const firstSentence = cleanSummary.split(/[。！？；;.!?]/)[0]?.trim();
+      items.push(firstSentence && firstSentence.length >= 6 ? firstSentence : cleanSummary);
+    }
+    const pulse = tw
+      ? `最新 ${activeIndicator.latestVal} · 同比 ${activeIndicator.changeYoY} · 狀態「${activeIndicator.statusTag}」`
+      : isZh
+      ? `最新 ${activeIndicator.latestVal} · 同比 ${activeIndicator.changeYoY} · 状态「${activeIndicator.statusTag}」`
+      : `Latest ${activeIndicator.latestVal} · YoY ${activeIndicator.changeYoY} · ${activeIndicator.statusTag}`;
+    items.push(pulse);
+    if (series) {
+      const delta = series.periodDelta;
+      const sign = delta > 0 ? '+' : '';
+      const dirLabel =
+        delta >= 0
+          ? tw
+            ? '階段上行修復'
+            : isZh
+            ? '阶段上行修复'
+            : 'Upswing'
+          : tw
+          ? '階段承壓震盪'
+          : isZh
+          ? '阶段承压震荡'
+          : 'Under pressure';
+      items.push(
+        tw
+          ? `${copy.periodContext[timeframe]}變動 ${sign}${delta.toFixed(activeIndicator.decimals)}${activeIndicator.unit === '%' ? 'pt' : activeIndicator.unit}（${dirLabel}）`
+          : isZh
+          ? `${copy.periodContext[timeframe]}变动 ${sign}${delta.toFixed(activeIndicator.decimals)}${activeIndicator.unit === '%' ? 'pt' : activeIndicator.unit}（${dirLabel}）`
+          : `${copy.periodContext[timeframe]} Δ ${sign}${delta.toFixed(activeIndicator.decimals)}${activeIndicator.unit === '%' ? 'pt' : activeIndicator.unit} (${dirLabel})`
+      );
+    }
+    return items.slice(0, 3);
+  }, [activeIndicator, series, timeframe, copy.periodContext, isZh, language]);
+
+  useEffect(() => {
+    if (!activeIndicator || capsuleMode !== 'macro' || isCapsulePaused || macroViewpoints.length <= 1) {
+      return;
+    }
+    const timer = window.setInterval(() => {
+      setViewpointIdx((prev) => (prev + 1) % macroViewpoints.length);
+    }, 4800);
+    return () => window.clearInterval(timer);
+  }, [activeIndicator, capsuleMode, isCapsulePaused, macroViewpoints.length]);
+
+  const handleStepViewpoint = useCallback(
+    (step: -1 | 1) => {
+      if (macroViewpoints.length <= 1) return;
+      setViewpointIdx((prev) => (prev + step + macroViewpoints.length) % macroViewpoints.length);
+    },
+    [macroViewpoints.length]
+  );
+
+  const handleJumpToTaxCustoms = useCallback(
+    (targetTab: MacroTaxTargetTab) => {
+      if (onNavigateToTaxCustoms) {
+        onNavigateToTaxCustoms(targetTab);
+        return;
+      }
+      if (typeof window !== 'undefined') {
+        window.dispatchEvent(
+          new CustomEvent('navigate-to-tax-customs', {
+            detail: { tab: TAX_TAB_TO_LEGACY[targetTab] },
+          })
+        );
+        handleClose();
+      }
+    },
+    [onNavigateToTaxCustoms, handleClose]
+  );
 
   if (!activeIndicator) return null;
 
@@ -1411,6 +1626,128 @@ export const MacroAnalysisModal: React.FC<MacroAnalysisModalProps> = ({
             )}
           </div>
         </div>
+
+        {/* iOS 27.3.1 Floating Optical Glass Capsule: Macro Cycle / Tax-Customs Dual View */}
+        {(() => {
+          const taxMapping = buildMacroTaxMapping(activeIndicator, isUp, language);
+          const safeIdx = macroViewpoints.length > 0 ? viewpointIdx % macroViewpoints.length : 0;
+          const activeViewpoint = macroViewpoints[safeIdx] || activeIndicator.summary;
+          const railColor = isUp ? '#FF3B30' : '#007AFF';
+          const tw = language === 'zh-TW';
+          return (
+            <div
+              onMouseEnter={() => setIsCapsulePaused(true)}
+              onMouseLeave={() => setIsCapsulePaused(false)}
+              onTouchStart={() => setIsCapsulePaused(true)}
+              onTouchEnd={() => setIsCapsulePaused(false)}
+              className="shrink-0 rounded-[22px] bg-white/88 dark:bg-[#1C1C1E]/88 backdrop-blur-2xl border border-black/[0.06] dark:border-white/[0.10] shadow-[0_8px_30px_rgba(0,0,0,0.07)] overflow-hidden flex items-stretch"
+            >
+              <div
+                aria-hidden="true"
+                className="w-[3.5px] shrink-0"
+                style={{ backgroundColor: railColor }}
+              />
+              <div className="flex-1 min-w-0 px-2.5 sm:px-3 py-2 flex flex-col sm:flex-row sm:items-center gap-2">
+                {/* Minimal Segmented Capsule Switcher */}
+                <div className="shrink-0 inline-flex self-start sm:self-auto items-center p-[2px] rounded-full bg-black/[0.05] dark:bg-white/[0.08]">
+                  <button
+                    type="button"
+                    onClick={() => setCapsuleMode('macro')}
+                    className={`px-2.5 py-1 rounded-full text-[10.5px] font-semibold whitespace-nowrap transition-all cursor-pointer ${
+                      capsuleMode === 'macro'
+                        ? 'bg-white dark:bg-[#2C2C2E] text-neutral-900 dark:text-white shadow-[0_1px_4px_rgba(0,0,0,0.09)]'
+                        : 'text-neutral-500 dark:text-neutral-400 hover:text-neutral-800 dark:hover:text-neutral-200'
+                    }`}
+                  >
+                    {tw ? '宏觀週期研判' : isZh ? '宏观周期研判' : 'Macro Cycle'}
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => setCapsuleMode('tax')}
+                    className={`px-2.5 py-1 rounded-full text-[10.5px] font-semibold whitespace-nowrap transition-all cursor-pointer ${
+                      capsuleMode === 'tax'
+                        ? 'bg-white dark:bg-[#2C2C2E] text-neutral-900 dark:text-white shadow-[0_1px_4px_rgba(0,0,0,0.09)]'
+                        : 'text-neutral-500 dark:text-neutral-400 hover:text-neutral-800 dark:hover:text-neutral-200'
+                    }`}
+                  >
+                    {tw ? '財稅關務映射' : isZh ? '财税关务映射' : 'Tax & Customs'}
+                  </button>
+                </div>
+
+                {/* Single-line Viewpoint / Policy Hint */}
+                <div className="flex-1 min-w-0 flex items-center justify-between gap-2">
+                  {capsuleMode === 'macro' ? (
+                    <>
+                      <p
+                        title={activeViewpoint}
+                        className="min-w-0 flex-1 text-[11px] sm:text-xs font-medium text-neutral-800 dark:text-neutral-100 truncate leading-snug"
+                      >
+                        <span
+                          className="inline-block w-1.5 h-1.5 rounded-full me-1.5 align-middle"
+                          style={{ backgroundColor: railColor }}
+                        />
+                        {activeViewpoint}
+                      </p>
+                      <div className="shrink-0 flex items-center gap-1">
+                        {macroViewpoints.length > 1 && (
+                          <div className="inline-flex items-center gap-0.5 rounded-full bg-black/[0.04] dark:bg-white/[0.07] p-0.5">
+                            <button
+                              type="button"
+                              onClick={() => handleStepViewpoint(-1)}
+                              aria-label={isZh ? '上一条观点' : 'Previous'}
+                              className="w-5 h-5 rounded-full flex items-center justify-center text-neutral-600 dark:text-neutral-300 hover:bg-white dark:hover:bg-white/10 transition-colors cursor-pointer"
+                            >
+                              <ChevronLeft className="w-3 h-3" strokeWidth={2.2} />
+                            </button>
+                            <span className="px-0.5 text-[9.5px] font-mono tabular-nums text-neutral-500 dark:text-neutral-400">
+                              {safeIdx + 1}/{macroViewpoints.length}
+                            </span>
+                            <button
+                              type="button"
+                              onClick={() => handleStepViewpoint(1)}
+                              aria-label={isZh ? '下一条观点' : 'Next'}
+                              className="w-5 h-5 rounded-full flex items-center justify-center text-neutral-600 dark:text-neutral-300 hover:bg-white dark:hover:bg-white/10 transition-colors cursor-pointer"
+                            >
+                              <ChevronRight className="w-3 h-3" strokeWidth={2.2} />
+                            </button>
+                          </div>
+                        )}
+                        <button
+                          type="button"
+                          onClick={() => setCapsuleMode('tax')}
+                          className="px-2.5 py-1 rounded-full bg-[#007AFF] dark:bg-[#0A84FF] text-white text-[10.5px] font-semibold inline-flex items-center gap-0.5 shadow-[inset_0_1px_0_rgba(255,255,255,0.28),0_2px_8px_rgba(0,122,255,0.22)] hover:brightness-105 active:scale-[0.97] transition-all cursor-pointer whitespace-nowrap"
+                        >
+                          <span>{tw ? '看映射' : isZh ? '看映射' : 'Map'}</span>
+                          <ChevronRight className="w-3 h-3 shrink-0" strokeWidth={2.2} />
+                        </button>
+                      </div>
+                    </>
+                  ) : (
+                    <>
+                      <p
+                        title={taxMapping.hint}
+                        className="min-w-0 flex-1 text-[11px] sm:text-xs font-medium text-neutral-800 dark:text-neutral-100 truncate leading-snug"
+                      >
+                        <span className="font-semibold text-[#007AFF] dark:text-[#0A84FF] me-1.5">
+                          {taxMapping.badge}
+                        </span>
+                        <span>{taxMapping.hint}</span>
+                      </p>
+                      <button
+                        type="button"
+                        onClick={() => handleJumpToTaxCustoms(taxMapping.targetTab)}
+                        className="shrink-0 px-3 py-1 rounded-full bg-[#007AFF] dark:bg-[#0A84FF] text-white text-[10.5px] font-semibold inline-flex items-center gap-0.5 shadow-[inset_0_1px_0_rgba(255,255,255,0.28),0_2px_8px_rgba(0,122,255,0.22)] hover:brightness-105 active:scale-[0.97] transition-all cursor-pointer whitespace-nowrap"
+                      >
+                        <span>{tw ? '去測算' : isZh ? '去测算' : 'Calculate'}</span>
+                        <ChevronRight className="w-3 h-3 shrink-0" strokeWidth={2.2} />
+                      </button>
+                    </>
+                  )}
+                </div>
+              </div>
+            </div>
+          );
+        })()}
 
         {/* Same-Category Sibling Hyperlinks Footer for Seamless In-Modal Switching */}
         {siblingPeers && siblingPeers.length > 0 && onSelectSibling && (

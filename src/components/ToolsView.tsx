@@ -89,6 +89,7 @@ const CountdownView = lazy(() =>
 const TaxCustomsPanel = lazy(() =>
   import('./TaxCustomsPanel').then((m) => ({ default: m.TaxCustomsPanel }))
 );
+import type { TaxPersonaTab } from './TaxCustomsPanel';
 import {
   Activity,
   Sparkles,
@@ -99,7 +100,6 @@ import {
   Copy,
   Check,
   TrendingUp,
-  ChevronRight,
 } from 'lucide-react';
 import { CircleCloseButton } from './IosNavChrome';
 import { ShimmerSkeleton } from './ShimmerSkeleton';
@@ -203,12 +203,9 @@ const TOOL_ICON_SURFACES: Record<ToolSubTab, string> = {
     'bg-[linear-gradient(145deg,#F472B6_0%,#EC4899_55%,#BE185D_100%)] shadow-[0_5px_12px_-4px_rgba(190,24,93,0.4),inset_0_1px_0_rgba(255,255,255,0.38)]',
 };
 
-const ToolBentoIcon: React.FC<{ id: ToolSubTab; size?: 'md' | 'lg' }> = ({ id, size = 'md' }) => {
-  const isLg = size === 'lg';
-  const boxClass = isLg
-    ? 'w-11 h-11 sm:w-[50px] sm:h-[50px] rounded-[14px] sm:rounded-[16px]'
-    : 'w-11 h-11 rounded-[14px]';
-  const svgClass = isLg ? 'w-7 h-7 sm:w-8 sm:h-8' : 'w-6 h-6';
+const ToolBentoIcon: React.FC<{ id: ToolSubTab }> = ({ id }) => {
+  const boxClass = 'w-10 h-10 rounded-[12px]';
+  const svgClass = id === 'tax_customs' ? 'w-[26px] h-[26px]' : 'w-[22px] h-[22px]';
 
   const renderGlyph = () => {
     switch (id) {
@@ -480,6 +477,7 @@ export const ToolsView: React.FC<ToolsViewProps> = ({
   );
 
   const [taxGuardCount, setTaxGuardCount] = useState<number>(() => readTaxGuardCount(events));
+  const [taxInitialTab, setTaxInitialTab] = useState<TaxPersonaTab>('individual');
 
   const refreshTaxGuardCount = useCallback(() => {
     setTaxGuardCount(readTaxGuardCount(events));
@@ -525,6 +523,35 @@ export const ToolsView: React.FC<ToolsViewProps> = ({
     },
     [openToolDetail]
   );
+
+  const handleNavigateToTaxCustoms = useCallback(
+    (tab: TaxPersonaTab) => {
+      safeHaptic('selection');
+      setTaxInitialTab(tab);
+      openToolDetail('tax_customs');
+    },
+    [openToolDetail]
+  );
+
+  useEffect(() => {
+    const validTabs: readonly TaxPersonaTab[] = [
+      'individual',
+      'self_employed',
+      'boss',
+      'cross_border',
+    ];
+    const onNavigateEvent = (evt: Event) => {
+      const custom = evt as CustomEvent<{ tab?: string }>;
+      const requested = custom.detail?.tab;
+      if (requested && validTabs.includes(requested as TaxPersonaTab)) {
+        handleNavigateToTaxCustoms(requested as TaxPersonaTab);
+      }
+    };
+    window.addEventListener('navigate-to-tax-customs', onNavigateEvent);
+    return () => {
+      window.removeEventListener('navigate-to-tax-customs', onNavigateEvent);
+    };
+  }, [handleNavigateToTaxCustoms]);
 
   const closeToolDetail = useCallback(() => {
     runSharedTransition(
@@ -1428,78 +1455,113 @@ export const ToolsView: React.FC<ToolsViewProps> = ({
 
   // Tool 9: 🔢 日期计算 now powered by DateCalcPanel (UTC DST-safe engine + statutory workdays + dual birthdays)
 
-  // Four-section Bento Grid groups (preserving all 12 tool IDs & bilingual labels)
-  const financeTools = useMemo(
+  // Symmetric 3×4 (2×2 per group) architecture keeping all 12 tool IDs & bilingual labels
+  const toolGroups = useMemo(
     () => [
       {
-        id: 'forex' as ToolSubTab,
-        label: ui.toolTabForex,
-        desc: isChinese ? '多源报价 · 双向换算' : 'Multi-source FX desk',
+        id: 'finance-tax',
+        title: isChinese ? '财税与金融' : 'Tax & Finance',
+        items: [
+          {
+            id: 'tax_customs' as ToolSubTab,
+            label: isChinese ? '财税关务' : 'Tax & Customs',
+            desc: isChinese
+              ? '个税退税 · 经营节税 · 跨境合规'
+              : 'Tax refund · Business · Customs',
+          },
+          {
+            id: 'forex' as ToolSubTab,
+            label: ui.toolTabForex,
+            desc: isChinese
+              ? '多币种牌价 · 双向换算'
+              : 'Multi-currency rates & swap',
+          },
+          {
+            id: 'rates' as ToolSubTab,
+            label: ui.toolTabRates,
+            desc: isChinese
+              ? 'LPR 利率 · 等额本息/本金'
+              : 'LPR & mortgage schedule',
+          },
+          {
+            id: 'stocks' as ToolSubTab,
+            label: ui.toolTabStocks,
+            desc: isChinese
+              ? '全球股指 · 能源 · 贵金属'
+              : 'Global indices, energy & metals',
+          },
+        ],
       },
       {
-        id: 'rates' as ToolSubTab,
-        label: ui.toolTabRates,
-        desc: isChinese ? 'LPR · 等额本息/本金' : 'LPR & mortgage math',
+        id: 'macro-law',
+        title: isChinese ? '宏观与法典' : 'Macro & Law',
+        items: [
+          {
+            id: 'macro' as ToolSubTab,
+            label: ui.toolTabMacro,
+            desc: isChinese
+              ? 'PMI 景气 · 通胀 · 宏观周期'
+              : 'PMI, inflation & macro cycle',
+          },
+          {
+            id: 'laws' as ToolSubTab,
+            label: ui.fabLaws,
+            desc: isChinese
+              ? '现行法典 · 司法案例检索'
+              : 'Statutes & judicial cases',
+          },
+          {
+            id: 'opinions' as ToolSubTab,
+            label: ui.toolTabOpinions,
+            desc: isChinese
+              ? '权威时评 · 深度商业专栏'
+              : 'Editorial & business columns',
+          },
+          {
+            id: 'explore' as ToolSubTab,
+            label: t.navFocus || '探索',
+            desc: isChinese
+              ? '专题研读 · 系统知识库'
+              : 'Deep dives & knowledge base',
+          },
+        ],
       },
       {
-        id: 'stocks' as ToolSubTab,
-        label: ui.toolTabStocks,
-        desc: isChinese ? '股指 · 能源 · 金属风向' : 'Indices, energy & metals',
-      },
-      {
-        id: 'macro' as ToolSubTab,
-        label: ui.toolTabMacro,
-        desc: isChinese ? 'PMI · 通胀 · 全球周期' : 'PMI, CPI & macro matrix',
-      },
-    ],
-    [ui, isChinese]
-  );
-
-  const knowledgeTools = useMemo(
-    () => [
-      {
-        id: 'laws' as ToolSubTab,
-        label: ui.fabLaws,
-        desc: isChinese ? '条文检索 · 案例' : 'Statutes & cases',
-      },
-      {
-        id: 'opinions' as ToolSubTab,
-        label: ui.toolTabOpinions,
-        desc: isChinese ? '权威时评 · 离线' : 'Editorial digest',
-      },
-      {
-        id: 'explore' as ToolSubTab,
-        label: t.navFocus || '探索',
-        desc: isChinese ? '专题研读 · 智库' : 'Deep-dive topics',
-      },
-      {
-        id: 'life_guide' as ToolSubTab,
-        label: ui.toolTabLifeGuide,
-        desc: isChinese ? '循证手册 · 锦囊' : 'Evidence handbook',
+        id: 'life-efficiency',
+        title: isChinese ? '生活与效率' : 'Life & Productivity',
+        items: [
+          {
+            id: 'life_guide' as ToolSubTab,
+            label: ui.toolTabLifeGuide,
+            desc: isChinese
+              ? '生活百科 · 实用锦囊'
+              : 'Everyday handbook & guides',
+          },
+          {
+            id: 'calc' as ToolSubTab,
+            label: ui.toolTabDateCalc,
+            desc: isChinese
+              ? '天数间隔 · 节假日推算'
+              : 'Day spans & holiday math',
+          },
+          {
+            id: 'travel' as ToolSubTab,
+            label: ui.toolTabTravel,
+            desc: isChinese
+              ? '城际铁路 · 航班动态'
+              : 'Intercity rail & flight info',
+          },
+          {
+            id: 'speedtest' as ToolSubTab,
+            label: ui.toolTabSpeedtest,
+            desc: isChinese
+              ? '实时带宽 · 链路诊断'
+              : 'Live bandwidth & diagnostics',
+          },
+        ],
       },
     ],
     [ui, t, isChinese]
-  );
-
-  const utilityTools = useMemo(
-    () => [
-      {
-        id: 'calc' as ToolSubTab,
-        label: ui.toolTabDateCalc,
-        desc: isChinese ? '公农历 · 调休' : 'Lunar & offset',
-      },
-      {
-        id: 'travel' as ToolSubTab,
-        label: ui.toolTabTravel,
-        desc: isChinese ? '高铁 · 航班' : 'Rail & flights',
-      },
-      {
-        id: 'speedtest' as ToolSubTab,
-        label: ui.toolTabSpeedtest,
-        desc: isChinese ? '延迟 · 测速' : 'Latency & Mbps',
-      },
-    ],
-    [ui, isChinese]
   );
 
   const stocksSyncActive =
@@ -1570,205 +1632,64 @@ export const ToolsView: React.FC<ToolsViewProps> = ({
       )}
 
       {viewMode === 'hub' ? (
-        /* Apple Liquid Glass 4-Section Bento Grid Hub */
+        /* Symmetric 3 Groups × 4 Cards (2×2) Native iOS / macOS 27.3.1 Hub */
         <div className="flex-1 min-h-0 overflow-y-auto overflow-x-hidden pb-28 [@media(max-height:560px)]:pb-24">
           <div className="w-full max-w-5xl mx-auto flex flex-col gap-5 sm:gap-6 py-2 sm:py-4">
-            {/* Section 1: Flagship Hero Full-Width Card — 财税关务 */}
-            <section aria-label={isChinese ? '财税关务' : 'Tax & Customs'}>
-              <button
-                type="button"
-                onClick={() => handleOpenTool('tax_customs')}
-                style={sharedTransitionStyle('hero-tool-tax_customs')}
-                className="group relative w-full text-start rounded-[24px] p-4 sm:p-5 bg-white/80 dark:bg-slate-900/75 [.amoled-mode_&]:bg-[#141416]/80 backdrop-blur-2xl border border-white/90 dark:border-white/10 shadow-[0_6px_24px_-4px_rgba(15,23,42,0.05)] hover:shadow-[0_12px_32px_-6px_rgba(15,23,42,0.09)] hover:bg-white/88 dark:hover:bg-slate-900/85 dark:hover:border-white/20 transition-all duration-200 ease-out active:scale-[0.97] motion-reduce:transition-none motion-reduce:active:scale-100 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#007AFF]/50 cursor-pointer overflow-hidden flex items-center gap-3.5 sm:gap-4 min-h-[82px]"
-              >
-                {/* Champagne Gold & Tech Blue Diffuse Ambient Glow */}
-                <span
-                  aria-hidden="true"
-                  className="pointer-events-none absolute -top-12 -left-10 w-52 h-52 rounded-full bg-[radial-gradient(circle,rgba(245,196,105,0.28)_0%,rgba(245,158,11,0.10)_46%,transparent_72%)] dark:bg-[radial-gradient(circle,rgba(245,196,105,0.18)_0%,rgba(245,158,11,0.06)_46%,transparent_72%)]"
-                />
-                <span
-                  aria-hidden="true"
-                  className="pointer-events-none absolute -bottom-14 -right-8 w-60 h-60 rounded-full bg-[radial-gradient(circle,rgba(0,122,255,0.20)_0%,rgba(56,189,248,0.08)_48%,transparent_74%)] dark:bg-[radial-gradient(circle,rgba(56,189,248,0.18)_0%,rgba(0,122,255,0.07)_48%,transparent_74%)]"
-                />
-                {/* Top Hairline Specular Sheen */}
-                <span
-                  aria-hidden="true"
-                  className="pointer-events-none absolute inset-x-4 top-0 h-px bg-gradient-to-r from-transparent via-white/90 dark:via-white/25 to-transparent"
-                />
-
-                {/* Left 3D Skeuomorphic Multi-Color Shield + Scale + Globe Badge */}
-                <span className="relative z-10 shrink-0">
-                  <ToolBentoIcon id="tax_customs" size="lg" />
-                </span>
-
-                {/* Middle Title & Subtitle (responsive so badge never crowds subtitle on 375px mobile) */}
-                <div className="relative z-10 flex-1 min-w-0 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-1 sm:gap-4">
-                  <div className="min-w-0">
-                    <div className="flex items-center justify-between gap-2 sm:block">
-                      <span className="text-[16px] sm:text-[18px] font-bold tracking-tight text-slate-900 dark:text-white leading-snug truncate">
-                        {isChinese ? '财税关务' : 'Tax & Customs'}
-                      </span>
-                      <span className="sm:hidden shrink-0">
-                        {taxGuardCount > 0 ? (
-                          <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full bg-emerald-500/12 dark:bg-emerald-400/15 border border-emerald-500/20 dark:border-emerald-400/25 text-[10.5px] font-semibold text-emerald-700 dark:text-emerald-300 whitespace-nowrap tabular-nums">
-                            <span className="relative flex h-1.5 w-1.5 shrink-0" aria-hidden="true">
-                              <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-emerald-400 opacity-75" />
-                              <span className="relative inline-flex rounded-full h-1.5 w-1.5 bg-emerald-500 dark:bg-emerald-400" />
-                            </span>
-                            <span>
-                              {isChinese ? `已守护 ${taxGuardCount} 项` : `Guarded ${taxGuardCount}`}
-                            </span>
-                          </span>
-                        ) : (
-                          <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full bg-slate-500/[0.08] dark:bg-white/[0.07] border border-slate-400/15 dark:border-white/10 text-[10.5px] font-medium text-slate-500 dark:text-slate-400 whitespace-nowrap">
-                            <span className="w-1.5 h-1.5 rounded-full bg-slate-300 dark:bg-slate-600 shrink-0" aria-hidden="true" />
-                            <span>{isChinese ? '未开启守护' : 'Inactive'}</span>
-                          </span>
-                        )}
-                      </span>
-                    </div>
-                    <div className="text-[11.5px] sm:text-[13px] font-medium text-slate-500 dark:text-slate-400 mt-0.5 truncate">
-                      {isChinese
-                        ? '2026 新税法 · 关务核销 · 合规日历'
-                        : '2026 Tax Law · Customs · Compliance'}
-                    </div>
-                  </div>
-
-                  {/* Desktop/Tablet Right Dynamic Compliance Badge */}
-                  <div className="hidden sm:flex items-center gap-2 shrink-0">
-                    {taxGuardCount > 0 ? (
-                      <span className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-emerald-500/12 dark:bg-emerald-400/15 border border-emerald-500/20 dark:border-emerald-400/25 text-[12px] font-semibold text-emerald-700 dark:text-emerald-300 whitespace-nowrap tabular-nums">
-                        <span className="relative flex h-2 w-2 shrink-0" aria-hidden="true">
-                          <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-emerald-400 opacity-75" />
-                          <span className="relative inline-flex rounded-full h-2 w-2 bg-emerald-500 dark:bg-emerald-400" />
-                        </span>
-                        <span>
-                          {isChinese ? `已守护 ${taxGuardCount} 项` : `Guarded ${taxGuardCount}`}
-                        </span>
-                      </span>
-                    ) : (
-                      <span className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-slate-500/[0.08] dark:bg-white/[0.07] border border-slate-400/15 dark:border-white/10 text-[12px] font-medium text-slate-500 dark:text-slate-400 whitespace-nowrap">
-                        <span className="w-1.5 h-1.5 rounded-full bg-slate-300 dark:bg-slate-600 shrink-0" aria-hidden="true" />
-                        <span>{isChinese ? '未开启守护' : 'Inactive'}</span>
-                      </span>
-                    )}
-                  </div>
-                </div>
-
-                {/* Native Capsule Chevron */}
-                <span
-                  aria-hidden="true"
-                  className="relative z-10 w-7 h-7 rounded-full bg-slate-900/[0.05] dark:bg-white/[0.09] group-hover:bg-slate-900/[0.09] dark:group-hover:bg-white/[0.15] flex items-center justify-center text-slate-400 dark:text-slate-300 transition-all duration-200 group-hover:translate-x-0.5 rtl:group-hover:-translate-x-0.5 shrink-0"
+            {toolGroups.map((group) => (
+              <section key={group.id} aria-labelledby={`tools-group-${group.id}`}>
+                <h2
+                  id={`tools-group-${group.id}`}
+                  className="text-[12.5px] sm:text-[13px] font-semibold text-neutral-500 dark:text-neutral-400 px-1 mb-2.5 tracking-wide"
                 >
-                  <ChevronRight className="w-4 h-4 rtl:rotate-180" strokeWidth={2.2} />
-                </span>
-              </button>
-            </section>
+                  {group.title}
+                </h2>
+                <div className="grid grid-cols-2 gap-3 sm:gap-3.5 items-stretch">
+                  {group.items.map((tab) => (
+                    <button
+                      key={tab.id}
+                      type="button"
+                      onClick={() => handleOpenTool(tab.id)}
+                      style={sharedTransitionStyle(`hero-tool-${tab.id}`)}
+                      className="group relative h-full w-full text-start bg-white dark:bg-[#1C1C1E] rounded-[20px] p-4 border border-black/[0.05] dark:border-white/[0.08] shadow-[0_2px_10px_rgba(0,0,0,0.025)] hover:shadow-[0_6px_18px_rgba(0,0,0,0.05)] dark:hover:border-white/[0.14] transition-all duration-200 ease-out active:scale-[0.97] motion-reduce:transition-none motion-reduce:active:scale-100 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--ios-accent)]/50 cursor-pointer flex flex-col justify-between gap-3"
+                    >
+                      <div className="flex items-start justify-between gap-2 w-full">
+                        <ToolBentoIcon id={tab.id} />
+                        {tab.id === 'tax_customs' && (
+                          taxGuardCount > 0 ? (
+                            <span className="inline-flex items-center gap-1 px-1.5 py-0.5 rounded-full bg-emerald-500/10 dark:bg-emerald-400/15 text-[10px] sm:text-[11px] font-semibold text-emerald-700 dark:text-emerald-300 whitespace-nowrap tabular-nums shrink-0">
+                              <span
+                                className="w-1.5 h-1.5 rounded-full bg-emerald-500 dark:bg-emerald-400 shrink-0"
+                                aria-hidden="true"
+                              />
+                              <span>
+                                {isChinese ? `已守护${taxGuardCount}项` : `Guarded ${taxGuardCount}`}
+                              </span>
+                            </span>
+                          ) : (
+                            <span className="inline-flex items-center gap-1 px-1.5 py-0.5 rounded-full bg-black/[0.04] dark:bg-white/[0.07] text-[10px] sm:text-[11px] font-medium text-neutral-500 dark:text-neutral-400 whitespace-nowrap shrink-0">
+                              <span
+                                className="w-1.5 h-1.5 rounded-full bg-neutral-300 dark:bg-neutral-600 shrink-0"
+                                aria-hidden="true"
+                              />
+                              <span>{isChinese ? '未开启' : 'Off'}</span>
+                            </span>
+                          )
+                        )}
+                      </div>
 
-            {/* Section 2: 金融与财富 (2×2 Wide Cards) */}
-            <section aria-labelledby="bento-sec-finance">
-              <h2
-                id="bento-sec-finance"
-                className="text-[12px] sm:text-[13px] font-semibold text-slate-500 dark:text-slate-400 px-1.5 mb-2.5 tracking-wide"
-              >
-                {isChinese ? '金融与财富' : 'Finance & Wealth'}
-              </h2>
-              <div className="grid grid-cols-2 gap-3 sm:gap-3.5">
-                {financeTools.map((tab) => (
-                  <button
-                    key={tab.id}
-                    type="button"
-                    onClick={() => handleOpenTool(tab.id)}
-                    style={sharedTransitionStyle(`hero-tool-${tab.id}`)}
-                    className="group relative text-start rounded-[24px] p-4 bg-white/80 dark:bg-slate-900/75 [.amoled-mode_&]:bg-[#141416]/80 backdrop-blur-2xl border border-white/90 dark:border-white/10 shadow-[0_6px_24px_-4px_rgba(15,23,42,0.05)] hover:shadow-[0_10px_28px_-6px_rgba(15,23,42,0.09)] hover:bg-white/90 dark:hover:bg-slate-900/85 dark:hover:border-white/20 transition-all duration-200 ease-out active:scale-[0.97] motion-reduce:transition-none motion-reduce:active:scale-100 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--ios-accent)]/50 cursor-pointer overflow-hidden flex flex-col sm:flex-row sm:items-center gap-3 sm:gap-3.5 min-h-[112px] sm:min-h-[84px]"
-                  >
-                    <span
-                      aria-hidden="true"
-                      className="pointer-events-none absolute inset-x-4 top-0 h-px bg-gradient-to-r from-transparent via-white/85 dark:via-white/20 to-transparent"
-                    />
-                    <ToolBentoIcon id={tab.id} />
-                    <div className="min-w-0 flex-1">
-                      <div className="text-[15px] font-bold tracking-tight text-slate-900 dark:text-white leading-snug truncate">
-                        {tab.label}
+                      <div className="min-w-0 w-full">
+                        <div className="text-[15px] font-bold tracking-tight text-neutral-900 dark:text-white leading-snug break-words">
+                          {tab.label}
+                        </div>
+                        <div className="text-[11px] sm:text-[12px] font-medium text-neutral-500 dark:text-neutral-400 mt-0.5 leading-relaxed break-words">
+                          {tab.desc}
+                        </div>
                       </div>
-                      <div className="text-[11.5px] sm:text-[12px] font-medium text-slate-500 dark:text-slate-400 mt-0.5 truncate">
-                        {tab.desc}
-                      </div>
-                    </div>
-                  </button>
-                ))}
-              </div>
-            </section>
-
-            {/* Section 3: 法典与智库 (Rounded Grid Cards) */}
-            <section aria-labelledby="bento-sec-knowledge">
-              <h2
-                id="bento-sec-knowledge"
-                className="text-[12px] sm:text-[13px] font-semibold text-slate-500 dark:text-slate-400 px-1.5 mb-2.5 tracking-wide"
-              >
-                {isChinese ? '法典与智库' : 'Law & Insights'}
-              </h2>
-              <div className="grid grid-cols-2 sm:grid-cols-4 gap-3 sm:gap-3.5">
-                {knowledgeTools.map((tab) => (
-                  <button
-                    key={tab.id}
-                    type="button"
-                    onClick={() => handleOpenTool(tab.id)}
-                    style={sharedTransitionStyle(`hero-tool-${tab.id}`)}
-                    className="group relative text-start rounded-[24px] p-4 bg-white/80 dark:bg-slate-900/75 [.amoled-mode_&]:bg-[#141416]/80 backdrop-blur-2xl border border-white/90 dark:border-white/10 shadow-[0_6px_24px_-4px_rgba(15,23,42,0.05)] hover:shadow-[0_10px_28px_-6px_rgba(15,23,42,0.09)] hover:bg-white/90 dark:hover:bg-slate-900/85 dark:hover:border-white/20 transition-all duration-200 ease-out active:scale-[0.97] motion-reduce:transition-none motion-reduce:active:scale-100 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--ios-accent)]/50 cursor-pointer overflow-hidden flex flex-col items-start gap-3 min-h-[108px]"
-                  >
-                    <span
-                      aria-hidden="true"
-                      className="pointer-events-none absolute inset-x-4 top-0 h-px bg-gradient-to-r from-transparent via-white/85 dark:via-white/20 to-transparent"
-                    />
-                    <ToolBentoIcon id={tab.id} />
-                    <div className="min-w-0 w-full">
-                      <div className="text-[14.5px] sm:text-[15px] font-bold tracking-tight text-slate-900 dark:text-white leading-snug truncate">
-                        {tab.label}
-                      </div>
-                      <div className="text-[11px] sm:text-[11.5px] font-medium text-slate-500 dark:text-slate-400 mt-0.5 truncate">
-                        {tab.desc}
-                      </div>
-                    </div>
-                  </button>
-                ))}
-              </div>
-            </section>
-
-            {/* Section 4: 效率与生活 (3-Column Rounded Cards) */}
-            <section aria-labelledby="bento-sec-utilities">
-              <h2
-                id="bento-sec-utilities"
-                className="text-[12px] sm:text-[13px] font-semibold text-slate-500 dark:text-slate-400 px-1.5 mb-2.5 tracking-wide"
-              >
-                {isChinese ? '效率与生活' : 'Productivity & Life'}
-              </h2>
-              <div className="grid grid-cols-3 gap-2.5 sm:gap-3.5">
-                {utilityTools.map((tab) => (
-                  <button
-                    key={tab.id}
-                    type="button"
-                    onClick={() => handleOpenTool(tab.id)}
-                    style={sharedTransitionStyle(`hero-tool-${tab.id}`)}
-                    className="group relative rounded-[24px] p-3.5 sm:p-4 bg-white/80 dark:bg-slate-900/75 [.amoled-mode_&]:bg-[#141416]/80 backdrop-blur-2xl border border-white/90 dark:border-white/10 shadow-[0_6px_24px_-4px_rgba(15,23,42,0.05)] hover:shadow-[0_10px_28px_-6px_rgba(15,23,42,0.09)] hover:bg-white/90 dark:hover:bg-slate-900/85 dark:hover:border-white/20 transition-all duration-200 ease-out active:scale-[0.97] motion-reduce:transition-none motion-reduce:active:scale-100 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--ios-accent)]/50 cursor-pointer overflow-hidden flex flex-col sm:flex-row items-center justify-center sm:justify-start gap-2.5 sm:gap-3.5 text-center sm:text-start min-h-[100px] sm:min-h-[80px]"
-                  >
-                    <span
-                      aria-hidden="true"
-                      className="pointer-events-none absolute inset-x-3 top-0 h-px bg-gradient-to-r from-transparent via-white/85 dark:via-white/20 to-transparent"
-                    />
-                    <ToolBentoIcon id={tab.id} />
-                    <div className="min-w-0">
-                      <div className="text-[13px] sm:text-[15px] font-bold tracking-tight text-slate-900 dark:text-white leading-snug truncate">
-                        {tab.label}
-                      </div>
-                      <div className="hidden sm:block text-[11.5px] font-medium text-slate-500 dark:text-slate-400 mt-0.5 truncate">
-                        {tab.desc}
-                      </div>
-                    </div>
-                  </button>
-                ))}
-              </div>
-            </section>
+                    </button>
+                  ))}
+                </div>
+              </section>
+            ))}
           </div>
         </div>
       ) : (
@@ -3009,7 +2930,9 @@ export const ToolsView: React.FC<ToolsViewProps> = ({
           <ModuleErrorBoundary moduleName={isChinese ? '财税关务' : 'Tax & Customs'}>
             <Suspense fallback={<ShimmerSkeleton variant="card-grid" count={4} className="p-3" />}>
               <TaxCustomsPanel
+                key={`tax-${taxInitialTab}`}
                 settings={settings}
+                initialRole={taxInitialTab}
                 todayStr={todayStr}
                 showToast={showToast}
                 onClose={closeToolDetail}
