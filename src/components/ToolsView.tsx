@@ -1,7 +1,7 @@
 import React, { useState, useEffect, useRef, useMemo, useCallback, lazy, Suspense } from 'react';
 import { AppSettings, CalendarEvent } from '../types/calendar';
 import { CountdownItem } from '../types/countdown';
-import { getExtraLabels, getTranslation, isChineseLocale, isRtlLanguage } from '../utils/i18n';
+import { getExtraLabels, isChineseLocale, isRtlLanguage } from '../utils/i18n';
 import { toDateString } from '../utils/dateUtils';
 import { runSharedTransition, sharedTransitionStyle } from '../utils/viewTransitions';
 import {
@@ -100,6 +100,7 @@ import {
   Copy,
   Check,
   TrendingUp,
+  ChevronRight,
 } from 'lucide-react';
 import { CircleCloseButton } from './IosNavChrome';
 import { ShimmerSkeleton } from './ShimmerSkeleton';
@@ -204,8 +205,11 @@ const TOOL_ICON_SURFACES: Record<ToolSubTab, string> = {
 };
 
 const ToolBentoIcon: React.FC<{ id: ToolSubTab }> = ({ id }) => {
-  const boxClass = 'w-9 h-9 rounded-[10px]';
-  const svgClass = id === 'tax_customs' ? 'w-[22px] h-[22px]' : 'w-[20px] h-[20px]';
+  const boxClass = 'w-7 h-7 [@media(min-height:760px)]:w-8 [@media(min-height:760px)]:h-8 rounded-[9px] [@media(min-height:760px)]:rounded-[10px]';
+  const svgClass =
+    id === 'tax_customs'
+      ? 'w-[18px] h-[18px] [@media(min-height:760px)]:w-[20px] [@media(min-height:760px)]:h-[20px]'
+      : 'w-[16px] h-[16px] [@media(min-height:760px)]:w-[18px] [@media(min-height:760px)]:h-[18px]';
 
   const renderGlyph = () => {
     switch (id) {
@@ -437,7 +441,6 @@ export const ToolsView: React.FC<ToolsViewProps> = ({
     return () => window.removeEventListener('i18n-extra-loaded', onI18nLoaded);
   }, []);
 
-  const t = getTranslation(settings.language);
   const ui = getExtraLabels(settings.language);
   const isChinese = isChineseLocale(settings.language);
   const isRtl = isRtlLanguage(settings.language);
@@ -1465,30 +1468,22 @@ export const ToolsView: React.FC<ToolsViewProps> = ({
           {
             id: 'tax_customs' as ToolSubTab,
             label: isChinese ? '财税关务' : 'Tax & Customs',
-            desc: isChinese
-              ? '个税退税 · 经营节税 · 跨境合规'
-              : 'Tax refund · Business · Customs',
+            desc: isChinese ? '个税退税 · 跨境合规' : 'Tax & cross-border',
           },
           {
             id: 'forex' as ToolSubTab,
             label: ui.toolTabForex,
-            desc: isChinese
-              ? '多币种牌价 · 双向换算'
-              : 'Multi-currency rates & swap',
+            desc: isChinese ? '多币种实时换算' : 'Live currency swap',
           },
           {
             id: 'rates' as ToolSubTab,
             label: ui.toolTabRates,
-            desc: isChinese
-              ? 'LPR 利率 · 等额本息/本金'
-              : 'LPR & mortgage schedule',
+            desc: isChinese ? 'LPR 房贷与存款' : 'LPR, loans & rates',
           },
           {
             id: 'stocks' as ToolSubTab,
             label: ui.toolTabStocks,
-            desc: isChinese
-              ? '全球股指 · 能源 · 贵金属'
-              : 'Global indices, energy & metals',
+            desc: isChinese ? '全球股指与大宗' : 'Global indices',
           },
         ],
       },
@@ -1499,30 +1494,22 @@ export const ToolsView: React.FC<ToolsViewProps> = ({
           {
             id: 'macro' as ToolSubTab,
             label: ui.toolTabMacro,
-            desc: isChinese
-              ? 'PMI 景气 · 通胀 · 宏观周期'
-              : 'PMI, inflation & macro cycle',
+            desc: isChinese ? 'PMI 通胀与周期' : 'PMI & macro cycle',
           },
           {
             id: 'laws' as ToolSubTab,
             label: ui.fabLaws,
-            desc: isChinese
-              ? '现行法典 · 司法案例检索'
-              : 'Statutes & judicial cases',
+            desc: isChinese ? '现行法典与案例' : 'Statutes & cases',
           },
           {
             id: 'opinions' as ToolSubTab,
             label: ui.toolTabOpinions,
-            desc: isChinese
-              ? '权威时评 · 深度商业专栏'
-              : 'Editorial & business columns',
+            desc: isChinese ? '权威时评与专栏' : 'Editorial columns',
           },
           {
             id: 'explore' as ToolSubTab,
-            label: t.navFocus || '探索',
-            desc: isChinese
-              ? '专题研读 · 系统知识库'
-              : 'Deep dives & knowledge base',
+            label: isChinese ? '学习中心' : 'Learning Hub',
+            desc: isChinese ? '专题研读知识库' : 'Knowledge library',
           },
         ],
       },
@@ -1533,35 +1520,27 @@ export const ToolsView: React.FC<ToolsViewProps> = ({
           {
             id: 'life_guide' as ToolSubTab,
             label: ui.toolTabLifeGuide,
-            desc: isChinese
-              ? '生活百科 · 实用锦囊'
-              : 'Everyday handbook & guides',
+            desc: isChinese ? '生活百科与锦囊' : 'Everyday handbook',
           },
           {
             id: 'calc' as ToolSubTab,
             label: ui.toolTabDateCalc,
-            desc: isChinese
-              ? '天数间隔 · 节假日推算'
-              : 'Day spans & holiday math',
+            desc: isChinese ? '天数与节假日' : 'Days & holidays',
           },
           {
             id: 'travel' as ToolSubTab,
             label: ui.toolTabTravel,
-            desc: isChinese
-              ? '城际铁路 · 航班动态'
-              : 'Intercity rail & flight info',
+            desc: isChinese ? '铁路与航班动态' : 'Rail & flight info',
           },
           {
             id: 'speedtest' as ToolSubTab,
             label: ui.toolTabSpeedtest,
-            desc: isChinese
-              ? '实时带宽 · 链路诊断'
-              : 'Live bandwidth & diagnostics',
+            desc: isChinese ? '带宽与链路诊断' : 'Speed & latency',
           },
         ],
       },
     ],
-    [ui, t, isChinese]
+    [ui, isChinese]
   );
 
   const stocksSyncActive =
@@ -1610,15 +1589,19 @@ export const ToolsView: React.FC<ToolsViewProps> = ({
       activeTab === 'countdowns' ||
       isFullWidthEmbeddedDetail);
 
+  const isHubView = viewMode === 'hub';
+
   return (
     <div
       dir={isRtl ? 'rtl' : 'ltr'}
-      className={`flex-1 flex flex-col h-dvh overflow-hidden relative mx-auto w-full gap-1.5 sm:gap-2 ${
-        isEdgeToEdgeDetail
-          ? `pt-0 px-0 pb-0 bg-[#F2F2F7] dark:bg-black [.amoled-mode_&]:bg-black ${
+      className={`flex-1 flex flex-col relative mx-auto w-full ${
+        isHubView
+          ? 'h-full min-h-0 overflow-y-auto bg-[#F2F2F7] dark:bg-[#000000] [.amoled-mode_&]:bg-black select-none'
+          : isEdgeToEdgeDetail
+          ? `h-dvh overflow-hidden gap-1.5 sm:gap-2 pt-0 px-0 pb-0 bg-[#F2F2F7] dark:bg-black [.amoled-mode_&]:bg-black ${
               isFullWidthEmbeddedDetail ? 'max-w-none' : 'max-w-7xl'
             } select-none`
-          : `pt-[max(0.5rem,var(--safe-top,env(safe-area-inset-top)))] sm:pt-3 [@media(max-height:580px)]:pt-[max(0.35rem,var(--safe-top,env(safe-area-inset-top)))] px-3 sm:px-5 pb-1.5 md:pb-2 bg-[#F2F2F7] dark:bg-black [.amoled-mode_&]:bg-black ${
+          : `h-dvh overflow-hidden gap-1.5 sm:gap-2 pt-[max(0.5rem,var(--safe-top,env(safe-area-inset-top)))] sm:pt-3 [@media(max-height:580px)]:pt-[max(0.35rem,var(--safe-top,env(safe-area-inset-top)))] px-3 sm:px-5 pb-1.5 md:pb-2 bg-[#F2F2F7] dark:bg-black [.amoled-mode_&]:bg-black ${
               isOpinionsDetail ? 'max-w-[1440px] select-text' : isStocksSplitDetail ? 'max-w-[1440px] select-none' : 'max-w-7xl select-none'
             }`
       }`}
@@ -1632,60 +1615,60 @@ export const ToolsView: React.FC<ToolsViewProps> = ({
       )}
 
       {viewMode === 'hub' ? (
-        /* Zero-scroll 100dvh Single-Screen Symmetric 3 Groups × 4 Cards (2×2) Hub */
-        <div className="-mx-3 sm:-mx-5 h-[calc(100dvh-78px)] max-h-[calc(100dvh-78px)] flex flex-col justify-between overflow-hidden px-4 pt-2 pb-2">
-          <div className="w-full max-w-5xl mx-auto h-full flex flex-col justify-between gap-2">
+        /* Single-Screen Above-the-Dock 3 Groups × 4 Cards (2×2) Two-Layer Bento Hub */
+        <div className="min-h-full w-full bg-[#F2F2F7] dark:bg-[#000000] px-3.5 sm:px-5 pt-[max(0.75rem,var(--safe-top,env(safe-area-inset-top)))] pb-[calc(env(safe-area-inset-bottom)+78px)] [@media(orientation:landscape)_and_(max-height:500px)]:pt-2 [@media(orientation:landscape)_and_(max-height:500px)]:pb-3 flex flex-col justify-center">
+          <div className="w-full max-w-5xl mx-auto flex flex-col gap-2 [@media(min-height:760px)]:gap-3 lg:grid lg:grid-cols-3 lg:gap-4 [@media(orientation:landscape)_and_(max-height:500px)]:grid [@media(orientation:landscape)_and_(max-height:500px)]:grid-cols-3 [@media(orientation:landscape)_and_(max-height:500px)]:gap-2.5">
             {toolGroups.map((group) => (
-              <section key={group.id} aria-labelledby={`tools-group-${group.id}`} className="flex flex-col min-h-0">
+              <section key={group.id} aria-labelledby={`tools-group-${group.id}`} className="flex flex-col">
                 <h2
                   id={`tools-group-${group.id}`}
-                  className="text-[11px] font-semibold text-[#86868B] dark:text-neutral-400 px-0.5 mb-1.5 tracking-wide shrink-0"
+                  className="text-[11px] font-semibold text-[#86868B] dark:text-neutral-400 px-1 mb-1 [@media(min-height:760px)]:mb-1.5 tracking-wide leading-tight"
                 >
                   {group.title}
                 </h2>
-                <div className="grid grid-cols-2 gap-2 items-stretch">
+                <div className="grid grid-cols-2 gap-1.5 [@media(min-height:760px)]:gap-2 items-stretch">
                   {group.items.map((tab) => (
                     <button
                       key={tab.id}
                       type="button"
                       onClick={() => handleOpenTool(tab.id)}
                       style={sharedTransitionStyle(`hero-tool-${tab.id}`)}
-                      className="group relative w-full text-start px-3 py-2.5 rounded-[18px] bg-white dark:bg-[#1C1C1E] border border-black/[0.05] dark:border-white/[0.08] shadow-[0_1px_6px_rgba(0,0,0,0.025)] hover:shadow-[0_4px_14px_rgba(0,0,0,0.05)] dark:hover:border-white/[0.14] transition-all duration-200 ease-out active:scale-[0.97] motion-reduce:transition-none motion-reduce:active:scale-100 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--ios-accent)]/50 cursor-pointer flex items-center gap-2.5 min-w-0"
+                      className="group relative w-full text-start flex flex-col gap-1 [@media(min-height:760px)]:gap-1.5 px-2.5 py-1.5 [@media(max-height:660px)]:py-1 [@media(min-height:760px)]:p-2.5 rounded-[16px] [@media(min-height:760px)]:rounded-[18px] bg-white dark:bg-[#1C1C1E] border border-black/[0.05] dark:border-white/[0.08] shadow-[0_1px_6px_rgba(0,0,0,0.025)] hover:shadow-[0_6px_18px_rgba(0,0,0,0.05)] dark:hover:border-white/[0.14] transition-all duration-200 ease-out active:scale-[0.97] motion-reduce:transition-none motion-reduce:active:scale-100 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--ios-accent)]/50 cursor-pointer"
                     >
-                      <ToolBentoIcon id={tab.id} />
+                      <div className="flex items-center justify-between w-full gap-1.5">
+                        <ToolBentoIcon id={tab.id} />
+                        {tab.id === 'tax_customs' ? (
+                          taxGuardCount > 0 ? (
+                            <span className="inline-flex items-center gap-1 px-1.5 py-0.5 rounded-full bg-emerald-500/10 dark:bg-emerald-400/15 text-[10px] font-semibold text-emerald-700 dark:text-emerald-300 whitespace-nowrap tabular-nums shrink-0 leading-tight">
+                              <span
+                                className="w-1.5 h-1.5 rounded-full bg-emerald-500 dark:bg-emerald-400 shrink-0"
+                                aria-hidden="true"
+                              />
+                              <span>{isChinese ? `守护${taxGuardCount}项` : `On (${taxGuardCount})`}</span>
+                            </span>
+                          ) : (
+                            <span className="inline-flex items-center gap-1 px-1.5 py-0.5 rounded-full bg-black/[0.04] dark:bg-white/[0.07] text-[10px] font-medium text-neutral-500 dark:text-neutral-400 whitespace-nowrap shrink-0 leading-tight">
+                              <span
+                                className="w-1.5 h-1.5 rounded-full bg-neutral-300 dark:bg-neutral-600 shrink-0"
+                                aria-hidden="true"
+                              />
+                              <span>{isChinese ? '未开启' : 'Off'}</span>
+                            </span>
+                          )
+                        ) : (
+                          <ChevronRight
+                            className="w-3.5 h-3.5 text-neutral-300 dark:text-neutral-600 group-hover:text-neutral-400 dark:group-hover:text-neutral-500 transition-colors shrink-0 rtl:rotate-180"
+                            strokeWidth={2}
+                            aria-hidden="true"
+                          />
+                        )}
+                      </div>
 
-                      <div className="min-w-0 flex-1">
-                        <div className="flex items-center justify-between gap-1 min-w-0">
-                          <span className="text-[14px] font-semibold tracking-tight text-neutral-900 dark:text-white leading-tight truncate">
-                            {tab.label}
-                          </span>
-                          {tab.id === 'tax_customs' && (
-                            taxGuardCount > 0 ? (
-                              <span
-                                className="inline-flex items-center gap-1 px-1.5 py-0.5 rounded-full bg-emerald-500/10 dark:bg-emerald-400/15 text-[9.5px] font-semibold text-emerald-700 dark:text-emerald-300 whitespace-nowrap tabular-nums shrink-0 leading-none"
-                                title={isChinese ? `已守护${taxGuardCount}项` : `Guarded ${taxGuardCount}`}
-                              >
-                                <span
-                                  className="w-1.5 h-1.5 rounded-full bg-emerald-500 dark:bg-emerald-400 shrink-0"
-                                  aria-hidden="true"
-                                />
-                                <span>{taxGuardCount}</span>
-                              </span>
-                            ) : (
-                              <span
-                                className="inline-flex items-center gap-1 px-1.5 py-0.5 rounded-full bg-black/[0.04] dark:bg-white/[0.07] text-[9.5px] font-medium text-neutral-500 dark:text-neutral-400 whitespace-nowrap shrink-0 leading-none"
-                                title={isChinese ? '未开启' : 'Off'}
-                              >
-                                <span
-                                  className="w-1.5 h-1.5 rounded-full bg-neutral-300 dark:bg-neutral-600 shrink-0"
-                                  aria-hidden="true"
-                                />
-                                <span>{isChinese ? '关' : 'Off'}</span>
-                              </span>
-                            )
-                          )}
+                      <div className="min-w-0 w-full flex flex-col">
+                        <div className="text-[13.5px] [@media(min-height:760px)]:text-[14px] font-semibold tracking-tight text-[#1D1D1F] dark:text-white leading-tight">
+                          {tab.label}
                         </div>
-                        <div className="text-[11px] font-medium text-[#86868B] dark:text-neutral-400 mt-0.5 leading-tight truncate">
+                        <div className="text-[10.5px] [@media(min-height:760px)]:text-[11px] font-medium text-[#86868B] dark:text-neutral-400 mt-0.5 leading-tight">
                           {tab.desc}
                         </div>
                       </div>
