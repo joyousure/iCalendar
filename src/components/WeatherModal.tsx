@@ -13,8 +13,6 @@ import {
   detectCurrentLocation,
   searchCities,
   analyzeFutureWeatherTrend,
-  getSavedWeatherUnit,
-  saveWeatherUnit,
   getFavoriteWeatherCities,
   toggleFavoriteWeatherCity,
   isSameWeatherLocation,
@@ -1009,7 +1007,6 @@ export const WeatherModal: React.FC<WeatherModalProps> = ({
     getFavoriteWeatherCities(language)
   );
   const [favHint, setFavHint] = useState<string | null>(null);
-  const [tempUnit, setTempUnit] = useState<'C' | 'F'>(() => getSavedWeatherUnit());
   const [selectedHourIdx, setSelectedHourIdx] = useState<number>(0);
   const [expandedDayDate, setExpandedDayDate] = useState<string | null>(null);
   const [isHeaderCollapsed, setIsHeaderCollapsed] = useState(false);
@@ -1130,11 +1127,6 @@ export const WeatherModal: React.FC<WeatherModalProps> = ({
     'weather-city-search'
   );
 
-  const handleUnitChange = (unit: 'C' | 'F') => {
-    setTempUnit(unit);
-    saveWeatherUnit(unit);
-  };
-
   const handleSelectCity = (city: WeatherLocation) => {
     const clean = searchQuery.trim();
     weatherSearchHistory.recordQuery(clean.length >= 2 ? clean : city.name);
@@ -1168,37 +1160,21 @@ export const WeatherModal: React.FC<WeatherModalProps> = ({
     }
   };
 
-  // Dual Unit Formatters (°C <-> °F, km/h <-> mph, hPa <-> inHg)
-  const fmtTemp = useCallback(
-    (c: number) => {
-      const safe = Number.isFinite(c) ? c : 0;
-      if (tempUnit === 'F') return Math.round((safe * 9) / 5 + 32);
-      return Math.round(safe);
-    },
-    [tempUnit]
-  );
+  // Fixed Celsius / Metric Formatters (°C, km/h, hPa)
+  const fmtTemp = useCallback((c: number) => {
+    const safe = Number.isFinite(c) ? c : 0;
+    return Math.round(safe);
+  }, []);
 
-  const fmtWindSpeed = useCallback(
-    (kmh: number) => {
-      const safe = Number.isFinite(kmh) ? kmh : 0;
-      if (tempUnit === 'F') {
-        return { value: Math.round(safe * 0.621371), unit: 'mph' };
-      }
-      return { value: Math.round(safe), unit: 'km/h' };
-    },
-    [tempUnit]
-  );
+  const fmtWindSpeed = useCallback((kmh: number) => {
+    const safe = Number.isFinite(kmh) ? kmh : 0;
+    return { value: Math.round(safe), unit: 'km/h' };
+  }, []);
 
-  const fmtPressure = useCallback(
-    (hpa: number) => {
-      const safe = Number.isFinite(hpa) ? hpa : 1013;
-      if (tempUnit === 'F') {
-        return { value: (safe * 0.02953).toFixed(2), unit: 'inHg' };
-      }
-      return { value: String(Math.round(safe)), unit: 'hPa' };
-    },
-    [tempUnit]
-  );
+  const fmtPressure = useCallback((hpa: number) => {
+    const safe = Number.isFinite(hpa) ? hpa : 1013;
+    return { value: String(Math.round(safe)), unit: 'hPa' };
+  }, []);
 
   // Local clock string at target location
   const locationClockStr = useMemo(() => {
@@ -1600,7 +1576,7 @@ export const WeatherModal: React.FC<WeatherModalProps> = ({
               <span>{safeSelectedHourIdx === 0 ? wCopy.nowLabel : activeHour.time}</span>
               <span aria-hidden="true" className="text-white/40">·</span>
               <span className="font-bold text-white">
-                {fmtTemp(activeHour.temp)}°{tempUnit}
+                {fmtTemp(activeHour.temp)}°C
               </span>
               {typeof activeHour.humidity === 'number' && (
                 <>
@@ -1847,7 +1823,7 @@ export const WeatherModal: React.FC<WeatherModalProps> = ({
                   <div className="mt-1.5 mb-1 p-3 rounded-2xl bg-white/[0.10] border border-white/12 space-y-2.5 text-xs">
                     <div className="flex flex-wrap items-center justify-between gap-2 text-white/95">
                       <span className="font-bold tabular-nums">
-                        {day.weatherText} · {fmtTemp(day.minTemp)}°~{fmtTemp(day.maxTemp)}°{tempUnit}
+                        {day.weatherText} · {fmtTemp(day.minTemp)}°~{fmtTemp(day.maxTemp)}°C
                       </span>
                       <span className="font-mono tabular-nums text-[11px] text-white/75">
                         {wCopy.precipLabel} {day.precipitationProbability}%
@@ -1988,7 +1964,7 @@ export const WeatherModal: React.FC<WeatherModalProps> = ({
           </div>
         </SpecularGlassCard>
 
-        {/* Gauge 2: Wind Compass (Dual-Unit Synced km/h <-> mph) */}
+        {/* Gauge 2: Wind Compass (km/h) */}
         <SpecularGlassCard className={`${tileMinH} p-3.5 sm:p-4`}>
           <div className="h-full flex flex-col justify-between gap-2">
             <div className="flex items-center gap-1.5 text-[11px] font-semibold uppercase tracking-wider text-white/75">
@@ -2132,7 +2108,7 @@ export const WeatherModal: React.FC<WeatherModalProps> = ({
           </div>
         </SpecularGlassCard>
 
-        {/* Gauge 5: Precision 240° Radial Barometer Gauge (Dual-Unit Synced hPa <-> inHg) */}
+        {/* Gauge 5: Precision 240° Radial Barometer Gauge (hPa) */}
         <SpecularGlassCard className={`${tileMinH} p-3.5 sm:p-4`}>
           <div className="h-full flex flex-col justify-between gap-1">
             <div className="flex items-center gap-1.5 text-[11px] font-semibold uppercase tracking-wider text-white/75">
@@ -2286,7 +2262,7 @@ export const WeatherModal: React.FC<WeatherModalProps> = ({
                   <span>{ui.weatherFeelsLike}</span>
                 </div>
                 <div className="text-base sm:text-lg font-medium tabular-nums">
-                  {fmtTemp(normCurrent.feelsLike)}°{tempUnit}
+                  {fmtTemp(normCurrent.feelsLike)}°C
                 </div>
               </div>
             </div>
@@ -2408,39 +2384,8 @@ export const WeatherModal: React.FC<WeatherModalProps> = ({
             )}
           </div>
 
-          {/* Independent Right Controls: Frosted Glass `[°C / °F]` Groove + `×` Close */}
+          {/* Independent Right Controls: `×` Close (Fixed Celsius Display) */}
           <div className="flex items-center gap-2 shrink-0">
-            <div
-              role="group"
-              aria-label="Temperature Unit"
-              className="relative inline-grid grid-cols-2 bg-white/[0.14] backdrop-blur-md p-[2px] rounded-full border border-white/[0.16]"
-            >
-              <span
-                aria-hidden="true"
-                className={`pointer-events-none absolute top-[2px] bottom-[2px] w-[calc(50%-2px)] rounded-full bg-white shadow-xs transition-transform duration-300 ease-[cubic-bezier(0.32,0.72,0,1)] ${
-                  tempUnit === 'F'
-                    ? 'translate-x-[calc(100%+2px)] rtl:-translate-x-[calc(100%+2px)]'
-                    : 'translate-x-[2px] rtl:-translate-x-[2px]'
-                }`}
-              />
-              {(['C', 'F'] as const).map((unit) => {
-                const active = tempUnit === unit;
-                return (
-                  <button
-                    key={unit}
-                    type="button"
-                    onClick={() => handleUnitChange(unit)}
-                    aria-pressed={active}
-                    className={`relative z-10 h-8 px-3 rounded-full text-xs font-semibold tabular-nums transition-colors duration-200 cursor-pointer ${
-                      active ? 'text-slate-900' : 'text-white/85 hover:text-white'
-                    }`}
-                  >
-                    °{unit}
-                  </button>
-                );
-              })}
-            </div>
-
             <CircleCloseButton
               tone="overlay"
               dataBack={!isSearchingCity}

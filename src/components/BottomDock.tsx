@@ -265,8 +265,8 @@ export const BottomDock: React.FC<BottomDockProps> = ({
                   dropletSeq > 0 ? 'animate-dock-droplet' : ''
                 } ${
                   isScrubbing
-                    ? 'scale-[1.04] bg-black/[0.07] dark:bg-white/[0.15] border border-black/[0.06] dark:border-white/[0.14] shadow-[inset_0_1px_0_rgba(255,255,255,0.8)] dark:shadow-[inset_0_1px_0_rgba(255,255,255,0.16)]'
-                    : 'scale-100 bg-black/[0.05] dark:bg-white/[0.11] border border-black/[0.04] dark:border-white/[0.10] shadow-[inset_0_1px_0_rgba(255,255,255,0.75)] dark:shadow-[inset_0_1px_0_rgba(255,255,255,0.14)]'
+                    ? 'scale-[1.04] bg-black/[0.08] dark:bg-white/[0.16] border border-black/[0.06] dark:border-white/[0.14] shadow-[inset_0_1px_0_rgba(255,255,255,0.8)] dark:shadow-[inset_0_1px_0_rgba(255,255,255,0.16)]'
+                    : 'scale-100 bg-black/[0.06] dark:bg-white/[0.12] border border-black/[0.04] dark:border-white/[0.10] shadow-[inset_0_1px_0_rgba(255,255,255,0.75)] dark:shadow-[inset_0_1px_0_rgba(255,255,255,0.14)]'
                 }`}
               />
             </div>
@@ -293,8 +293,8 @@ export const BottomDock: React.FC<BottomDockProps> = ({
                 <span
                   className={`flex items-center justify-center transition-transform duration-200 ease-[cubic-bezier(0.32,0.72,0,1)] ${
                     isSelected
-                      ? 'scale-[1.06] text-[var(--ios-accent)]'
-                      : 'text-[#636366] dark:text-[#98989D] group-hover:text-neutral-900 dark:group-hover:text-white'
+                      ? 'scale-[1.06] text-[#1D1D1F] dark:text-white'
+                      : 'text-[#86868B] dark:text-[#8E8E93] group-hover:text-[#1D1D1F] dark:group-hover:text-white'
                   }`}
                 >
                   <Icon
@@ -305,8 +305,8 @@ export const BottomDock: React.FC<BottomDockProps> = ({
                 <span
                   className={`text-[10.5px] [@media(orientation:landscape)_and_(max-height:500px)]:text-[10px] tracking-tight mt-0.5 leading-tight whitespace-nowrap truncate max-w-full transition-colors duration-150 ${
                     isSelected
-                      ? 'font-semibold text-[var(--ios-accent)]'
-                      : 'font-medium text-[#636366] dark:text-[#98989D] group-hover:text-neutral-900 dark:group-hover:text-white'
+                      ? 'font-semibold text-[#1D1D1F] dark:text-white'
+                      : 'font-medium text-[#86868B] dark:text-[#8E8E93] group-hover:text-[#1D1D1F] dark:group-hover:text-white'
                   }`}
                 >
                   {tab.label}

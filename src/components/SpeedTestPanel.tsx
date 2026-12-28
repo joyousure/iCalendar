@@ -190,6 +190,8 @@ export const SpeedTestPanel: React.FC<SpeedTestPanelProps> = ({
     ping: 0,
     jitter: 0,
   });
+  const lastMeasuredPingRef = useRef(0);
+  const lastMeasuredJitterRef = useRef(0);
 
   // Historical baseline from kv_cache (excluded from user personal backups)
   const [previousSnapshot, setPreviousSnapshot] = useState<SpeedTestLastCacheRecord | null>(null);
@@ -421,12 +423,12 @@ export const SpeedTestPanel: React.FC<SpeedTestPanelProps> = ({
     setSpeedProgress(10);
     setSpeedPhase('ping');
     setLiveGaugeMbps(0);
-    setSpeedMetrics({
+    setSpeedMetrics((prev) => ({
       download: 0,
       upload: 0,
-      ping: 0,
-      jitter: 0,
-    });
+      ping: prev.ping > 0 ? prev.ping : lastMeasuredPingRef.current,
+      jitter: prev.jitter > 0 ? prev.jitter : lastMeasuredJitterRef.current,
+    }));
 
     setPublicIpStatus('loading');
     triggerWebRtcProbe();
@@ -462,18 +464,30 @@ export const SpeedTestPanel: React.FC<SpeedTestPanelProps> = ({
           }
           if (phase === 'ping') {
             setSpeedProgress(25);
-            setSpeedMetrics((prev) => ({ ...prev, ping: pingMs, jitter: jitterMs }));
+            if (pingMs > 0) {
+              lastMeasuredPingRef.current = Math.round(pingMs);
+              lastMeasuredJitterRef.current = Math.round(jitterMs);
+            }
+            setSpeedMetrics((prev) => ({
+              ...prev,
+              ping: pingMs > 0 ? Math.round(pingMs) : prev.ping,
+              jitter: pingMs > 0 ? Math.round(jitterMs) : prev.jitter,
+            }));
           } else if (phase === 'download') {
             setSpeedProgress(68);
             setLiveGaugeMbps(valueMbps);
             if (valueMbps > 0) {
               setSpeedSamples((prev) => [...prev.slice(-31), { phase: 'download', mbps: valueMbps }]);
             }
+            if (pingMs > 0) {
+              lastMeasuredPingRef.current = Math.round(pingMs);
+              lastMeasuredJitterRef.current = Math.round(jitterMs);
+            }
             setSpeedMetrics((prev) => ({
               ...prev,
               download: valueMbps,
-              ping: pingMs,
-              jitter: jitterMs,
+              ping: pingMs > 0 ? Math.round(pingMs) : prev.ping,
+              jitter: pingMs > 0 ? Math.round(jitterMs) : prev.jitter,
             }));
           } else if (phase === 'upload') {
             if (valueMbps > 0) {
@@ -494,13 +508,27 @@ export const SpeedTestPanel: React.FC<SpeedTestPanelProps> = ({
 
       if (ctrl.signal.aborted || !isMountedRef.current || runIdRef.current !== runId) return;
 
+      const finalPing =
+        result.pingMs > 0
+          ? Math.round(result.pingMs)
+          : lastMeasuredPingRef.current > 0
+          ? Math.round(lastMeasuredPingRef.current)
+          : 0;
+      const finalJitter =
+        result.pingMs > 0 || result.jitterMs > 0
+          ? Math.round(result.jitterMs)
+          : lastMeasuredJitterRef.current;
+
+      if (finalPing > 0) lastMeasuredPingRef.current = finalPing;
+      if (finalPing > 0 || finalJitter > 0) lastMeasuredJitterRef.current = finalJitter;
+
       setConsumedBytes(result.consumedBytes);
-      setSpeedMetrics({
+      setSpeedMetrics((prev) => ({
         download: result.downloadMbps,
         upload: result.uploadMbps,
-        ping: result.pingMs,
-        jitter: result.jitterMs,
-      });
+        ping: finalPing > 0 ? finalPing : prev.ping,
+        jitter: finalPing > 0 || finalJitter > 0 ? finalJitter : prev.jitter,
+      }));
       setLiveGaugeMbps(result.downloadMbps);
       setSpeedProgress(100);
       setSpeedPhase('done');
@@ -602,12 +630,35 @@ export const SpeedTestPanel: React.FC<SpeedTestPanelProps> = ({
   const centerDisplay = formatSpeedDisplay(activeMbps);
   const dlDisplay = formatSpeedDisplay(speedMetrics.download);
   const ulDisplay = formatSpeedDisplay(speedMetrics.upload);
-  const effectivePing =
-    isSpeedTesting || speedPhase === 'done'
-      ? speedMetrics.ping > 0
-        ? speedMetrics.ping
-        : netInfo.latencyMs || 0
+  const okNodeLatencies = SPEED_MATRIX_NODES.map((n) => nodeStates[n.id])
+    .filter((s) => s.status === 'ok' && typeof s.latencyMs === 'number' && s.latencyMs > 0)
+    .map((s) => s.latencyMs as number);
+  const avgNodePing =
+    okNodeLatencies.length > 0
+      ? Math.round(okNodeLatencies.reduce((sum, v) => sum + v, 0) / okNodeLatencies.length)
       : 0;
+  const effectivePing = Math.round(
+    speedMetrics.ping > 0
+      ? speedMetrics.ping
+      : lastMeasuredPingRef.current > 0
+      ? lastMeasuredPingRef.current
+      : speedPhase === 'done'
+      ? avgNodePing || netInfo.latencyMs || previousSnapshot?.pingMs || 0
+      : isSpeedTesting
+      ? netInfo.latencyMs || 0
+      : 0
+  );
+  const effectiveJitter = Math.round(
+    speedMetrics.jitter > 0
+      ? speedMetrics.jitter
+      : lastMeasuredJitterRef.current > 0
+      ? lastMeasuredJitterRef.current
+      : speedPhase === 'done' && previousSnapshot?.jitterMs
+      ? previousSnapshot.jitterMs
+      : 0
+  );
+  const hasEffectiveJitter =
+    effectivePing > 0 || effectiveJitter > 0 || speedMetrics.ping > 0 || speedMetrics.jitter > 0 || isSpeedTesting || speedPhase === 'done';
   const consumedMb = consumedBytes / (1024 * 1024);
 
   const sparkline = useMemo(() => buildSparklinePaths(speedSamples, 220, 24), [speedSamples]);
@@ -644,8 +695,10 @@ export const SpeedTestPanel: React.FC<SpeedTestPanelProps> = ({
     if (!effectivePing || effectivePing <= 0) {
       return {
         label: '待测',
+        showBadge: false,
+        badgeClass: '',
         textClass: 'text-neutral-400 dark:text-neutral-500',
-        valueClass: 'text-neutral-950 dark:text-white',
+        valueClass: 'text-[#1D1D1F] dark:text-white',
         iconClass: 'text-neutral-400 dark:text-neutral-500',
         ringClass: 'border-black/[0.06] dark:border-white/[0.09]',
       };
@@ -653,36 +706,44 @@ export const SpeedTestPanel: React.FC<SpeedTestPanelProps> = ({
     if (effectivePing < 100) {
       return {
         label: effectivePing <= 45 ? '极佳' : '良好',
+        showBadge: false,
+        badgeClass: '',
         textClass: 'text-emerald-600 dark:text-[#30D158]',
-        valueClass: 'text-emerald-700 dark:text-[#32D74B]',
+        valueClass: 'text-[#1D1D1F] dark:text-white',
         iconClass: 'text-emerald-600 dark:text-[#30D158]',
-        ringClass: 'border-emerald-500/25 dark:border-[#30D158]/25',
+        ringClass: 'border-emerald-500/20 dark:border-[#30D158]/20',
       };
     }
     if (effectivePing <= 300) {
       return {
         label: '常规',
-        textClass: 'text-sky-600 dark:text-[#64D2FF]',
-        valueClass: 'text-sky-700 dark:text-[#64D2FF]',
-        iconClass: 'text-sky-600 dark:text-[#64D2FF]',
-        ringClass: 'border-sky-500/25 dark:border-[#0A84FF]/25',
+        showBadge: false,
+        badgeClass: '',
+        textClass: 'text-neutral-500 dark:text-neutral-400',
+        valueClass: 'text-[#1D1D1F] dark:text-white',
+        iconClass: 'text-[#007AFF] dark:text-[#0A84FF]',
+        ringClass: 'border-black/[0.06] dark:border-white/[0.09]',
       };
     }
     if (effectivePing <= 800) {
       return {
         label: '偏高',
-        textClass: 'text-orange-600 dark:text-[#FF9F0A]',
-        valueClass: 'text-orange-600 dark:text-[#FF9F0A]',
-        iconClass: 'text-orange-600 dark:text-[#FF9F0A]',
-        ringClass: 'border-orange-500/30 dark:border-[#FF9F0A]/30',
+        showBadge: true,
+        badgeClass: 'bg-amber-500/12 text-amber-700 dark:bg-amber-400/15 dark:text-amber-300',
+        textClass: 'text-amber-700 dark:text-amber-300',
+        valueClass: 'text-[#1D1D1F] dark:text-white',
+        iconClass: 'text-amber-600 dark:text-[#FF9F0A]',
+        ringClass: 'border-amber-500/25 dark:border-[#FF9F0A]/25',
       };
     }
     return {
       label: '过高',
-      textClass: 'text-rose-600 dark:text-[#FF453A]',
-      valueClass: 'text-rose-600 dark:text-[#FF453A]',
-      iconClass: 'text-rose-600 dark:text-[#FF453A]',
-      ringClass: 'border-rose-500/30 dark:border-[#FF453A]/30',
+      showBadge: true,
+      badgeClass: 'bg-rose-500/12 text-rose-600 dark:bg-rose-400/15 dark:text-rose-300',
+      textClass: 'text-rose-600 dark:text-rose-400',
+      valueClass: 'text-[#1D1D1F] dark:text-white',
+      iconClass: 'text-rose-500 dark:text-[#FF453A]',
+      ringClass: 'border-rose-500/25 dark:border-[#FF453A]/25',
     };
   })();
 
@@ -817,7 +878,7 @@ export const SpeedTestPanel: React.FC<SpeedTestPanelProps> = ({
           <div className="relative z-10 grid grid-cols-12 items-center gap-3 sm:gap-6">
             {/* Left: Optical Arc Gauge Dial */}
             <div className="col-span-6 sm:col-span-5 flex flex-col items-center justify-center">
-              <div className="relative w-full max-w-[180px] sm:max-w-[230px] aspect-[220/152] flex items-center justify-center">
+              <div className="relative w-full max-w-[180px] sm:max-w-[230px] aspect-[220/152] pb-1 flex items-center justify-center">
                 {(() => {
                   const optCx = 110;
                   const optCy = 104;
@@ -990,10 +1051,10 @@ export const SpeedTestPanel: React.FC<SpeedTestPanelProps> = ({
                 </div>
               </div>
 
-              <div className="w-full max-w-[168px] h-[14px] flex items-center justify-center mt-0.5">
+              <div className="w-full max-w-[168px] h-[16px] flex items-center justify-center mt-2 overflow-hidden">
                 {sparkline ? (
                   <svg
-                    className="w-full h-full overflow-visible"
+                    className="w-full h-full block"
                     viewBox="0 0 220 24"
                     preserveAspectRatio="none"
                     aria-hidden="true"
@@ -1076,13 +1137,21 @@ export const SpeedTestPanel: React.FC<SpeedTestPanelProps> = ({
                   <span className="inline-flex items-center gap-1.5 text-[11px] sm:text-[12px] font-medium text-neutral-500 dark:text-neutral-400 whitespace-nowrap shrink-0">
                     <Activity className={`w-3.5 h-3.5 ${pingStatus.iconClass}`} strokeWidth={2} />
                     <span>延迟/抖动</span>
+                    {pingStatus.showBadge && (
+                      <span className={`px-1.5 py-[1px] rounded-full text-[9.5px] font-semibold leading-tight ${pingStatus.badgeClass}`}>
+                        {pingStatus.label}
+                      </span>
+                    )}
                   </span>
                   <div className="flex items-baseline gap-1 font-mono tabular-nums whitespace-nowrap shrink-0">
-                    <span className={`text-[13.5px] sm:text-[16px] font-semibold leading-none ${pingStatus.valueClass}`}>
-                      {effectivePing > 0 ? `${effectivePing}` : '--'}
+                    <span className="text-[13px] sm:text-[15.5px] font-semibold leading-none text-[#1D1D1F] dark:text-white tabular-nums">
+                      {effectivePing > 0 ? `${effectivePing}ms` : '--'}
                     </span>
-                    <span className="text-[10px] text-neutral-400">
-                      / {effectivePing > 0 || speedMetrics.jitter > 0 ? `${speedMetrics.jitter}ms` : '--'}
+                    <span className="text-[11px] sm:text-[12px] font-medium text-neutral-400 dark:text-neutral-500">
+                      /
+                    </span>
+                    <span className="text-[13px] sm:text-[15.5px] font-semibold leading-none text-[#1D1D1F] dark:text-white tabular-nums">
+                      {hasEffectiveJitter ? `${effectiveJitter}ms` : '--'}
                     </span>
                   </div>
                 </div>
@@ -1280,7 +1349,15 @@ export const SpeedTestPanel: React.FC<SpeedTestPanelProps> = ({
                         {node.label}
                       </span>
                     </div>
-                    <span className="shrink-0 inline-flex items-center gap-1 px-2 py-0.5 rounded-full bg-white dark:bg-[#1C1C1E] border border-black/[0.05] dark:border-white/[0.08] font-mono tabular-nums whitespace-nowrap">
+                    <span
+                      className={`shrink-0 inline-flex items-center gap-1 px-2 py-0.5 rounded-full border font-mono tabular-nums whitespace-nowrap ${
+                        state.status === 'ok' && state.latencyMs !== null && state.latencyMs > 800
+                          ? 'bg-rose-500/10 dark:bg-rose-400/12 border-rose-500/20 dark:border-rose-400/20'
+                          : state.status === 'ok' && state.latencyMs !== null && state.latencyMs > 300
+                          ? 'bg-amber-500/10 dark:bg-amber-400/12 border-amber-500/20 dark:border-amber-400/20'
+                          : 'bg-white dark:bg-[#1C1C1E] border-black/[0.05] dark:border-white/[0.08]'
+                      }`}
+                    >
                       {state.status === 'probing' ? (
                         <Loader2 className="w-3 h-3 animate-spin text-[#007AFF] dark:text-[#0A84FF]" />
                       ) : (
@@ -1289,7 +1366,13 @@ export const SpeedTestPanel: React.FC<SpeedTestPanelProps> = ({
                             className={`w-[5px] h-[5px] rounded-full shrink-0 ${tone.dotClass}`}
                             aria-hidden="true"
                           />
-                          <span className={`text-[10.5px] font-semibold ${tone.textClass}`}>
+                          <span
+                            className={`text-[11px] font-semibold tabular-nums ${
+                              state.status === 'ok' && state.latencyMs !== null
+                                ? 'text-[#1D1D1F] dark:text-white'
+                                : 'text-neutral-400 dark:text-neutral-500'
+                            }`}
+                          >
                             {tone.displayText}
                           </span>
                         </>

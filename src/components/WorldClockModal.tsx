@@ -1296,15 +1296,15 @@ export const WorldClockModal: React.FC<WorldClockModalProps> = ({
                   aria-valuenow={yearProgressPct}
                   aria-valuemin={0}
                   aria-valuemax={100}
-                  className="relative w-full h-[6px] rounded-full bg-black/[0.06] dark:bg-white/[0.11] [.amoled-mode_&]:bg-white/[0.10] backdrop-blur-md border border-black/[0.04] dark:border-white/[0.08] shadow-[inset_0_1px_1px_rgba(0,0,0,0.06)] overflow-visible"
+                  className="relative w-full h-[4px] rounded-full bg-black/[0.05] dark:bg-white/[0.10] [.amoled-mode_&]:bg-white/[0.09] backdrop-blur-xl border border-black/[0.03] dark:border-white/[0.07] shadow-[inset_0_0.5px_1px_rgba(0,0,0,0.08)] overflow-visible"
                 >
                   <div
-                    className="absolute inset-y-0 start-0 rounded-full bg-gradient-to-r from-[#007AFF]/90 via-[#0A84FF] to-[#32ADE6] shadow-[0_0_8px_rgba(0,122,255,0.28)] transition-all duration-500 ease-[cubic-bezier(0.32,0.72,0,1)]"
+                    className="absolute inset-y-0 start-0 rounded-full bg-gradient-to-r from-[#007AFF]/85 via-[#0A84FF]/95 to-[#64D2FF] shadow-[0_0_8px_rgba(10,132,255,0.32)] transition-all duration-500 ease-[cubic-bezier(0.32,0.72,0,1)]"
                     style={{ width: `${Math.max(4, yearProgressPct)}%` }}
                   />
                   <span
                     aria-hidden="true"
-                    className="absolute top-1/2 -translate-y-1/2 -translate-x-1/2 rtl:translate-x-1/2 w-[11px] h-[11px] rounded-full bg-white/95 dark:bg-[#F5F5F7] backdrop-blur-sm border border-[#007AFF]/60 shadow-[0_1px_4px_rgba(0,0,0,0.18),0_0_0_2px_rgba(0,122,255,0.14)] transition-all duration-500 ease-[cubic-bezier(0.32,0.72,0,1)]"
+                    className="absolute top-1/2 -translate-y-1/2 -translate-x-1/2 rtl:translate-x-1/2 w-[9px] h-[9px] rounded-full bg-white/95 dark:bg-white backdrop-blur-md border border-[#007AFF]/50 shadow-[0_1px_4px_rgba(0,0,0,0.16),0_0_0_2.5px_rgba(0,122,255,0.12)] transition-all duration-500 ease-[cubic-bezier(0.32,0.72,0,1)]"
                     style={{ insetInlineStart: `${Math.max(2, Math.min(98, yearProgressPct))}%` }}
                   />
                 </div>
@@ -1571,7 +1571,7 @@ export const WorldClockModal: React.FC<WorldClockModalProps> = ({
         <div
           onTouchStart={(e) => e.stopPropagation()}
           onTouchEnd={(e) => e.stopPropagation()}
-          className="rounded-[22px] bg-white/85 dark:bg-[#1C1C1E]/85 backdrop-blur-2xl border border-black/[0.06] dark:border-white/[0.10] px-4 sm:px-5 py-3 shadow-[0_8px_28px_rgba(0,0,0,0.06)] dark:shadow-[0_8px_28px_rgba(0,0,0,0.35)] flex items-center gap-3.5 flex-wrap sm:flex-nowrap"
+          className="rounded-[24px] bg-white/80 dark:bg-[#1C1C1E]/80 backdrop-blur-2xl border border-black/[0.05] dark:border-white/[0.10] px-4 sm:px-5 py-3 shadow-[0_8px_32px_rgba(0,0,0,0.06),inset_0_1px_0_rgba(255,255,255,0.75)] dark:shadow-[0_8px_32px_rgba(0,0,0,0.40),inset_0_1px_0_rgba(255,255,255,0.08)] flex items-center gap-3.5 flex-wrap sm:flex-nowrap"
         >
           {/* Left Readout: Live Atom Sync OR Projected Future Local Time */}
           <div className="flex items-center gap-2 min-w-0 shrink-0">
@@ -1594,43 +1594,43 @@ export const WorldClockModal: React.FC<WorldClockModalProps> = ({
             </span>
           </div>
 
-          {/* Center iOS 27.3.1 Thin Frosted Rail & Micro-Thumb (0 to +24h, step 1h, >= 40px touch height) */}
+          {/* Center iOS 27.3.1 Thin Frosted Rail & Micro-Thumb (0 to +24h, step 1h, >= 36px touch height) */}
           <div
             className="relative flex-1 min-w-[168px] flex flex-col justify-center select-none"
             style={{ touchAction: 'pan-x' }}
           >
             <div className="relative w-full h-9 flex items-center">
-              {/* Thin Frosted Glass Groove Track */}
-              <div className="relative w-full h-[6px] rounded-full bg-black/[0.07] dark:bg-white/[0.12] backdrop-blur-md border border-black/[0.04] dark:border-white/[0.06] shadow-[inset_0_1px_1px_rgba(0,0,0,0.06)] pointer-events-none">
+              {/* Ultra-Fine Frosted Glass Groove Track */}
+              <div className="relative w-full h-[3.5px] rounded-full bg-black/[0.06] dark:bg-white/[0.11] backdrop-blur-lg shadow-[inset_0_0.5px_1px_rgba(0,0,0,0.08)] pointer-events-none">
                 {/* Active Luminous Fill */}
                 <div
-                  className="absolute inset-y-0 start-0 rounded-full bg-gradient-to-r from-[#007AFF]/90 to-[#32ADE6] transition-[width] duration-75"
+                  className="absolute inset-y-0 start-0 rounded-full bg-gradient-to-r from-[#007AFF]/85 via-[#0A84FF] to-[#64D2FF] shadow-[0_0_8px_rgba(10,132,255,0.28)] transition-[width] duration-75"
                   style={{ width: `${(scrubHours / 24) * 100}%` }}
                 />
 
-                {/* Subtle Quarter Tick Marks (6h, 12h, 18h) */}
+                {/* Subtle Hairline Quarter Tick Marks (6h, 12h, 18h) */}
                 {[25, 50, 75].map((pct) => (
                   <span
                     key={pct}
                     aria-hidden="true"
-                    className="absolute top-1/2 -translate-y-1/2 -translate-x-1/2 w-[3px] h-[3px] rounded-full bg-black/[0.14] dark:bg-white/[0.22]"
+                    className="absolute top-1/2 -translate-y-1/2 -translate-x-1/2 w-[1px] h-[6px] rounded-full bg-black/[0.14] dark:bg-white/[0.22]"
                     style={{ insetInlineStart: `${pct}%` }}
                   />
                 ))}
 
-                {/* Tactile Frosted Micro-Thumb */}
+                {/* Delicate Frosted Glass Micro-Thumb */}
                 <span
                   aria-hidden="true"
-                  className={`absolute top-1/2 -translate-y-1/2 -translate-x-1/2 rtl:translate-x-1/2 w-[20px] h-[20px] rounded-full bg-white/95 dark:bg-[#F2F2F7]/95 backdrop-blur-md border border-black/[0.08] dark:border-white/70 shadow-[0_2px_8px_rgba(0,0,0,0.18),inset_0_1px_0_rgba(255,255,255,0.9)] flex items-center justify-center transition-[inset-inline-start,transform] duration-75 ${
+                  className={`absolute top-1/2 -translate-y-1/2 -translate-x-1/2 rtl:translate-x-1/2 w-[18px] h-[14px] rounded-full bg-white/92 dark:bg-white/90 backdrop-blur-xl border border-white/80 dark:border-white/75 shadow-[0_2px_6px_rgba(0,0,0,0.16),0_0_0_0.5px_rgba(0,0,0,0.06),inset_0_1px_0_rgba(255,255,255,0.95)] flex items-center justify-center transition-[inset-inline-start,transform] duration-75 ${
                     scrubHours > 0 ? 'scale-105' : ''
                   }`}
                   style={{ insetInlineStart: `${(scrubHours / 24) * 100}%` }}
                 >
                   <span
-                    className={`w-[5px] h-[5px] rounded-full transition-colors ${
+                    className={`w-[4px] h-[4px] rounded-full transition-colors ${
                       scrubHours > 0
                         ? 'bg-[#007AFF] dark:bg-[#0A84FF]'
-                        : 'bg-neutral-400/70 dark:bg-neutral-500/80'
+                        : 'bg-neutral-400/65 dark:bg-neutral-500/75'
                     }`}
                   />
                 </span>
