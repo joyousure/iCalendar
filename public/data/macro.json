@@ -1,14 +1,14 @@
 {
   "ok": true,
-  "syncedAt": 1798407732922,
+  "syncedAt": 1798430003488,
   "sourcesUsed": [
     "WSJ Markets",
     "WSJ Economy",
     "WSJ World",
     "Federal Reserve",
-    "Eastmoney/NBS",
     "Google Business",
     "CNBC Economy",
+    "Eastmoney/NBS",
     "第一财经 Yicai"
   ],
   "series": {
@@ -1437,47 +1437,47 @@
     {
       "media": "Federal Reserve",
       "title": "Federal Reserve Board announces that its additional capital requirement for the largest and most complex banks will be maintained at 2026 levels through December 31, 2027, until its final rule revising the requirement takes effect",
-      "pubDate": "2026-12-27"
+      "pubDate": "2026-12-28"
     },
     {
       "media": "Federal Reserve",
       "title": "Federal Reserve Board invites comment on proposal to update more than 20 fixed-dollar thresholds across its banking regulations to reflect changes in the economy",
-      "pubDate": "2026-12-27"
+      "pubDate": "2026-12-28"
     },
     {
       "media": "Federal Reserve",
       "title": "Federal Reserve Board issues enforcement action with former employee of Heritage State Bank",
-      "pubDate": "2026-12-27"
+      "pubDate": "2026-12-28"
     },
     {
       "media": "Federal Reserve",
       "title": "Federal Reserve Board announces termination of enforcement action with Peoples-Marion Bancorp, Inc. and The Peoples Bank",
+      "pubDate": "2026-12-28"
+    },
+    {
+      "media": "Google Business",
+      "title": "Trump will not sign China AI chip bill but will let it become law - Reuters",
+      "pubDate": "2026-12-28"
+    },
+    {
+      "media": "Google Business",
+      "title": "The Best \"Magnificent Seven\" Stocks to Buy With $1,000 Right Now - The Motley Fool",
       "pubDate": "2026-12-27"
     },
     {
       "media": "Google Business",
-      "title": "Micron: My Main Bet Is On Physical AI By 2030 (NASDAQ:MU) - Seeking Alpha",
+      "title": "Elizabeth Holmes has a new legal team - TechCrunch",
       "pubDate": "2026-12-27"
     },
     {
       "media": "Google Business",
-      "title": "Bizarre Details Released for OpenAI Wedding of Experimental AI Agents - Slashdot",
+      "title": "A 2027 Liquidity Storm Could Trigger The First Bear Market Since 2022 - Seeking Alpha",
       "pubDate": "2026-12-27"
-    },
-    {
-      "media": "Google Business",
-      "title": "The stock market's biggest 2027 trap could be hiding behind the S&P 500 rally - Yahoo Finance",
-      "pubDate": "2026-12-27"
-    },
-    {
-      "media": "Google Business",
-      "title": "China warns of \"chaos\" if Trump signs chip exports bill - Axios",
-      "pubDate": "2026-12-25"
     },
     {
       "media": "CNBC Economy",
-      "title": "From a KOSPI boom to K-pop AI: How the technology reshaped South Korea in 2026",
-      "pubDate": "2026-12-24"
+      "title": "From a Kospi boom to K-pop AI: How the technology reshaped South Korea in 2026",
+      "pubDate": "2026-12-28"
     },
     {
       "media": "CNBC Economy",
@@ -1487,7 +1487,7 @@
     {
       "media": "CNBC Economy",
       "title": "Japan’s megabanks are betting billions on India’s credit boom",
-      "pubDate": "2026-12-23"
+      "pubDate": "2026-12-28"
     },
     {
       "media": "CNBC Economy",
@@ -1496,33 +1496,33 @@
     },
     {
       "media": "第一财经 Yicai",
-      "title": "泽连斯基：乌首次使用本国弹道导弹打击俄境内目标",
-      "pubDate": "2026-12-27"
+      "title": "地缘冲突再起 国际金价震荡收跌｜工行连线",
+      "pubDate": "2026-12-28"
     },
     {
       "media": "第一财经 Yicai",
-      "title": "巴勒斯坦称以军在加沙多地发动袭击致多人死伤",
-      "pubDate": "2026-12-27"
+      "title": "锂电走出周期底部 从“单一驱动”切换为“多场景共振”｜微研报",
+      "pubDate": "2026-12-28"
     },
     {
       "media": "第一财经 Yicai",
-      "title": "海南省委常委会会议专题研究部署海口南北通物流园安全隐患整改整治工作",
-      "pubDate": "2026-12-27"
+      "title": "机构策略：跨年行情仍值得期待｜有看投",
+      "pubDate": "2026-12-28"
     },
     {
       "media": "第一财经 Yicai",
-      "title": "喀麦隆首都发生踩踏事件致21死31伤",
-      "pubDate": "2026-12-27"
+      "title": "半日主力资金丨加仓电子板块 抛售家用电器板块",
+      "pubDate": "2026-12-28"
     },
     {
       "media": "第一财经 Yicai",
-      "title": "今冬中国北方首船智利进口车厘子抵达天津港",
-      "pubDate": "2026-12-27"
+      "title": "北京：1-11月全市规模以上工业企业实现营业收入29930.2亿元，同比增长1.8%",
+      "pubDate": "2026-12-28"
     },
     {
       "media": "第一财经 Yicai",
-      "title": "国泰海通证券：岁末年初，关注农产品布局机会",
-      "pubDate": "2026-12-27"
+      "title": "SK海力士抢跑HBM4E量产，但HBM市场格局或将生变",
+      "pubDate": "2026-12-28"
     }
   ]
 }
