@@ -404,7 +404,7 @@ export const MacroPanoramaCurtain: React.FC<MacroPanoramaCurtainProps> = ({
       {/* Top champagne gold sweep ribbon with subtle shimmer */}
       <div
         aria-hidden="true"
-        className="panorama-ribbon fixed top-0 inset-x-0 h-[2px] z-20 overflow-hidden"
+        className="panorama-ribbon fixed top-0 inset-x-0 h-[2px] z-30 overflow-hidden"
         style={{
           background:
             'linear-gradient(90deg, rgba(217,176,104,0.12) 0%, #D9B068 42%, #7DD3FC 78%, rgba(125,211,252,0.08) 100%)',
@@ -419,10 +419,10 @@ export const MacroPanoramaCurtain: React.FC<MacroPanoramaCurtainProps> = ({
       </div>
 
       {/* Main scrollable theatrical stage */}
-      <div className="relative z-10 h-full w-full overflow-y-auto overscroll-contain px-3.5 sm:px-6 lg:px-10 pt-[max(0.85rem,calc(env(safe-area-inset-top)+0.5rem))] pb-[max(1.25rem,calc(env(safe-area-inset-bottom)+0.75rem))]">
+      <div className="relative z-10 h-full w-full overflow-y-auto overscroll-contain px-3.5 sm:px-6 lg:px-10 pt-0 pb-[max(1.25rem,calc(env(safe-area-inset-bottom)+0.75rem))]">
         <div className="max-w-6xl mx-auto min-h-full flex flex-col justify-between gap-4 sm:gap-5">
-          {/* Header: unboxed editorial masthead + replay & close */}
-          <header className="panorama-rise-1 flex items-center justify-between gap-3 border-b border-white/10 pb-2.5">
+          {/* Header: sticky frosted gradient mask so scrolled content fades cleanly */}
+          <header className="panorama-rise-1 sticky top-0 z-20 -mx-3.5 sm:-mx-6 lg:-mx-10 px-3.5 sm:px-6 lg:px-10 pt-[max(0.85rem,calc(env(safe-area-inset-top)+0.5rem))] pb-3 flex items-center justify-between gap-3 border-b border-white/10 bg-gradient-to-b from-[#05080F]/92 via-[#070C17]/78 to-[#070C17]/40 backdrop-blur-xl">
             <div className="min-w-0 flex flex-wrap items-center gap-x-2.5 gap-y-0.5 text-[11.5px] sm:text-xs text-slate-300">
               <span className="inline-flex items-center gap-1.5 font-bold tracking-wide" style={{ color: GOLD_HEX }}>
                 <Sparkles className="w-3.5 h-3.5 shrink-0" />
@@ -593,14 +593,14 @@ export const MacroPanoramaCurtain: React.FC<MacroPanoramaCurtainProps> = ({
 
             {/* Right Hero: Switchable 8-Axis Radar OR Live 6M Macro Cycle Clock */}
             <div className="lg:col-span-5 panorama-rise-2 flex flex-col items-center gap-2">
-              <div className="flex items-center gap-1 p-0.5 rounded-lg bg-white/[0.06] border border-white/10">
+              <div className="flex items-center gap-1 p-1 rounded-full bg-white/[0.08] border border-white/15 backdrop-blur-md">
                 <button
                   type="button"
                   onClick={() => setHeroVisual('radar')}
-                  className={`px-2.5 py-1 rounded-md text-[11px] font-semibold inline-flex items-center gap-1 transition-all cursor-pointer ${
+                  className={`px-3 py-1 rounded-full text-[11px] font-semibold inline-flex items-center gap-1 transition-all cursor-pointer ${
                     heroVisual === 'radar'
-                      ? 'bg-[#D9B068] text-[#0A0F1A]'
-                      : 'text-slate-300 hover:text-white'
+                      ? 'bg-white/15 backdrop-blur-md text-white border border-white/20 shadow-xs'
+                      : 'text-slate-300 hover:text-white border border-transparent'
                   }`}
                 >
                   <Compass className="w-3 h-3" />
@@ -609,10 +609,10 @@ export const MacroPanoramaCurtain: React.FC<MacroPanoramaCurtainProps> = ({
                 <button
                   type="button"
                   onClick={() => setHeroVisual('clock')}
-                  className={`px-2.5 py-1 rounded-md text-[11px] font-semibold inline-flex items-center gap-1 transition-all cursor-pointer ${
+                  className={`px-3 py-1 rounded-full text-[11px] font-semibold inline-flex items-center gap-1 transition-all cursor-pointer ${
                     heroVisual === 'clock'
-                      ? 'bg-[#D9B068] text-[#0A0F1A]'
-                      : 'text-slate-300 hover:text-white'
+                      ? 'bg-white/15 backdrop-blur-md text-white border border-white/20 shadow-xs'
+                      : 'text-slate-300 hover:text-white border border-transparent'
                   }`}
                 >
                   <Activity className="w-3 h-3" />
@@ -1351,7 +1351,7 @@ export const MacroPanoramaCurtain: React.FC<MacroPanoramaCurtainProps> = ({
             <button
               type="button"
               onClick={handleDismiss}
-              className="px-5 py-2.5 rounded-xl bg-[#D9B068] hover:bg-[#E4C07E] active:scale-[0.98] text-[#0A0F1A] text-xs sm:text-sm font-bold inline-flex items-center gap-1.5 transition-all cursor-pointer whitespace-nowrap shrink-0"
+              className="px-5 py-2.5 rounded-full bg-white/15 hover:bg-white/25 active:scale-[0.98] backdrop-blur-md text-white border border-white/20 text-xs sm:text-sm font-bold inline-flex items-center gap-1.5 transition-all cursor-pointer whitespace-nowrap shrink-0"
             >
               <span>{isTw ? '返回指標矩陣' : isZh ? '返回指标矩阵' : 'Return to Matrix'}</span>
               <ArrowRight className="w-4 h-4 shrink-0" strokeWidth={2.2} />

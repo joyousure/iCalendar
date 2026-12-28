@@ -1384,7 +1384,7 @@ export const SettingsView: React.FC<SettingsViewProps> = ({
             <button
               type="submit"
               disabled={!newCatName.trim()}
-              className="min-h-[44px] px-4 py-2 rounded-full bg-[var(--ios-accent)] hover:opacity-90 text-white font-bold text-xs disabled:opacity-40 shrink-0 flex items-center gap-1 cursor-pointer transition-all active:scale-[0.98]"
+              className="min-h-[44px] px-4 py-2 rounded-full bg-[#007AFF] dark:bg-[#0A84FF] hover:brightness-105 text-white font-semibold text-xs shadow-[inset_0_1px_0_rgba(255,255,255,0.28),0_2px_8px_rgba(0,122,255,0.22)] disabled:bg-black/[0.05] dark:disabled:bg-white/[0.08] disabled:text-black/25 dark:disabled:text-white/25 disabled:shadow-none disabled:cursor-not-allowed shrink-0 flex items-center gap-1 cursor-pointer transition-all active:scale-[0.98]"
             >
               <Plus className="w-3.5 h-3.5" />
               <span className="whitespace-nowrap">{t.add}</span>
@@ -1459,7 +1459,7 @@ export const SettingsView: React.FC<SettingsViewProps> = ({
                   title={`${t.downloadJson} / ${folderExportLabel}`}
                   aria-label={`${t.downloadJson} / ${folderExportLabel}`}
                   aria-expanded={showJsonExportMenu}
-                  className="w-full min-h-[44px] flex items-center justify-center gap-1.5 px-2.5 py-2 rounded-full bg-[var(--ios-accent)] hover:opacity-90 text-white text-xs font-bold leading-tight text-center transition-all shadow-xs active:scale-[0.98] cursor-pointer"
+                  className="w-full min-h-[44px] flex items-center justify-center gap-1.5 px-2.5 py-2 rounded-full bg-[#007AFF] dark:bg-[#0A84FF] hover:brightness-105 text-white text-xs font-semibold leading-tight text-center transition-all shadow-[inset_0_1px_0_rgba(255,255,255,0.28),0_2px_8px_rgba(0,122,255,0.22)] active:scale-[0.98] cursor-pointer"
                 >
                   <Download className="w-3.5 h-3.5 shrink-0" />
                   <span className="truncate max-w-full">
@@ -1672,7 +1672,7 @@ export const SettingsView: React.FC<SettingsViewProps> = ({
                   disabled={isVaultBusy}
                   onClick={() => setShowVaultExportMenu((prev) => !prev)}
                   aria-expanded={showVaultExportMenu}
-                  className="w-full min-h-[44px] flex items-center justify-center gap-1.5 px-3 py-2 rounded-full bg-[var(--ios-accent)] hover:opacity-90 disabled:opacity-60 text-white text-xs font-bold transition-all shadow-xs active:scale-[0.98] cursor-pointer"
+                  className="w-full min-h-[44px] flex items-center justify-center gap-1.5 px-3 py-2 rounded-full bg-[#007AFF] dark:bg-[#0A84FF] hover:brightness-105 disabled:bg-black/[0.05] dark:disabled:bg-white/[0.08] disabled:text-black/25 dark:disabled:text-white/25 disabled:shadow-none disabled:cursor-not-allowed text-white text-xs font-semibold transition-all shadow-[inset_0_1px_0_rgba(255,255,255,0.28),0_2px_8px_rgba(0,122,255,0.22)] active:scale-[0.98] cursor-pointer"
                 >
                   <Download className="w-3.5 h-3.5 shrink-0" />
                   <span className="truncate">全量离线库导出</span>

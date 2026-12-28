@@ -326,20 +326,20 @@ export const Header: React.FC<HeaderProps> = ({
   const clocks = [
     {
       id: 'london',
+      code: 'LON',
       title: londonLabels[settings.language] || 'London',
       city: 'London',
       icon: Globe,
-      flag: '🇬🇧',
       weekday: londonClock.weekdayStr,
       time: londonClock.timeStr,
       offset: getRelativeOffset('Europe/London') || '-8h',
     },
     {
       id: 'ny',
+      code: 'NYC',
       title: nyLabels[settings.language] || t.worldClockNewYork,
       city: 'New York',
       icon: Sparkles,
-      flag: '🇺🇸',
       weekday: nyClock.weekdayStr,
       time: nyClock.timeStr,
       offset: getRelativeOffset('America/New_York') || '-13h',
@@ -408,7 +408,7 @@ export const Header: React.FC<HeaderProps> = ({
           </button>
 
           {isViewMenuOpen && (
-            <div className="absolute start-0 top-full mt-1.5 w-44 rounded-2xl bg-white/95 dark:bg-[#1C1C1E]/95 backdrop-blur-2xl shadow-xl border border-black/[0.08] dark:border-white/[0.12] p-1.5 z-50 animate-fade-in">
+            <div className="absolute start-0 top-full mt-1.5 w-44 rounded-2xl bg-white/[0.96] dark:bg-[#1C1C1E]/[0.96] backdrop-blur-2xl shadow-2xl border border-black/[0.08] dark:border-white/[0.12] p-1.5 z-50 animate-fade-in">
               <div className="grid grid-cols-2 gap-1 pb-1.5 mb-1.5 border-b border-black/[0.06] dark:border-white/[0.08]">
                 {(
                   [
@@ -456,56 +456,65 @@ export const Header: React.FC<HeaderProps> = ({
           )}
         </div>
 
-        {/* 2. Center: Balanced Dual World Clocks */}
+        {/* 2. Center: Minimal Flagless Dual World Clock Codes (e.g. LON 12:26 · NYC 07:26) */}
         <div
           onTouchStart={handleTouchStart}
           onTouchEnd={handleTouchEnd}
           onMouseDown={handleMouseDown}
           onMouseUp={handleMouseUp}
-          className="flex items-center justify-center gap-1 sm:gap-2.5 cursor-grab active:cursor-grabbing select-none min-w-0 overflow-hidden"
+          className={`flex items-center justify-center gap-1 sm:gap-1.5 px-2 py-1 rounded-full cursor-grab active:cursor-grabbing select-none min-w-0 overflow-hidden whitespace-nowrap ${
+            activeMode === 'hud'
+              ? 'bg-neutral-950 text-cyan-400'
+              : 'hover:bg-black/[0.04] dark:hover:bg-white/[0.07]'
+          }`}
           title={ui.clockSwipeTooltip}
         >
-          {clocks.map((c) => (
-            <button
-              key={c.id}
-              type="button"
-              onClick={() => {
-                if (didSwipeClockRef.current) {
-                  didSwipeClockRef.current = false;
-                  return;
-                }
-                onOpenWorldClock?.(c.city);
-              }}
-              aria-label={`${c.title} ${c.weekday} ${c.time}`}
-              className={`flex flex-col items-start justify-center px-1 sm:px-1.5 py-0.5 rounded-lg cursor-pointer transition-colors active:scale-[0.98] shrink-0 whitespace-nowrap ${
-                activeMode === 'hud'
-                  ? 'bg-neutral-950 text-cyan-400 px-1.5'
-                  : 'hover:bg-black/[0.05] dark:hover:bg-white/[0.08]'
-              }`}
-            >
-              <div className="flex items-center gap-0.5 leading-none whitespace-nowrap">
-                <span className="text-[10px] sm:text-xs leading-none shrink-0">{c.flag}</span>
+          {clocks.map((c, idx) => (
+            <React.Fragment key={c.id}>
+              {idx > 0 && (
                 <span
-                  className={`text-[8.5px] sm:text-[10px] font-medium leading-none whitespace-nowrap ${
+                  aria-hidden="true"
+                  className={`text-[10px] font-medium shrink-0 ${
                     activeMode === 'hud'
-                      ? 'text-cyan-300'
-                      : 'text-neutral-700 dark:text-neutral-200'
+                      ? 'text-cyan-400/50'
+                      : 'text-neutral-300 dark:text-neutral-600'
                   }`}
                 >
-                  {c.title}
+                  ·
                 </span>
-              </div>
-              <div
-                className={`text-[8.5px] sm:text-[10px] font-medium tracking-tighter tabular-nums leading-[1.15] mt-[1px] whitespace-nowrap ${
-                  activeMode === 'hud'
-                    ? 'text-cyan-400 font-mono'
-                    : 'text-neutral-800 dark:text-neutral-200'
-                }`}
+              )}
+              <button
+                type="button"
+                onClick={() => {
+                  if (didSwipeClockRef.current) {
+                    didSwipeClockRef.current = false;
+                    return;
+                  }
+                  onOpenWorldClock?.(c.city);
+                }}
+                aria-label={`${c.title} ${c.weekday} ${c.time}`}
+                className="inline-flex items-baseline gap-1 cursor-pointer transition-opacity hover:opacity-80 active:scale-[0.98] shrink-0 whitespace-nowrap"
               >
-                {c.weekday}
-                {c.time}
-              </div>
-            </button>
+                <span
+                  className={`text-[9.5px] sm:text-[10.5px] font-semibold tracking-wide leading-none ${
+                    activeMode === 'hud'
+                      ? 'text-cyan-300'
+                      : 'text-neutral-500 dark:text-neutral-400'
+                  }`}
+                >
+                  {c.code}
+                </span>
+                <span
+                  className={`text-[10px] sm:text-[11px] font-semibold font-mono tabular-nums tracking-tight leading-none ${
+                    activeMode === 'hud'
+                      ? 'text-cyan-400'
+                      : 'text-[#1D1D1F] dark:text-[#F5F5F7]'
+                  }`}
+                >
+                  {c.time}
+                </span>
+              </button>
+            </React.Fragment>
           ))}
         </div>
 
@@ -559,7 +568,7 @@ export const Header: React.FC<HeaderProps> = ({
             {isSettingsMenuOpen && (
               <div
                 role="menu"
-                className="absolute end-0 top-full mt-2 w-40 rounded-2xl bg-white/95 dark:bg-[#1C1C1E]/95 backdrop-blur-2xl shadow-xl border border-black/[0.08] dark:border-white/[0.12] p-1.5 z-50 animate-fade-in space-y-0.5"
+                className="absolute end-0 top-full mt-2 w-40 rounded-2xl bg-white/[0.96] dark:bg-[#1C1C1E]/[0.96] backdrop-blur-2xl shadow-2xl border border-black/[0.08] dark:border-white/[0.12] p-1.5 z-50 animate-fade-in space-y-0.5"
               >
                 <button
                   type="button"

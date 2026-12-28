@@ -218,11 +218,11 @@ export const TickTickKanbanBoard: React.FC<TickTickKanbanBoardProps> = ({
               value={newSectionName}
               onChange={(e) => setNewSectionName(e.target.value)}
               placeholder={isZh ? '+ 新增分组名称' : '+ New section'}
-              className="w-36 rounded-xl border border-black/[0.08] dark:border-white/[0.08] bg-white dark:bg-[#2C2C2E] px-2.5 py-1.5 text-base sm:text-xs focus:outline-none focus:border-[var(--ios-accent)]"
+              className="w-36 rounded-xl border border-black/[0.08] dark:border-white/[0.08] bg-white dark:bg-[#2C2C2E] px-2.5 py-1.5 text-base sm:text-xs focus:outline-none focus:ring-2 focus:ring-[#007AFF]/20 focus:border-[#007AFF]/50"
             />
             <button
               type="submit"
-              className="px-3.5 py-1.5 rounded-full bg-[var(--ios-accent)] text-white text-xs font-bold cursor-pointer whitespace-nowrap shadow-xs active:scale-[0.98] transition-transform"
+              className="px-3.5 py-1.5 rounded-full bg-[#007AFF] dark:bg-[#0A84FF] hover:brightness-105 text-white text-xs font-semibold cursor-pointer whitespace-nowrap shadow-[inset_0_1px_0_rgba(255,255,255,0.28),0_2px_8px_rgba(0,122,255,0.22)] active:scale-[0.98] transition-all"
             >
               {tt.newSection}
             </button>

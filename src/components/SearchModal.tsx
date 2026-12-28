@@ -976,7 +976,7 @@ export const SearchModal: React.FC<SearchModalProps> = ({
         )}
 
         {/* Results List */}
-        <div className="flex-1 overflow-y-auto space-y-3 pt-0.5">
+        <div className="flex-1 overflow-y-auto space-y-3 pt-0.5 pb-[calc(env(safe-area-inset-bottom)+24px)]">
           {hasActiveFilter ? (
             totalResultsCount === 0 ? (
               <div className="py-12 text-center text-xs text-neutral-400">

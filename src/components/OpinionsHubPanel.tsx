@@ -1259,7 +1259,7 @@ export const OpinionsHubPanel: React.FC<OpinionsHubPanelProps> = ({
 
   // Broadsheet Empty Showcase (shared between mobile list empty state & desktop reading canvas when 0 articles cached)
   const renderEmptyEditionShowcase = () => (
-    <div className="flex-1 min-h-0 overflow-y-auto px-5 sm:px-10 py-8 sm:py-12">
+    <div className="flex-1 min-h-0 overflow-y-auto px-5 sm:px-10 py-8 sm:py-12 pb-[calc(env(safe-area-inset-bottom)+24px)]">
       <div className="max-w-2xl mx-auto space-y-8">
         <div className="space-y-2.5 pb-6 border-b border-stone-200/80 dark:border-white/10">
           <div className="text-xs font-medium tracking-wide text-stone-500 dark:text-stone-400">
@@ -1362,7 +1362,7 @@ export const OpinionsHubPanel: React.FC<OpinionsHubPanelProps> = ({
               disabled={isSyncingLive}
               aria-label="更新评论"
               title={isSyncingLive ? '正在同步六大信源...' : '从六大权威媒体同步最新评论'}
-              className="inline-flex items-center justify-center gap-1.5 px-3 py-2 landscape:py-1.5 landscape:px-3 lg:py-1.5 lg:px-3 text-xs font-semibold rounded-full bg-[var(--ios-accent)] text-white hover:opacity-90 active:scale-[0.98] transition-all whitespace-nowrap shrink-0 cursor-pointer disabled:opacity-60"
+              className="inline-flex items-center justify-center gap-1.5 px-3 py-2 landscape:py-1.5 landscape:px-3 lg:py-1.5 lg:px-3 text-xs font-semibold rounded-full bg-[#007AFF] hover:bg-[#0066D6] text-white shadow-[0_2px_8px_rgba(0,122,255,0.22)] active:scale-[0.98] transition-all whitespace-nowrap shrink-0 cursor-pointer disabled:opacity-60"
             >
               <RefreshCw
                 className={`w-4 h-4 landscape:w-3.5 landscape:h-3.5 lg:w-3.5 lg:h-3.5 shrink-0 ${
@@ -1641,7 +1641,7 @@ export const OpinionsHubPanel: React.FC<OpinionsHubPanelProps> = ({
             </div>
           </div>
 
-          <div className="flex-1 min-h-0 overflow-y-auto pb-24 divide-y divide-stone-200/70 dark:divide-white/[0.08]">
+          <div className="flex-1 min-h-0 overflow-y-auto pb-[calc(env(safe-area-inset-bottom)+24px)] divide-y divide-stone-200/70 dark:divide-white/[0.08]">
             {filteredArticles.length === 0 ? (
               counts.total === 0 ? (
                 <div className="md:hidden h-full flex flex-col">{renderEmptyEditionShowcase()}</div>
@@ -1828,10 +1828,10 @@ export const OpinionsHubPanel: React.FC<OpinionsHubPanelProps> = ({
               <>
                 {/* Sticky Compact Reader Action & Typography Bar */}
                 <div
-                  className={`px-3 sm:px-6 min-h-[42px] border-b border-black/[0.06] dark:border-white/10 flex items-center justify-between gap-2 shrink-0 bg-white/80 dark:bg-[#1C1C1E]/80 backdrop-blur-2xl backdrop-saturate-180 ${
+                  className={`px-4 border-b border-black/[0.06] dark:border-white/10 flex items-center justify-between gap-2 shrink-0 bg-white/85 dark:bg-[#1C1C1E]/85 backdrop-blur-2xl backdrop-saturate-180 ${
                     isMobileFullscreenReader
-                      ? 'pt-[max(0.5rem,env(safe-area-inset-top))] pb-1.5'
-                      : 'py-1.5'
+                      ? 'h-[calc(3rem+env(safe-area-inset-top))] pt-[env(safe-area-inset-top)]'
+                      : 'h-12'
                   }`}
                 >
                   <div className="flex items-center gap-2 min-w-0">
@@ -1860,39 +1860,40 @@ export const OpinionsHubPanel: React.FC<OpinionsHubPanelProps> = ({
                     </span>
                   </div>
 
-                  <div className="flex items-center gap-1 sm:gap-1.5 shrink-0 relative">
+                  <div className="flex items-center gap-1.5 shrink-0 relative">
                     {!isSplitLayout && (
-                      <div className="flex items-center rounded-lg border border-black/[0.08] dark:border-white/15 overflow-hidden">
+                      <>
                         <button
                           type="button"
                           onClick={() => stepMobileFontSize(-1)}
                           disabled={readerPrefs.fontSize <= 16}
                           aria-label="缩小字号"
-                          className="px-2 py-1 text-[11px] font-bold text-stone-700 dark:text-stone-200 disabled:opacity-40 cursor-pointer"
+                          title="缩小字号"
+                          className="w-8 h-8 rounded-full bg-black/[0.05] dark:bg-white/[0.08] hover:bg-black/[0.09] dark:hover:bg-white/[0.14] flex items-center justify-center text-[11px] font-bold text-stone-700 dark:text-stone-200 disabled:opacity-40 transition-colors cursor-pointer shrink-0"
                         >
                           A-
                         </button>
-                        <span className="w-px h-3.5 bg-black/[0.08] dark:bg-white/15" />
                         <button
                           type="button"
                           onClick={() => stepMobileFontSize(1)}
                           disabled={readerPrefs.fontSize >= 20}
                           aria-label="放大字号"
-                          className="px-2 py-1 text-[11px] font-bold text-stone-700 dark:text-stone-200 disabled:opacity-40 cursor-pointer"
+                          title="放大字号"
+                          className="w-8 h-8 rounded-full bg-black/[0.05] dark:bg-white/[0.08] hover:bg-black/[0.09] dark:hover:bg-white/[0.14] flex items-center justify-center text-[11px] font-bold text-stone-700 dark:text-stone-200 disabled:opacity-40 transition-colors cursor-pointer shrink-0"
                         >
                           A+
                         </button>
-                      </div>
+                      </>
                     )}
 
                     {isSplitLayout && (
                       <button
                         type="button"
                         onClick={() => setShowTypographyPopover((v) => !v)}
-                        className={`inline-flex items-center gap-1 px-2.5 py-1 text-xs font-medium rounded-lg border transition-colors whitespace-nowrap shrink-0 cursor-pointer ${
+                        className={`inline-flex items-center gap-1 px-3 h-8 text-xs font-medium rounded-full transition-colors whitespace-nowrap shrink-0 cursor-pointer ${
                           showTypographyPopover
-                            ? 'border-[var(--ios-accent)] bg-[var(--ios-accent)] text-white'
-                            : 'border-black/[0.08] dark:border-white/15 text-stone-700 dark:text-stone-200 hover:bg-black/[0.04] dark:hover:bg-white/10'
+                            ? 'bg-[#007AFF] text-white shadow-[0_2px_8px_rgba(0,122,255,0.22)]'
+                            : 'bg-black/[0.05] dark:bg-white/[0.08] text-stone-700 dark:text-stone-200 hover:bg-black/[0.09] dark:hover:bg-white/[0.14]'
                         }`}
                         title="排版与阅读设置"
                       >
@@ -1906,10 +1907,10 @@ export const OpinionsHubPanel: React.FC<OpinionsHubPanelProps> = ({
                         type="button"
                         onClick={toggleZenReading}
                         title={isZenReading ? '退出专注阅读 (Esc)' : '全屏专注阅读'}
-                        className={`inline-flex items-center gap-1 px-2.5 py-1 text-xs font-medium rounded-lg border transition-colors whitespace-nowrap shrink-0 cursor-pointer ${
+                        className={`inline-flex items-center gap-1 px-3 h-8 text-xs font-medium rounded-full transition-colors whitespace-nowrap shrink-0 cursor-pointer ${
                           isZenReading
-                            ? 'border-[var(--ios-accent)] bg-[var(--ios-accent)] text-white'
-                            : 'border-black/[0.08] dark:border-white/15 text-stone-700 dark:text-stone-200 hover:bg-black/[0.04] dark:hover:bg-white/10'
+                            ? 'bg-[#007AFF] text-white shadow-[0_2px_8px_rgba(0,122,255,0.22)]'
+                            : 'bg-black/[0.05] dark:bg-white/[0.08] text-stone-700 dark:text-stone-200 hover:bg-black/[0.09] dark:hover:bg-white/[0.14]'
                         }`}
                       >
                         {isZenReading ? (
@@ -1926,10 +1927,10 @@ export const OpinionsHubPanel: React.FC<OpinionsHubPanelProps> = ({
                       onClick={() => handleToggleTts(activeArticle)}
                       aria-label={isSpeaking ? '停止语音朗读' : '语音朗读全文'}
                       title={isSpeaking ? '停止朗读' : '朗读全文'}
-                      className={`inline-flex items-center gap-1 px-2 py-1 text-xs font-medium rounded-lg border transition-colors whitespace-nowrap shrink-0 cursor-pointer ${
+                      className={`w-8 h-8 rounded-full flex items-center justify-center transition-colors shrink-0 cursor-pointer ${
                         isSpeaking
-                          ? 'border-rose-500/40 bg-rose-500/12 text-rose-700 dark:text-rose-300'
-                          : 'border-stone-200 dark:border-white/15 text-stone-700 dark:text-stone-200 hover:bg-stone-100 dark:hover:bg-white/10'
+                          ? 'bg-rose-500/12 text-rose-600 dark:text-rose-400'
+                          : 'bg-black/[0.05] dark:bg-white/[0.08] text-stone-700 dark:text-stone-200 hover:bg-black/[0.09] dark:hover:bg-white/[0.14]'
                       }`}
                     >
                       {isSpeaking ? (
@@ -1937,17 +1938,17 @@ export const OpinionsHubPanel: React.FC<OpinionsHubPanelProps> = ({
                       ) : (
                         <Volume2 className="w-3.5 h-3.5" />
                       )}
-                      <span className="hidden sm:inline">{isSpeaking ? '停止' : '朗读'}</span>
                     </button>
 
                     <button
                       type="button"
                       onClick={() => handleToggleBookmark(activeArticle.id)}
-                      aria-label="收藏文章"
-                      className={`inline-flex items-center gap-1 px-2 py-1 text-xs font-medium rounded-lg border transition-colors whitespace-nowrap shrink-0 cursor-pointer ${
+                      aria-label={bookmarkedIds.includes(activeArticle.id) ? '取消收藏' : '收藏文章'}
+                      title={bookmarkedIds.includes(activeArticle.id) ? '取消收藏' : '收藏文章'}
+                      className={`w-8 h-8 rounded-full flex items-center justify-center transition-colors shrink-0 cursor-pointer ${
                         bookmarkedIds.includes(activeArticle.id)
-                          ? 'border-amber-700/40 bg-amber-500/10 text-amber-800 dark:text-amber-300'
-                          : 'border-stone-200 dark:border-white/15 text-stone-700 dark:text-stone-200 hover:bg-stone-100 dark:hover:bg-white/10'
+                          ? 'bg-[#007AFF]/12 text-[#007AFF] dark:text-[#60A5FA]'
+                          : 'bg-black/[0.05] dark:bg-white/[0.08] text-stone-700 dark:text-stone-200 hover:bg-black/[0.09] dark:hover:bg-white/[0.14]'
                       }`}
                     >
                       <Bookmark
@@ -1955,16 +1956,13 @@ export const OpinionsHubPanel: React.FC<OpinionsHubPanelProps> = ({
                           bookmarkedIds.includes(activeArticle.id) ? 'fill-current' : ''
                         }`}
                       />
-                      <span className="hidden sm:inline">
-                        {bookmarkedIds.includes(activeArticle.id) ? '已藏' : '收藏'}
-                      </span>
                     </button>
 
                     {isSplitLayout && (
                       <button
                         type="button"
                         onClick={() => handleCopyArticle(activeArticle)}
-                        className="inline-flex items-center gap-1 px-2.5 py-1 text-xs font-medium rounded-lg border border-stone-200 dark:border-white/15 text-stone-700 dark:text-stone-200 hover:bg-stone-100 dark:hover:bg-white/10 transition-colors whitespace-nowrap shrink-0 cursor-pointer"
+                        className="inline-flex items-center gap-1 px-3 h-8 text-xs font-medium rounded-full bg-black/[0.05] dark:bg-white/[0.08] text-stone-700 dark:text-stone-200 hover:bg-black/[0.09] dark:hover:bg-white/[0.14] transition-colors whitespace-nowrap shrink-0 cursor-pointer"
                       >
                         {copiedId === activeArticle.id ? (
                           <Check className="w-3.5 h-3.5 text-emerald-600" />
@@ -1982,6 +1980,7 @@ export const OpinionsHubPanel: React.FC<OpinionsHubPanelProps> = ({
                         onClick={handleExitMobileReader}
                         ariaLabel="关闭"
                         dataBack={!showTypographyPopover && !isZenReading}
+                        className="!bg-black/[0.05] dark:!bg-white/[0.08] hover:!bg-black/[0.09] dark:hover:!bg-white/[0.14]"
                       />
                     )}
 
@@ -2130,7 +2129,7 @@ export const OpinionsHubPanel: React.FC<OpinionsHubPanelProps> = ({
                   onClick={() => {
                     if (showTypographyPopover) setShowTypographyPopover(false);
                   }}
-                  className="flex-1 min-h-0 overflow-y-auto px-5 sm:px-9 md:px-14 lg:px-16 pt-3.5 sm:pt-6 md:pt-8 pb-24 select-text"
+                  className="flex-1 min-h-0 overflow-y-auto px-5 sm:px-9 md:px-14 lg:px-16 pt-3.5 sm:pt-6 md:pt-8 pb-[calc(env(safe-area-inset-bottom)+24px)] select-text"
                 >
                   <article className={`${measureClass} mx-auto space-y-4`}>
                     {/* 1. Editorial Kicker, Balanced Headline & Reading Telemetry */}

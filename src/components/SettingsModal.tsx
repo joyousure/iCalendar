@@ -585,7 +585,7 @@ export const SettingsModal: React.FC<SettingsModalProps> = ({
                       type="button"
                       onClick={() => setShowExportMenu((prev) => !prev)}
                       title={`${t.downloadJson} / ${folderExportLabel}`}
-                      className="w-full min-h-[44px] inline-flex items-center justify-center gap-1.5 px-2.5 py-2 rounded-full bg-[var(--ios-accent)] text-white text-xs font-bold shadow-xs active:scale-[0.98] cursor-pointer"
+                      className="w-full min-h-[44px] inline-flex items-center justify-center gap-1.5 px-2.5 py-2 rounded-full bg-[#007AFF] dark:bg-[#0A84FF] hover:brightness-105 text-white text-xs font-semibold shadow-[inset_0_1px_0_rgba(255,255,255,0.28),0_2px_8px_rgba(0,122,255,0.22)] active:scale-[0.98] cursor-pointer transition-all"
                     >
                       <Download className="w-3.5 h-3.5 shrink-0" />
                       <span className="truncate">{isZh ? '下载备份' : 'Backup'}</span>
@@ -661,8 +661,9 @@ export const SettingsModal: React.FC<SettingsModalProps> = ({
                 />
                 <button
                   type="button"
+                  disabled={!newCatName.trim()}
                   onClick={handleAddCategory}
-                  className="min-h-[44px] px-4 py-2 rounded-full bg-[var(--ios-accent)] text-white text-xs font-bold shrink-0 cursor-pointer active:scale-[0.98]"
+                  className="min-h-[44px] px-4 py-2 rounded-full bg-[#007AFF] dark:bg-[#0A84FF] hover:brightness-105 text-white text-xs font-semibold shadow-[inset_0_1px_0_rgba(255,255,255,0.28),0_2px_8px_rgba(0,122,255,0.22)] disabled:bg-black/[0.05] dark:disabled:bg-white/[0.08] disabled:text-black/25 dark:disabled:text-white/25 disabled:shadow-none disabled:cursor-not-allowed shrink-0 cursor-pointer active:scale-[0.98] transition-all"
                 >
                   {t.add}
                 </button>

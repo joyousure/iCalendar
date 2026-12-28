@@ -449,8 +449,9 @@ export const MajorMacroDetailModal: React.FC<MajorMacroDetailModalProps> = ({
           )}
         </div>
 
-        {/* Main Dynamic Chart Area + Auto-Computed Callout Box (标注框) */}
-        <div className="flex-1 min-h-0 rounded-2xl bg-white dark:bg-[#2C2C2E] [.amoled-mode_&]:bg-[#1C1C1E] border border-black/[0.06] dark:border-white/[0.08] p-2 sm:p-3 flex flex-col justify-between overflow-y-auto overscroll-contain">
+        <div className="flex-1 min-h-0 flex flex-col gap-1.5 overflow-y-auto overscroll-contain landscape:grid landscape:grid-cols-12 landscape:gap-4 landscape:items-stretch landscape:overflow-hidden">
+          {/* Main Dynamic Chart Area + Auto-Computed Callout Box (标注框) */}
+          <div className="flex-1 min-h-0 landscape:col-span-6 rounded-2xl bg-white dark:bg-[#2C2C2E] [.amoled-mode_&]:bg-[#1C1C1E] border border-black/[0.06] dark:border-white/[0.08] p-2 sm:p-3 flex flex-col justify-between overflow-y-auto landscape:overflow-hidden overscroll-contain">
           <div className="econ-chart-cq flex-1 min-h-[160px] flex items-center justify-center">
             {publishedPts.length === 0 ? (
               <div className="text-xs font-medium text-neutral-500 dark:text-neutral-400 py-8">
@@ -695,8 +696,8 @@ export const MajorMacroDetailModal: React.FC<MajorMacroDetailModalProps> = ({
           </div>
         </div>
 
-        {/* Bottom Auto-Computed Key Stats + Same-Sector Peer Comparison */}
-        <div className="shrink-0 flex flex-col gap-1.5">
+          {/* Bottom Auto-Computed Key Stats + Same-Sector Peer Comparison */}
+          <div className="shrink-0 landscape:col-span-6 min-h-0 flex flex-col gap-1.5 landscape:justify-center landscape:gap-2.5 landscape:overflow-y-auto">
           <div className="grid grid-cols-2 sm:grid-cols-4 gap-1.5 text-[10.5px] sm:text-xs">
             <div className="rounded-xl bg-white dark:bg-[#2C2C2E] [.amoled-mode_&]:bg-[#1C1C1E] border border-black/[0.06] dark:border-white/[0.08] px-2 py-1.5">
               <div className="text-[10px] text-neutral-500 dark:text-neutral-400 truncate">
@@ -839,6 +840,7 @@ export const MajorMacroDetailModal: React.FC<MajorMacroDetailModalProps> = ({
               </div>
             );
           })()}
+          </div>
         </div>
       </div>
     </div>

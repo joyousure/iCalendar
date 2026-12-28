@@ -287,7 +287,7 @@ function countStoredTaxEvents(): number {
 }
 
 const RECESSED_INPUT_CLASS =
-  'w-full h-9 rounded-[12px] border border-transparent bg-black/[0.04] px-3 text-[13.5px] font-semibold text-[#1D1D1F] tabular-nums outline-none transition-all focus:bg-white focus:border-[#007AFF]/40 focus:ring-4 focus:ring-[#007AFF]/12 dark:bg-white/[0.07] dark:text-[#F5F5F7] dark:focus:bg-[#1C1C1E] dark:focus:border-[#0A84FF]/50 dark:focus:ring-[#0A84FF]/15';
+  'w-full h-9 rounded-[10px] border border-transparent bg-black/[0.04] px-2.5 text-[13px] font-semibold text-[#1D1D1F] tabular-nums outline-none transition-all focus:bg-white focus:border-[#007AFF]/40 focus:ring-4 focus:ring-[#007AFF]/12 dark:bg-white/[0.07] dark:text-[#F5F5F7] dark:focus:bg-[#1C1C1E] dark:focus:border-[#0A84FF]/50 dark:focus:ring-[#0A84FF]/15';
 
 const PRIMARY_OPTICAL_BTN_CLASS =
   'rounded-full bg-[#007AFF] hover:bg-[#006BE6] dark:bg-[#0A84FF] dark:hover:bg-[#1A8CFF] text-white shadow-[inset_0_1px_0_rgba(255,255,255,0.28),0_2px_8px_rgba(0,122,255,0.22)] active:scale-[0.98] transition-all';
@@ -333,8 +333,8 @@ interface DecimalFieldProps {
 }
 
 const DecimalField: React.FC<DecimalFieldProps> = ({ label, value, onChange, suffix }) => (
-  <label className="block space-y-1">
-    <span className="text-[11px] font-medium text-[#6E6E73] dark:text-[#98989D]">{label}</span>
+  <label className="block space-y-0.5">
+    <span className="block text-[10.5px] leading-tight font-medium text-[#6E6E73] dark:text-[#98989D] truncate">{label}</span>
     <div className="relative flex items-center">
       <input
         type="text"
@@ -852,9 +852,9 @@ export const TaxCustomsPanel: React.FC<TaxCustomsPanelProps> = ({
   ];
 
   const mainCardClass =
-    'rounded-[20px] border border-black/[0.05] bg-white p-3.5 shadow-[0_2px_10px_rgba(0,0,0,0.026)] dark:border-white/[0.08] dark:bg-[#1C1C1E] [.amoled-mode_&]:bg-[#1C1C1E] dark:shadow-[0_6px_22px_rgba(0,0,0,0.36)]';
+    'rounded-[18px] border border-black/[0.05] bg-white p-3 shadow-[0_2px_10px_rgba(0,0,0,0.026)] dark:border-white/[0.08] dark:bg-[#1C1C1E] [.amoled-mode_&]:bg-[#1C1C1E] dark:shadow-[0_6px_22px_rgba(0,0,0,0.36)]';
   const subBlockClass =
-    'rounded-[12px] bg-[#F8F8FA] p-2.5 dark:bg-[#2C2C2E]';
+    'rounded-[10px] bg-[#F8F8FA] p-2 dark:bg-[#2C2C2E]';
 
   const seProgressPct = Math.min(100, Math.round((seResult.projectedTotal / seResult.threshold) * 100));
   const seColorClass =
@@ -874,10 +874,10 @@ export const TaxCustomsPanel: React.FC<TaxCustomsPanelProps> = ({
   return (
     <div className="flex-1 h-full min-h-0 flex flex-col overflow-hidden bg-[#F2F2F7] dark:bg-[#000000] text-[#1D1D1F] dark:text-[#F5F5F7] antialiased">
       {/* iOS / macOS 27.3.1 Frosted Sticky Header */}
-      <header className="sticky top-0 z-20 shrink-0 -mx-3 sm:-mx-5 px-3 sm:px-5 pb-2 pt-0.5 space-y-2 bg-[#F2F2F7]/85 dark:bg-[#000000]/80 backdrop-blur-2xl border-b border-black/[0.06] dark:border-white/[0.08]">
-        <div className="max-w-5xl mx-auto w-full min-h-[40px] [@media(max-height:580px)]:min-h-[36px] flex items-center justify-between gap-2">
+      <header className="sticky top-0 z-20 shrink-0 -mx-3 sm:-mx-5 px-3 sm:px-5 pb-1.5 pt-0 space-y-1.5 bg-[#F2F2F7]/85 dark:bg-[#000000]/80 backdrop-blur-2xl border-b border-black/[0.06] dark:border-white/[0.08]">
+        <div className="max-w-5xl mx-auto w-full min-h-[34px] [@media(max-height:580px)]:min-h-[32px] flex items-center justify-between gap-2">
           <div className="flex items-center gap-2 min-w-0">
-            <h2 className="text-base sm:text-lg font-extrabold tracking-tight text-[#1D1D1F] dark:text-[#F5F5F7] flex items-center gap-2 truncate">
+            <h2 className="text-[15px] sm:text-lg font-extrabold tracking-tight text-[#1D1D1F] dark:text-[#F5F5F7] flex items-center gap-1.5 truncate">
               <Scale className="w-4 h-4 text-[#007AFF] dark:text-[#0A84FF] shrink-0" strokeWidth={1.9} />
               <span className="truncate">{labels.title}</span>
             </h2>
@@ -919,7 +919,7 @@ export const TaxCustomsPanel: React.FC<TaxCustomsPanelProps> = ({
                           aria-label={labels.yearLabel}
                           value={syncYear}
                           onChange={(e) => setSyncYear(Number(e.target.value))}
-                          className="appearance-none h-7 rounded-[10px] border border-transparent bg-black/[0.05] pl-2.5 pr-6 text-[11.5px] font-bold text-[#1D1D1F] tabular-nums outline-none transition-all focus:bg-white focus:border-[#007AFF]/40 focus:ring-4 focus:ring-[#007AFF]/12 dark:bg-white/[0.08] dark:text-[#F5F5F7] dark:focus:bg-[#1C1C1E] cursor-pointer"
+                          className="appearance-none h-7 rounded-[10px] border border-transparent bg-black/[0.04] pl-2.5 pr-6 text-[11.5px] font-bold text-[#1D1D1F] tabular-nums outline-none transition-all focus:bg-white focus:border-[#007AFF]/40 focus:ring-4 focus:ring-[#007AFF]/12 dark:bg-white/[0.07] dark:text-[#F5F5F7] dark:focus:bg-[#1C1C1E] cursor-pointer"
                         >
                           <option value={2026}>2026</option>
                           <option value={2027}>2027</option>
@@ -1002,7 +1002,7 @@ export const TaxCustomsPanel: React.FC<TaxCustomsPanelProps> = ({
                   role="tab"
                   aria-selected={active}
                   onClick={() => handleTabChange(item.id)}
-                  className={`min-h-[32px] [@media(max-height:580px)]:min-h-[28px] flex items-center justify-center gap-1.5 py-0.5 px-2 sm:px-3 rounded-[9px] text-xs sm:text-[13px] transition-all cursor-pointer min-w-0 ${
+                  className={`min-h-[28px] [@media(max-height:580px)]:min-h-[26px] flex items-center justify-center gap-1 py-0.5 px-2 sm:px-3 rounded-[9px] text-xs sm:text-[13px] transition-all cursor-pointer min-w-0 ${
                     active ? GROOVE_ACTIVE_CLASS : GROOVE_IDLE_CLASS
                   }`}
                 >
@@ -1016,16 +1016,16 @@ export const TaxCustomsPanel: React.FC<TaxCustomsPanelProps> = ({
       </header>
 
       {/* Scrollable Body — Portrait Single-Screen Stack / Landscape 7:5 Dual-Column */}
-      <main className="flex-1 min-h-0 overflow-y-auto overscroll-contain">
-        <div className="max-w-5xl mx-auto w-full grid grid-cols-1 lg:grid-cols-12 gap-4 items-start pt-2.5 pb-28">
+      <main className="flex-1 min-h-0 overflow-y-auto overscroll-contain pb-[calc(env(safe-area-inset-bottom)+24px)]">
+        <div className="max-w-5xl mx-auto w-full grid grid-cols-1 lg:grid-cols-12 gap-2.5 lg:gap-4 items-start pt-2 pb-20">
           {/* LEFT COLUMN (7/12): Active Calculator */}
-          <div className="lg:col-span-7 space-y-2.5 min-w-0">
+          <div className="lg:col-span-7 space-y-2 min-w-0">
             {/* TAB 1: INDIVIDUAL */}
             {activeTab === 'individual' && (
-              <div className="space-y-2.5">
+              <div className="space-y-2">
                 <section className={mainCardClass}>
-                  <div className="mb-2.5 flex flex-wrap items-center justify-between gap-2">
-                    <h2 className="text-[14.5px] font-bold text-[#1D1D1F] dark:text-[#F5F5F7]">
+                  <div className="mb-2 flex flex-wrap items-center justify-between gap-2">
+                    <h2 className="text-[13.5px] font-bold text-[#1D1D1F] dark:text-[#F5F5F7]">
                       {labels.indTitle}
                     </h2>
                     <div className={`flex items-center gap-0.5 ${GROOVE_WRAP_CLASS}`}>
@@ -1052,7 +1052,7 @@ export const TaxCustomsPanel: React.FC<TaxCustomsPanelProps> = ({
                     </div>
                   </div>
 
-                  <div className="grid grid-cols-2 gap-2">
+                  <div className="grid grid-cols-2 gap-1.5">
                     <DecimalField label={labels.annualIncome} value={annualIncomeStr} onChange={setAnnualIncomeStr} />
                     <DecimalField label={labels.annualBonus} value={annualBonusStr} onChange={setAnnualBonusStr} />
                     <DecimalField label={labels.specialDeduction} value={specialDeductStr} onChange={setSpecialDeductStr} />
@@ -1060,8 +1060,8 @@ export const TaxCustomsPanel: React.FC<TaxCustomsPanelProps> = ({
                   </div>
                 </section>
 
-                <section className={`${mainCardClass} space-y-2.5`}>
-                  <div className="grid grid-cols-2 gap-2">
+                <section className={`${mainCardClass} space-y-2`}>
+                  <div className="grid grid-cols-2 gap-1.5">
                     {(
                       [
                         {
@@ -1143,22 +1143,22 @@ export const TaxCustomsPanel: React.FC<TaxCustomsPanelProps> = ({
 
             {/* TAB 2: SELF-EMPLOYED */}
             {activeTab === 'self_employed' && (
-              <div className="space-y-2.5">
+              <div className="space-y-2">
                 <section className={mainCardClass}>
-                  <div className="mb-2.5">
-                    <h2 className="text-[14.5px] font-bold text-[#1D1D1F] dark:text-[#F5F5F7]">
+                  <div className="mb-2">
+                    <h2 className="text-[13.5px] font-bold text-[#1D1D1F] dark:text-[#F5F5F7]">
                       {labels.seTitle}
                     </h2>
-                    <p className="mt-0.5 text-[11px] text-[#6E6E73] dark:text-[#98989D]">{labels.seSub}</p>
+                    <p className="mt-0.5 text-[10.5px] leading-tight text-[#6E6E73] dark:text-[#98989D]">{labels.seSub}</p>
                   </div>
 
                   {/* 普票第一顺位（默认 225000），专票第二顺位（默认 0） */}
-                  <div className="grid grid-cols-2 gap-2">
+                  <div className="grid grid-cols-2 gap-1.5">
                     <DecimalField label={labels.invoicedNormal} value={invNormalStr} onChange={setInvNormalStr} />
                     <DecimalField label={labels.invoicedSpecial} value={invSpecialStr} onChange={setInvSpecialStr} />
                     <DecimalField label={labels.plannedInvoice} value={plannedInvStr} onChange={setPlannedInvStr} />
-                    <div className="space-y-1">
-                      <span className="text-[11px] font-medium text-[#6E6E73] dark:text-[#98989D]">
+                    <div className="space-y-0.5">
+                      <span className="block text-[10.5px] leading-tight font-medium text-[#6E6E73] dark:text-[#98989D] truncate">
                         {labels.plannedType}
                       </span>
                       <div className={`grid grid-cols-2 gap-0.5 h-9 items-center ${GROOVE_WRAP_CLASS}`}>
@@ -1185,9 +1185,9 @@ export const TaxCustomsPanel: React.FC<TaxCustomsPanelProps> = ({
                   </div>
                 </section>
 
-                <section className={`${mainCardClass} space-y-2.5`}>
+                <section className={`${mainCardClass} space-y-2`}>
                   {/* Left-Rail Traffic Light Meter */}
-                  <div className={`p-3 ${railAlertClass(seRailTone)}`}>
+                  <div className={`p-2.5 ${railAlertClass(seRailTone)}`}>
                     <div className="flex flex-wrap items-center justify-between gap-2">
                       <div className="flex items-center gap-2">
                         <span className={`h-2.5 w-2.5 rounded-full ${seColorClass}`} />
@@ -1257,9 +1257,9 @@ export const TaxCustomsPanel: React.FC<TaxCustomsPanelProps> = ({
 
             {/* TAB 3: BOSS / SME */}
             {activeTab === 'boss' && (
-              <div className="space-y-2.5">
+              <div className="space-y-2">
                 {/* 2026 宏观税策风向标 */}
-                <div className={`px-3 py-2 text-[11.5px] leading-snug ${railAlertClass('blue')}`}>
+                <div className={`px-2.5 py-1.5 text-[11px] leading-snug ${railAlertClass('blue')}`}>
                   <div className="flex items-start gap-2">
                     <TrendingUp className="mt-0.5 h-3.5 w-3.5 shrink-0 text-[#007AFF] dark:text-[#0A84FF]" />
                     <div>
@@ -1275,16 +1275,16 @@ export const TaxCustomsPanel: React.FC<TaxCustomsPanelProps> = ({
 
                 {/* Cashflow & Invoice Game */}
                 <section className={mainCardClass}>
-                  <h2 className="mb-2.5 text-[14.5px] font-bold text-[#1D1D1F] dark:text-[#F5F5F7]">
+                  <h2 className="mb-2 text-[13.5px] font-bold text-[#1D1D1F] dark:text-[#F5F5F7]">
                     {labels.bossSandTitle}
                   </h2>
-                  <div className="grid grid-cols-2 sm:grid-cols-3 gap-2">
+                  <div className="grid grid-cols-3 gap-1.5">
                     <DecimalField label={labels.profit} value={profitStr} onChange={setProfitStr} />
                     <DecimalField label={labels.bossExtract} value={bossExtractStr} onChange={setBossExtractStr} />
                     <DecimalField label={labels.rdExpense} value={rdExpenseStr} onChange={setRdExpenseStr} />
                   </div>
 
-                  <div className={`mt-2.5 grid grid-cols-3 gap-2 p-2.5 ${railAlertClass('blue')}`}>
+                  <div className={`mt-2 grid grid-cols-3 gap-1.5 p-2 ${railAlertClass('blue')}`}>
                     <div>
                       <div className="text-[10px] font-medium text-[#6E6E73] dark:text-[#98989D] truncate">
                         {labels.optimalSplit} · {labels.salary}
@@ -1311,7 +1311,7 @@ export const TaxCustomsPanel: React.FC<TaxCustomsPanelProps> = ({
                     </div>
                   </div>
 
-                  <div className="mt-2 grid grid-cols-2 gap-2 sm:grid-cols-4">
+                  <div className="mt-1.5 grid grid-cols-2 gap-1.5 sm:grid-cols-4">
                     <div className={subBlockClass}>
                       <div className="text-[10px] text-[#6E6E73] dark:text-[#98989D]">{labels.totalTax}</div>
                       <div className="mt-0.5 text-[13.5px] font-bold tabular-nums text-[#1D1D1F] dark:text-[#F5F5F7]">
@@ -1330,7 +1330,7 @@ export const TaxCustomsPanel: React.FC<TaxCustomsPanelProps> = ({
                         {formatCny(bossResult.bossNetCash)}
                       </div>
                     </div>
-                    <div className={`p-2.5 ${railAlertClass('emerald')}`}>
+                    <div className={`p-2 ${railAlertClass('emerald')}`}>
                       <div className="text-[10px] text-[#248A3D] dark:text-[#30D158]">{labels.vsPureDiv}</div>
                       <div className="mt-0.5 text-[13.5px] font-bold tabular-nums text-[#1D1D1F] dark:text-emerald-200">
                         +{formatCny(bossResult.savingsVsPureDividend)}
@@ -1339,15 +1339,15 @@ export const TaxCustomsPanel: React.FC<TaxCustomsPanelProps> = ({
                   </div>
 
                   {/* Invoice Game */}
-                  <div className="mt-3 border-t border-black/[0.06] pt-3 dark:border-white/[0.08]">
-                    <h3 className="mb-2 text-[13px] font-bold text-[#1D1D1F] dark:text-[#F5F5F7]">
+                  <div className="mt-2.5 border-t border-black/[0.06] pt-2.5 dark:border-white/[0.08]">
+                    <h3 className="mb-1.5 text-[12.5px] font-bold text-[#1D1D1F] dark:text-[#F5F5F7]">
                       {labels.invGameTitle}
                     </h3>
-                    <div className="grid grid-cols-2 gap-2">
+                    <div className="grid grid-cols-2 gap-1.5">
                       <DecimalField label={labels.vatRate} value={vatRateStr} onChange={setVatRateStr} suffix="%" />
                       <DecimalField label={labels.noInvDiscount} value={noInvDiscStr} onChange={setNoInvDiscStr} suffix="%" />
                     </div>
-                    <div className="mt-2 grid grid-cols-3 gap-2">
+                    <div className="mt-1.5 grid grid-cols-3 gap-1.5">
                       <div className={`${subBlockClass} !p-2`}>
                         <div className="text-[10px] text-[#6E6E73] dark:text-[#98989D]">{labels.withInvCost}</div>
                         <div className="mt-0.5 text-[13.5px] font-bold tabular-nums text-[#1D1D1F] dark:text-[#F5F5F7]">
@@ -1379,13 +1379,13 @@ export const TaxCustomsPanel: React.FC<TaxCustomsPanelProps> = ({
 
                 {/* Social Security Cap & 30-Staff Disability Fund Cliff */}
                 <section className={mainCardClass}>
-                  <div className="mb-2.5 flex items-center gap-2">
+                  <div className="mb-2 flex items-center gap-2">
                     <Users className="h-4 w-4 text-[#007AFF] dark:text-[#0A84FF]" />
-                    <h2 className="text-[14.5px] font-bold text-[#1D1D1F] dark:text-[#F5F5F7]">
+                    <h2 className="text-[13.5px] font-bold text-[#1D1D1F] dark:text-[#F5F5F7]">
                       {labels.laborTitle}
                     </h2>
                   </div>
-                  <div className="grid grid-cols-2 gap-2">
+                  <div className="grid grid-cols-2 gap-1.5">
                     <DecimalField label={labels.curHeadcount} value={curHeadStr} onChange={setCurHeadStr} />
                     <DecimalField label={labels.plannedHires} value={plannedHireStr} onChange={setPlannedHireStr} />
                     <DecimalField label={labels.avgWage} value={avgWageStr} onChange={setAvgWageStr} />
@@ -1449,9 +1449,9 @@ export const TaxCustomsPanel: React.FC<TaxCustomsPanelProps> = ({
 
             {/* TAB 4: CROSS-BORDER & CUSTOMS */}
             {activeTab === 'cross_border' && (
-              <div className="space-y-2.5">
+              <div className="space-y-2">
                 {/* 2026 宏观税策风向标 */}
-                <div className={`px-3 py-2 text-[11.5px] leading-snug ${railAlertClass('blue')}`}>
+                <div className={`px-2.5 py-1.5 text-[11px] leading-snug ${railAlertClass('blue')}`}>
                   <div className="flex items-start gap-2">
                     <TrendingUp className="mt-0.5 h-3.5 w-3.5 shrink-0 text-[#007AFF] dark:text-[#0A84FF]" />
                     <div>
@@ -1467,8 +1467,8 @@ export const TaxCustomsPanel: React.FC<TaxCustomsPanelProps> = ({
 
                 {/* Reconciler */}
                 <section className={mainCardClass}>
-                  <div className="mb-2.5 flex flex-wrap items-center justify-between gap-2">
-                    <h2 className="text-[14.5px] font-bold text-[#1D1D1F] dark:text-[#F5F5F7]">
+                  <div className="mb-1.5 flex flex-wrap items-center justify-between gap-1.5">
+                    <h2 className="text-[13.5px] font-bold text-[#1D1D1F] dark:text-[#F5F5F7]">
                       {labels.reconcileTitle}
                     </h2>
                     <button
@@ -1483,7 +1483,7 @@ export const TaxCustomsPanel: React.FC<TaxCustomsPanelProps> = ({
                   </div>
 
                   {/* Native Frosted Term & Currency selectors */}
-                  <div className="mb-2.5 flex flex-wrap items-center justify-between gap-1.5">
+                  <div className="mb-1.5 flex flex-wrap items-center justify-between gap-1.5">
                     <div className={`flex gap-0.5 ${GROOVE_WRAP_CLASS}`}>
                       {TRADE_TERMS.map((term) => (
                         <button
@@ -1514,7 +1514,7 @@ export const TaxCustomsPanel: React.FC<TaxCustomsPanelProps> = ({
                     </div>
                   </div>
 
-                  <div className="grid grid-cols-2 gap-2">
+                  <div className="grid grid-cols-2 gap-1.5">
                     <DecimalField
                       label={`${labels.declaredForeign} (${fxCurrency})`}
                       value={declaredForeignStr}
@@ -1535,11 +1535,11 @@ export const TaxCustomsPanel: React.FC<TaxCustomsPanelProps> = ({
                     <DecimalField label={labels.exportRebateRate} value={exportRebateRateStr} onChange={setExportRebateRateStr} suffix="%" />
                   </div>
 
-                  <p className="mt-1.5 text-[10px] font-medium text-[#6E6E73] dark:text-[#98989D]">
+                  <p className="mt-1 text-[10px] font-medium text-[#6E6E73] dark:text-[#98989D]">
                     {labels.fxDisclaimer}
                   </p>
 
-                  <div className="mt-2.5 grid grid-cols-3 gap-2">
+                  <div className="mt-2 grid grid-cols-3 gap-1.5">
                     <div className={`${subBlockClass} !p-2`}>
                       <div className="text-[10px] text-[#6E6E73] dark:text-[#98989D]">{labels.restoredFob}</div>
                       <div className="mt-0.5 text-[13.5px] font-bold tabular-nums text-[#1D1D1F] dark:text-[#F5F5F7]">
@@ -1564,7 +1564,7 @@ export const TaxCustomsPanel: React.FC<TaxCustomsPanelProps> = ({
                   </div>
 
                   <div
-                    className={`mt-2 p-2.5 text-[11.5px] font-medium leading-relaxed tabular-nums ${
+                    className={`mt-1.5 p-2 text-[11px] font-medium leading-snug tabular-nums ${
                       reconcileResult.riskLevel === 'high'
                         ? `${railAlertClass('red')} text-[#1D1D1F] dark:text-rose-200`
                         : reconcileResult.riskLevel === 'warning'
@@ -1578,8 +1578,8 @@ export const TaxCustomsPanel: React.FC<TaxCustomsPanelProps> = ({
 
                 {/* Import Duty Cascade */}
                 <section className={mainCardClass}>
-                  <div className="mb-2.5 flex flex-wrap items-center justify-between gap-2">
-                    <h2 className="text-[14.5px] font-bold text-[#1D1D1F] dark:text-[#F5F5F7]">
+                  <div className="mb-2 flex flex-wrap items-center justify-between gap-1.5">
+                    <h2 className="text-[13.5px] font-bold text-[#1D1D1F] dark:text-[#F5F5F7]">
                       {labels.customsCalcTitle}
                     </h2>
                     <button
@@ -1600,7 +1600,7 @@ export const TaxCustomsPanel: React.FC<TaxCustomsPanelProps> = ({
                     </button>
                   </div>
 
-                  <div className="grid grid-cols-2 gap-2">
+                  <div className="grid grid-cols-2 gap-1.5">
                     <DecimalField label={labels.cifCNY} value={cifCnyStr} onChange={setCifCnyStr} />
                     <DecimalField label={labels.tariffRate} value={tariffRateStr} onChange={setTariffRateStr} suffix="%" />
                     <DecimalField label={labels.exciseRate} value={exciseRateStr} onChange={setExciseRateStr} suffix="%" />
@@ -1661,9 +1661,9 @@ export const TaxCustomsPanel: React.FC<TaxCustomsPanelProps> = ({
                       </button>
                     ))}
                   </div>
-                  <div className="grid grid-cols-2 gap-2">
-                    <label className="block space-y-1 col-span-2">
-                      <span className="text-[11px] font-medium text-[#6E6E73] dark:text-[#98989D]">
+                  <div className="grid grid-cols-2 gap-1.5">
+                    <label className="block space-y-0.5 col-span-2">
+                      <span className="block text-[10.5px] leading-tight font-medium text-[#6E6E73] dark:text-[#98989D]">
                         {labels.incomeType}
                       </span>
                       <div className="relative flex items-center">
@@ -1746,7 +1746,7 @@ export const TaxCustomsPanel: React.FC<TaxCustomsPanelProps> = ({
               value={copilotPrompt}
               onChange={(e) => setCopilotPrompt(e.target.value)}
               placeholder={labels.placeholder}
-              className="mt-3 w-full resize-none rounded-[12px] border border-transparent bg-black/[0.04] px-3.5 py-2.5 text-[13.5px] leading-relaxed text-[#1D1D1F] outline-none transition-all placeholder:text-[#6E6E73]/75 focus:bg-white focus:border-[#007AFF]/40 focus:ring-4 focus:ring-[#007AFF]/12 dark:bg-white/[0.07] dark:text-[#F5F5F7] dark:placeholder:text-[#98989D]/70 dark:focus:bg-[#1C1C1E] dark:focus:border-[#0A84FF]/50 dark:focus:ring-[#0A84FF]/15"
+              className="mt-2.5 w-full resize-none rounded-[10px] border border-transparent bg-black/[0.04] px-3 py-2 text-[13px] leading-relaxed text-[#1D1D1F] outline-none transition-all placeholder:text-[#6E6E73]/75 focus:bg-white focus:border-[#007AFF]/40 focus:ring-4 focus:ring-[#007AFF]/12 dark:bg-white/[0.07] dark:text-[#F5F5F7] dark:placeholder:text-[#98989D]/70 dark:focus:bg-[#1C1C1E] dark:focus:border-[#0A84FF]/50 dark:focus:ring-[#0A84FF]/15"
             />
 
             <div className="mt-3 flex items-center justify-between gap-3">

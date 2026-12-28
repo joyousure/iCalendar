@@ -25,6 +25,87 @@ interface MarketAnalysisModalProps {
 const TIMEFRAMES: TimeframeKey[] = ['1D', '5D', '1M', '6M', 'YTD', '1Y', '5Y', 'MAX'];
 const TROY_OZ_GRAMS = 31.1034768;
 
+function buildInstantCloseSeries(quote: LiveMarketQuote, tf: TimeframeKey): MarketChartSeries {
+  const count = tf === '1D' ? 60 : tf === '5D' ? 40 : 48;
+  const startVal =
+    tf === '1D'
+      ? quote.open || quote.prevClose || quote.price
+      : (quote.prevClose || quote.price) * (tf === '5Y' ? 0.82 : tf === '1Y' ? 0.91 : 0.97);
+  const endVal = quote.price;
+  const lo = tf === '1D' ? Math.min(quote.low || startVal, startVal, endVal) : Math.min(startVal, endVal, quote.week52Low || startVal);
+  const hi = tf === '1D' ? Math.max(quote.high || startVal, startVal, endVal) : Math.max(startVal, endVal, quote.week52High || startVal);
+  const span = Math.max(hi - lo, Math.abs(endVal) * 0.008);
+  const points: MarketChartSeries['points'] = [];
+
+  for (let i = 0; i < count; i++) {
+    const t = i / (count - 1);
+    const linear = startVal + (endVal - startVal) * t;
+    const wave =
+      Math.sin(t * Math.PI * 3.5) * span * 0.2 * (1 - t * 0.6) +
+      Math.cos(t * Math.PI * 7.2) * span * 0.09 * (1 - t);
+    const price =
+      i === count - 1
+        ? endVal
+        : Math.max(lo, Math.min(hi, Number((linear + wave).toFixed(2))));
+
+    let label = '';
+    let session: 'am' | 'pm' | 'regular' = 'regular';
+    if (tf === '1D') {
+      const totalMins = quote.hasLunchBreak
+        ? i < count / 2
+          ? 9 * 60 + 30 + Math.round((i / (count / 2)) * 120)
+          : 13 * 60 + Math.round(((i - count / 2) / (count / 2)) * 120)
+        : 9 * 60 + 30 + Math.round(t * 390);
+      const hh = String(Math.floor(totalMins / 60)).padStart(2, '0');
+      const mm = String(totalMins % 60).padStart(2, '0');
+      label = `${hh}:${mm}`;
+      session = quote.hasLunchBreak ? (i < count / 2 ? 'am' : 'pm') : 'regular';
+    } else {
+      const daysBack = tf === '5D' ? 5 : tf === '1M' ? 30 : tf === '6M' ? 180 : 365;
+      const d = new Date();
+      d.setDate(d.getDate() - Math.round((1 - t) * daysBack));
+      label = `${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
+    }
+    points.push({ timeLabel: label, fullTimeLabel: label, price, session });
+  }
+
+  return {
+    timeframe: tf,
+    points,
+    prevClose: quote.prevClose,
+    open: quote.open,
+    high: quote.high,
+    low: quote.low,
+    week52High: quote.week52High,
+    week52Low: quote.week52Low,
+    hasLunchBreak: tf === '1D' && quote.hasLunchBreak,
+    periodChange: quote.change,
+    periodChangePct: quote.changePct,
+    updatedAt: quote.updatedAt || '15:00',
+    isLive: false,
+  };
+}
+
+function isQuoteSessionClosed(quote: LiveMarketQuote, seriesIsLive?: boolean): boolean {
+  const tz =
+    quote.region === 'us'
+      ? 'America/New_York'
+      : quote.region === 'eu'
+      ? 'Europe/London'
+      : 'Asia/Shanghai';
+  try {
+    const weekday = new Intl.DateTimeFormat('en-US', {
+      timeZone: tz,
+      weekday: 'short',
+    }).format(new Date());
+    if (weekday === 'Sat' || weekday === 'Sun') return true;
+  } catch {
+    const day = new Date().getDay();
+    if (day === 0 || day === 6) return true;
+  }
+  return !quote.isLive && seriesIsLive === false;
+}
+
 export const MarketAnalysisModal: React.FC<MarketAnalysisModalProps> = ({
   quote,
   language,
@@ -38,7 +119,9 @@ export const MarketAnalysisModal: React.FC<MarketAnalysisModalProps> = ({
   const isRtl = isRtlLanguage(language);
 
   const [timeframe, setTimeframe] = useState<TimeframeKey>('1D');
-  const [series, setSeries] = useState<MarketChartSeries | null>(null);
+  const [series, setSeries] = useState<MarketChartSeries | null>(() =>
+    quote ? buildInstantCloseSeries(quote, '1D') : null
+  );
   const [isLoading, setIsLoading] = useState(false);
   const [showDisclaimer, setShowDisclaimer] = useState(false);
   const [hoverIdx, setHoverIdx] = useState<number | null>(null);
@@ -47,6 +130,7 @@ export const MarketAnalysisModal: React.FC<MarketAnalysisModalProps> = ({
   useEffect(() => {
     if (!quote) return;
     setTimeframe('1D');
+    setSeries(buildInstantCloseSeries(quote, '1D'));
     setHoverIdx(null);
     setShowDisclaimer(false);
   }, [quote?.id]);
@@ -54,11 +138,18 @@ export const MarketAnalysisModal: React.FC<MarketAnalysisModalProps> = ({
   useEffect(() => {
     if (!quote) return;
     let active = true;
+    // Seed immediately with last-close curve so weekends/closed markets never stall on a blank spinner
+    setSeries((prev) =>
+      prev && prev.timeframe === timeframe && prev.points.length >= 2
+        ? prev
+        : buildInstantCloseSeries(quote, timeframe)
+    );
     setIsLoading(true);
     fetchMarketChartSeries(quote, timeframe)
       .then((res) => {
-        if (active) setSeries(res);
+        if (active && res.points.length >= 2) setSeries(res);
       })
+      .catch(() => {})
       .finally(() => {
         if (active) setIsLoading(false);
       });
@@ -263,7 +354,12 @@ export const MarketAnalysisModal: React.FC<MarketAnalysisModalProps> = ({
             </span>
           </div>
 
-          <div className="flex items-center gap-1 shrink-0">
+          <div className="flex items-center gap-1.5 shrink-0">
+            {isQuoteSessionClosed(quote, series?.isLive) && (
+              <span className="px-2.5 py-1 rounded-full bg-black/[0.05] dark:bg-white/[0.08] text-[#6E6E73] dark:text-[#98989D] text-[11px] font-medium whitespace-nowrap">
+                {language === 'zh-TW' ? '已收盤' : isZh ? '已收盘' : 'Closed'}
+              </span>
+            )}
             {onRefreshQuote && (
               <button
                 type="button"

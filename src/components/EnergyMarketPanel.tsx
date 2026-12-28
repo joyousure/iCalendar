@@ -1010,7 +1010,7 @@ const EnergyDetailDrawer: React.FC<EnergyDetailDrawerProps> = ({
   );
 
   const innerBody = (
-    <div className="flex-1 min-h-0 overflow-y-auto overscroll-contain space-y-3 pe-0.5">
+    <div className="flex-1 min-h-0 overflow-y-auto overscroll-contain space-y-3 pe-0.5 pb-[calc(env(safe-area-inset-bottom)+24px)]">
       {/* 1. Quote Hero & Intraday Trajectory Curve */}
       <div className="rounded-2xl bg-[#F2F2F7] dark:bg-[#2C2C2E] border border-black/[0.06] dark:border-white/[0.08] p-3 sm:p-4 space-y-3">
         <div className="flex flex-wrap items-baseline justify-between gap-2">
@@ -1445,7 +1445,7 @@ const EnergyWatchlistModal: React.FC<EnergyWatchlistModalProps> = ({
           />
         </div>
 
-        <div className="flex-1 min-h-0 overflow-y-auto space-y-3 pe-0.5">
+        <div className="flex-1 min-h-0 overflow-y-auto space-y-3 pe-0.5 pb-[calc(env(safe-area-inset-bottom)+24px)]">
           {/* Search Presets */}
           <div className="relative">
             <Search className="w-4 h-4 text-neutral-400 absolute start-3 top-1/2 -translate-y-1/2 pointer-events-none" />

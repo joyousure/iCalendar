@@ -1462,13 +1462,18 @@ export const ToolsView: React.FC<ToolsViewProps> = ({
   const toolGroups = useMemo(
     () => [
       {
-        id: 'finance-tax',
-        title: isChinese ? '财税与金融' : 'Tax & Finance',
+        id: 'finance-macro',
+        title: isChinese ? '金融与宏观' : 'Finance & Macro',
         items: [
           {
-            id: 'tax_customs' as ToolSubTab,
-            label: isChinese ? '财税关务' : 'Tax & Customs',
-            desc: isChinese ? '个税退税 · 跨境合规' : 'Tax & cross-border',
+            id: 'stocks' as ToolSubTab,
+            label: ui.toolTabStocks,
+            desc: isChinese ? '全球股指与大宗' : 'Global indices',
+          },
+          {
+            id: 'macro' as ToolSubTab,
+            label: ui.toolTabMacro,
+            desc: isChinese ? 'PMI 通胀与周期' : 'PMI & macro cycle',
           },
           {
             id: 'forex' as ToolSubTab,
@@ -1480,21 +1485,16 @@ export const ToolsView: React.FC<ToolsViewProps> = ({
             label: ui.toolTabRates,
             desc: isChinese ? 'LPR 房贷与存款' : 'LPR, loans & rates',
           },
-          {
-            id: 'stocks' as ToolSubTab,
-            label: ui.toolTabStocks,
-            desc: isChinese ? '全球股指与大宗' : 'Global indices',
-          },
         ],
       },
       {
-        id: 'macro-law',
-        title: isChinese ? '宏观与法典' : 'Macro & Law',
+        id: 'law-thinktank',
+        title: isChinese ? '法典与智库' : 'Law & Think Tank',
         items: [
           {
-            id: 'macro' as ToolSubTab,
-            label: ui.toolTabMacro,
-            desc: isChinese ? 'PMI 通胀与周期' : 'PMI & macro cycle',
+            id: 'tax_customs' as ToolSubTab,
+            label: isChinese ? '财税关务' : 'Tax & Customs',
+            desc: isChinese ? '个税退税 · 跨境合规' : 'Tax & cross-border',
           },
           {
             id: 'laws' as ToolSubTab,
@@ -1507,20 +1507,20 @@ export const ToolsView: React.FC<ToolsViewProps> = ({
             desc: isChinese ? '权威时评与专栏' : 'Editorial columns',
           },
           {
-            id: 'explore' as ToolSubTab,
-            label: isChinese ? '学习中心' : 'Learning Hub',
-            desc: isChinese ? '专题研读知识库' : 'Knowledge library',
+            id: 'life_guide' as ToolSubTab,
+            label: ui.toolTabLifeGuide,
+            desc: isChinese ? '生活百科与锦囊' : 'Everyday handbook',
           },
         ],
       },
       {
-        id: 'life-efficiency',
-        title: isChinese ? '生活与效率' : 'Life & Productivity',
+        id: 'learning-efficiency',
+        title: isChinese ? '学习与效率' : 'Learning & Efficiency',
         items: [
           {
-            id: 'life_guide' as ToolSubTab,
-            label: ui.toolTabLifeGuide,
-            desc: isChinese ? '生活百科与锦囊' : 'Everyday handbook',
+            id: 'explore' as ToolSubTab,
+            label: isChinese ? '学习中心' : 'Learning Hub',
+            desc: isChinese ? '专题研读知识库' : 'Knowledge library',
           },
           {
             id: 'calc' as ToolSubTab,
@@ -1647,12 +1647,8 @@ export const ToolsView: React.FC<ToolsViewProps> = ({
                               <span>{isChinese ? `守护${taxGuardCount}项` : `On (${taxGuardCount})`}</span>
                             </span>
                           ) : (
-                            <span className="inline-flex items-center gap-1 px-1.5 py-0.5 rounded-full bg-black/[0.04] dark:bg-white/[0.07] text-[10px] font-medium text-neutral-500 dark:text-neutral-400 whitespace-nowrap shrink-0 leading-tight">
-                              <span
-                                className="w-1.5 h-1.5 rounded-full bg-neutral-300 dark:bg-neutral-600 shrink-0"
-                                aria-hidden="true"
-                              />
-                              <span>{isChinese ? '未开启' : 'Off'}</span>
+                            <span className="inline-flex items-center px-2 py-0.5 rounded-full bg-[#007AFF]/10 dark:bg-[#0A84FF]/18 text-[10px] font-semibold text-[#007AFF] dark:text-[#64D2FF] whitespace-nowrap shrink-0 leading-tight">
+                              {isChinese ? '开启提醒' : 'Enable'}
                             </span>
                           )
                         ) : (
@@ -1748,14 +1744,14 @@ export const ToolsView: React.FC<ToolsViewProps> = ({
               </div>
 
               {/* 4-Segment Category Switcher (股市 | 能源 | 金属 | 风向) */}
-              <div className="flex items-center gap-1 overflow-x-auto [scrollbar-width:none] [&::-webkit-scrollbar]:hidden p-0.5 md:p-1 rounded-full bg-[#E5E5EA]/75 dark:bg-[#1C1C1E] border border-black/[0.06] dark:border-white/[0.08] w-full md:w-auto md:min-w-[360px] [@media(orientation:landscape)_and_(max-height:600px)]:w-auto [@media(orientation:landscape)_and_(max-height:600px)]:min-w-[320px] shrink-0">
+              <div className="h-9 flex items-center gap-1 overflow-x-auto [scrollbar-width:none] [&::-webkit-scrollbar]:hidden p-1 rounded-full bg-black/[0.05] dark:bg-white/[0.08] border border-black/[0.05] dark:border-white/[0.08] w-full md:w-auto md:min-w-[360px] [@media(orientation:landscape)_and_(max-height:600px)]:w-auto [@media(orientation:landscape)_and_(max-height:600px)]:min-w-[320px] shrink-0">
                 <button
                   type="button"
                   onClick={() => setMarketCategoryTab('index')}
-                  className={`flex-1 min-w-max whitespace-nowrap shrink-0 flex items-center justify-center gap-1 py-1 md:py-1 px-2 sm:px-3 rounded-full text-xs sm:text-[13px] transition-all cursor-pointer ${
+                  className={`flex-1 h-full min-w-max whitespace-nowrap shrink-0 flex items-center justify-center gap-1 px-2.5 sm:px-3 rounded-full text-xs sm:text-[13px] transition-all cursor-pointer ${
                     marketCategoryTab === 'index'
-                      ? 'bg-white text-neutral-950 dark:bg-[#3A3A3C] dark:text-white shadow-[0_1px_4px_rgba(0,0,0,0.08),0_0_0_0.5px_rgba(0,0,0,0.04)] dark:shadow-[0_1px_4px_rgba(0,0,0,0.35),inset_0_1px_0_rgba(255,255,255,0.12)] font-bold'
-                      : 'text-neutral-600 dark:text-neutral-400 hover:text-neutral-900 dark:hover:text-neutral-100 font-semibold'
+                      ? 'bg-white text-[#1D1D1F] dark:bg-[#3A3A3C] dark:text-white shadow-[0_1px_4px_rgba(0,0,0,0.08),0_0_0_0.5px_rgba(0,0,0,0.04)] dark:shadow-[0_1px_4px_rgba(0,0,0,0.35),inset_0_1px_0_rgba(255,255,255,0.12)] font-semibold'
+                      : 'text-[#6E6E73] dark:text-[#98989D] hover:text-[#1D1D1F] dark:hover:text-white font-medium'
                   }`}
                 >
                   <Activity className="w-3.5 h-3.5 shrink-0" strokeWidth={1.75} />
@@ -1764,10 +1760,10 @@ export const ToolsView: React.FC<ToolsViewProps> = ({
                 <button
                   type="button"
                   onClick={() => setMarketCategoryTab('energy')}
-                  className={`flex-1 min-w-max whitespace-nowrap shrink-0 flex items-center justify-center gap-1 py-1 md:py-1 px-2 sm:px-3 rounded-full text-xs sm:text-[13px] transition-all cursor-pointer ${
+                  className={`flex-1 h-full min-w-max whitespace-nowrap shrink-0 flex items-center justify-center gap-1 px-2.5 sm:px-3 rounded-full text-xs sm:text-[13px] transition-all cursor-pointer ${
                     marketCategoryTab === 'energy'
-                      ? 'bg-white text-neutral-950 dark:bg-[#3A3A3C] dark:text-white shadow-[0_1px_4px_rgba(0,0,0,0.08),0_0_0_0.5px_rgba(0,0,0,0.04)] dark:shadow-[0_1px_4px_rgba(0,0,0,0.35),inset_0_1px_0_rgba(255,255,255,0.12)] font-bold'
-                      : 'text-neutral-600 dark:text-neutral-400 hover:text-neutral-900 dark:hover:text-neutral-100 font-semibold'
+                      ? 'bg-white text-[#1D1D1F] dark:bg-[#3A3A3C] dark:text-white shadow-[0_1px_4px_rgba(0,0,0,0.08),0_0_0_0.5px_rgba(0,0,0,0.04)] dark:shadow-[0_1px_4px_rgba(0,0,0,0.35),inset_0_1px_0_rgba(255,255,255,0.12)] font-semibold'
+                      : 'text-[#6E6E73] dark:text-[#98989D] hover:text-[#1D1D1F] dark:hover:text-white font-medium'
                   }`}
                 >
                   <Leaf className="w-3.5 h-3.5 shrink-0" strokeWidth={1.75} />
@@ -1776,10 +1772,10 @@ export const ToolsView: React.FC<ToolsViewProps> = ({
                 <button
                   type="button"
                   onClick={() => setMarketCategoryTab('metal')}
-                  className={`flex-1 min-w-max whitespace-nowrap shrink-0 flex items-center justify-center gap-1 py-1 md:py-1 px-2 sm:px-3 rounded-full text-xs sm:text-[13px] transition-all cursor-pointer ${
+                  className={`flex-1 h-full min-w-max whitespace-nowrap shrink-0 flex items-center justify-center gap-1 px-2.5 sm:px-3 rounded-full text-xs sm:text-[13px] transition-all cursor-pointer ${
                     marketCategoryTab === 'metal'
-                      ? 'bg-white text-neutral-950 dark:bg-[#3A3A3C] dark:text-white shadow-[0_1px_4px_rgba(0,0,0,0.08),0_0_0_0.5px_rgba(0,0,0,0.04)] dark:shadow-[0_1px_4px_rgba(0,0,0,0.35),inset_0_1px_0_rgba(255,255,255,0.12)] font-bold'
-                      : 'text-neutral-600 dark:text-neutral-400 hover:text-neutral-900 dark:hover:text-neutral-100 font-semibold'
+                      ? 'bg-white text-[#1D1D1F] dark:bg-[#3A3A3C] dark:text-white shadow-[0_1px_4px_rgba(0,0,0,0.08),0_0_0_0.5px_rgba(0,0,0,0.04)] dark:shadow-[0_1px_4px_rgba(0,0,0,0.35),inset_0_1px_0_rgba(255,255,255,0.12)] font-semibold'
+                      : 'text-[#6E6E73] dark:text-[#98989D] hover:text-[#1D1D1F] dark:hover:text-white font-medium'
                   }`}
                 >
                   <Award className="w-3.5 h-3.5 shrink-0" strokeWidth={1.75} />
@@ -1788,10 +1784,10 @@ export const ToolsView: React.FC<ToolsViewProps> = ({
                 <button
                   type="button"
                   onClick={() => setMarketCategoryTab('wind')}
-                  className={`flex-1 min-w-max whitespace-nowrap shrink-0 flex items-center justify-center gap-1 py-1 md:py-1 px-2 sm:px-3 rounded-full text-xs sm:text-[13px] transition-all cursor-pointer ${
+                  className={`flex-1 h-full min-w-max whitespace-nowrap shrink-0 flex items-center justify-center gap-1 px-2.5 sm:px-3 rounded-full text-xs sm:text-[13px] transition-all cursor-pointer ${
                     marketCategoryTab === 'wind'
-                      ? 'bg-white text-neutral-950 dark:bg-[#3A3A3C] dark:text-white shadow-[0_1px_4px_rgba(0,0,0,0.08),0_0_0_0.5px_rgba(0,0,0,0.04)] dark:shadow-[0_1px_4px_rgba(0,0,0,0.35),inset_0_1px_0_rgba(255,255,255,0.12)] font-bold'
-                      : 'text-neutral-600 dark:text-neutral-400 hover:text-neutral-900 dark:hover:text-neutral-100 font-semibold'
+                      ? 'bg-white text-[#1D1D1F] dark:bg-[#3A3A3C] dark:text-white shadow-[0_1px_4px_rgba(0,0,0,0.08),0_0_0_0.5px_rgba(0,0,0,0.04)] dark:shadow-[0_1px_4px_rgba(0,0,0,0.35),inset_0_1px_0_rgba(255,255,255,0.12)] font-semibold'
+                      : 'text-[#6E6E73] dark:text-[#98989D] hover:text-[#1D1D1F] dark:hover:text-white font-medium'
                   }`}
                 >
                   <TrendingUp className="w-3.5 h-3.5 shrink-0" strokeWidth={1.75} />
@@ -1815,7 +1811,7 @@ export const ToolsView: React.FC<ToolsViewProps> = ({
 
             {/* Regional Filter Row for Stocks */}
             {marketCategoryTab === 'index' && (
-              <div className="grid grid-cols-4 gap-1 p-1 rounded-full bg-[#E5E5EA]/75 dark:bg-[#1C1C1E] border border-black/[0.06] dark:border-white/[0.08] w-full shrink-0">
+              <div className="h-8 grid grid-cols-4 gap-0.5 p-0.5 rounded-full bg-black/[0.05] dark:bg-white/[0.08] border border-black/[0.05] dark:border-white/[0.08] w-full shrink-0">
                 {(
                   [
                     { id: 'cn', label: ui.marketRegionCn },
@@ -1830,10 +1826,10 @@ export const ToolsView: React.FC<ToolsViewProps> = ({
                       key={reg.id}
                       type="button"
                       onClick={() => setMarketRegionTab(reg.id)}
-                      className={`px-1 sm:px-3 py-1.5 rounded-full text-xs sm:text-[13px] transition-all text-center truncate cursor-pointer border min-w-0 ${
+                      className={`h-full px-1 sm:px-3 rounded-full text-xs transition-all flex items-center justify-center truncate cursor-pointer min-w-0 ${
                         isActive
-                          ? 'bg-white text-neutral-950 dark:bg-[#3A3A3C] dark:text-white border-transparent shadow-[0_1px_4px_rgba(0,0,0,0.08),0_0_0_0.5px_rgba(0,0,0,0.04)] dark:shadow-[0_1px_4px_rgba(0,0,0,0.35),inset_0_1px_0_rgba(255,255,255,0.12)] font-bold'
-                          : 'bg-transparent border-transparent text-neutral-600 dark:text-neutral-400 hover:text-neutral-900 dark:hover:text-neutral-200 hover:bg-white/60 dark:hover:bg-white/[0.06] font-medium'
+                          ? 'bg-white text-[#1D1D1F] dark:bg-[#3A3A3C] dark:text-white shadow-[0_1px_3px_rgba(0,0,0,0.08)] font-semibold'
+                          : 'bg-transparent text-[#6E6E73] dark:text-[#98989D] hover:text-[#1D1D1F] dark:hover:text-white font-medium'
                       }`}
                     >
                       {reg.label}
@@ -2781,17 +2777,17 @@ export const ToolsView: React.FC<ToolsViewProps> = ({
                       );
                     })}
                   </div>
-
-                  {/* Authoritative Attribution Strip inside scrollable bottom clearance */}
-                  <div className="text-[10px] text-neutral-500 dark:text-neutral-400 flex flex-wrap items-center justify-between gap-x-2 gap-y-0.5 pt-1.5 px-1 border-t border-black/[0.06] dark:border-white/[0.08]">
-                    <span className="leading-relaxed">
-                      {forexPro.sourcePrefix}：{providerDisplay} · {forexPro.disclaimer}
-                    </span>
-                    <span className="font-mono tabular-nums shrink-0 font-semibold">
-                      {isOfflineSnapshot ? 'OFFLINE' : 'LIVE'}
-                    </span>
-                  </div>
                 </div>
+              </div>
+
+              {/* Standalone Full-Width Authoritative Attribution Footer */}
+              <div className="w-full shrink-0 text-[11px] text-[#86868B] mt-3 px-1 pt-2 border-t border-black/[0.06] dark:border-white/[0.08] flex flex-wrap items-center justify-between gap-x-2 gap-y-0.5 pb-[calc(env(safe-area-inset-bottom)+4px)]">
+                <span className="leading-relaxed">
+                  {forexPro.sourcePrefix}：{providerDisplay} · {forexPro.disclaimer}
+                </span>
+                <span className="font-mono tabular-nums shrink-0 font-semibold">
+                  {isOfflineSnapshot ? 'OFFLINE' : 'LIVE'}
+                </span>
               </div>
             </div>
           );

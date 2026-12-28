@@ -72,10 +72,7 @@ function useReactiveDarkTheme(): boolean {
   const detect = () => {
     if (typeof document === 'undefined') return false;
     const root = document.documentElement;
-    if (root.classList.contains('dark') || root.classList.contains('amoled-mode')) {
-      return true;
-    }
-    return typeof window !== 'undefined' && window.matchMedia?.('(prefers-color-scheme: dark)').matches;
+    return root.classList.contains('dark') || root.classList.contains('amoled-mode');
   };
 
   const [isDark, setIsDark] = useState<boolean>(detect);
@@ -91,12 +88,8 @@ function useReactiveDarkTheme(): boolean {
       attributeFilter: ['class'],
     });
 
-    const mq = window.matchMedia?.('(prefers-color-scheme: dark)');
-    mq?.addEventListener?.('change', update);
-
     return () => {
       observer.disconnect();
-      mq?.removeEventListener?.('change', update);
     };
   }, []);
 

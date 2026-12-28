@@ -2522,7 +2522,11 @@ export const AgendaView: React.FC<AgendaViewProps> = ({
                     id: 'q1',
                     title: isZh ? 'I · 重要且紧急' : 'Q1 · Urgent & Important',
                     sub: isZh ? '立即优先处理' : 'Do First',
-                    accent: '#E11D48',
+                    surfaceClass:
+                      'bg-[#FF3B30]/[0.04] dark:bg-[#FF453A]/[0.06] border-[#FF3B30]/[0.12] dark:border-[#FF453A]/[0.16]',
+                    dotClass:
+                      'bg-[#FF3B30] dark:bg-[#FF453A] ring-[3px] ring-[#FF3B30]/15 dark:ring-[#FF453A]/20',
+                    countClass: 'bg-[#FF3B30]/[0.09] text-[#D70015] dark:bg-[#FF453A]/[0.16] dark:text-[#FF8A80]',
                     filter: (e: CalendarEvent) =>
                       e.priority === 'high' && Boolean(e.startDate && e.startDate <= tomorrowStr),
                     dropPatch: { priority: 'high' as const, startDate: todayStr, endDate: todayStr },
@@ -2531,7 +2535,11 @@ export const AgendaView: React.FC<AgendaViewProps> = ({
                     id: 'q2',
                     title: isZh ? 'II · 重要不紧急' : 'Q2 · Important, Not Urgent',
                     sub: isZh ? '战略规划推进' : 'Schedule',
-                    accent: '#D97706',
+                    surfaceClass:
+                      'bg-[#FF9500]/[0.04] dark:bg-[#FF9F0A]/[0.06] border-[#FF9500]/[0.14] dark:border-[#FF9F0A]/[0.16]',
+                    dotClass:
+                      'bg-[#FF9500] dark:bg-[#FF9F0A] ring-[3px] ring-[#FF9500]/15 dark:ring-[#FF9F0A]/20',
+                    countClass: 'bg-[#FF9500]/[0.10] text-[#B25E00] dark:bg-[#FF9F0A]/[0.16] dark:text-[#FFD480]',
                     filter: (e: CalendarEvent) =>
                       e.priority === 'high' && (!e.startDate || e.startDate > tomorrowStr),
                     dropPatch: {
@@ -2544,7 +2552,11 @@ export const AgendaView: React.FC<AgendaViewProps> = ({
                     id: 'q3',
                     title: isZh ? 'III · 紧急不重要' : 'Q3 · Urgent, Not Important',
                     sub: isZh ? '快速推进或委派' : 'Delegate / Fast',
-                    accent: '#2563EB',
+                    surfaceClass:
+                      'bg-[#007AFF]/[0.04] dark:bg-[#0A84FF]/[0.06] border-[#007AFF]/[0.12] dark:border-[#0A84FF]/[0.16]',
+                    dotClass:
+                      'bg-[#007AFF] dark:bg-[#0A84FF] ring-[3px] ring-[#007AFF]/15 dark:ring-[#0A84FF]/20',
+                    countClass: 'bg-[#007AFF]/[0.09] text-[#007AFF] dark:bg-[#0A84FF]/[0.16] dark:text-[#64D2FF]',
                     filter: (e: CalendarEvent) =>
                       e.priority !== 'high' && Boolean(e.startDate && e.startDate <= tomorrowStr),
                     dropPatch: {
@@ -2557,7 +2569,11 @@ export const AgendaView: React.FC<AgendaViewProps> = ({
                     id: 'q4',
                     title: isZh ? 'IV · 不重要不紧急' : 'Q4 · Neither Urgent Nor Important',
                     sub: isZh ? '闲暇处理或暂存' : 'Backlog',
-                    accent: '#64748B',
+                    surfaceClass:
+                      'bg-[#8E8E93]/[0.04] dark:bg-[#8E8E93]/[0.06] border-black/[0.06] dark:border-white/[0.08]',
+                    dotClass:
+                      'bg-[#8E8E93] ring-[3px] ring-[#8E8E93]/15 dark:ring-[#8E8E93]/20',
+                    countClass: 'bg-black/[0.05] text-[#6E6E73] dark:bg-white/[0.08] dark:text-[#AEAEB2]',
                     filter: (e: CalendarEvent) =>
                       e.priority !== 'high' && (!e.startDate || e.startDate > tomorrowStr),
                     dropPatch: { priority: 'low' as const, startDate: '', endDate: '' },
@@ -2585,29 +2601,30 @@ export const AgendaView: React.FC<AgendaViewProps> = ({
                               setMatrixDraggedId(null);
                             }
                           }}
-                          className="rounded-2xl bg-white dark:bg-[#1C1C1E] border border-black/[0.06] dark:border-white/[0.08] p-3.5 space-y-2.5 min-h-[220px]"
+                          className={`rounded-[22px] border p-3.5 space-y-2.5 min-h-[220px] transition-colors ${q.surfaceClass}`}
                         >
-                          <div className="flex items-center justify-between">
-                            <div className="flex items-center gap-2">
+                          <div className="flex items-center justify-between px-0.5">
+                            <div className="flex items-center gap-2.5">
                               <span
-                                className="w-2.5 h-2.5 rounded-full"
-                                style={{ backgroundColor: q.accent }}
+                                className={`w-2 h-2 rounded-full shrink-0 ${q.dotClass}`}
                               />
                               <div>
-                                <h3 className="text-xs sm:text-sm font-extrabold text-neutral-900 dark:text-neutral-100">
+                                <h3 className="text-xs sm:text-sm font-semibold text-[#1D1D1F] dark:text-[#F5F5F7]">
                                   {q.title}
                                 </h3>
-                                <p className="text-[11px] text-neutral-400">{q.sub}</p>
+                                <p className="text-[11px] text-[#6E6E73] dark:text-[#98989D]">{q.sub}</p>
                               </div>
                             </div>
-                            <span className="text-xs font-bold text-neutral-400 tabular-nums">
+                            <span
+                              className={`min-w-[24px] px-2 py-0.5 rounded-full text-[11px] font-semibold text-center tabular-nums ${q.countClass}`}
+                            >
                               {items.length}
                             </span>
                           </div>
 
-                          <div className="rounded-2xl border border-neutral-200/70 dark:border-white/[0.08] overflow-hidden max-h-[320px] overflow-y-auto">
+                          <div className="rounded-2xl bg-white/85 dark:bg-[#1C1C1E]/85 backdrop-blur-sm border border-black/[0.05] dark:border-white/[0.07] overflow-hidden max-h-[320px] overflow-y-auto">
                             {items.length === 0 ? (
-                              <p className="text-xs text-neutral-400 py-8 text-center">
+                              <p className="text-xs text-[#86868B] dark:text-[#98989D] py-8 text-center">
                                 {isZh ? '拖拽任务到此象限' : 'Drag tasks here'}
                               </p>
                             ) : (

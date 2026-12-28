@@ -1617,13 +1617,13 @@ export const MetalArbitrageTerminal: React.FC<MetalArbitrageTerminalProps> = ({
               'bg-[#1C1C1E]/88 border-white/[0.08] text-slate-100 backdrop-blur-2xl backdrop-saturate-180',
             surface: 'bg-[#1C1C1E] border-white/[0.08]',
             surfaceSubtle: 'bg-[#2C2C2E] border-white/[0.08]',
-            card: 'bg-[#1C1C1E] border-white/[0.08] hover:border-amber-500/45',
+            card: 'bg-[#1C1C1E]/75 backdrop-blur-xl backdrop-saturate-150 border-white/[0.1] hover:border-white/[0.18]',
             textMuted: 'text-neutral-400',
             textSoft: 'text-neutral-200',
             input:
-              'bg-[#2C2C2E] border-white/[0.1] text-slate-100 focus:border-amber-400',
+              'bg-white/[0.07] border-transparent text-[#F5F5F7] rounded-[10px] focus:bg-[#2C2C2E] focus:border-[#0A84FF]/45 focus:ring-2 focus:ring-[#0A84FF]/15',
             controlNeutral:
-              'bg-[#2C2C2E] text-slate-200 border-white/[0.08] hover:bg-[#3A3A3C]',
+              'bg-white/[0.07] text-slate-200 border-transparent hover:bg-white/[0.12]',
             sheetBg: 'bg-[#1C1C1E] border-white/[0.1] text-slate-100',
             divider: 'border-white/[0.08]',
             deadbandFill: 'bg-neutral-700/45 border-neutral-600/50',
@@ -1634,15 +1634,15 @@ export const MetalArbitrageTerminal: React.FC<MetalArbitrageTerminalProps> = ({
             root: 'bg-[#F2F2F7] text-slate-900',
             stickyBar:
               'bg-white/85 border-black/[0.06] text-slate-900 backdrop-blur-2xl backdrop-saturate-180',
-            surface: 'bg-white border-black/[0.06] shadow-2xs',
-            surfaceSubtle: 'bg-[#F2F2F7] border-black/[0.06]',
-            card: 'bg-white border-black/[0.06] hover:border-amber-500/60 shadow-2xs',
+            surface: 'bg-white/80 backdrop-blur-xl border-black/[0.06] shadow-2xs',
+            surfaceSubtle: 'bg-black/[0.04] border-transparent',
+            card: 'bg-white/82 backdrop-blur-xl backdrop-saturate-150 border-black/[0.06] hover:border-black/[0.12] shadow-[0_4px_20px_rgba(0,0,0,0.04)]',
             textMuted: 'text-neutral-500',
             textSoft: 'text-neutral-700',
             input:
-              'bg-[#F2F2F7] border-black/[0.08] text-slate-900 focus:border-amber-500',
+              'bg-black/[0.04] border-transparent text-[#1D1D1F] rounded-[10px] focus:bg-white focus:border-[#007AFF]/40 focus:ring-2 focus:ring-[#007AFF]/15',
             controlNeutral:
-              'bg-[#F2F2F7] text-slate-700 border-black/[0.08] hover:bg-black/[0.06]',
+              'bg-black/[0.05] text-[#1D1D1F] border-transparent hover:bg-black/[0.08]',
             sheetBg: 'bg-white border-black/[0.08] text-slate-900',
             divider: 'border-black/[0.06]',
             deadbandFill: 'bg-neutral-200/85 border-neutral-300/75',
@@ -1712,7 +1712,7 @@ export const MetalArbitrageTerminal: React.FC<MetalArbitrageTerminalProps> = ({
 
           <div className="flex flex-wrap items-center gap-1 shrink-0">
             {/* 完税贸易 / 保税交割切换 */}
-            <div className={`inline-flex p-0.5 rounded-lg border ${theme.surfaceSubtle}`}>
+            <div className={`inline-flex p-0.5 rounded-full ${d ? 'bg-white/[0.08]' : 'bg-black/[0.05]'}`}>
               {(
                 [
                   { id: 'DUTY_PAID', label: '完税贸易' },
@@ -1725,10 +1725,12 @@ export const MetalArbitrageTerminal: React.FC<MetalArbitrageTerminalProps> = ({
                   onClick={() =>
                     setState((prev) => ({ ...prev, tradeMode: tm.id }))
                   }
-                  className={`px-2 py-1 rounded-md text-[10px] font-extrabold transition-all cursor-pointer whitespace-nowrap ${
+                  className={`px-2.5 py-1 rounded-full text-[10.5px] transition-all cursor-pointer whitespace-nowrap ${
                     state.tradeMode === tm.id
-                      ? 'bg-amber-500 text-slate-950 shadow-xs'
-                      : theme.textMuted
+                      ? d
+                        ? 'bg-[#3A3A3C] text-white font-semibold shadow-sm'
+                        : 'bg-white text-[#1D1D1F] font-semibold shadow-sm'
+                      : `${theme.textMuted} font-medium`
                   }`}
                 >
                   {tm.label}
@@ -1745,9 +1747,9 @@ export const MetalArbitrageTerminal: React.FC<MetalArbitrageTerminalProps> = ({
                 }))
               }
               title="休市跳空安全边际 (+0.3%)"
-              className={`h-7 px-2 rounded-lg border text-[10px] font-bold flex items-center gap-1 transition-all active:scale-95 cursor-pointer whitespace-nowrap ${
+              className={`h-7 px-2.5 rounded-full text-[10.5px] font-semibold flex items-center gap-1 transition-all active:scale-95 cursor-pointer whitespace-nowrap ${
                 state.nightGapBuffer
-                  ? 'bg-amber-500 text-slate-950 border-amber-500'
+                  ? 'bg-[#007AFF] dark:bg-[#0A84FF] text-white shadow-[inset_0_1px_0_rgba(255,255,255,0.28)]'
                   : theme.controlNeutral
               }`}
             >
@@ -1836,10 +1838,16 @@ export const MetalArbitrageTerminal: React.FC<MetalArbitrageTerminalProps> = ({
         </div>
 
         {radarMetrics.usDislocation && (
-          <div className="mt-1.5 px-2.5 py-1 rounded-xl bg-rose-500/12 border border-rose-500/35 flex items-center justify-between gap-2">
-            <div className="flex items-center gap-1.5 text-[10.5px] font-bold text-rose-500 min-w-0">
-              <span className="shrink-0">{SVG_ICONS.alert}</span>
-              <span className="truncate">
+          <div
+            className={`mt-1.5 px-3 py-1.5 rounded-[14px] border border-l-[3.5px] border-l-rose-500/80 backdrop-blur-xl flex items-center justify-between gap-2 ${
+              d
+                ? 'bg-[#1C1C1E]/85 border-white/[0.08]'
+                : 'bg-white/85 border-black/[0.06] shadow-[0_2px_10px_rgba(0,0,0,0.04)]'
+            }`}
+          >
+            <div className="flex items-center gap-1.5 text-[10.5px] font-semibold min-w-0">
+              <span className="shrink-0 text-rose-500/90">{SVG_ICONS.alert}</span>
+              <span className={`truncate ${d ? 'text-[#F5F5F7]' : 'text-[#1D1D1F]'}`}>
                 跨洋警报：
                 {radarMetrics.cuDislocation
                   ? `COMEX-LME铜 ${radarMetrics.cuBasis >= 0 ? '+' : ''}${radarMetrics.cuBasis.toFixed(0)}$/t`
@@ -1856,7 +1864,11 @@ export const MetalArbitrageTerminal: React.FC<MetalArbitrageTerminalProps> = ({
                 onClick={() =>
                   setState((prev) => ({ ...prev, globalAnchor: 'SECONDARY' }))
                 }
-                className="px-2 py-0.5 rounded-md bg-rose-500 text-white text-[10px] font-extrabold shrink-0 cursor-pointer active:scale-95 transition-transform"
+                className={`px-2.5 py-0.5 rounded-full text-[10px] font-semibold shrink-0 cursor-pointer active:scale-95 transition-all ${
+                  d
+                    ? 'bg-white/[0.1] hover:bg-white/[0.15] text-white'
+                    : 'bg-black/[0.06] hover:bg-black/[0.1] text-[#1D1D1F]'
+                }`}
               >
                 切次锚
               </button>
@@ -2005,7 +2017,7 @@ export const MetalArbitrageTerminal: React.FC<MetalArbitrageTerminalProps> = ({
                     <div className={`text-[10px] font-bold mb-1 ${theme.textMuted}`}>
                       进口关税税制
                     </div>
-                    <div className={`grid grid-cols-2 p-0.5 rounded-lg border ${theme.surfaceSubtle}`}>
+                    <div className={`grid grid-cols-2 p-0.5 rounded-full ${d ? 'bg-white/[0.08]' : 'bg-black/[0.05]'}`}>
                       {(['FTA', 'MFN'] as TaxRegime[]).map((regime) => (
                         <button
                           key={regime}
@@ -2013,10 +2025,12 @@ export const MetalArbitrageTerminal: React.FC<MetalArbitrageTerminalProps> = ({
                           onClick={() =>
                             setState((prev) => ({ ...prev, taxRegime: regime }))
                           }
-                          className={`py-1.5 rounded-md text-[11px] font-bold cursor-pointer transition-all whitespace-nowrap ${
+                          className={`py-1.5 rounded-full text-[11px] cursor-pointer transition-all whitespace-nowrap ${
                             state.taxRegime === regime
-                              ? 'bg-amber-500 text-slate-950'
-                              : theme.textMuted
+                              ? d
+                                ? 'bg-[#3A3A3C] text-white font-semibold shadow-sm'
+                                : 'bg-white text-[#1D1D1F] font-semibold shadow-sm'
+                              : `${theme.textMuted} font-medium`
                           }`}
                         >
                           {regime === 'FTA' ? 'FTA 零关税' : 'MFN 最惠国'}
@@ -2029,7 +2043,7 @@ export const MetalArbitrageTerminal: React.FC<MetalArbitrageTerminalProps> = ({
                     <div className={`text-[10px] font-bold mb-1 ${theme.textMuted}`}>
                       国际定价主锚 / 次锚
                     </div>
-                    <div className={`grid grid-cols-2 p-0.5 rounded-lg border ${theme.surfaceSubtle}`}>
+                    <div className={`grid grid-cols-2 p-0.5 rounded-full ${d ? 'bg-white/[0.08]' : 'bg-black/[0.05]'}`}>
                       {(
                         [
                           { id: 'PRIMARY', label: '伦敦主锚 (调期)' },
@@ -2042,10 +2056,12 @@ export const MetalArbitrageTerminal: React.FC<MetalArbitrageTerminalProps> = ({
                           onClick={() =>
                             setState((prev) => ({ ...prev, globalAnchor: a.id }))
                           }
-                          className={`py-1.5 rounded-md text-[10.5px] font-bold truncate px-1.5 cursor-pointer transition-all whitespace-nowrap ${
+                          className={`py-1.5 rounded-full text-[10.5px] truncate px-2 cursor-pointer transition-all whitespace-nowrap ${
                             state.globalAnchor === a.id
-                              ? 'bg-sky-500 text-white'
-                              : theme.textMuted
+                              ? d
+                                ? 'bg-[#3A3A3C] text-white font-semibold shadow-sm'
+                                : 'bg-white text-[#1D1D1F] font-semibold shadow-sm'
+                              : `${theme.textMuted} font-medium`
                           }`}
                         >
                           {a.label}
@@ -2270,21 +2286,34 @@ export const MetalArbitrageTerminal: React.FC<MetalArbitrageTerminalProps> = ({
                       lastTriggerTargetRef.current = e.currentTarget;
                       setSelectedCode(m.config.code);
                     }}
-                    className={`ios-list-cv w-full text-left rounded-2xl border p-3 pb-2.5 transition-all cursor-pointer active:scale-[0.98] relative overflow-hidden ${
+                    className={`ios-list-cv w-full text-left rounded-[18px] border p-3 pl-4 pb-2.5 transition-all cursor-pointer active:scale-[0.98] relative overflow-hidden ${
                       theme.card
-                    } ${isSelected ? 'ring-2 ring-amber-500/60 border-amber-500/70' : ''}`}
+                    } ${isSelected ? 'ring-1.5 ring-[#007AFF]/50 border-[#007AFF]/45' : ''}`}
                   >
+                    {/* 左侧 3.5px 语义状态竖条 */}
+                    <span
+                      aria-hidden="true"
+                      className={`absolute left-0 top-0 bottom-0 w-[3.5px] ${
+                        m.signal === 'IMPORT_OPEN'
+                          ? 'bg-emerald-500/80'
+                          : m.signal === 'EXPORT_OPEN'
+                          ? 'bg-rose-500/80'
+                          : d
+                          ? 'bg-white/18'
+                          : 'bg-black/14'
+                      }`}
+                    />
                     {/* 头部：名称 + 静态锚/税制说明 + 套利状态 + 2σ极值 */}
                     <div className="flex items-start justify-between gap-2">
                       <div className="min-w-0">
                         <div className="flex items-center gap-1.5 flex-wrap">
-                          <span className="text-[14px] font-black tracking-tight">
+                          <span className="text-[14px] font-bold tracking-tight">
                             {m.config.name}
                           </span>
-                          <span className="text-[11px] font-extrabold text-amber-500 tabular-nums">
+                          <span className={`text-[11px] font-semibold tabular-nums ${theme.textMuted}`}>
                             {m.config.code}
                           </span>
-                          <span className={`text-[10.5px] font-semibold ${theme.textMuted}`}>
+                          <span className={`text-[10.5px] font-medium ${theme.textMuted}`}>
                             · {m.activeAnchorKind === 'SECONDARY' ? '美盘次锚' : '伦敦主锚'}
                           </span>
                         </div>
@@ -2300,19 +2329,23 @@ export const MetalArbitrageTerminal: React.FC<MetalArbitrageTerminalProps> = ({
                           {m.isTwoSigma && (
                             <span
                               title={`跨市溢价 Z-Score: ${m.premiumZScore >= 0 ? '+' : ''}${m.premiumZScore.toFixed(2)}σ`}
-                              className="px-1.5 py-0.5 rounded-md bg-amber-500/18 text-amber-600 dark:text-amber-300 border border-amber-500/40 text-[9.5px] font-extrabold tabular-nums"
+                              className={`px-2 py-0.5 rounded-full text-[9.5px] font-semibold tabular-nums ${
+                                d
+                                  ? 'bg-white/[0.08] text-neutral-200 border border-white/[0.1]'
+                                  : 'bg-black/[0.05] text-[#1D1D1F] border border-black/[0.06]'
+                              }`}
                             >
                               2σ极值
                             </span>
                           )}
                           <span
-                            className={`px-2 py-0.5 rounded-lg border text-[10.5px] font-extrabold tabular-nums ${signalClass}`}
+                            className={`px-2.5 py-0.5 rounded-full border text-[10px] font-semibold tabular-nums ${signalClass}`}
                           >
                             {signalLabel} {fmtSignedPct(m.futPremiumPct)}
                           </span>
                         </div>
                         {m.isSqueezeAlert && (
-                          <span className="px-1.5 py-0.5 rounded-md bg-rose-500/15 text-rose-500 border border-rose-500/35 text-[9.5px] font-extrabold">
+                          <span className="px-2 py-0.5 rounded-full bg-rose-500/10 text-rose-600 dark:text-rose-300 border border-rose-500/20 text-[9.5px] font-semibold">
                             LME近月挤仓警示 (+{m.config.lmeCash3M})
                           </span>
                         )}
@@ -2472,19 +2505,19 @@ export const MetalArbitrageTerminal: React.FC<MetalArbitrageTerminalProps> = ({
 
                     {/* 底部通栏：全成本含税进口平价 + 纯净隐含汇率(Bps偏离) */}
                     <div
-                      className={`mt-2 px-2.5 py-2 rounded-lg border flex items-center justify-between gap-2 ${
+                      className={`mt-2 px-2.5 py-2 rounded-[12px] border flex items-center justify-between gap-2 ${
                         d
-                          ? 'bg-amber-500/8 border-amber-500/25'
-                          : 'bg-amber-50/90 border-amber-200/80'
+                          ? 'bg-white/[0.045] border-white/[0.07]'
+                          : 'bg-black/[0.03] border-black/[0.05]'
                       }`}
                     >
                       <div className="min-w-0">
-                        <div className={`text-[9.5px] font-bold ${theme.textMuted}`}>
+                        <div className={`text-[9.5px] font-semibold ${theme.textMuted}`}>
                           全成本{state.tradeMode === 'BONDED' ? '保税' : '含税'}进口平价 (息¥{m.carryCost.toFixed(m.priceDecimals)})
                         </div>
-                        <div className="text-[13px] font-black tabular-nums text-amber-500">
+                        <div className={`text-[13px] font-bold tabular-nums ${d ? 'text-[#F5F5F7]' : 'text-[#1D1D1F]'}`}>
                           ¥{fmtPrice(m.importParity, m.priceDecimals)}{' '}
-                          <span className={`text-[10px] font-semibold ${theme.textMuted}`}>
+                          <span className={`text-[10px] font-medium ${theme.textMuted}`}>
                             / 出口 ¥{fmtPrice(m.exportParity, m.priceDecimals)}
                           </span>
                         </div>
@@ -2554,7 +2587,7 @@ export const MetalArbitrageTerminal: React.FC<MetalArbitrageTerminalProps> = ({
               </span>
             </div>
 
-            <div className="flex-1 min-h-0 overflow-y-auto overscroll-contain p-3.5">
+            <div className="flex-1 min-h-0 overflow-y-auto overscroll-contain p-3.5 pb-[calc(env(safe-area-inset-bottom)+24px)]">
               {detailPanelBody}
             </div>
           </div>
@@ -2599,7 +2632,7 @@ export const MetalArbitrageTerminal: React.FC<MetalArbitrageTerminalProps> = ({
                   />
                 </div>
 
-                <div className="flex-1 min-h-0 overflow-y-auto overscroll-contain p-4 pb-6">
+                <div className="flex-1 min-h-0 overflow-y-auto overscroll-contain p-4 pb-[calc(env(safe-area-inset-bottom)+24px)]">
                   {detailPanelBody}
                 </div>
               </div>

@@ -863,7 +863,7 @@ export const CountdownView: React.FC<CountdownViewProps> = ({
       {/* Main Scroll View */}
       <div
         ref={scrollContainerRef}
-        className="flex-1 min-h-0 overflow-y-auto overscroll-contain"
+        className="flex-1 min-h-0 overflow-y-auto overscroll-contain pb-[calc(env(safe-area-inset-bottom)+24px)]"
       >
         <div className="max-w-5xl mx-auto px-3 sm:px-5 pt-3 pb-[max(6rem,calc(env(safe-area-inset-bottom)+5rem))] space-y-4">
 

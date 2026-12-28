@@ -21,7 +21,10 @@ import {
   Clock,
   Copy,
   Check,
+  Circle,
   FilePlus2,
+  Pencil,
+  Eye,
   RefreshCw,
   TrendingUp,
 } from 'lucide-react';
@@ -67,6 +70,66 @@ export const TickTickStatsPanel: React.FC<TickTickStatsPanelProps> = ({
   );
   const [copied, setCopied] = useState(false);
   const [savedFlash, setSavedFlash] = useState(false);
+  const [isEditingSummary, setIsEditingSummary] = useState(false);
+
+  const parsedSummary = useMemo(() => {
+    let title = '';
+    const metrics: string[] = [];
+    const sections: Array<{
+      heading: string;
+      items: Array<{ kind: 'checked' | 'unchecked' | 'bullet'; text: string }>;
+    }> = [];
+    let currentSection: {
+      heading: string;
+      items: Array<{ kind: 'checked' | 'unchecked' | 'bullet'; text: string }>;
+    } | null = null;
+
+    const lines = summaryDraft.split(/\r?\n/);
+    for (const rawLine of lines) {
+      const line = rawLine.trim();
+      if (!line) continue;
+
+      if (line.startsWith('# ')) {
+        title = line.replace(/^#+\s*/, '').trim();
+        continue;
+      }
+      if (line.startsWith('## ')) {
+        currentSection = {
+          heading: line.replace(/^#+\s*/, '').trim(),
+          items: [],
+        };
+        sections.push(currentSection);
+        continue;
+      }
+      if (line.startsWith('> ')) {
+        const cleaned = line.replace(/^>\s*/, '').trim();
+        cleaned
+          .split(/[｜|]/)
+          .map((s) => s.trim())
+          .filter(Boolean)
+          .forEach((part) => metrics.push(part));
+        continue;
+      }
+
+      const itemText = line.replace(/^[-*]\s*/, '').trim();
+      let entry: { kind: 'checked' | 'unchecked' | 'bullet'; text: string };
+      if (/^\[[xX]\]\s+/.test(itemText)) {
+        entry = { kind: 'checked', text: itemText.replace(/^\[[xX]\]\s+/, '').trim() };
+      } else if (/^\[\s?\]\s+/.test(itemText)) {
+        entry = { kind: 'unchecked', text: itemText.replace(/^\[\s?\]\s+/, '').trim() };
+      } else {
+        entry = { kind: 'bullet', text: itemText.replace(/^#+\s*/, '').trim() };
+      }
+
+      if (!currentSection) {
+        currentSection = { heading: '', items: [] };
+        sections.push(currentSection);
+      }
+      currentSection.items.push(entry);
+    }
+
+    return { title, metrics, sections };
+  }, [summaryDraft]);
 
   const handleSwitchPeriod = (period: 'daily' | 'weekly') => {
     setSummaryPeriod(period);
@@ -301,8 +364,16 @@ export const TickTickStatsPanel: React.FC<TickTickStatsPanelProps> = ({
           <div className="flex items-center gap-1.5 flex-wrap">
             <button
               type="button"
+              onClick={() => setIsEditingSummary((prev) => !prev)}
+              className="min-h-[36px] px-3 rounded-full bg-black/[0.045] dark:bg-white/[0.08] hover:bg-black/[0.08] dark:hover:bg-white/[0.12] text-xs font-medium text-[#1D1D1F] dark:text-[#F5F5F7] flex items-center gap-1.5 cursor-pointer transition-colors"
+            >
+              {isEditingSummary ? <Eye className="w-3.5 h-3.5" /> : <Pencil className="w-3.5 h-3.5" />}
+              <span>{isEditingSummary ? (isZh ? '卡片预览' : 'Preview') : (isZh ? '编辑文本' : 'Edit')}</span>
+            </button>
+            <button
+              type="button"
               onClick={() => handleSwitchPeriod(summaryPeriod)}
-              className="min-h-[36px] px-3 rounded-xl border border-neutral-200/80 dark:border-white/10 text-xs font-semibold text-neutral-600 dark:text-neutral-300 hover:bg-neutral-100 dark:hover:bg-white/10 flex items-center gap-1.5 cursor-pointer"
+              className="min-h-[36px] px-3 rounded-full bg-black/[0.045] dark:bg-white/[0.08] hover:bg-black/[0.08] dark:hover:bg-white/[0.12] text-xs font-medium text-[#1D1D1F] dark:text-[#F5F5F7] flex items-center gap-1.5 cursor-pointer transition-colors"
             >
               <RefreshCw className="w-3.5 h-3.5" />
               <span>{isZh ? '刷新采集' : 'Refresh'}</span>
@@ -310,7 +381,7 @@ export const TickTickStatsPanel: React.FC<TickTickStatsPanelProps> = ({
             <button
               type="button"
               onClick={handleCopyMarkdown}
-              className="min-h-[36px] px-3 rounded-xl border border-neutral-200/80 dark:border-white/10 text-xs font-semibold text-neutral-700 dark:text-neutral-200 hover:bg-neutral-100 dark:hover:bg-white/10 flex items-center gap-1.5 cursor-pointer"
+              className="min-h-[36px] px-3 rounded-full bg-black/[0.045] dark:bg-white/[0.08] hover:bg-black/[0.08] dark:hover:bg-white/[0.12] text-xs font-medium text-[#1D1D1F] dark:text-[#F5F5F7] flex items-center gap-1.5 cursor-pointer transition-colors"
             >
               {copied ? <Check className="w-3.5 h-3.5 text-emerald-500" /> : <Copy className="w-3.5 h-3.5" />}
               <span>{copied ? (isZh ? '已复制' : 'Copied') : tt.copySummary}</span>
@@ -330,7 +401,7 @@ export const TickTickStatsPanel: React.FC<TickTickStatsPanelProps> = ({
                 setSavedFlash(true);
                 window.setTimeout(() => setSavedFlash(false), 1800);
               }}
-              className="min-h-[36px] px-3.5 rounded-xl bg-orange-500 hover:bg-orange-600 text-white text-xs font-bold flex items-center gap-1.5 cursor-pointer"
+              className="min-h-[36px] px-4 rounded-full bg-[#007AFF] dark:bg-[#0A84FF] hover:brightness-105 text-white text-xs font-semibold shadow-[inset_0_1px_0_rgba(255,255,255,0.28),0_2px_8px_rgba(0,122,255,0.22)] flex items-center gap-1.5 cursor-pointer active:scale-[0.98] transition-all"
             >
               <FilePlus2 className="w-3.5 h-3.5" />
               <span>{savedFlash ? (isZh ? '已存为笔记' : 'Saved!') : tt.saveSummaryAsNote}</span>
@@ -338,12 +409,75 @@ export const TickTickStatsPanel: React.FC<TickTickStatsPanelProps> = ({
           </div>
         </div>
 
-        <textarea
-          value={summaryDraft}
-          onChange={(e) => setSummaryDraft(e.target.value)}
-          rows={10}
-          className="w-full rounded-2xl border border-neutral-200/80 dark:border-white/10 bg-neutral-50/70 dark:bg-white/[0.03] p-3.5 text-xs font-mono text-neutral-800 dark:text-neutral-200 focus:outline-none focus:border-orange-500 resize-y"
-        />
+        {isEditingSummary ? (
+          <textarea
+            value={summaryDraft}
+            onChange={(e) => setSummaryDraft(e.target.value)}
+            rows={10}
+            className="w-full rounded-2xl border border-black/[0.06] dark:border-white/[0.08] bg-[#F2F2F7]/70 dark:bg-white/[0.04] p-3.5 text-xs font-mono text-[#1D1D1F] dark:text-[#F5F5F7] focus:outline-none focus:ring-2 focus:ring-[#007AFF]/20 resize-y"
+          />
+        ) : (
+          <div className="rounded-[20px] bg-[#F2F2F7]/70 dark:bg-white/[0.04] border border-black/[0.05] dark:border-white/[0.07] p-3.5 sm:p-4 space-y-3">
+            {(parsedSummary.title || parsedSummary.metrics.length > 0) && (
+              <div className="flex flex-wrap items-center justify-between gap-2 pb-2.5 border-b border-black/[0.05] dark:border-white/[0.07]">
+                {parsedSummary.title && (
+                  <h4 className="text-sm font-semibold text-[#1D1D1F] dark:text-[#F5F5F7] tracking-tight">
+                    {parsedSummary.title}
+                  </h4>
+                )}
+                {parsedSummary.metrics.length > 0 && (
+                  <div className="flex flex-wrap items-center gap-1.5">
+                    {parsedSummary.metrics.map((metric, idx) => (
+                      <span
+                        key={idx}
+                        className="px-2.5 py-0.5 rounded-full bg-[#007AFF]/[0.08] dark:bg-[#0A84FF]/[0.16] text-[#007AFF] dark:text-[#64D2FF] text-[11px] font-semibold tabular-nums"
+                      >
+                        {metric}
+                      </span>
+                    ))}
+                  </div>
+                )}
+              </div>
+            )}
+
+            <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-2.5">
+              {parsedSummary.sections.map((sec, sIdx) => (
+                <div
+                  key={sIdx}
+                  className="rounded-2xl bg-white dark:bg-[#1C1C1E] border border-black/[0.05] dark:border-white/[0.07] p-3 space-y-2"
+                >
+                  {sec.heading && (
+                    <div className="flex items-center justify-between gap-2">
+                      <h5 className="text-xs font-semibold text-[#1D1D1F] dark:text-[#F5F5F7]">
+                        {sec.heading}
+                      </h5>
+                      <span className="text-[10px] font-semibold text-[#86868B] dark:text-[#98989D] tabular-nums">
+                        {sec.items.length}
+                      </span>
+                    </div>
+                  )}
+                  <ul className="space-y-1.5">
+                    {sec.items.map((item, iIdx) => (
+                      <li
+                        key={iIdx}
+                        className="flex items-start gap-2 text-xs leading-relaxed text-[#1D1D1F]/90 dark:text-[#F5F5F7]/90"
+                      >
+                        {item.kind === 'checked' ? (
+                          <CheckCircle2 className="w-3.5 h-3.5 text-emerald-500 shrink-0 mt-0.5" />
+                        ) : item.kind === 'unchecked' ? (
+                          <Circle className="w-3.5 h-3.5 text-[#007AFF]/70 dark:text-[#64D2FF]/80 shrink-0 mt-0.5" />
+                        ) : (
+                          <span className="w-1.5 h-1.5 rounded-full bg-[#8E8E93]/70 shrink-0 mt-1.5" />
+                        )}
+                        <span className="min-w-0 break-words tabular-nums">{item.text}</span>
+                      </li>
+                    ))}
+                  </ul>
+                </div>
+              ))}
+            </div>
+          </div>
+        )}
       </div>
     </div>
   );

@@ -818,9 +818,9 @@ export const MacroAnalysisModal: React.FC<MacroAnalysisModalProps> = ({
         </div>
 
         {/* Main Compact Card Container (Single-Column Portrait / Container-Query Split Panel) */}
-        <div className="econ-split-panel flex-1 min-h-0 rounded-2xl bg-white dark:bg-[#2C2C2E] [.amoled-mode_&]:bg-[#1C1C1E] border border-black/[0.06] dark:border-white/[0.08] p-2 sm:p-3 lg:p-3.5 [@media(max-height:560px)]:p-2 flex flex-col justify-between gap-1.5 sm:gap-2 [@media(max-height:560px)]:grid [@media(max-height:560px)]:grid-cols-12 [@media(max-height:560px)]:gap-2.5 [@media(max-height:560px)]:items-stretch overflow-y-auto overscroll-contain">
+        <div className="econ-split-panel flex-1 min-h-0 rounded-2xl bg-white dark:bg-[#2C2C2E] [.amoled-mode_&]:bg-[#1C1C1E] border border-black/[0.06] dark:border-white/[0.08] p-2 sm:p-3 lg:p-3.5 [@media(max-height:560px)]:p-2 flex flex-col justify-between gap-1.5 sm:gap-2 landscape:grid landscape:grid-cols-12 landscape:gap-4 landscape:items-stretch overflow-y-auto overscroll-contain">
           {/* Left Pane: Hero Readout + Timeframe Switcher + Chart */}
-          <div className="econ-split-main min-w-0 flex-1 min-h-0 flex flex-col justify-between gap-1.5 [@media(max-height:560px)]:col-span-7">
+          <div className="econ-split-main min-w-0 flex-1 min-h-0 flex flex-col justify-between gap-1.5 landscape:col-span-6">
             {/* Hero Value + Period Delta + Release Date */}
             <div className="space-y-1">
               <div className="flex flex-wrap items-baseline gap-x-2 gap-y-0.5">
@@ -1130,9 +1130,9 @@ export const MacroAnalysisModal: React.FC<MacroAnalysisModalProps> = ({
           </div>
 
           {/* Right Pane: Key Stats Grid + Macro Interpretation + Drill-Down Comparison */}
-          <div className="econ-split-side min-w-0 shrink-0 flex flex-col justify-between gap-1.5 [@media(max-height:560px)]:col-span-5 [@media(max-height:560px)]:border-s [@media(max-height:560px)]:border-neutral-200/80 dark:[@media(max-height:560px)]:border-neutral-700/70 [.amoled-mode_&]:[@media(max-height:560px)]:border-white/12 [@media(max-height:560px)]:ps-2.5">
+          <div className="econ-split-side min-w-0 shrink-0 flex flex-col justify-between gap-1.5 landscape:col-span-6 landscape:overflow-y-auto landscape:border-s landscape:border-neutral-200/80 dark:landscape:border-neutral-700/70 [.amoled-mode_&]:landscape:border-white/12 landscape:ps-3">
             {/* Bottom / Right 2-Column Key Stats Grid */}
-            <div className="pt-1.5 border-t border-neutral-200/90 dark:border-neutral-700/70 [.amoled-mode_&]:border-white/10 [@media(max-height:560px)]:pt-0 [@media(max-height:560px)]:border-t-0 grid grid-cols-2 gap-x-2.5 sm:gap-x-4 gap-y-0.5 text-[10px] sm:text-xs">
+            <div className="pt-1.5 border-t border-neutral-200/90 dark:border-neutral-700/70 [.amoled-mode_&]:border-white/10 landscape:pt-0 landscape:border-t-0 grid grid-cols-2 gap-x-2.5 sm:gap-x-4 gap-y-0.5 text-[10px] sm:text-xs">
               <div className="space-y-1 min-w-0">
                 <div className="flex items-center justify-between gap-1.5">
                   <span className="text-neutral-500 dark:text-neutral-400 truncate">{copy.latestReading}</span>

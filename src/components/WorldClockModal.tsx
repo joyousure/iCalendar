@@ -1754,7 +1754,7 @@ export const WorldClockModal: React.FC<WorldClockModalProps> = ({
               )}
 
               {/* Search Results List */}
-              <div className="flex-1 min-h-0 overflow-y-auto overscroll-contain p-2 space-y-1">
+              <div className="flex-1 min-h-0 overflow-y-auto overscroll-contain p-2 pb-[calc(env(safe-area-inset-bottom)+24px)] space-y-1">
                 {searchResults.length > 0 ? (
                   searchResults.map((c) => {
                     const snap = getZoneSnapshot(

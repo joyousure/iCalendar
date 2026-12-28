@@ -444,8 +444,11 @@ export const IndustrialProfitModal: React.FC<IndustrialProfitModalProps> = ({
           })}
         </div>
 
-        {/* KPI Strip (4 compact metrics — dynamically follows scrubbed month) */}
-        <div className="shrink-0 grid grid-cols-4 gap-1.5 [@media(max-height:540px)]:gap-1 tabular-nums">
+        {/* Body: single column portrait, 6:6 split landscape */}
+        <div className="flex-1 min-h-0 flex flex-col gap-2 overflow-y-auto overscroll-contain landscape:grid landscape:grid-cols-12 landscape:gap-4 landscape:items-stretch landscape:overflow-hidden">
+          {/* KPI Strip (4 compact metrics — dynamically follows scrubbed month) */}
+          <div className="shrink-0 order-1 landscape:order-2 landscape:col-span-6 min-h-0 flex flex-col justify-center gap-2 landscape:overflow-y-auto">
+            <div className="grid grid-cols-4 landscape:grid-cols-2 gap-1.5 [@media(max-height:540px)]:gap-1 tabular-nums">
           {activeKey === 'overview' ? (
             <>
               <div className="rounded-xl bg-white/80 dark:bg-white/[0.05] border border-black/[0.05] dark:border-white/[0.07] px-2 py-1.5 [@media(max-height:540px)]:py-1">
@@ -554,10 +557,23 @@ export const IndustrialProfitModal: React.FC<IndustrialProfitModalProps> = ({
               </div>
             </>
           )}
-        </div>
+            </div>
+            <div className="hidden landscape:flex flex-col gap-1 rounded-xl bg-white/75 dark:bg-white/[0.04] border border-black/[0.05] dark:border-white/[0.07] px-3 py-2 text-[10.5px] text-neutral-600 dark:text-neutral-300 leading-relaxed">
+              <span>
+                {isTw
+                  ? '口徑：按可比口徑計算，國家統計局每月27日左右發布1—N月累計數據'
+                  : isZh
+                  ? '口径：按可比口径计算，国家统计局每月27日左右发布1—N月累计数据'
+                  : 'Scope: Comparable basis, NBS releases cumulative 1-N month data around the 27th'}
+              </span>
+              <span className="text-[10px] text-neutral-500 dark:text-neutral-400 tabular-nums">
+                {isZh ? '数据来源：国家统计局' : 'Source: NBS'}
+              </span>
+            </div>
+          </div>
 
-        {/* Chart Area */}
-        <div className="flex-1 min-h-0 flex flex-col rounded-2xl bg-white/85 dark:bg-white/[0.04] border border-black/[0.05] dark:border-white/[0.07] p-2.5 sm:p-3.5 overflow-hidden">
+          {/* Chart Area */}
+          <div className="flex-1 min-h-0 order-2 landscape:order-1 landscape:col-span-6 flex flex-col rounded-2xl bg-white/85 dark:bg-white/[0.04] border border-black/[0.05] dark:border-white/[0.07] p-2.5 sm:p-3.5 overflow-hidden">
           {/* Interactive focused readout bar */}
           <div className="shrink-0 flex flex-wrap items-center justify-between gap-2 text-[11px] sm:text-xs tabular-nums mb-1">
             <span className="font-bold text-neutral-900 dark:text-neutral-50">
@@ -841,7 +857,7 @@ export const IndustrialProfitModal: React.FC<IndustrialProfitModalProps> = ({
             </svg>
           </div>
 
-          <div className="shrink-0 pt-1 text-[9.5px] sm:text-[10px] text-neutral-500 dark:text-neutral-400 flex flex-wrap items-center justify-between gap-2 border-t border-black/[0.05] dark:border-white/[0.07]">
+          <div className="shrink-0 landscape:hidden pt-1 text-[9.5px] sm:text-[10px] text-neutral-500 dark:text-neutral-400 flex flex-wrap items-center justify-between gap-2 border-t border-black/[0.05] dark:border-white/[0.07]">
             <span>
               {isTw
                 ? '口徑：按可比口徑計算，國家統計局每月27日左右發布1—N月累計數據'
@@ -852,6 +868,7 @@ export const IndustrialProfitModal: React.FC<IndustrialProfitModalProps> = ({
             <span className="tabular-nums">
               {isZh ? '数据来源：国家统计局' : 'Source: NBS'}
             </span>
+          </div>
           </div>
         </div>
       </div>

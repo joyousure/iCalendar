@@ -112,7 +112,7 @@ export const PomodoroTimer: React.FC<PomodoroTimerProps> = ({
       className={`relative transition-all duration-300 ${
         compactSheet
           ? 'rounded-t-3xl sm:rounded-3xl flex flex-col max-h-[90dvh] overflow-hidden'
-          : 'h-[calc(100dvh-88px)] flex flex-col justify-between overflow-hidden rounded-3xl p-4 sm:p-6'
+          : 'min-h-[calc(100dvh-88px)] py-6 pb-28 flex flex-col justify-center gap-6 rounded-3xl px-4 sm:px-6'
       } bg-white/95 dark:bg-[#1C1C1E]/95 [.amoled-mode_&]:bg-black backdrop-blur-2xl border border-black/[0.06] dark:border-white/[0.08] shadow-[0_8px_30px_rgba(0,0,0,0.06)] dark:shadow-[0_10px_34px_rgba(0,0,0,0.4)]`}
     >
       {/* Grab Handle & Header Bar (Exclusive Swipe-Down Region in Sheet Mode) */}
@@ -161,12 +161,12 @@ export const PomodoroTimer: React.FC<PomodoroTimerProps> = ({
         </div>
       </div>
 
-      {/* Body: Locked one-screen flex distribution in standalone mode, scrollable in sheet mode */}
+      {/* Body: Natural breathing flow in standalone mode, scrollable in sheet mode */}
       <div
         className={
           compactSheet
             ? 'flex-1 min-h-0 overflow-y-auto overscroll-contain px-4 pt-3.5 pb-[calc(1.25rem+env(safe-area-inset-bottom))] sm:px-5 sm:pb-5 flex flex-col justify-between'
-            : 'flex-1 min-h-0 flex flex-col justify-between overflow-hidden pt-2.5'
+            : 'flex flex-col justify-center gap-6'
         }
       >
         {/* Top Controls Group: Mode Tabs + Presets + Linked Task */}
@@ -272,7 +272,7 @@ export const PomodoroTimer: React.FC<PomodoroTimerProps> = ({
         </div>
 
       {/* Main Optical Circular Countdown Display */}
-      <div className="relative flex-1 min-h-0 flex flex-col items-center justify-center my-2">
+      <div className="relative flex flex-col items-center justify-center my-1">
         {(() => {
           const ringRadius = 43.2;
           const circumference = 2 * Math.PI * ringRadius;

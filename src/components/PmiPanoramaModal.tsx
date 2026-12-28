@@ -988,8 +988,11 @@ export const PmiPanoramaModal: React.FC<PmiPanoramaModalProps> = ({
             </button>
           </div>
 
-          {/* Dynamic KPI Strip */}
-          <div className="shrink-0 grid grid-cols-4 gap-1.5 [@media(max-height:540px)]:gap-1 tabular-nums">
+          {/* Landscape 6:6 Split Body (exact portrait stack preserved via contents/order) */}
+          <div className="flex flex-col gap-2 landscape:grid landscape:grid-cols-12 landscape:gap-4 landscape:items-center">
+            <div className="contents landscape:flex landscape:flex-col landscape:justify-center landscape:gap-3 landscape:col-span-6 landscape:order-2">
+              {/* Dynamic KPI Strip */}
+              <div className="shrink-0 order-1 grid grid-cols-4 landscape:grid-cols-2 gap-1.5 [@media(max-height:540px)]:gap-1 tabular-nums">
             <div className="rounded-xl bg-white/85 dark:bg-white/[0.05] border border-black/[0.05] dark:border-white/[0.07] px-2 py-1.5">
               <div className="text-[9.5px] sm:text-[10px] font-medium text-neutral-500 dark:text-neutral-400 truncate">
                 {isTw ? '當前分項' : isZh ? '当前分项' : 'Component'}
@@ -1039,11 +1042,48 @@ export const PmiPanoramaModal: React.FC<PmiPanoramaModalProps> = ({
               <div className="text-[9.5px] font-medium text-neutral-500 dark:text-neutral-400 truncate">
                 {isZh ? `扩张区间 ${monthCounts.exp}/14` : `≥50: ${monthCounts.exp}/14`}
               </div>
+              </div>
             </div>
-          </div>
+            {/* end KPI strip */}
 
-          {/* Four-Quadrant Panorama Scatter Chart Card */}
-          <div className="rounded-2xl bg-white/90 dark:bg-white/[0.04] border border-black/[0.05] dark:border-white/[0.07] p-2 sm:p-3">
+            {/* Continuous Timeline Slider */}
+            <div className="shrink-0 order-3 landscape:order-2 flex items-center gap-2.5 px-2 py-1 rounded-xl bg-black/[0.035] dark:bg-white/[0.05]">
+              <span className="text-[10px] font-mono font-semibold text-neutral-500 dark:text-neutral-400 shrink-0">
+                {timeline[0]?.ym}
+              </span>
+              <input
+                type="range"
+                min={0}
+                max={Math.max(0, timeline.length - 1)}
+                value={selectedIdx}
+                onChange={(e) => setSelectedIdx(Number(e.target.value))}
+                className="flex-1 h-1.5 accent-neutral-800 dark:accent-neutral-200 cursor-pointer"
+                aria-label={isZh ? '拖动切换月份' : 'Scrub month'}
+              />
+              <span className="text-[10px] font-mono font-semibold text-neutral-500 dark:text-neutral-400 shrink-0">
+                {timeline[timeline.length - 1]?.ym}
+              </span>
+            </div>
+
+            {/* Source Footer */}
+            <div className="shrink-0 order-4 landscape:order-3 text-[10px] text-neutral-500 dark:text-neutral-400 px-1 flex flex-wrap items-center justify-between gap-1">
+              <span>
+                {isTw
+                  ? '來源：中國國家統計局 / 中物聯（聯網自動同步；2026年1月、5–11月為全14項官方核驗快照，2–4月含官方錨點，歷史月份按官方合成權重公式校準）'
+                  : isZh
+                  ? '来源：中国国家统计局 / 中物联（联网自动同步；2026年1月、5–11月为全14项官方核验快照，2–4月含官方锚点，历史月份按官方合成权重公式校准）'
+                  : 'Source: NBS / CFLP (live sync; 2026-01 & 2026-05~11 full 14-item verified)'}
+              </span>
+              <span className="font-mono sm:hidden">
+                {snapshot.isVerifiedAnchor || snapshot.isLive
+                  ? isZh ? '官方实绩' : 'Verified'
+                  : isZh ? '权重校准' : 'Calibrated'}
+              </span>
+            </div>
+            </div>
+
+            {/* Four-Quadrant Panorama Scatter Chart Card */}
+            <div className="order-2 landscape:order-1 landscape:col-span-6 rounded-2xl bg-white/90 dark:bg-white/[0.04] border border-black/[0.05] dark:border-white/[0.07] p-2 sm:p-3">
             {/* Compact legend + zoom / fullscreen toolbar */}
             <div className="flex flex-wrap items-center justify-between gap-2 text-[10.5px] sm:text-[11px] mb-1.5 px-0.5">
               <div className="flex flex-wrap items-center gap-x-2.5 gap-y-0.5 font-medium text-neutral-600 dark:text-neutral-300">
@@ -1085,40 +1125,6 @@ export const PmiPanoramaModal: React.FC<PmiPanoramaModalProps> = ({
               </span>
             </div>
           </div>
-
-          {/* Continuous Timeline Slider */}
-          <div className="shrink-0 flex items-center gap-2.5 px-2 py-1 rounded-xl bg-black/[0.035] dark:bg-white/[0.05]">
-            <span className="text-[10px] font-mono font-semibold text-neutral-500 dark:text-neutral-400 shrink-0">
-              {timeline[0]?.ym}
-            </span>
-            <input
-              type="range"
-              min={0}
-              max={Math.max(0, timeline.length - 1)}
-              value={selectedIdx}
-              onChange={(e) => setSelectedIdx(Number(e.target.value))}
-              className="flex-1 h-1.5 accent-neutral-800 dark:accent-neutral-200 cursor-pointer"
-              aria-label={isZh ? '拖动切换月份' : 'Scrub month'}
-            />
-            <span className="text-[10px] font-mono font-semibold text-neutral-500 dark:text-neutral-400 shrink-0">
-              {timeline[timeline.length - 1]?.ym}
-            </span>
-          </div>
-
-          {/* Source Footer */}
-          <div className="shrink-0 text-[10px] text-neutral-500 dark:text-neutral-400 px-1 flex flex-wrap items-center justify-between gap-1">
-            <span>
-              {isTw
-                ? '來源：中國國家統計局 / 中物聯（聯網自動同步；2026年1月、5–11月為全14項官方核驗快照，2–4月含官方錨點，歷史月份按官方合成權重公式校準）'
-                : isZh
-                ? '来源：中国国家统计局 / 中物联（联网自动同步；2026年1月、5–11月为全14项官方核验快照，2–4月含官方锚点，历史月份按官方合成权重公式校准）'
-                : 'Source: NBS / CFLP (live sync; 2026-01 & 2026-05~11 full 14-item verified)'}
-            </span>
-            <span className="font-mono sm:hidden">
-              {snapshot.isVerifiedAnchor || snapshot.isLive
-                ? isZh ? '官方实绩' : 'Verified'
-                : isZh ? '权重校准' : 'Calibrated'}
-            </span>
           </div>
         </div>
       </div>

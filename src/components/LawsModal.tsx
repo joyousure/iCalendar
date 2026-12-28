@@ -1243,7 +1243,7 @@ export const LawsModal: React.FC<LawsModalProps> = ({
                     </div>
                   </div>
 
-                  <div className="flex-1 min-h-0 overflow-y-auto p-2 space-y-0.5">
+                  <div className="flex-1 min-h-0 overflow-y-auto p-2 pb-[calc(env(safe-area-inset-bottom)+24px)] space-y-0.5">
                     {showFullMarkdown && markdownSectionLinks.length > 0 ? (
                       <>
                         <div className="px-2.5 py-1 text-[11px] font-semibold text-stone-400 uppercase tracking-wider">
@@ -1564,9 +1564,9 @@ export const LawsModal: React.FC<LawsModalProps> = ({
                   : 'pt-3'
               }`}
             >
-              <div className="flex items-center gap-2 min-w-0">
-                <Scale className="w-4 h-4 text-[var(--ios-accent)] shrink-0 stroke-[1.75]" />
-                <h2 className="text-base sm:text-lg font-extrabold tracking-tight text-neutral-950 dark:text-neutral-50 truncate">
+              <div className="flex items-start gap-2 min-w-0 flex-1">
+                <Scale className="w-4 h-4 mt-0.5 text-[#007AFF] shrink-0 stroke-[1.75]" />
+                <h2 className="text-base sm:text-lg font-extrabold tracking-tight text-neutral-950 dark:text-neutral-50 leading-snug">
                   {selectedCase.title}
                 </h2>
               </div>
@@ -2084,12 +2084,17 @@ export const LawsModal: React.FC<LawsModalProps> = ({
                           }}
                           className="ios-list-cv group py-3.5 px-2 -mx-2 border-b border-black/[0.06] dark:border-white/[0.08] hover:bg-black/[0.03] dark:hover:bg-white/[0.04] text-start transition-colors space-y-1.5 cursor-pointer"
                         >
-                          <div className="flex items-center justify-between gap-2 text-[11px]">
-                            <span className="font-semibold text-[#991B1B] dark:text-[#FCA5A5] truncate">
-                              {item.category} · {item.caseNumber}
-                            </span>
-                            <div className="flex items-center gap-1.5 shrink-0">
-                              <span className="text-stone-400 dark:text-stone-500 tabular-nums">
+                          <div className="flex items-start justify-between gap-3">
+                            <div className="min-w-0 flex-1 space-y-1">
+                              <div className="text-[11px] font-semibold text-[#991B1B] dark:text-[#FCA5A5] truncate">
+                                {item.category} · {item.caseNumber}
+                              </div>
+                              <h3 className="text-sm sm:text-[15px] font-serif font-bold text-stone-950 dark:text-stone-50 leading-snug">
+                                {highlightMatch(item.title, searchQuery)}
+                              </h3>
+                            </div>
+                            <div className="flex items-center gap-1.5 shrink-0 pt-0.5">
+                              <span className="text-[11px] text-stone-400 dark:text-stone-500 tabular-nums whitespace-nowrap">
                                 {item.decisionDate}
                               </span>
                               <button
@@ -2111,10 +2116,6 @@ export const LawsModal: React.FC<LawsModalProps> = ({
                               </button>
                             </div>
                           </div>
-
-                          <h3 className="text-sm sm:text-[15px] font-serif font-bold text-stone-950 dark:text-stone-50 leading-snug">
-                            {highlightMatch(item.title, searchQuery)}
-                          </h3>
 
                           <p className="text-xs text-stone-600 dark:text-stone-300 line-clamp-2 leading-relaxed">
                             {highlightMatch(item.holding, searchQuery)}

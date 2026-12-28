@@ -1026,9 +1026,9 @@ export const MonthView: React.FC<MonthViewProps> = ({
                       <button
                         type="button"
                         onClick={onOpenCountdowns}
-                        className="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-full bg-[var(--ios-accent-soft)] text-[var(--ios-accent)] dark:text-[#64D2FF] text-[11px] font-bold transition-transform active:scale-[0.98] cursor-pointer shrink-0"
+                        className="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-full bg-[#007AFF]/10 hover:bg-[#007AFF]/16 dark:bg-[#0A84FF]/18 dark:hover:bg-[#0A84FF]/25 text-[#007AFF] dark:text-[#64D2FF] text-[11px] font-semibold transition-all active:scale-[0.98] cursor-pointer shrink-0"
                       >
-                        <Plus className="w-3 h-3 stroke-[1.75]" />
+                        <Plus className="w-3 h-3 stroke-[1.9]" />
                         <span>{t.add}</span>
                       </button>
                     )}
@@ -1038,7 +1038,7 @@ export const MonthView: React.FC<MonthViewProps> = ({
                       <button
                         type="button"
                         onClick={onOpenCountdowns}
-                        className="inline-flex items-center gap-0.5 text-[11px] font-bold text-[var(--ios-accent)] dark:text-[#64D2FF] hover:underline cursor-pointer shrink-0"
+                        className="inline-flex items-center gap-0.5 text-[11px] font-semibold text-[#007AFF] dark:text-[#64D2FF] hover:underline cursor-pointer shrink-0"
                       >
                         <span>{isChinese ? '查看全部倒数日' : t.countdownsTitle}</span>
                         <ChevronRight className="w-3.5 h-3.5 stroke-[1.75] rtl:rotate-180" />
