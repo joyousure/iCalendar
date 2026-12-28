@@ -1,15 +1,15 @@
 {
   "ok": true,
-  "syncedAt": 1798430003488,
+  "syncedAt": 1798470412687,
   "sourcesUsed": [
     "WSJ Markets",
     "WSJ Economy",
     "WSJ World",
     "Federal Reserve",
+    "第一财经 Yicai",
     "Google Business",
     "CNBC Economy",
-    "Eastmoney/NBS",
-    "第一财经 Yicai"
+    "Eastmoney/NBS"
   ],
   "series": {
     "ind_va": [
@@ -1035,7 +1035,7 @@
       },
       {
         "period": "2026-12",
-        "value": 1.28
+        "value": 1.26
       }
     ],
     "cn_1y_yield": [
@@ -1089,7 +1089,7 @@
       },
       {
         "period": "2026-12",
-        "value": 1.28
+        "value": 1.26
       }
     ],
     "mfg_pmi": [
@@ -1455,23 +1455,53 @@
       "pubDate": "2026-12-28"
     },
     {
-      "media": "Google Business",
-      "title": "Trump will not sign China AI chip bill but will let it become law - Reuters",
+      "media": "第一财经 Yicai",
+      "title": "古特雷斯谴责美国对古巴动武",
+      "pubDate": "2026-12-28"
+    },
+    {
+      "media": "第一财经 Yicai",
+      "title": "特朗普称不认为有必要对古巴采取更多行动",
+      "pubDate": "2026-12-28"
+    },
+    {
+      "media": "第一财经 Yicai",
+      "title": "营业部最青睐个股曝光 4股净买入超亿元",
+      "pubDate": "2026-12-28"
+    },
+    {
+      "media": "第一财经 Yicai",
+      "title": "沪股通现身6只个股龙虎榜",
+      "pubDate": "2026-12-28"
+    },
+    {
+      "media": "第一财经 Yicai",
+      "title": "深股通现身15只个股龙虎榜",
+      "pubDate": "2026-12-28"
+    },
+    {
+      "media": "第一财经 Yicai",
+      "title": "特朗普宣称对古巴的打击“完全成功”",
       "pubDate": "2026-12-28"
     },
     {
       "media": "Google Business",
-      "title": "The Best \"Magnificent Seven\" Stocks to Buy With $1,000 Right Now - The Motley Fool",
-      "pubDate": "2026-12-27"
+      "title": "Singapore Charges Megaspeed in Nvidia Chip Diversion Case - The New York Times",
+      "pubDate": "2026-12-28"
+    },
+    {
+      "media": "Google Business",
+      "title": "Global banks focusing tech resources on cyber defenses as AI fuels hacking threats - Reuters",
+      "pubDate": "2026-12-28"
+    },
+    {
+      "media": "Google Business",
+      "title": "From AI bets to oil shocks: turbulent 2026 in six charts - CNBC",
+      "pubDate": "2026-12-28"
     },
     {
       "media": "Google Business",
       "title": "Elizabeth Holmes has a new legal team - TechCrunch",
-      "pubDate": "2026-12-27"
-    },
-    {
-      "media": "Google Business",
-      "title": "A 2027 Liquidity Storm Could Trigger The First Bear Market Since 2022 - Seeking Alpha",
       "pubDate": "2026-12-27"
     },
     {
@@ -1493,36 +1523,6 @@
       "media": "CNBC Economy",
       "title": "China's record-low bond yields are stoking worries of a Japan-style stagnation",
       "pubDate": "2026-12-22"
-    },
-    {
-      "media": "第一财经 Yicai",
-      "title": "地缘冲突再起 国际金价震荡收跌｜工行连线",
-      "pubDate": "2026-12-28"
-    },
-    {
-      "media": "第一财经 Yicai",
-      "title": "锂电走出周期底部 从“单一驱动”切换为“多场景共振”｜微研报",
-      "pubDate": "2026-12-28"
-    },
-    {
-      "media": "第一财经 Yicai",
-      "title": "机构策略：跨年行情仍值得期待｜有看投",
-      "pubDate": "2026-12-28"
-    },
-    {
-      "media": "第一财经 Yicai",
-      "title": "半日主力资金丨加仓电子板块 抛售家用电器板块",
-      "pubDate": "2026-12-28"
-    },
-    {
-      "media": "第一财经 Yicai",
-      "title": "北京：1-11月全市规模以上工业企业实现营业收入29930.2亿元，同比增长1.8%",
-      "pubDate": "2026-12-28"
-    },
-    {
-      "media": "第一财经 Yicai",
-      "title": "SK海力士抢跑HBM4E量产，但HBM市场格局或将生变",
-      "pubDate": "2026-12-28"
     }
   ]
 }
