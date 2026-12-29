@@ -1,15 +1,15 @@
 {
   "ok": true,
-  "syncedAt": 1798553675009,
+  "syncedAt": 1798585028529,
   "sourcesUsed": [
     "WSJ Markets",
+    "WSJ World",
     "WSJ Economy",
     "Federal Reserve",
-    "WSJ World",
     "Google Business",
     "CNBC Economy",
-    "第一财经 Yicai",
-    "Eastmoney/NBS"
+    "Eastmoney/NBS",
+    "第一财经 Yicai"
   ],
   "series": {
     "ind_va": [
@@ -1395,6 +1395,26 @@
       "pubDate": "2025-01-27"
     },
     {
+      "media": "WSJ World",
+      "title": "Palestinians Stream Back to Northern Gaza on Foot",
+      "pubDate": "2025-01-27"
+    },
+    {
+      "media": "WSJ World",
+      "title": "Leading China Property Developer Reports Huge loss, in Sign of Widening Real-Estate Woes",
+      "pubDate": "2025-01-27"
+    },
+    {
+      "media": "WSJ World",
+      "title": "Freed Israeli Hostages Still Had Shrapnel in Their Bodies From Oct. 7 Attack",
+      "pubDate": "2025-01-27"
+    },
+    {
+      "media": "WSJ World",
+      "title": "Suspected Sabotage of Deep-Sea Cable Triggers First NATO-Led Response",
+      "pubDate": "2025-01-27"
+    },
+    {
       "media": "WSJ Economy",
       "title": "Wall Street Banks Prepare to Sell Billions of Dollars of X Loans",
       "pubDate": "2025-01-24"
@@ -1416,6 +1436,11 @@
     },
     {
       "media": "Federal Reserve",
+      "title": "Agencies release annual asset-size thresholds under Community Reinvestment Act regulations",
+      "pubDate": "2026-12-29"
+    },
+    {
+      "media": "Federal Reserve",
       "title": "Federal Reserve Board announces that its additional capital requirement for the largest and most complex banks will be maintained at 2026 levels through December 31, 2027, until its final rule revising the requirement takes effect",
       "pubDate": "2026-12-29"
     },
@@ -1430,49 +1455,24 @@
       "pubDate": "2026-12-29"
     },
     {
-      "media": "Federal Reserve",
-      "title": "Federal Reserve Board announces termination of enforcement action with Peoples-Marion Bancorp, Inc. and The Peoples Bank",
-      "pubDate": "2026-12-29"
-    },
-    {
-      "media": "WSJ World",
-      "title": "Palestinians Stream Back to Northern Gaza on Foot",
-      "pubDate": "2025-01-27"
-    },
-    {
-      "media": "WSJ World",
-      "title": "Leading China Property Developer Reports Huge loss, in Sign of Widening Real-Estate Woes",
-      "pubDate": "2025-01-27"
-    },
-    {
-      "media": "WSJ World",
-      "title": "Freed Israeli Hostages Still Had Shrapnel in Their Bodies From Oct. 7 Attack",
-      "pubDate": "2025-01-27"
-    },
-    {
-      "media": "WSJ World",
-      "title": "Suspected Sabotage of Deep-Sea Cable Triggers First NATO-Led Response",
-      "pubDate": "2025-01-27"
-    },
-    {
       "media": "Google Business",
-      "title": "Dollar pauses after rally as investors take Cuba strike in stride - Reuters",
+      "title": "Musk, Altman among AI bosses to face US Congress as Democrats seek regulation - Reuters",
       "pubDate": "2026-12-29"
     },
     {
       "media": "Google Business",
-      "title": "AI raced ahead in 2026 despite doomsday warnings and opposition to data centers - Reuters",
+      "title": "Elizabeth Holmes lawyers ask judge to throw out fraud conviction - The Guardian",
       "pubDate": "2026-12-29"
     },
     {
       "media": "Google Business",
-      "title": "Saudi Prince Alwaleed’s Firm Sells $2 Billion of Global Stocks - Bloomberg.com",
+      "title": "Google System Breached by Hacker Who Stole Gemini AI Model Code - Bloomberg.com",
       "pubDate": "2026-12-29"
     },
     {
       "media": "Google Business",
-      "title": "Gold falls below $3,590, silver sheds over 2% as U.S. dollar strengthens following strikes on Cuba – Kitco AM Report - Kitco",
-      "pubDate": "2026-12-28"
+      "title": "Starbucks planning new food items in a bid to boost afternoon sales - NBC News",
+      "pubDate": "2026-12-29"
     },
     {
       "media": "CNBC Economy",
@@ -1496,22 +1496,32 @@
     },
     {
       "media": "第一财经 Yicai",
-      "title": "手机国补退出全国统一支持范围，2027年手机市场承压",
+      "title": "芯片股走势低迷，费城半导体指数收跌1.94%",
+      "pubDate": "2026-12-30"
+    },
+    {
+      "media": "第一财经 Yicai",
+      "title": "热门中概股普遍下跌，纳斯达克金龙中国指数收跌3.79%",
+      "pubDate": "2026-12-30"
+    },
+    {
+      "media": "第一财经 Yicai",
+      "title": "龙头科技股普遍下跌",
+      "pubDate": "2026-12-30"
+    },
+    {
+      "media": "第一财经 Yicai",
+      "title": "美股三大股指全线收低",
+      "pubDate": "2026-12-30"
+    },
+    {
+      "media": "第一财经 Yicai",
+      "title": "莫德纳涨幅扩大至5%",
       "pubDate": "2026-12-29"
     },
     {
       "media": "第一财经 Yicai",
-      "title": "两部门：支持个人消费者新购新能源乘用车、新能源皮卡车，最高补助1.3万元",
-      "pubDate": "2026-12-29"
-    },
-    {
-      "media": "第一财经 Yicai",
-      "title": "周鸿祎：网络安全的责任不该让老百姓来扛为防AI冒充亲人骗钱我和亲戚约好“接头暗号”",
-      "pubDate": "2026-12-29"
-    },
-    {
-      "media": "第一财经 Yicai",
-      "title": "元旦前国债逆回购“买1赚4”，低利率下节前薅羊毛不如往年",
+      "title": "在场：2027年，中国企业如何立足欧洲？ |2027世界向何处",
       "pubDate": "2026-12-29"
     }
   ]
