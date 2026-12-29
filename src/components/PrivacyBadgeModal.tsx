@@ -30,7 +30,7 @@ export const PrivacyBadgeModal: React.FC<PrivacyBadgeModalProps> = ({
       }}
     >
       <div className="w-full max-w-md max-h-[calc(100dvh-1.5rem-env(safe-area-inset-top)-env(safe-area-inset-bottom))] overflow-y-auto rounded-3xl bg-white dark:bg-[#1C1C1E] border border-black/[0.06] dark:border-white/[0.12] shadow-2xl p-5 sm:p-6 space-y-5 animate-modal-sheet" role="dialog" aria-modal="true">
-        <div className="flex items-center justify-between border-b border-black/[0.06] dark:border-white/[0.08] pb-3">
+        <div className="flex items-center justify-between border-b border-black/[0.06] dark:border-white/[0.09] pb-3">
           <div className="flex items-center gap-2.5">
             <div className="w-8 h-8 rounded-2xl bg-emerald-500/12 text-emerald-600 dark:text-emerald-400 flex items-center justify-center shrink-0">
               <ShieldCheck className="w-5 h-5" />

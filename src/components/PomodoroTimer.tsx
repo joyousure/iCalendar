@@ -112,8 +112,8 @@ export const PomodoroTimer: React.FC<PomodoroTimerProps> = ({
       className={`relative transition-all duration-300 ${
         compactSheet
           ? 'rounded-t-3xl sm:rounded-3xl flex flex-col max-h-[90dvh] overflow-hidden'
-          : 'min-h-[calc(100dvh-88px)] py-6 pb-28 flex flex-col justify-center gap-6 rounded-3xl px-4 sm:px-6'
-      } bg-white/95 dark:bg-[#1C1C1E]/95 [.amoled-mode_&]:bg-black backdrop-blur-2xl border border-black/[0.06] dark:border-white/[0.08] shadow-[0_8px_30px_rgba(0,0,0,0.06)] dark:shadow-[0_10px_34px_rgba(0,0,0,0.4)]`}
+          : 'flex-1 min-h-0 h-full max-h-[calc(100dvh-84px)] landscape:h-[100dvh] landscape:max-h-full landscape:min-h-0 flex flex-col justify-between py-3 px-4 sm:px-6 rounded-3xl overflow-hidden'
+      } bg-white/95 dark:bg-[#1C1C1E]/95 [.amoled-mode_&]:bg-black backdrop-blur-2xl border border-black/[0.06] dark:border-white/[0.09] shadow-[0_8px_30px_rgba(0,0,0,0.06)] dark:shadow-[0_10px_34px_rgba(0,0,0,0.4)]`}
     >
       {/* Grab Handle & Header Bar (Exclusive Swipe-Down Region in Sheet Mode) */}
       <div
@@ -129,10 +129,10 @@ export const PomodoroTimer: React.FC<PomodoroTimerProps> = ({
         )}
 
         {/* Top Header */}
-        <div className="w-full flex items-center justify-between gap-2 pb-2.5 border-b border-black/[0.06] dark:border-white/[0.08]">
+        <div className="w-full flex items-center justify-between gap-2 pb-2 border-b border-black/[0.06] dark:border-white/[0.09]">
           <div className="flex items-center gap-2.5 min-w-0">
             <h2 className="text-sm sm:text-base font-semibold text-[#1D1D1F] dark:text-[#F5F5F7] flex items-center gap-2 truncate">
-              <span>🍅 {t.pomodoroTitle}</span>
+              <span>{t.pomodoroTitle}</span>
               <span className="text-xs font-medium text-[#86868B] dark:text-[#98989D] tabular-nums">
                 {snap.todayMinutes}m · {snap.todayCount}
               </span>
@@ -161,16 +161,20 @@ export const PomodoroTimer: React.FC<PomodoroTimerProps> = ({
         </div>
       </div>
 
-      {/* Body: Natural breathing flow in standalone mode, scrollable in sheet mode */}
+      {/* Body: Single-screen portrait column OR left-ring / right-controls landscape grid */}
       <div
         className={
           compactSheet
-            ? 'flex-1 min-h-0 overflow-y-auto overscroll-contain px-4 pt-3.5 pb-[calc(1.25rem+env(safe-area-inset-bottom))] sm:px-5 sm:pb-5 flex flex-col justify-between'
-            : 'flex flex-col justify-center gap-6'
+            ? 'flex-1 min-h-0 overflow-y-auto overscroll-contain px-4 pt-3.5 pb-[calc(env(safe-area-inset-bottom)+24px)] sm:px-5 sm:pb-5 flex flex-col justify-between items-center gap-3'
+            : 'flex-1 min-h-0 pt-2.5 flex flex-col justify-between items-center gap-2.5 landscape:grid landscape:grid-cols-[auto_minmax(0,380px)] landscape:gap-x-10 landscape:gap-y-2 landscape:items-center landscape:content-center landscape:justify-center'
         }
       >
         {/* Top Controls Group: Mode Tabs + Presets + Linked Task */}
-        <div className="shrink-0 space-y-2.5">
+        <div
+          className={`shrink-0 w-full max-w-md space-y-2 ${
+            compactSheet ? '' : 'landscape:col-start-2 landscape:row-start-1 landscape:space-y-1.5'
+          }`}
+        >
           {/* Mode Switcher Tabs (Soft iOS Frosted Groove) */}
           <div className="flex items-center justify-center">
             <div className="grid grid-cols-3 p-[3px] rounded-full bg-black/[0.045] dark:bg-white/[0.07] w-full max-w-md">
@@ -220,7 +224,7 @@ export const PomodoroTimer: React.FC<PomodoroTimerProps> = ({
                   onClick={() => pomodoroController.setCustomWorkMinutes(mins)}
                   className={`px-2.5 py-1 rounded-full text-[11px] font-medium tabular-nums cursor-pointer transition-all ${
                     snap.customWorkMinutes === mins
-                      ? 'bg-[#FF3B30]/10 dark:bg-[#FF453A]/18 text-[#D70015]/85 dark:text-[#FF8A80] font-semibold ring-1 ring-[#FF3B30]/18 dark:ring-[#FF453A]/25'
+                      ? 'bg-[#007AFF]/12 dark:bg-[#0A84FF]/20 text-[#007AFF] dark:text-[#64D2FF] font-semibold ring-1 ring-[#007AFF]/20 dark:ring-[#0A84FF]/30'
                       : 'bg-black/[0.04] dark:bg-white/[0.07] text-[#6E6E73] dark:text-[#AEAEB2] hover:bg-black/[0.07] dark:hover:bg-white/[0.11]'
                   }`}
                 >
@@ -230,6 +234,7 @@ export const PomodoroTimer: React.FC<PomodoroTimerProps> = ({
               <div className="inline-flex items-center gap-1">
                 <input
                   type="number"
+                  inputMode="decimal"
                   min={1}
                   max={120}
                   value={customInput}
@@ -272,7 +277,11 @@ export const PomodoroTimer: React.FC<PomodoroTimerProps> = ({
         </div>
 
       {/* Main Optical Circular Countdown Display */}
-      <div className="relative flex flex-col items-center justify-center my-1">
+      <div
+        className={`relative flex flex-col items-center justify-center shrink-0 ${
+          compactSheet ? '' : 'landscape:col-start-1 landscape:row-start-1 landscape:row-span-3'
+        }`}
+      >
         {(() => {
           const ringRadius = 43.2;
           const circumference = 2 * Math.PI * ringRadius;
@@ -289,18 +298,18 @@ export const PomodoroTimer: React.FC<PomodoroTimerProps> = ({
               : 'pomoOptGradLong';
           const haloClass =
             snap.mode === 'work'
-              ? 'bg-gradient-to-tr from-[#FF7A70]/16 via-[#FF9F96]/10 to-[#FF453A]/14 dark:from-[#FF6961]/22 dark:via-[#FF453A]/12 dark:to-[#FF9F0A]/14'
+              ? 'bg-gradient-to-tr from-[#007AFF]/18 via-[#0A84FF]/14 to-[#64D2FF]/16 dark:from-[#007AFF]/26 dark:via-[#0A84FF]/18 dark:to-[#64D2FF]/18'
               : snap.mode === 'short_break'
               ? 'bg-gradient-to-tr from-[#4CD964]/16 via-[#30C4A5]/10 to-[#34C759]/14 dark:from-[#30D158]/22 dark:via-[#40C8E0]/12 dark:to-[#30D158]/16'
               : 'bg-gradient-to-tr from-[#64D2FF]/18 via-[#0A84FF]/12 to-[#5E5CE6]/12 dark:from-[#64D2FF]/22 dark:via-[#0A84FF]/16 dark:to-[#5E5CE6]/16';
           const knobColor =
             snap.mode === 'work'
-              ? '#FF5F56'
+              ? '#007AFF'
               : snap.mode === 'short_break'
               ? '#30C48D'
               : '#0A84FF';
           return (
-            <div className="relative w-52 sm:w-60 h-52 sm:h-60 rounded-full flex items-center justify-center shrink-0">
+            <div className="relative w-52 h-52 landscape:w-44 landscape:h-44 sm:w-56 sm:h-56 rounded-full flex items-center justify-center shrink-0">
               {/* Soft Multi-Stop Optical Ambient Halo */}
               <div
                 aria-hidden="true"
@@ -311,14 +320,14 @@ export const PomodoroTimer: React.FC<PomodoroTimerProps> = ({
               {/* Precision Inner Frosted Glass Disc */}
               <div
                 aria-hidden="true"
-                className="pointer-events-none absolute inset-[22px] rounded-full bg-white/80 dark:bg-[#2C2C2E]/65 backdrop-blur-xl border border-black/[0.04] dark:border-white/[0.08] shadow-[inset_0_1px_1.5px_rgba(255,255,255,0.9),0_10px_28px_rgba(0,0,0,0.04)] dark:shadow-[inset_0_1px_0_rgba(255,255,255,0.09),0_12px_32px_rgba(0,0,0,0.38)]"
+                className="pointer-events-none absolute inset-[22px] landscape:inset-[18px] rounded-full bg-white/80 dark:bg-[#2C2C2E]/65 backdrop-blur-xl border border-black/[0.04] dark:border-white/[0.09] shadow-[inset_0_1px_1.5px_rgba(255,255,255,0.9),0_10px_28px_rgba(0,0,0,0.04)] dark:shadow-[inset_0_1px_0_rgba(255,255,255,0.09),0_12px_32px_rgba(0,0,0,0.38)]"
               />
               <svg className="relative z-10 w-full h-full overflow-visible" viewBox="0 0 100 100">
                 <defs>
                   <linearGradient id="pomoOptGradWork" x1="0%" y1="0%" x2="100%" y2="100%">
-                    <stop offset="0%" stopColor="#FF9A8B" />
-                    <stop offset="50%" stopColor="#FF6B5E" />
-                    <stop offset="100%" stopColor="#FF453A" />
+                    <stop offset="0%" stopColor="#64D2FF" />
+                    <stop offset="52%" stopColor="#0A84FF" />
+                    <stop offset="100%" stopColor="#007AFF" />
                   </linearGradient>
                   <linearGradient id="pomoOptGradShort" x1="0%" y1="0%" x2="100%" y2="100%">
                     <stop offset="0%" stopColor="#72E5A8" />
@@ -414,11 +423,11 @@ export const PomodoroTimer: React.FC<PomodoroTimerProps> = ({
                 )}
               </svg>
 
-              <div className="absolute inset-0 z-20 flex flex-col items-center justify-center text-center px-6">
-                <span className="text-[40px] sm:text-[46px] font-light tracking-[-0.03em] text-[#1D1D1F] dark:text-white tabular-nums leading-none">
+              <div className="absolute inset-0 z-20 flex flex-col items-center justify-center text-center px-5">
+                <span className="text-[40px] landscape:text-[34px] sm:text-[44px] font-light tracking-[-0.03em] text-[#1D1D1F] dark:text-white tabular-nums leading-none">
                   {timeFormatted}
                 </span>
-                <span className="text-[11px] font-medium text-[#86868B] dark:text-[#98989D] mt-2">
+                <span className="text-[11px] font-medium text-[#86868B] dark:text-[#98989D] mt-1.5">
                   {snap.mode === 'work'
                     ? t.pomoWork
                     : snap.mode === 'short_break'
@@ -426,7 +435,7 @@ export const PomodoroTimer: React.FC<PomodoroTimerProps> = ({
                     : t.pomoLongBreak}
                 </span>
                 {activeTask && (
-                  <span className="text-[11px] font-medium text-[#007AFF]/80 dark:text-[#64D2FF]/85 max-w-[136px] truncate mt-0.5">
+                  <span className="text-[11px] font-medium text-[#007AFF]/80 dark:text-[#64D2FF]/85 max-w-[128px] truncate mt-0.5">
                     {activeTask.title}
                   </span>
                 )}
@@ -434,54 +443,62 @@ export const PomodoroTimer: React.FC<PomodoroTimerProps> = ({
             </div>
           );
         })()}
+      </div>
 
-        {/* Primary Controls */}
-        <div className="flex items-center gap-3.5 mt-4 shrink-0">
-          <button
-            type="button"
-            onClick={() => pomodoroController.reset()}
-            className="min-h-[44px] min-w-[44px] flex items-center justify-center rounded-full bg-black/[0.04] dark:bg-white/[0.08] border border-black/[0.04] dark:border-white/[0.07] text-[#6E6E73] dark:text-[#AEAEB2] hover:bg-black/[0.07] dark:hover:bg-white/[0.12] active:scale-[0.95] transition-all cursor-pointer"
-            title={t.pomoReset}
-          >
-            <RotateCcw className="w-4 h-4" />
-          </button>
+      {/* Primary Controls */}
+      <div
+        className={`flex items-center justify-center gap-3.5 shrink-0 ${
+          compactSheet ? '' : 'landscape:col-start-2 landscape:row-start-2'
+        }`}
+      >
+        <button
+          type="button"
+          onClick={() => pomodoroController.reset()}
+          className="min-h-[42px] min-w-[42px] flex items-center justify-center rounded-full bg-black/[0.045] dark:bg-white/[0.08] border border-black/[0.04] dark:border-white/[0.07] text-[#6E6E73] dark:text-[#AEAEB2] hover:bg-black/[0.07] dark:hover:bg-white/[0.12] active:scale-[0.95] transition-all cursor-pointer"
+          title={t.pomoReset}
+        >
+          <RotateCcw className="w-4 h-4" />
+        </button>
 
-          <button
-            type="button"
-            onClick={() => pomodoroController.toggleStartPause()}
-            className={`min-h-[46px] px-8 py-2.5 rounded-full text-white font-semibold flex items-center gap-2 transition-all active:scale-[0.97] text-sm cursor-pointer ${
-              snap.isRunning
-                ? 'bg-[#FF9500]/95 dark:bg-[#FF9F0A]/95 shadow-[inset_0_1px_0_rgba(255,255,255,0.3),0_4px_14px_rgba(255,149,0,0.24)] hover:brightness-105'
-                : 'bg-[#007AFF] dark:bg-[#0A84FF] shadow-[inset_0_1px_0_rgba(255,255,255,0.3),0_4px_14px_rgba(0,122,255,0.26)] hover:brightness-105'
-            }`}
-          >
-            {snap.isRunning ? (
-              <>
-                <Pause className="w-4 h-4" />
-                <span>{t.pomoPause}</span>
-              </>
-            ) : (
-              <>
-                <Play className="w-4 h-4 fill-white" />
-                <span>{t.pomoStart}</span>
-              </>
-            )}
-          </button>
+        <button
+          type="button"
+          onClick={() => pomodoroController.toggleStartPause()}
+          className={`min-h-[44px] px-8 py-2 rounded-full text-white font-semibold flex items-center gap-2 transition-all active:scale-[0.97] text-sm cursor-pointer bg-[#007AFF] dark:bg-[#0A84FF] hover:brightness-105 ${
+            snap.isRunning
+              ? 'shadow-[inset_0_1px_0_rgba(255,255,255,0.32),0_4px_16px_rgba(0,122,255,0.34)] ring-2 ring-[#007AFF]/20 dark:ring-[#64D2FF]/25'
+              : 'shadow-[inset_0_1px_0_rgba(255,255,255,0.30),0_4px_14px_rgba(0,122,255,0.26)]'
+          }`}
+        >
+          {snap.isRunning ? (
+            <>
+              <Pause className="w-4 h-4" />
+              <span>{t.pomoPause}</span>
+            </>
+          ) : (
+            <>
+              <Play className="w-4 h-4 fill-white" />
+              <span>{t.pomoStart}</span>
+            </>
+          )}
+        </button>
 
-          <button
-            type="button"
-            onClick={() => pomodoroController.completeNow()}
-            disabled={snap.isRunning && snap.strictMode}
-            className="min-h-[44px] min-w-[44px] flex items-center justify-center rounded-full bg-black/[0.04] dark:bg-white/[0.08] border border-black/[0.04] dark:border-white/[0.07] text-[#6E6E73] dark:text-[#AEAEB2] hover:bg-black/[0.07] dark:hover:bg-white/[0.12] active:scale-[0.95] transition-all cursor-pointer disabled:opacity-35"
-            title={t.done}
-          >
-            <SkipForward className="w-4 h-4" />
-          </button>
-        </div>
+        <button
+          type="button"
+          onClick={() => pomodoroController.completeNow()}
+          disabled={snap.isRunning && snap.strictMode}
+          className="min-h-[42px] min-w-[42px] flex items-center justify-center rounded-full bg-black/[0.045] dark:bg-white/[0.08] border border-black/[0.04] dark:border-white/[0.07] text-[#6E6E73] dark:text-[#AEAEB2] hover:bg-black/[0.07] dark:hover:bg-white/[0.12] active:scale-[0.95] transition-all cursor-pointer disabled:opacity-35"
+          title={t.done}
+        >
+          <SkipForward className="w-4 h-4" />
+        </button>
       </div>
 
       {/* Ambient Sound & Strict Mode Controls */}
-      <div className="shrink-0 w-full pt-2.5 mt-2 border-t border-black/[0.06] dark:border-white/[0.08] flex flex-col sm:flex-row items-center justify-between gap-2 text-xs">
+      <div
+        className={`shrink-0 w-full pt-2 border-t border-black/[0.06] dark:border-white/[0.09] flex flex-col sm:flex-row landscape:flex-col items-center justify-between gap-1.5 text-xs ${
+          compactSheet ? '' : 'landscape:col-start-2 landscape:row-start-3'
+        }`}
+      >
         <div className="flex items-center gap-1.5 overflow-x-auto max-w-full pb-0.5 sm:pb-0 scrollbar-none">
           <span className="text-[#86868B] dark:text-[#98989D] font-medium shrink-0">{t.ambientSoundLabel}:</span>
           {[

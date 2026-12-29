@@ -375,7 +375,7 @@ export const Header: React.FC<HeaderProps> = ({
   };
 
   return (
-    <header className="sticky top-0 z-30 pt-[var(--safe-top,env(safe-area-inset-top))] bg-[#F2F2F7]/75 dark:bg-black/75 backdrop-blur-2xl backdrop-saturate-[180%] border-b border-black/[0.06] dark:border-white/[0.08] transition-colors select-none">
+    <header className="sticky top-0 z-40 pt-[var(--safe-top,env(safe-area-inset-top))] bg-[#F2F2F7]/75 dark:bg-black/75 backdrop-blur-2xl backdrop-saturate-[180%] border-b border-black/[0.06] dark:border-white/[0.09] transition-colors select-none">
       <div className="flex items-center justify-between gap-1.5 sm:gap-3 px-3 sm:px-5 h-12 sm:h-14 [@media(orientation:landscape)_and_(max-height:500px)]:h-10 max-w-7xl mx-auto w-full flex-nowrap">
         {/* 1. Left: Icon-only 34px Back + Interactive Month/View Selector */}
         <div className="relative flex items-center gap-1 shrink-0 min-w-0" ref={viewMenuRef}>
@@ -408,8 +408,8 @@ export const Header: React.FC<HeaderProps> = ({
           </button>
 
           {isViewMenuOpen && (
-            <div className="absolute start-0 top-full mt-1.5 w-44 rounded-2xl bg-white/[0.96] dark:bg-[#1C1C1E]/[0.96] backdrop-blur-2xl shadow-2xl border border-black/[0.08] dark:border-white/[0.12] p-1.5 z-50 animate-fade-in">
-              <div className="grid grid-cols-2 gap-1 pb-1.5 mb-1.5 border-b border-black/[0.06] dark:border-white/[0.08]">
+            <div className="fixed top-12 left-2 rtl:left-auto rtl:right-2 w-44 rounded-2xl bg-white/96 dark:bg-[#1C1C1E]/96 backdrop-blur-2xl shadow-2xl border border-black/[0.08] dark:border-white/[0.12] p-1.5 z-50 animate-fade-in">
+              <div className="grid grid-cols-2 gap-1 pb-1.5 mb-1.5 border-b border-black/[0.06] dark:border-white/[0.09]">
                 {(
                   [
                     { id: 'month' as ViewMode, label: t.viewMonth },
@@ -523,7 +523,7 @@ export const Header: React.FC<HeaderProps> = ({
           <button
             type="button"
             onClick={onOpenWeather}
-            className="flex items-center gap-1 px-1.5 sm:px-2 py-1 rounded-full bg-transparent hover:bg-black/[0.05] dark:hover:bg-white/[0.08] transition-colors active:scale-95 text-[11px] font-semibold text-neutral-800 dark:text-neutral-100 cursor-pointer shrink-0"
+            className="flex items-center gap-1 px-1.5 sm:px-2 py-1 rounded-full bg-transparent hover:bg-black/[0.05] dark:hover:bg-white/[0.08] transition-colors active:scale-95 text-[11px] font-semibold text-neutral-800 dark:text-neutral-100 cursor-pointer shrink-0 whitespace-nowrap"
             title={`${location?.name || ui.currentLocationDefault} · ${ui.weatherBtnTooltip}`}
             aria-label={ui.weatherBtnTooltip}
           >
@@ -568,7 +568,7 @@ export const Header: React.FC<HeaderProps> = ({
             {isSettingsMenuOpen && (
               <div
                 role="menu"
-                className="absolute end-0 top-full mt-2 w-40 rounded-2xl bg-white/[0.96] dark:bg-[#1C1C1E]/[0.96] backdrop-blur-2xl shadow-2xl border border-black/[0.08] dark:border-white/[0.12] p-1.5 z-50 animate-fade-in space-y-0.5"
+                className="absolute end-0 top-full mt-2 w-40 rounded-2xl bg-white/96 dark:bg-[#1C1C1E]/96 backdrop-blur-2xl shadow-2xl border border-black/[0.08] dark:border-white/[0.12] p-1.5 z-50 animate-fade-in space-y-0.5"
               >
                 <button
                   type="button"

@@ -128,7 +128,7 @@ export const DateScheduleModal: React.FC<DateScheduleModalProps> = ({
 
         {/* If Today: Show Day Count & Annual Progress Banner */}
         {isToday && (
-          <div className="p-4 rounded-2xl bg-[#F2F2F7] dark:bg-[#2C2C2E] border border-black/[0.06] dark:border-white/[0.08] space-y-2.5">
+          <div className="p-4 rounded-2xl bg-[#F2F2F7] dark:bg-[#2C2C2E] border border-black/[0.06] dark:border-white/[0.09] space-y-2.5">
             <div className="flex items-center justify-between text-xs font-bold text-neutral-900 dark:text-neutral-100">
               <span>{t.annualDayProgress}</span>
               <span className="font-mono tabular-nums">{dayOfYear} / {totalDaysInYear} {ui.daysUnit} ({yearProgressPercent}%)</span>
@@ -271,7 +271,7 @@ export const DateScheduleModal: React.FC<DateScheduleModalProps> = ({
         </div>
 
         {/* Footer Actions */}
-        <div className="flex items-center justify-end pt-2 border-t border-black/[0.06] dark:border-white/[0.08]">
+        <div className="flex items-center justify-end pt-2 border-t border-black/[0.06] dark:border-white/[0.09]">
           <button
             type="button"
             onClick={() => {

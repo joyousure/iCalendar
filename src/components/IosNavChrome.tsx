@@ -29,7 +29,7 @@ export const CircleBackButton: React.FC<CircleBackButtonProps> = ({
       aria-label={ariaLabel}
       title={title || ariaLabel}
       onClick={onClick}
-      className={`${posClass} w-8 h-8 rounded-full bg-transparent flex items-center justify-center transition-all active:scale-90 cursor-pointer shrink-0 after:content-[''] after:absolute after:-inset-[6px] after:rounded-full ${
+      className={`${posClass} min-w-[44px] min-h-[44px] w-11 h-11 rounded-full bg-transparent flex items-center justify-center transition-all active:scale-90 cursor-pointer shrink-0 ${
         tone === 'overlay'
           ? 'text-white/85 hover:bg-white/[0.10] active:bg-white/[0.16]'
           : 'text-[#3A3A3C] dark:text-white/85 hover:bg-black/[0.04] dark:hover:bg-white/[0.08] active:bg-black/[0.06] dark:active:bg-white/[0.10]'
@@ -50,7 +50,7 @@ interface CircleCloseButtonProps {
 }
 
 /**
- * iOS 27.2 HIG ultra-minimal icon-only close button (zero background circle at rest, 44x44 hit target).
+ * iOS 27.2 HIG ultra-minimal icon-only close button (zero background circle at rest, 44x44 physical hit target).
  */
 export const CircleCloseButton: React.FC<CircleCloseButtonProps> = ({
   onClick,
@@ -68,7 +68,7 @@ export const CircleCloseButton: React.FC<CircleCloseButtonProps> = ({
       aria-label={ariaLabel}
       title={title || ariaLabel}
       onClick={onClick}
-      className={`${posClass} w-8 h-8 rounded-full bg-transparent flex items-center justify-center transition-all active:scale-90 cursor-pointer shrink-0 after:content-[''] after:absolute after:-inset-[6px] after:rounded-full ${
+      className={`${posClass} min-w-[44px] min-h-[44px] w-11 h-11 rounded-full bg-transparent flex items-center justify-center transition-all active:scale-90 cursor-pointer shrink-0 ${
         tone === 'overlay'
           ? 'text-white/85 hover:bg-white/[0.10] active:bg-white/[0.16]'
           : 'text-[#3A3A3C] dark:text-white/85 hover:bg-black/[0.04] dark:hover:bg-white/[0.08] active:bg-black/[0.06] dark:active:bg-white/[0.10]'
@@ -103,10 +103,10 @@ export const PushHeader: React.FC<PushHeaderProps> = ({
   className = '',
 }) => (
   <header
-    className={`sticky top-0 z-30 shrink-0 pt-[var(--safe-top,env(safe-area-inset-top))] bg-[#F2F2F7]/78 dark:bg-black/78 backdrop-blur-2xl backdrop-saturate-[180%] border-b border-black/[0.06] dark:border-white/[0.08] transition-colors select-none ${className}`}
+    className={`sticky top-0 z-30 shrink-0 pt-[var(--safe-top,env(safe-area-inset-top))] bg-[#F2F2F7]/78 dark:bg-black/78 backdrop-blur-2xl backdrop-saturate-[180%] border-b border-black/[0.06] dark:border-white/[0.09] transition-colors select-none ${className}`}
   >
-    <div className="max-w-7xl mx-auto w-full px-3 sm:px-5 h-[48px] flex items-center justify-between gap-2">
-      <div className="min-w-[32px] flex items-center justify-start shrink-0">
+    <div className="max-w-7xl mx-auto w-full px-2 sm:px-4 h-[48px] flex items-center justify-between gap-2">
+      <div className="min-w-[44px] flex items-center justify-start shrink-0">
         <CircleBackButton
           onClick={onBack}
           ariaLabel={backAriaLabel}
@@ -118,7 +118,7 @@ export const PushHeader: React.FC<PushHeaderProps> = ({
         {title}
       </h1>
 
-      <div className="min-w-[32px] flex items-center justify-end gap-1.5 shrink-0">
+      <div className="min-w-[44px] flex items-center justify-end gap-1.5 shrink-0">
         {rightSlot}
       </div>
     </div>

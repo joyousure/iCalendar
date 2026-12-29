@@ -218,7 +218,7 @@ export const TickTickKanbanBoard: React.FC<TickTickKanbanBoardProps> = ({
               value={newSectionName}
               onChange={(e) => setNewSectionName(e.target.value)}
               placeholder={isZh ? '+ 新增分组名称' : '+ New section'}
-              className="w-36 rounded-xl border border-black/[0.08] dark:border-white/[0.08] bg-white dark:bg-[#2C2C2E] px-2.5 py-1.5 text-base sm:text-xs focus:outline-none focus:ring-2 focus:ring-[#007AFF]/20 focus:border-[#007AFF]/50"
+              className="w-36 rounded-xl border border-black/[0.08] dark:border-white/[0.09] bg-white dark:bg-[#2C2C2E] px-2.5 py-1.5 text-base sm:text-xs focus:outline-none focus:ring-2 focus:ring-[#007AFF]/20 focus:border-[#007AFF]/50"
             />
             <button
               type="submit"
@@ -251,7 +251,7 @@ export const TickTickKanbanBoard: React.FC<TickTickKanbanBoardProps> = ({
               className={`w-[288px] sm:w-[304px] shrink-0 rounded-3xl border p-3.5 transition-colors flex flex-col gap-2.5 ${
                 isDropTarget
                   ? 'border-orange-500 bg-orange-500/[0.05]'
-                  : 'border-black/[0.06] dark:border-white/[0.08] bg-white dark:bg-[#1C1C1E] [.amoled-mode_&]:bg-neutral-950'
+                  : 'border-black/[0.06] dark:border-white/[0.09] bg-white dark:bg-[#1C1C1E] [.amoled-mode_&]:bg-neutral-950'
               }`}
             >
               <div className="flex items-center justify-between gap-2 px-1">
@@ -391,7 +391,7 @@ export const TickTickKanbanBoard: React.FC<TickTickKanbanBoardProps> = ({
                     setColumnInputs((prev) => ({ ...prev, [col.id]: e.target.value }))
                   }
                   placeholder={isZh ? '+ 添加卡片...' : '+ Add card...'}
-                  className="flex-1 rounded-xl border border-black/[0.08] dark:border-white/[0.08] bg-[#F2F2F7] dark:bg-[#2C2C2E] px-2.5 py-1.5 text-base sm:text-xs focus:outline-none focus:border-[var(--ios-accent)]"
+                  className="flex-1 rounded-xl border border-black/[0.08] dark:border-white/[0.09] bg-[#F2F2F7] dark:bg-[#2C2C2E] px-2.5 py-1.5 text-base sm:text-xs focus:outline-none focus:border-[var(--ios-accent)]"
                 />
                 <button
                   type="submit"
@@ -515,7 +515,7 @@ export const TickTickTimelineView: React.FC<TickTickTimelineViewProps> = ({
   return (
     <div className="space-y-3.5">
       {/* Timeline Controls */}
-      <div className="rounded-3xl bg-white dark:bg-[#1C1C1E] [.amoled-mode_&]:bg-neutral-950 border border-black/[0.06] dark:border-white/[0.08] p-3 sm:p-4 flex flex-wrap items-center justify-between gap-2.5">
+      <div className="rounded-3xl bg-white dark:bg-[#1C1C1E] [.amoled-mode_&]:bg-neutral-950 border border-black/[0.06] dark:border-white/[0.09] p-3 sm:p-4 flex flex-wrap items-center justify-between gap-2.5">
         <div className="flex items-center gap-2 flex-wrap">
           <div className="inline-flex rounded-xl border border-neutral-200/80 dark:border-white/10 p-0.5 bg-neutral-100/80 dark:bg-white/5">
             <button
@@ -591,19 +591,19 @@ export const TickTickTimelineView: React.FC<TickTickTimelineViewProps> = ({
             type="date"
             value={selectedSlotDate}
             onChange={(e) => setSelectedSlotDate(e.target.value)}
-            className="rounded-xl border border-black/[0.08] dark:border-white/[0.08] bg-[#F2F2F7] dark:bg-[#2C2C2E] px-2.5 py-1 text-base sm:text-xs tabular-nums"
+            className="rounded-xl border border-black/[0.08] dark:border-white/[0.09] bg-[#F2F2F7] dark:bg-[#2C2C2E] px-2.5 py-1 text-base sm:text-xs tabular-nums"
           />
           <input
             type="time"
             value={selectedSlotHour}
             onChange={(e) => setSelectedSlotHour(e.target.value)}
-            className="rounded-xl border border-black/[0.08] dark:border-white/[0.08] bg-[#F2F2F7] dark:bg-[#2C2C2E] px-2 py-1 text-base sm:text-xs tabular-nums"
+            className="rounded-xl border border-black/[0.08] dark:border-white/[0.09] bg-[#F2F2F7] dark:bg-[#2C2C2E] px-2 py-1 text-base sm:text-xs tabular-nums"
           />
         </div>
       </div>
 
       {timelineLayout === 'hourly' ? (
-        <div className="rounded-3xl bg-white dark:bg-[#1C1C1E] [.amoled-mode_&]:bg-neutral-950 border border-black/[0.06] dark:border-white/[0.08] overflow-hidden">
+        <div className="rounded-3xl bg-white dark:bg-[#1C1C1E] [.amoled-mode_&]:bg-neutral-950 border border-black/[0.06] dark:border-white/[0.09] overflow-hidden">
           {/* All-Day & Unscheduled Quick Header */}
           <div className="px-4 py-2.5 border-b border-neutral-200/70 dark:border-white/10 flex items-center justify-between gap-2 bg-neutral-50/60 dark:bg-white/[0.02]">
             <span className="text-xs font-bold text-neutral-600 dark:text-neutral-300">
@@ -786,7 +786,7 @@ export const TickTickTimelineView: React.FC<TickTickTimelineViewProps> = ({
                 className={`rounded-3xl border p-3 flex flex-col gap-2.5 min-h-[200px] ${
                   day.isToday
                     ? 'border-orange-500/60 bg-orange-500/[0.03]'
-                    : 'border-black/[0.06] dark:border-white/[0.08] bg-white dark:bg-[#1C1C1E] [.amoled-mode_&]:bg-neutral-950'
+                    : 'border-black/[0.06] dark:border-white/[0.09] bg-white dark:bg-[#1C1C1E] [.amoled-mode_&]:bg-neutral-950'
                 }`}
               >
                 <div className="flex items-center justify-between gap-1 pb-2 border-b border-neutral-200/70 dark:border-white/10">
@@ -881,7 +881,7 @@ export const TickTickTimelineView: React.FC<TickTickTimelineViewProps> = ({
       )}
 
       {/* Unscheduled Inbox Tray */}
-      <div className="rounded-3xl bg-white dark:bg-[#1C1C1E] [.amoled-mode_&]:bg-neutral-950 border border-black/[0.06] dark:border-white/[0.08] p-4 space-y-3">
+      <div className="rounded-3xl bg-white dark:bg-[#1C1C1E] [.amoled-mode_&]:bg-neutral-950 border border-black/[0.06] dark:border-white/[0.09] p-4 space-y-3">
         <div className="flex items-center justify-between">
           <h3 className="text-xs font-extrabold text-neutral-800 dark:text-neutral-200 flex items-center gap-1.5">
             <Inbox className="w-4 h-4 text-orange-500" />

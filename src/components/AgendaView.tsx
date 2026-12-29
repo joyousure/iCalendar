@@ -1126,7 +1126,7 @@ export const AgendaView: React.FC<AgendaViewProps> = ({
   // ============================================================================
   const renderInsetTaskItem = (evt: CalendarEvent, isFirst: boolean, compact = false) => {
     const cat = categoryMap.get(evt.categoryId);
-    const catColor = cat?.color || '#F57C00';
+    const catColor = cat?.color || '#007AFF';
     const catName = cat ? getCategoryDisplayName(cat, settings.language) : '';
     const isOverdue = Boolean(
       !evt.isCompleted && !evt.isWontDo && evt.startDate && evt.startDate < todayStr
@@ -1177,18 +1177,18 @@ export const AgendaView: React.FC<AgendaViewProps> = ({
       <div
         key={evt.id}
         className={`relative transition-colors ${
-          isSelected ? 'bg-orange-500/[0.06]' : 'hover:bg-neutral-50/70 dark:hover:bg-white/[0.02]'
+          isSelected ? 'bg-[#007AFF]/[0.05] dark:bg-[#0A84FF]/[0.09]' : 'hover:bg-neutral-50/70 dark:hover:bg-white/[0.02]'
         }`}
       >
         {!isFirst && (
-          <div className="ml-11 mr-3 border-t border-neutral-200/70 dark:border-white/[0.08]" />
+          <div className="ml-11 mr-3 border-t border-neutral-200/70 dark:border-white/[0.09]" />
         )}
         <div className={`flex items-start gap-2.5 ${compact ? 'px-2.5 py-2.5' : 'px-3.5 py-3'}`}>
           {batchMode && (
             <button
               type="button"
               onClick={() => handleToggleSelectId(evt.id)}
-              className="mt-0.5 text-orange-500 cursor-pointer shrink-0"
+              className="mt-0.5 text-[#007AFF] dark:text-[#64D2FF] cursor-pointer shrink-0"
               aria-label="Select item"
             >
               {isSelected ? (
@@ -1208,7 +1208,7 @@ export const AgendaView: React.FC<AgendaViewProps> = ({
               className={`mt-0.5 w-5 h-5 rounded-full border-2 flex items-center justify-center shrink-0 cursor-pointer transition-all duration-200 ease-[cubic-bezier(0.32,0.72,0,1)] active:scale-90 ${
                 evt.isCompleted
                   ? 'bg-emerald-500 border-emerald-500 text-white scale-100'
-                  : `${priorityRing} hover:bg-orange-500/10`
+                  : `${priorityRing} hover:bg-[#007AFF]/10`
               }`}
             >
               {evt.isCompleted && <Check className="w-3 h-3 stroke-[2.5]" />}
@@ -1256,7 +1256,7 @@ export const AgendaView: React.FC<AgendaViewProps> = ({
                         return next;
                       })
                     }
-                    className="inline-flex items-center gap-0.5 text-xs font-semibold text-neutral-600 dark:text-neutral-300 hover:text-orange-500 cursor-pointer"
+                    className="inline-flex items-center gap-0.5 text-xs font-semibold text-neutral-600 dark:text-neutral-300 hover:text-[#007AFF] cursor-pointer"
                   >
                     {isSubExpanded ? (
                       <ChevronDown className="w-3 h-3" />
@@ -1273,7 +1273,7 @@ export const AgendaView: React.FC<AgendaViewProps> = ({
 
             {/* Inline Expandable Subtasks */}
             {isSubExpanded && subs.length > 0 && (
-              <div className="mt-2 pt-2 border-t border-neutral-200/60 dark:border-white/[0.08] space-y-1">
+              <div className="mt-2 pt-2 border-t border-neutral-200/60 dark:border-white/[0.09] space-y-1">
                 {subs.map((sub) => (
                   <button
                     key={sub.id}
@@ -1376,7 +1376,7 @@ export const AgendaView: React.FC<AgendaViewProps> = ({
                   type="button"
                   onClick={() => onSelectEvent(evt)}
                   title={isZh ? '日历详情' : 'Calendar Detail'}
-                  className="p-1.5 rounded-lg text-neutral-400 hover:text-orange-500 hover:bg-orange-500/10 cursor-pointer hidden sm:inline-flex"
+                  className="p-1.5 rounded-lg text-neutral-400 hover:text-[#007AFF] hover:bg-[#007AFF]/10 cursor-pointer hidden sm:inline-flex"
                 >
                   <Calendar className="w-4 h-4" />
                 </button>
@@ -1420,7 +1420,7 @@ export const AgendaView: React.FC<AgendaViewProps> = ({
               label: tt.today,
               count: smartCounts.today,
               icon: Sun,
-              color: 'text-orange-500',
+              color: 'text-[#007AFF]',
             },
             {
               key: 'tomorrow',
@@ -1468,7 +1468,7 @@ export const AgendaView: React.FC<AgendaViewProps> = ({
               }}
               className={`w-full min-h-[40px] px-2.5 py-2 rounded-xl flex items-center justify-between gap-2 font-semibold transition-colors cursor-pointer ${
                 active
-                  ? 'bg-orange-500/12 text-orange-600 dark:text-orange-300'
+                  ? 'bg-[#007AFF]/[0.10] dark:bg-[#0A84FF]/[0.18] text-[#007AFF] dark:text-[#64D2FF]'
                   : 'text-neutral-700 dark:text-neutral-200 hover:bg-neutral-100 dark:hover:bg-white/5'
               }`}
             >
@@ -1496,7 +1496,7 @@ export const AgendaView: React.FC<AgendaViewProps> = ({
             type="button"
             onClick={() => setIsFilterModalOpen(true)}
             title={tt.newFilter}
-            className="p-1.5 rounded-lg text-neutral-400 hover:text-orange-500 hover:bg-neutral-100 dark:hover:bg-white/10 cursor-pointer"
+            className="p-1.5 rounded-lg text-neutral-400 hover:text-[#007AFF] hover:bg-neutral-100 dark:hover:bg-white/10 cursor-pointer"
           >
             <Plus className="w-3.5 h-3.5" />
           </button>
@@ -1521,7 +1521,7 @@ export const AgendaView: React.FC<AgendaViewProps> = ({
                 }}
                 className={`flex-1 min-h-[38px] px-2.5 py-1.5 rounded-xl flex items-center justify-between gap-2 font-semibold transition-colors cursor-pointer min-w-0 ${
                   active
-                    ? 'bg-orange-500/12 text-orange-600 dark:text-orange-300'
+                    ? 'bg-[#007AFF]/[0.10] dark:bg-[#0A84FF]/[0.18] text-[#007AFF] dark:text-[#64D2FF]'
                     : 'text-neutral-700 dark:text-neutral-200 hover:bg-neutral-100 dark:hover:bg-white/5'
                 }`}
               >
@@ -1561,7 +1561,7 @@ export const AgendaView: React.FC<AgendaViewProps> = ({
                 type="button"
                 onClick={() => setIsListModalOpen('list')}
                 title={tt.newList}
-                className="p-1.5 rounded-lg text-neutral-400 hover:text-orange-500 hover:bg-neutral-100 dark:hover:bg-white/10 cursor-pointer"
+                className="p-1.5 rounded-lg text-neutral-400 hover:text-[#007AFF] hover:bg-neutral-100 dark:hover:bg-white/10 cursor-pointer"
               >
                 <ListPlus className="w-3.5 h-3.5" />
               </button>
@@ -1570,7 +1570,7 @@ export const AgendaView: React.FC<AgendaViewProps> = ({
               type="button"
               onClick={() => setIsListModalOpen('folder')}
               title={tt.newFolder}
-              className="p-1.5 rounded-lg text-neutral-400 hover:text-orange-500 hover:bg-neutral-100 dark:hover:bg-white/10 cursor-pointer"
+              className="p-1.5 rounded-lg text-neutral-400 hover:text-[#007AFF] hover:bg-neutral-100 dark:hover:bg-white/10 cursor-pointer"
             >
               <FolderPlus className="w-3.5 h-3.5" />
             </button>
@@ -1603,7 +1603,7 @@ export const AgendaView: React.FC<AgendaViewProps> = ({
                     )}
                     <Folder
                       className="w-3.5 h-3.5 shrink-0"
-                      style={{ color: folder.color || '#F57C00' }}
+                      style={{ color: folder.color || '#007AFF' }}
                     />
                     <span className="truncate">{folder.name}</span>
                   </span>
@@ -1644,7 +1644,7 @@ export const AgendaView: React.FC<AgendaViewProps> = ({
                           }}
                           className={`flex-1 min-h-[38px] px-2.5 py-1.5 rounded-xl flex items-center justify-between font-medium transition-colors cursor-pointer min-w-0 ${
                             active
-                              ? 'bg-orange-500/12 text-orange-600 dark:text-orange-300 font-semibold'
+                              ? 'bg-[#007AFF]/[0.10] dark:bg-[#0A84FF]/[0.18] text-[#007AFF] dark:text-[#64D2FF] font-semibold'
                               : 'text-neutral-700 dark:text-neutral-300 hover:bg-neutral-100 dark:hover:bg-white/5'
                           }`}
                         >
@@ -1703,7 +1703,7 @@ export const AgendaView: React.FC<AgendaViewProps> = ({
                   }}
                   className={`flex-1 min-h-[38px] px-2.5 py-1.5 rounded-xl flex items-center justify-between font-medium transition-colors cursor-pointer min-w-0 ${
                     active
-                      ? 'bg-orange-500/12 text-orange-600 dark:text-orange-300 font-semibold'
+                      ? 'bg-[#007AFF]/[0.10] dark:bg-[#0A84FF]/[0.18] text-[#007AFF] dark:text-[#64D2FF] font-semibold'
                       : 'text-neutral-700 dark:text-neutral-300 hover:bg-neutral-100 dark:hover:bg-white/5'
                   }`}
                 >
@@ -1818,7 +1818,7 @@ export const AgendaView: React.FC<AgendaViewProps> = ({
               }}
               className={`w-full min-h-[40px] px-2.5 py-2 rounded-xl flex items-center justify-between font-semibold transition-colors cursor-pointer ${
                 active
-                  ? 'bg-orange-500/12 text-orange-600 dark:text-orange-300'
+                  ? 'bg-[#007AFF]/[0.10] dark:bg-[#0A84FF]/[0.18] text-[#007AFF] dark:text-[#64D2FF]'
                   : 'text-neutral-600 dark:text-neutral-300 hover:bg-neutral-100 dark:hover:bg-white/5'
               }`}
             >
@@ -1848,10 +1848,20 @@ export const AgendaView: React.FC<AgendaViewProps> = ({
   return (
     <div
       dir={isRtl ? 'rtl' : 'ltr'}
-      className="flex-1 overflow-y-auto px-3 sm:px-6 pt-[max(0.75rem,var(--safe-top,env(safe-area-inset-top)))] pb-[calc(112px+env(safe-area-inset-bottom))] max-w-6xl mx-auto w-full space-y-3 bg-[#F2F2F7] dark:bg-black"
+      className={
+        workspaceMode === 'focus'
+          ? 'flex-1 min-h-0 flex flex-col px-3 sm:px-5 pt-[max(0.5rem,var(--safe-top,env(safe-area-inset-top)))] pb-[calc(84px+env(safe-area-inset-bottom))] landscape:pb-3 landscape:h-[100dvh] overflow-hidden max-w-5xl mx-auto w-full gap-2 bg-[#F2F2F7] dark:bg-black'
+          : 'flex-1 overflow-y-auto px-3 sm:px-6 pt-[max(0.75rem,var(--safe-top,env(safe-area-inset-top)))] pb-[calc(112px+env(safe-area-inset-bottom))] landscape:pb-8 max-w-6xl mx-auto w-full space-y-3 bg-[#F2F2F7] dark:bg-black'
+      }
     >
       {/* Apple HIG Zero-Squeeze Compact Header (directly on canvas, zero outer box) */}
-      <header className="px-0.5 py-1 space-y-2.5">
+      <header
+        className={
+          workspaceMode === 'focus'
+            ? 'px-0.5 py-0.5 space-y-2 landscape:space-y-0 landscape:flex landscape:flex-row landscape:items-center landscape:justify-between landscape:gap-4 shrink-0'
+            : 'px-0.5 py-1 space-y-2.5'
+        }
+      >
         {/* Row 1: Left [≡ Drawer Trigger] + Title (Count) | Right Compact Live 🍅 Pill */}
         <div className="flex items-center justify-between gap-2 min-w-0">
           <div className="flex items-center gap-2 min-w-0">
@@ -1895,7 +1905,7 @@ export const AgendaView: React.FC<AgendaViewProps> = ({
               className={`inline-flex items-center gap-1.5 h-8 px-2.5 rounded-full border text-xs font-bold tabular-nums shrink-0 transition-all active:scale-95 cursor-pointer ${
                 pomoSnap.isRunning
                   ? 'bg-rose-500/12 border-rose-500/40 text-rose-600 dark:text-rose-300'
-                  : 'bg-neutral-100/80 dark:bg-white/[0.06] border-neutral-200/80 dark:border-white/10 text-neutral-700 dark:text-neutral-200 hover:border-orange-400/50'
+                  : 'bg-neutral-100/80 dark:bg-white/[0.06] border-neutral-200/80 dark:border-white/10 text-neutral-700 dark:text-neutral-200 hover:border-[#007AFF]/40'
               }`}
             >
               {pomoSnap.isRunning && (
@@ -1917,7 +1927,7 @@ export const AgendaView: React.FC<AgendaViewProps> = ({
 
         {/* Row 2: Left iOS Segmented Control (专注 | 任务清单 | 习惯打卡 | 统计) | Right Equal-Height Icon Tools */}
         <div className="flex items-center justify-between gap-2">
-          <div className="inline-flex rounded-xl bg-neutral-100/90 dark:bg-white/[0.06] border border-neutral-200/70 dark:border-white/10 p-0.5 flex-1 sm:flex-initial overflow-x-auto no-scrollbar">
+          <div className="inline-flex rounded-[12px] bg-black/[0.05] dark:bg-white/[0.08] p-[3px] flex-1 sm:flex-initial overflow-x-auto no-scrollbar">
             {(
               [
                 { id: 'focus', label: tt.workspaceFocus },
@@ -1935,9 +1945,9 @@ export const AgendaView: React.FC<AgendaViewProps> = ({
                     triggerHaptic('tab', hapticsEnabled);
                     setWorkspaceMode(tab.id);
                   }}
-                  className={`flex-1 sm:flex-initial px-2.5 sm:px-3.5 py-1.5 rounded-[10px] text-xs font-bold transition-all cursor-pointer whitespace-nowrap ${
+                  className={`flex-1 sm:flex-initial px-2.5 sm:px-3.5 py-1.5 rounded-[9px] text-xs font-bold transition-all cursor-pointer whitespace-nowrap ${
                     active
-                      ? 'bg-white text-neutral-950 dark:bg-[#3A3A3C] dark:text-white shadow-[0_1px_4px_rgba(0,0,0,0.08),0_0_0_0.5px_rgba(0,0,0,0.04)] dark:shadow-[0_1px_4px_rgba(0,0,0,0.35),inset_0_1px_0_rgba(255,255,255,0.12)]'
+                      ? 'bg-white text-[#1D1D1F] dark:bg-[#3A3A3C] dark:text-white shadow-[0_1px_4px_rgba(0,0,0,0.08),0_0_0_0.5px_rgba(0,0,0,0.04)] dark:shadow-[0_1px_4px_rgba(0,0,0,0.35),inset_0_1px_0_rgba(255,255,255,0.12)]'
                       : 'text-neutral-500 dark:text-neutral-400 hover:text-neutral-800 dark:hover:text-neutral-200'
                   }`}
                 >
@@ -2014,7 +2024,7 @@ export const AgendaView: React.FC<AgendaViewProps> = ({
                 }
               }}
               placeholder={isZh ? '搜索任务、#标签、清单或笔记...' : 'Search tasks, #tags, lists...'}
-              className="w-full rounded-xl border border-black/[0.06] dark:border-white/[0.08] bg-[#F2F2F7] dark:bg-[#2C2C2E] pl-8 pr-8 py-2 text-base sm:text-xs text-neutral-900 dark:text-neutral-100 focus:outline-none focus:ring-2 focus:ring-[var(--ios-accent)]"
+              className="w-full rounded-xl border border-black/[0.06] dark:border-white/[0.09] bg-[#F2F2F7] dark:bg-[#2C2C2E] pl-8 pr-8 py-2 text-base sm:text-xs text-neutral-900 dark:text-neutral-100 focus:outline-none focus:ring-2 focus:ring-[var(--ios-accent)]"
             />
             {searchQuery && (
               <button
@@ -2044,7 +2054,7 @@ export const AgendaView: React.FC<AgendaViewProps> = ({
         {workspaceMode === 'tasks' && (
           <div className="space-y-2 pt-0.5">
             <div className="flex items-center justify-between gap-2 flex-wrap">
-              <div className="inline-flex rounded-xl border border-black/[0.06] dark:border-white/[0.08] bg-black/[0.04] dark:bg-white/[0.06] p-0.5">
+              <div className="inline-flex rounded-xl border border-black/[0.06] dark:border-white/[0.09] bg-black/[0.04] dark:bg-white/[0.06] p-0.5">
                 {(
                   [
                     { id: 'list', label: tt.viewList, icon: LayoutList },
@@ -2074,7 +2084,7 @@ export const AgendaView: React.FC<AgendaViewProps> = ({
               </div>
 
               <div className="flex items-center gap-1.5">
-                <div className="inline-flex items-center gap-1 rounded-xl border border-black/[0.06] dark:border-white/[0.08] bg-[#F2F2F7] dark:bg-[#2C2C2E] px-2 py-1 text-[11px] sm:text-xs">
+                <div className="inline-flex items-center gap-1 rounded-xl border border-black/[0.06] dark:border-white/[0.09] bg-[#F2F2F7] dark:bg-[#2C2C2E] px-2 py-1 text-[11px] sm:text-xs">
                   <ArrowUpDown className="w-3 h-3 text-neutral-400 stroke-[1.75]" />
                   <select
                     value={sortMode}
@@ -2088,7 +2098,7 @@ export const AgendaView: React.FC<AgendaViewProps> = ({
                   </select>
                 </div>
 
-                <div className="hidden sm:inline-flex items-center gap-1 rounded-xl border border-black/[0.06] dark:border-white/[0.08] bg-[#F2F2F7] dark:bg-[#2C2C2E] px-2 py-1 text-xs">
+                <div className="hidden sm:inline-flex items-center gap-1 rounded-xl border border-black/[0.06] dark:border-white/[0.09] bg-[#F2F2F7] dark:bg-[#2C2C2E] px-2 py-1 text-xs">
                   <Zap className="w-3 h-3 text-[var(--ios-accent)] stroke-[1.75]" />
                   <select
                     value={focusPreference}
@@ -2111,7 +2121,7 @@ export const AgendaView: React.FC<AgendaViewProps> = ({
                       type="button"
                       onClick={() => setIsHabitStripCollapsed((c) => !c)}
                       title={tt.todayHabitsStrip}
-                      className="h-7 px-2 rounded-xl border border-black/[0.06] dark:border-white/[0.08] bg-[#F2F2F7] dark:bg-[#2C2C2E] flex items-center gap-1 text-[11px] font-semibold text-[var(--ios-accent)] cursor-pointer"
+                      className="h-7 px-2 rounded-xl border border-black/[0.06] dark:border-white/[0.09] bg-[#F2F2F7] dark:bg-[#2C2C2E] flex items-center gap-1 text-[11px] font-semibold text-[var(--ios-accent)] cursor-pointer"
                     >
                       <Flame className="w-3 h-3 stroke-[1.75]" />
                       <span>{todayHabits.length}</span>
@@ -2164,7 +2174,7 @@ export const AgendaView: React.FC<AgendaViewProps> = ({
                         className={`shrink-0 whitespace-nowrap px-2.5 py-1 rounded-full border text-xs font-semibold flex items-center gap-1.5 transition-all duration-150 ease-[cubic-bezier(0.32,0.72,0,1)] active:scale-95 cursor-pointer ${
                           done
                             ? 'bg-emerald-500/12 border-emerald-500/40 text-emerald-700 dark:text-emerald-300'
-                            : 'border-neutral-200/80 dark:border-white/10 bg-neutral-50/70 dark:bg-white/[0.04] text-neutral-700 dark:text-neutral-200 hover:border-orange-400/50'
+                            : 'border-neutral-200/80 dark:border-white/10 bg-neutral-50/70 dark:bg-white/[0.04] text-neutral-700 dark:text-neutral-200 hover:border-[#007AFF]/40'
                         }`}
                       >
                         <span>{h.icon}</span>
@@ -2194,7 +2204,7 @@ export const AgendaView: React.FC<AgendaViewProps> = ({
 
       {/* Workspace Mode 0: Inline Focus Timer (Pomodoro & Soundscapes) */}
       {workspaceMode === 'focus' && (
-        <div className="max-w-2xl mx-auto w-full pt-0.5">
+        <div className="flex-1 min-h-0 w-full flex flex-col max-w-2xl landscape:max-w-5xl mx-auto">
           <PomodoroTimer
             events={allTaskEvents}
             settings={settings}
@@ -2259,15 +2269,15 @@ export const AgendaView: React.FC<AgendaViewProps> = ({
       {workspaceMode === 'tasks' && (
         <div className="md:grid md:grid-cols-12 md:gap-4 items-start">
           {/* Tablet / Desktop Persistent Left Rail */}
-          <aside className="hidden md:block md:col-span-4 lg:col-span-3 rounded-2xl bg-white dark:bg-[#1C1C1E] border border-black/[0.06] dark:border-white/[0.08] p-3.5 sticky top-3 max-h-[82vh] overflow-y-auto">
+          <aside className="hidden md:block md:col-span-4 lg:col-span-3 rounded-2xl bg-white dark:bg-[#1C1C1E] border border-black/[0.06] dark:border-white/[0.09] p-3.5 sticky top-3 max-h-[82vh] overflow-y-auto">
             {sidebarContent}
           </aside>
 
           {/* Main Task Workspace Canvas */}
-          <section className="md:col-span-8 lg:col-span-9 space-y-3 min-w-0">
+          <section className="md:col-span-8 lg:col-span-9 space-y-3 min-w-0 landscape:pb-3">
             {/* Multi-Select Batch Action Bar */}
             {batchMode && selectedIds.size > 0 && (
-              <div className="rounded-2xl border border-black/[0.06] dark:border-white/[0.08] bg-white dark:bg-[#1C1C1E] p-3 flex flex-wrap items-center justify-between gap-2">
+              <div className="rounded-2xl border border-black/[0.06] dark:border-white/[0.09] bg-white dark:bg-[#1C1C1E] p-3 flex flex-wrap items-center justify-between gap-2">
                 <span className="text-xs font-bold text-[var(--ios-accent)] tabular-nums">
                   {isZh ? `已选中 ${selectedIds.size} 项` : `${selectedIds.size} selected`}
                 </span>
@@ -2330,7 +2340,7 @@ export const AgendaView: React.FC<AgendaViewProps> = ({
                       </p>
                     </div>
                   ) : (
-                    <div className="rounded-2xl bg-white dark:bg-[#1C1C1E] border border-black/[0.06] dark:border-white/[0.08] overflow-hidden">
+                    <div className="rounded-2xl bg-white dark:bg-[#1C1C1E] border border-black/[0.06] dark:border-white/[0.09] overflow-hidden">
                       {filteredTasks.map((evt, idx) => renderInsetTaskItem(evt, idx === 0))}
                     </div>
                   )
@@ -2384,7 +2394,7 @@ export const AgendaView: React.FC<AgendaViewProps> = ({
                             {isZh ? '待处理' : 'Pending'} ({pendingTasks.length})
                           </div>
                         )}
-                        <div className="rounded-2xl bg-white dark:bg-[#1C1C1E] border border-black/[0.06] dark:border-white/[0.08] overflow-hidden">
+                        <div className="rounded-2xl bg-white dark:bg-[#1C1C1E] border border-black/[0.06] dark:border-white/[0.09] overflow-hidden">
                           {pendingTasks.map((evt, idx) => renderInsetTaskItem(evt, idx === 0))}
                         </div>
                       </div>
@@ -2407,7 +2417,7 @@ export const AgendaView: React.FC<AgendaViewProps> = ({
                           <span className="tabular-nums">({completedInViewTasks.length})</span>
                         </button>
                         {!isCompletedCollapsed && (
-                          <div className="rounded-2xl bg-white/85 dark:bg-[#1C1C1E]/80 border border-black/[0.06] dark:border-white/[0.08] overflow-hidden opacity-90">
+                          <div className="rounded-2xl bg-white/85 dark:bg-[#1C1C1E]/80 border border-black/[0.06] dark:border-white/[0.09] overflow-hidden opacity-90">
                             {completedInViewTasks.map((evt, idx) =>
                               renderInsetTaskItem(evt, idx === 0)
                             )}
@@ -2570,7 +2580,7 @@ export const AgendaView: React.FC<AgendaViewProps> = ({
                     title: isZh ? 'IV · 不重要不紧急' : 'Q4 · Neither Urgent Nor Important',
                     sub: isZh ? '闲暇处理或暂存' : 'Backlog',
                     surfaceClass:
-                      'bg-[#8E8E93]/[0.04] dark:bg-[#8E8E93]/[0.06] border-black/[0.06] dark:border-white/[0.08]',
+                      'bg-[#8E8E93]/[0.04] dark:bg-[#8E8E93]/[0.06] border-black/[0.06] dark:border-white/[0.09]',
                     dotClass:
                       'bg-[#8E8E93] ring-[3px] ring-[#8E8E93]/15 dark:ring-[#8E8E93]/20',
                     countClass: 'bg-black/[0.05] text-[#6E6E73] dark:bg-white/[0.08] dark:text-[#AEAEB2]',
@@ -2647,6 +2657,177 @@ export const AgendaView: React.FC<AgendaViewProps> = ({
                   </div>
                 );
               })()}
+            {/* Bottom Floating (portrait) / Sticky Inline (landscape) Liquid Glass 2.0 NLP Quick-Add Capsule */}
+            {showFloatingQuickAdd && (
+              <div
+                className={`z-30 pointer-events-none transition-all duration-200 ease-[cubic-bezier(0.32,0.72,0,1)] ${
+                  isQuickInputFocused
+                    ? 'fixed inset-x-0 px-3 sm:px-6 bottom-[max(0.75rem,env(safe-area-inset-bottom))]'
+                    : 'fixed inset-x-0 px-3 sm:px-6 bottom-[calc(76px+env(safe-area-inset-bottom))] landscape:sticky landscape:inset-x-auto landscape:bottom-2 landscape:px-0 landscape:mt-2'
+                }`}
+              >
+                <div className="pointer-events-auto max-w-3xl mx-auto space-y-1.5">
+                  {/* Templates Popover Drawer Above Capsule */}
+                  {showTemplatesDrawer && (
+                    <div className="rounded-2xl bg-white/92 dark:bg-[#1C1C1E]/92 backdrop-blur-2xl backdrop-saturate-180 border border-black/10 dark:border-white/15 shadow-2xl p-3 grid grid-cols-1 sm:grid-cols-2 gap-2 max-h-56 overflow-y-auto">
+                      {ttState.templates.map((tpl) => (
+                        <div
+                          key={tpl.id}
+                          className="rounded-xl border border-black/[0.06] dark:border-white/[0.09] bg-[#F2F2F7] dark:bg-[#2C2C2E] p-2 flex items-center justify-between gap-2"
+                        >
+                          <button
+                            type="button"
+                            onPointerDown={(e) => e.preventDefault()}
+                            onClick={() => handleApplyTemplate(tpl)}
+                            className="text-left min-w-0 flex-1 cursor-pointer"
+                          >
+                            <div className="text-xs font-bold text-neutral-900 dark:text-neutral-100 truncate">
+                              {tpl.name}
+                            </div>
+                            <div className="text-[11px] text-neutral-500 truncate">
+                              {tpl.title}
+                              {tpl.checklist && tpl.checklist.length > 0
+                                ? ` · ${tpl.checklist.length} ${isZh ? '步' : 'steps'}`
+                                : ''}
+                            </div>
+                          </button>
+                          <button
+                            type="button"
+                            onPointerDown={(e) => e.preventDefault()}
+                            onClick={() =>
+                              updateTickTick((prev) => ({
+                                ...prev,
+                                templates: prev.templates.filter((x) => x.id !== tpl.id),
+                              }))
+                            }
+                            className="p-1 text-neutral-400 hover:text-rose-500 cursor-pointer shrink-0"
+                          >
+                            <X className="w-3.5 h-3.5" />
+                          </button>
+                        </div>
+                      ))}
+                    </div>
+                  )}
+
+                  {/* Liquid Glass 2.0 Capsule */}
+                  <div className="rounded-full bg-white/82 dark:bg-[#1C1C1E]/82 backdrop-blur-2xl backdrop-saturate-180 border border-black/[0.08] dark:border-white/[0.14] shadow-[0_10px_28px_rgba(0,0,0,0.12),inset_0_1px_0_rgba(255,255,255,0.75)] dark:shadow-[0_16px_40px_rgba(0,0,0,0.55),inset_0_1px_0_rgba(255,255,255,0.16)] px-3 py-1.5 space-y-1.5">
+                    {/* Live NLP Parsed Preview Line */}
+                    {parsedPreview && parsedPreview.tokens.length > 0 && (
+                      <div className="flex items-center gap-1.5 flex-wrap px-1 pt-0.5 text-[11px] text-[#007AFF] dark:text-[#64D2FF] font-semibold">
+                        <Sparkles className="w-3 h-3 shrink-0" />
+                        <span>{parsedPreview.tokens.map((tk) => tk.label).join(' · ')}</span>
+                      </div>
+                    )}
+
+                    {/* Focus-Expanded Shortcut Strip (preventDefault on onPointerDown keeps keyboard open!) */}
+                    {isQuickInputFocused && (
+                      <div className="flex items-center gap-1.5 overflow-x-auto no-scrollbar flex-nowrap pb-0.5">
+                        {[
+                          { label: isZh ? '今天' : 'Today', token: isZh ? '今天' : 'today' },
+                          { label: isZh ? '明天' : 'Tomorrow', token: isZh ? '明天' : 'tomorrow' },
+                          { label: '!高', token: '!高' },
+                          { label: isZh ? '#工作' : '#work', token: isZh ? '#工作' : '#work' },
+                        ].map((chip) => (
+                          <button
+                            key={chip.token}
+                            type="button"
+                            onPointerDown={(e) => e.preventDefault()}
+                            onClick={() => insertQuickToken(chip.token)}
+                            className="shrink-0 whitespace-nowrap px-2.5 py-1 rounded-full bg-[#007AFF]/[0.09] hover:bg-[#007AFF]/[0.15] text-[#007AFF] dark:text-[#64D2FF] text-[11px] font-bold cursor-pointer active:scale-95"
+                          >
+                            {chip.label}
+                          </button>
+                        ))}
+                        <button
+                          type="button"
+                          onPointerDown={(e) => e.preventDefault()}
+                          onClick={() => setShowTemplatesDrawer((s) => !s)}
+                          className={`shrink-0 whitespace-nowrap px-2.5 py-1 rounded-full text-[11px] font-bold flex items-center gap-1 cursor-pointer ${
+                            showTemplatesDrawer
+                              ? 'bg-[#007AFF] dark:bg-[#0A84FF] text-white shadow-[inset_0_1px_0_rgba(255,255,255,0.28),0_2px_8px_rgba(0,122,255,0.24)]'
+                              : 'bg-[#F2F2F7] dark:bg-[#2C2C2E] text-neutral-700 dark:text-neutral-200'
+                          }`}
+                        >
+                          <BookTemplate className="w-3 h-3" />
+                          <span>{tt.templatesBtn}</span>
+                        </button>
+                      </div>
+                    )}
+
+                    <form
+                      onSubmit={(e) => {
+                        e.preventDefault();
+                        if (isQuickComposingRef.current || !quickInput.trim()) return;
+                        handleCreateTask(quickInput);
+                        setQuickInput('');
+                      }}
+                      className="flex items-center gap-2"
+                    >
+                      <button
+                        type="button"
+                        onPointerDown={(e) => e.preventDefault()}
+                        onClick={() => setQuickKind((k) => (k === 'task' ? 'note' : 'task'))}
+                        title={quickKind === 'task' ? tt.convertToNote : tt.convertToTask}
+                        className={`w-9 h-9 rounded-full flex items-center justify-center shrink-0 cursor-pointer transition-colors ${
+                          quickKind === 'note'
+                            ? 'bg-purple-500/12 text-purple-600 dark:text-purple-300'
+                            : 'bg-[#007AFF]/[0.08] dark:bg-[#0A84FF]/[0.16] text-[#007AFF] dark:text-[#64D2FF]'
+                        }`}
+                      >
+                        {quickKind === 'note' ? (
+                          <FileText className="w-4 h-4" />
+                        ) : (
+                          <Plus className="w-4 h-4" />
+                        )}
+                      </button>
+
+                      <input
+                        ref={quickAddRef}
+                        type="text"
+                        value={quickInput}
+                        onFocus={() => setIsQuickInputFocused(true)}
+                        onBlur={() => {
+                          isQuickComposingRef.current = false;
+                          window.setTimeout(() => {
+                            if (document.activeElement !== quickAddRef.current) {
+                              setIsQuickInputFocused(false);
+                              setShowTemplatesDrawer(false);
+                            }
+                          }, 120);
+                        }}
+                        onCompositionStart={() => {
+                          isQuickComposingRef.current = true;
+                        }}
+                        onCompositionEnd={() => {
+                          isQuickComposingRef.current = false;
+                        }}
+                        onKeyDown={(e) => {
+                          if (
+                            e.key === 'Enter' &&
+                            (e.nativeEvent.isComposing || e.keyCode === 229 || isQuickComposingRef.current)
+                          ) {
+                            e.preventDefault();
+                          }
+                        }}
+                        onChange={(e) => setQuickInput(e.target.value)}
+                        placeholder={tt.nlpPlaceholder}
+                        className="flex-1 min-w-0 bg-transparent text-base sm:text-sm text-neutral-900 dark:text-[#F5F5F7] placeholder:text-neutral-400 focus:outline-none py-1.5"
+                      />
+
+                      <button
+                        type="submit"
+                        onPointerDown={(e) => e.preventDefault()}
+                        disabled={!quickInput.trim()}
+                        aria-label={quickKind === 'note' ? tt.addNote : tt.addTask}
+                        className="w-9 h-9 rounded-full bg-[#007AFF] dark:bg-[#0A84FF] hover:brightness-105 disabled:opacity-40 text-white shadow-[inset_0_1px_0_rgba(255,255,255,0.28),0_2px_8px_rgba(0,122,255,0.24)] flex items-center justify-center shrink-0 cursor-pointer active:scale-95 transition-all"
+                      >
+                        <Send className="w-4 h-4 stroke-[1.75]" />
+                      </button>
+                    </form>
+                  </div>
+                </div>
+              </div>
+            )}
           </section>
         </div>
       )}
@@ -2703,7 +2884,7 @@ export const AgendaView: React.FC<AgendaViewProps> = ({
           <button
             type="button"
             onClick={handleRestoreSnapshotUndo}
-            className="inline-flex items-center gap-1 px-3 py-1 rounded-full bg-orange-500 hover:bg-orange-400 text-white text-xs font-bold shrink-0 cursor-pointer active:scale-95 tabular-nums"
+            className="inline-flex items-center gap-1 px-3 py-1 rounded-full bg-[#007AFF] dark:bg-[#0A84FF] hover:brightness-105 text-white text-xs font-bold shrink-0 cursor-pointer active:scale-95 tabular-nums shadow-[inset_0_1px_0_rgba(255,255,255,0.28),0_2px_8px_rgba(0,122,255,0.24)] whitespace-nowrap"
           >
             <RotateCcw className="w-3 h-3" />
             <span>
@@ -2713,177 +2894,6 @@ export const AgendaView: React.FC<AgendaViewProps> = ({
         </div>
       )}
 
-      {/* Bottom Floating Liquid Glass 2.0 NLP Quick-Add Capsule (12px above docked tab bar, docks above keyboard on focus) */}
-      {showFloatingQuickAdd && (
-        <div
-          className={`fixed inset-x-0 z-30 px-3 sm:px-6 pointer-events-none transition-all duration-200 ease-[cubic-bezier(0.32,0.72,0,1)] ${
-            isQuickInputFocused
-              ? 'bottom-[max(0.75rem,env(safe-area-inset-bottom))]'
-              : 'bottom-[calc(76px+env(safe-area-inset-bottom))] [@media(orientation:landscape)]:bottom-[calc(14px+env(safe-area-inset-bottom))] [@media(orientation:landscape)]:ps-[88px]'
-          }`}
-        >
-          <div className="pointer-events-auto max-w-3xl mx-auto space-y-1.5">
-            {/* Templates Popover Drawer Above Capsule */}
-            {showTemplatesDrawer && (
-              <div className="rounded-2xl bg-white/92 dark:bg-[#1C1C1E]/92 backdrop-blur-2xl backdrop-saturate-180 border border-black/10 dark:border-white/15 shadow-2xl p-3 grid grid-cols-1 sm:grid-cols-2 gap-2 max-h-56 overflow-y-auto">
-                {ttState.templates.map((tpl) => (
-                  <div
-                    key={tpl.id}
-                    className="rounded-xl border border-black/[0.06] dark:border-white/[0.08] bg-[#F2F2F7] dark:bg-[#2C2C2E] p-2 flex items-center justify-between gap-2"
-                  >
-                    <button
-                      type="button"
-                      onPointerDown={(e) => e.preventDefault()}
-                      onClick={() => handleApplyTemplate(tpl)}
-                      className="text-left min-w-0 flex-1 cursor-pointer"
-                    >
-                      <div className="text-xs font-bold text-neutral-900 dark:text-neutral-100 truncate">
-                        {tpl.name}
-                      </div>
-                      <div className="text-[11px] text-neutral-500 truncate">
-                        {tpl.title}
-                        {tpl.checklist && tpl.checklist.length > 0
-                          ? ` · ${tpl.checklist.length} ${isZh ? '步' : 'steps'}`
-                          : ''}
-                      </div>
-                    </button>
-                    <button
-                      type="button"
-                      onPointerDown={(e) => e.preventDefault()}
-                      onClick={() =>
-                        updateTickTick((prev) => ({
-                          ...prev,
-                          templates: prev.templates.filter((x) => x.id !== tpl.id),
-                        }))
-                      }
-                      className="p-1 text-neutral-400 hover:text-rose-500 cursor-pointer shrink-0"
-                    >
-                      <X className="w-3.5 h-3.5" />
-                    </button>
-                  </div>
-                ))}
-              </div>
-            )}
-
-            {/* Liquid Glass 2.0 Capsule */}
-            <div className="rounded-full bg-white/80 dark:bg-[#1C1C1E]/80 backdrop-blur-2xl backdrop-saturate-180 border border-black/10 dark:border-white/15 shadow-[0_12px_32px_rgba(0,0,0,0.14),inset_0_1px_0_rgba(255,255,255,0.75)] dark:shadow-[0_16px_40px_rgba(0,0,0,0.55),inset_0_1px_0_rgba(255,255,255,0.16)] px-3 py-1.5 space-y-1.5">
-              {/* Live NLP Parsed Preview Line */}
-              {parsedPreview && parsedPreview.tokens.length > 0 && (
-                <div className="flex items-center gap-1.5 flex-wrap px-1 pt-0.5 text-[11px] text-[var(--ios-accent)] dark:text-[#64D2FF] font-semibold">
-                  <Sparkles className="w-3 h-3 shrink-0" />
-                  <span>{parsedPreview.tokens.map((tk) => tk.label).join(' · ')}</span>
-                </div>
-              )}
-
-              {/* Focus-Expanded Shortcut Strip (preventDefault on onPointerDown keeps keyboard open!) */}
-              {isQuickInputFocused && (
-                <div className="flex items-center gap-1.5 overflow-x-auto no-scrollbar flex-nowrap pb-0.5">
-                  {[
-                    { label: isZh ? '今天' : 'Today', token: isZh ? '今天' : 'today' },
-                    { label: isZh ? '明天' : 'Tomorrow', token: isZh ? '明天' : 'tomorrow' },
-                    { label: '!高', token: '!高' },
-                    { label: isZh ? '#工作' : '#work', token: isZh ? '#工作' : '#work' },
-                  ].map((chip) => (
-                    <button
-                      key={chip.token}
-                      type="button"
-                      onPointerDown={(e) => e.preventDefault()}
-                      onClick={() => insertQuickToken(chip.token)}
-                      className="shrink-0 whitespace-nowrap px-2.5 py-1 rounded-lg bg-orange-500/10 hover:bg-orange-500/20 text-orange-600 dark:text-orange-300 text-[11px] font-bold cursor-pointer active:scale-95"
-                    >
-                      {chip.label}
-                    </button>
-                  ))}
-                  <button
-                    type="button"
-                    onPointerDown={(e) => e.preventDefault()}
-                    onClick={() => setShowTemplatesDrawer((s) => !s)}
-                    className={`shrink-0 whitespace-nowrap px-2.5 py-1 rounded-lg text-[11px] font-bold flex items-center gap-1 cursor-pointer ${
-                      showTemplatesDrawer
-                        ? 'bg-[var(--ios-accent)] text-white shadow-xs'
-                        : 'bg-[#F2F2F7] dark:bg-[#2C2C2E] text-neutral-700 dark:text-neutral-200'
-                    }`}
-                  >
-                    <BookTemplate className="w-3 h-3" />
-                    <span>{tt.templatesBtn}</span>
-                  </button>
-                </div>
-              )}
-
-              <form
-                onSubmit={(e) => {
-                  e.preventDefault();
-                  if (isQuickComposingRef.current || !quickInput.trim()) return;
-                  handleCreateTask(quickInput);
-                  setQuickInput('');
-                }}
-                className="flex items-center gap-2"
-              >
-                <button
-                  type="button"
-                  onPointerDown={(e) => e.preventDefault()}
-                  onClick={() => setQuickKind((k) => (k === 'task' ? 'note' : 'task'))}
-                  title={quickKind === 'task' ? tt.convertToNote : tt.convertToTask}
-                  className={`w-9 h-9 rounded-xl border flex items-center justify-center shrink-0 cursor-pointer ${
-                    quickKind === 'note'
-                      ? 'bg-purple-500/12 border-purple-500/40 text-purple-600 dark:text-purple-300'
-                      : 'border-neutral-200/80 dark:border-white/10 text-orange-500'
-                  }`}
-                >
-                  {quickKind === 'note' ? (
-                    <FileText className="w-4 h-4" />
-                  ) : (
-                    <Plus className="w-4 h-4" />
-                  )}
-                </button>
-
-                <input
-                  ref={quickAddRef}
-                  type="text"
-                  value={quickInput}
-                  onFocus={() => setIsQuickInputFocused(true)}
-                  onBlur={() => {
-                    isQuickComposingRef.current = false;
-                    window.setTimeout(() => {
-                      if (document.activeElement !== quickAddRef.current) {
-                        setIsQuickInputFocused(false);
-                        setShowTemplatesDrawer(false);
-                      }
-                    }, 120);
-                  }}
-                  onCompositionStart={() => {
-                    isQuickComposingRef.current = true;
-                  }}
-                  onCompositionEnd={() => {
-                    isQuickComposingRef.current = false;
-                  }}
-                  onKeyDown={(e) => {
-                    if (
-                      e.key === 'Enter' &&
-                      (e.nativeEvent.isComposing || e.keyCode === 229 || isQuickComposingRef.current)
-                    ) {
-                      e.preventDefault();
-                    }
-                  }}
-                  onChange={(e) => setQuickInput(e.target.value)}
-                  placeholder={tt.nlpPlaceholder}
-                  className="flex-1 min-w-0 bg-transparent text-base sm:text-sm text-neutral-900 dark:text-[#F5F5F7] placeholder:text-neutral-400 focus:outline-none py-1.5"
-                />
-
-                <button
-                  type="submit"
-                  onPointerDown={(e) => e.preventDefault()}
-                  disabled={!quickInput.trim()}
-                  aria-label={quickKind === 'note' ? tt.addNote : tt.addTask}
-                  className="w-9 h-9 rounded-full bg-[var(--ios-accent)] hover:brightness-110 disabled:opacity-40 text-white flex items-center justify-center shrink-0 cursor-pointer active:scale-95 transition-all"
-                >
-                  <Send className="w-4 h-4 stroke-[1.75]" />
-                </button>
-              </form>
-            </div>
-          </div>
-        </div>
-      )}
 
       {/* Frosted Mini Pomodoro Sheet (Portal-mounted at z-[60], Swipe-Down Header, Safe Area) */}
       {showMiniFocusSheet &&
@@ -2998,7 +3008,7 @@ export const AgendaView: React.FC<AgendaViewProps> = ({
               value={filterName}
               onChange={(e) => setFilterName(e.target.value)}
               placeholder={isZh ? '筛选名称（如：本周工作高优）' : 'Filter name...'}
-              className="w-full rounded-xl border border-black/[0.06] dark:border-white/[0.08] bg-[#F2F2F7] dark:bg-[#2C2C2E] px-3 py-2 text-base sm:text-xs font-semibold"
+              className="w-full rounded-xl border border-black/[0.06] dark:border-white/[0.09] bg-[#F2F2F7] dark:bg-[#2C2C2E] px-3 py-2 text-base sm:text-xs font-semibold"
             />
 
             <div className="flex items-center gap-2">
@@ -3060,7 +3070,7 @@ export const AgendaView: React.FC<AgendaViewProps> = ({
                       }
                       className={`px-3 py-1 rounded-full text-xs font-semibold cursor-pointer transition-colors ${
                         active
-                          ? 'bg-[var(--ios-accent)] text-white shadow-[0_2px_8px_var(--ios-accent-ring)]'
+                          ? 'bg-[#007AFF] dark:bg-[#0A84FF] text-white shadow-[inset_0_1px_0_rgba(255,255,255,0.28),0_2px_8px_rgba(0,122,255,0.24)]'
                           : 'bg-[#F2F2F7] dark:bg-[#2C2C2E] text-neutral-600 dark:text-neutral-300'
                       }`}
                     >
@@ -3086,20 +3096,20 @@ export const AgendaView: React.FC<AgendaViewProps> = ({
               value={filterTagText}
               onChange={(e) => setFilterTagText(e.target.value)}
               placeholder={isZh ? '包含标签（逗号分隔）' : 'Tags (comma separated)'}
-              className="w-full rounded-xl border border-black/[0.06] dark:border-white/[0.08] bg-[#F2F2F7] dark:bg-[#2C2C2E] px-3 py-2 text-base sm:text-xs"
+              className="w-full rounded-xl border border-black/[0.06] dark:border-white/[0.09] bg-[#F2F2F7] dark:bg-[#2C2C2E] px-3 py-2 text-base sm:text-xs"
             />
 
             <div className="flex justify-end gap-2 pt-1">
               <button
                 type="button"
                 onClick={closeFilterOrListModal}
-                className="px-4 py-2 rounded-full bg-[#F2F2F7] dark:bg-[#2C2C2E] text-xs font-semibold cursor-pointer"
+                className="px-4 py-2 rounded-full bg-[#F2F2F7] dark:bg-[#2C2C2E] text-xs font-semibold cursor-pointer whitespace-nowrap shrink-0"
               >
                 {isZh ? '取消' : 'Cancel'}
               </button>
               <button
                 type="submit"
-                className="px-5 py-2 rounded-full bg-[var(--ios-accent)] text-white text-xs font-bold cursor-pointer"
+                className="px-5 py-2 rounded-full bg-[#007AFF] dark:bg-[#0A84FF] hover:brightness-105 text-white text-xs font-bold cursor-pointer shadow-[inset_0_1px_0_rgba(255,255,255,0.28),0_2px_8px_rgba(0,122,255,0.24)] whitespace-nowrap shrink-0"
               >
                 {isZh ? '创建筛选' : 'Save Filter'}
               </button>
@@ -3178,7 +3188,7 @@ export const AgendaView: React.FC<AgendaViewProps> = ({
                   ? '文件夹名称...'
                   : 'Folder name...'
               }
-              className="w-full rounded-xl border border-black/[0.06] dark:border-white/[0.08] bg-[#F2F2F7] dark:bg-[#2C2C2E] px-3 py-2 text-base sm:text-xs font-semibold"
+              className="w-full rounded-xl border border-black/[0.06] dark:border-white/[0.09] bg-[#F2F2F7] dark:bg-[#2C2C2E] px-3 py-2 text-base sm:text-xs font-semibold"
             />
             <div className="flex items-center gap-2">
               {ACCENT_PALETTES.slice(0, 6).map((p) => (
@@ -3199,13 +3209,13 @@ export const AgendaView: React.FC<AgendaViewProps> = ({
               <button
                 type="button"
                 onClick={closeFilterOrListModal}
-                className="px-4 py-2 rounded-full bg-[#F2F2F7] dark:bg-[#2C2C2E] text-xs font-semibold cursor-pointer"
+                className="px-4 py-2 rounded-full bg-[#F2F2F7] dark:bg-[#2C2C2E] text-xs font-semibold cursor-pointer whitespace-nowrap shrink-0"
               >
                 {isZh ? '取消' : 'Cancel'}
               </button>
               <button
                 type="submit"
-                className="px-5 py-2 rounded-full bg-[var(--ios-accent)] text-white text-xs font-bold cursor-pointer"
+                className="px-5 py-2 rounded-full bg-[#007AFF] dark:bg-[#0A84FF] hover:brightness-105 text-white text-xs font-bold cursor-pointer shadow-[inset_0_1px_0_rgba(255,255,255,0.28),0_2px_8px_rgba(0,122,255,0.24)] whitespace-nowrap shrink-0"
               >
                 {isZh ? '创建' : 'Create'}
               </button>

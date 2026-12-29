@@ -333,7 +333,7 @@ export const ConsumptionExpenditureModal: React.FC<ConsumptionExpenditureModalPr
         role="dialog"
         aria-modal="true"
         aria-label={title}
-        className="econ-modal-cq my-auto w-full max-w-2xl lg:max-w-4xl xl:max-w-5xl [@media(max-height:560px)]:max-w-5xl max-h-[calc(100dvh-2.4rem-env(safe-area-inset-top)-env(safe-area-inset-bottom))] sm:max-h-[min(860px,calc(100dvh-3.2rem-env(safe-area-inset-top)-env(safe-area-inset-bottom)))] [@media(max-height:560px)]:max-h-[calc(100dvh-1.3rem-env(safe-area-inset-top)-env(safe-area-inset-bottom))] flex flex-col overflow-hidden rounded-2xl bg-[#F2F2F7]/95 dark:bg-[#1C1C1E]/95 [.amoled-mode_&]:bg-black backdrop-blur-2xl backdrop-saturate-180 border border-black/[0.06] dark:border-white/[0.08] shadow-2xl p-2.5 sm:p-4 [@media(max-height:560px)]:p-2.5 gap-1.5 sm:gap-2 animate-modal-sheet"
+        className="econ-modal-cq my-auto w-full max-w-2xl lg:max-w-4xl xl:max-w-5xl [@media(max-height:560px)]:max-w-5xl max-h-[calc(100dvh-2.4rem-env(safe-area-inset-top)-env(safe-area-inset-bottom))] sm:max-h-[min(860px,calc(100dvh-3.2rem-env(safe-area-inset-top)-env(safe-area-inset-bottom)))] [@media(max-height:560px)]:max-h-[calc(100dvh-1.3rem-env(safe-area-inset-top)-env(safe-area-inset-bottom))] flex flex-col overflow-hidden rounded-2xl bg-[#F2F2F7]/95 dark:bg-[#1C1C1E]/95 [.amoled-mode_&]:bg-black backdrop-blur-2xl backdrop-saturate-180 border border-black/[0.06] dark:border-white/[0.09] shadow-2xl p-2.5 sm:p-4 [@media(max-height:560px)]:p-2.5 gap-1.5 sm:gap-2 animate-modal-sheet"
       >
         {/* Header Title + Divider */}
         <div className="shrink-0 flex items-center justify-between gap-2 pb-1.5 border-b border-black/[0.08] dark:border-white/[0.1]">
@@ -456,7 +456,7 @@ export const ConsumptionExpenditureModal: React.FC<ConsumptionExpenditureModalPr
         </div>
 
         {/* Chart Panel */}
-        <div className="flex-1 min-h-0 rounded-2xl bg-white dark:bg-[#2C2C2E] [.amoled-mode_&]:bg-[#1C1C1E] border border-black/[0.06] dark:border-white/[0.08] p-2 sm:p-3 [@media(max-height:560px)]:p-2 flex flex-col justify-between gap-1.5 landscape:grid landscape:grid-cols-12 landscape:gap-4 landscape:items-center overflow-y-auto landscape:overflow-hidden overscroll-contain">
+        <div className="flex-1 min-h-0 rounded-2xl bg-white dark:bg-[#2C2C2E] [.amoled-mode_&]:bg-[#1C1C1E] border border-black/[0.06] dark:border-white/[0.09] p-2 sm:p-3 [@media(max-height:560px)]:p-2 flex flex-col justify-between gap-1.5 landscape:grid landscape:grid-cols-12 landscape:min-h-0 landscape:gap-4 landscape:items-start overflow-y-auto landscape:overflow-hidden overscroll-contain">
           <div className="econ-chart-cq flex-1 min-h-[160px] [@media(max-height:540px)]:min-h-[140px] landscape:col-span-6 landscape:h-full landscape:min-h-0 flex items-center justify-center overflow-hidden">
             {publishedItems.length === 0 ? (
               <p className="text-xs sm:text-sm text-neutral-500 dark:text-neutral-400 text-center px-4">
@@ -618,7 +618,7 @@ export const ConsumptionExpenditureModal: React.FC<ConsumptionExpenditureModalPr
           </div>
 
           {/* Bottom Legend Strip / Landscape Side Panel */}
-          <div className="shrink-0 pt-1 border-t border-neutral-200/70 dark:border-neutral-700/60 [.amoled-mode_&]:border-white/10 landscape:col-span-6 landscape:pt-0 landscape:border-t-0 landscape:border-s landscape:border-neutral-200/70 dark:landscape:border-neutral-700/60 landscape:ps-4 flex flex-wrap landscape:flex-col landscape:items-start landscape:justify-center items-center justify-between gap-2 landscape:gap-3">
+          <div className="shrink-0 pt-1 border-t border-neutral-200/70 dark:border-neutral-700/60 [.amoled-mode_&]:border-white/10 landscape:col-span-6 landscape:min-h-0 landscape:overflow-y-auto landscape:max-h-full landscape:pt-0 landscape:pb-12 landscape:border-t-0 landscape:border-s landscape:border-neutral-200/70 dark:landscape:border-neutral-700/60 landscape:ps-4 flex flex-wrap landscape:flex-col landscape:items-start landscape:justify-start items-center justify-between gap-2 landscape:gap-3">
             {ratioVal && publishedItems.length > 0 && calloutOverlapsBars ? (
               <span className="px-2 py-0.5 rounded border border-sky-500/70 text-[10px] font-semibold text-sky-600 dark:text-sky-400 tabular-nums">
                 {isTw || isZh ? `${calloutLine1}${calloutLine2}` : `${calloutLine1}: ${calloutLine2}`}

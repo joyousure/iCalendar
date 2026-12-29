@@ -848,13 +848,13 @@ export const LawsModal: React.FC<LawsModalProps> = ({
       className={
         embedded
           ? 'flex-1 flex flex-col h-full min-h-0 bg-[#F2F2F7] dark:bg-black text-neutral-900 dark:text-neutral-100 overflow-hidden'
-          : 'w-full sm:max-w-5xl lg:max-w-6xl h-[calc(100dvh-1rem-env(safe-area-inset-top)-env(safe-area-inset-bottom))] max-h-[calc(100dvh-1rem-env(safe-area-inset-top)-env(safe-area-inset-bottom))] sm:h-[90vh] sm:max-h-[calc(100dvh-2rem-env(safe-area-inset-top)-env(safe-area-inset-bottom))] flex flex-col bg-[#F2F2F7] dark:bg-black text-neutral-900 dark:text-neutral-100 rounded-t-3xl sm:rounded-2xl border border-black/[0.08] dark:border-white/[0.08] shadow-2xl overflow-hidden animate-modal-sheet'
+          : 'w-full sm:max-w-5xl lg:max-w-6xl h-[calc(100dvh-1rem-env(safe-area-inset-top)-env(safe-area-inset-bottom))] max-h-[calc(100dvh-1rem-env(safe-area-inset-top)-env(safe-area-inset-bottom))] sm:h-[90vh] sm:max-h-[calc(100dvh-2rem-env(safe-area-inset-top)-env(safe-area-inset-bottom))] flex flex-col bg-[#F2F2F7] dark:bg-black text-neutral-900 dark:text-neutral-100 rounded-t-3xl sm:rounded-2xl border border-black/[0.08] dark:border-white/[0.09] shadow-2xl overflow-hidden animate-modal-sheet'
       }
     >
         {/* 1. Unified Liquid Glass Top Header (Directory Mode) */}
         {!isDetailView && (
         <header
-          className={`shrink-0 min-h-[44px] px-3 sm:px-5 pb-2 bg-white/80 dark:bg-[#1C1C1E]/85 backdrop-blur-2xl backdrop-saturate-180 border-b border-black/[0.06] dark:border-white/[0.08] flex items-center justify-between gap-2 ${
+          className={`shrink-0 min-h-[44px] px-3 sm:px-5 pb-2 bg-white/80 dark:bg-[#1C1C1E]/85 backdrop-blur-2xl backdrop-saturate-180 border-b border-black/[0.06] dark:border-white/[0.09] flex items-center justify-between gap-2 ${
             embedded
               ? 'pt-[max(0.5rem,var(--safe-top,env(safe-area-inset-top)))] sm:pt-3 [@media(max-height:580px)]:pt-[max(0.35rem,var(--safe-top,env(safe-area-inset-top)))]'
               : 'pt-3'
@@ -907,7 +907,7 @@ export const LawsModal: React.FC<LawsModalProps> = ({
 
         {/* Expandable IndexedDB Offline Vault & LawRefBook Sync Drawer */}
         {!isDetailView && (showVaultDrawer || isBatchHarvesting || Boolean(harvestBanner)) && (
-          <div className="shrink-0 px-4 sm:px-6 py-3 border-b border-black/[0.06] dark:border-white/[0.08] bg-white dark:bg-[#1C1C1E] text-xs space-y-2.5">
+          <div className="shrink-0 px-4 sm:px-6 py-3 border-b border-black/[0.06] dark:border-white/[0.09] bg-white dark:bg-[#1C1C1E] text-xs space-y-2.5">
             <div className="flex flex-wrap items-center justify-between gap-2.5">
               <div className="flex flex-wrap items-center gap-x-3 gap-y-1 text-neutral-600 dark:text-neutral-300 tabular-nums">
                 <span className="font-semibold text-neutral-900 dark:text-neutral-100">
@@ -1012,11 +1012,11 @@ export const LawsModal: React.FC<LawsModalProps> = ({
 
         {/* 2. Streamlined Underline Navigation + Search (Row 1 Fixed; Row 2 Filters Scroll With List) */}
         {!isDetailView && (
-          <div className="shrink-0 px-4 sm:px-6 border-b border-black/[0.06] dark:border-white/[0.08] bg-white/85 dark:bg-[#1C1C1E]/85 backdrop-blur-xl">
+          <div className="shrink-0 px-4 sm:px-6 border-b border-black/[0.06] dark:border-white/[0.09] bg-white/85 dark:bg-[#1C1C1E]/85 backdrop-blur-xl">
             <div className="flex flex-col lg:flex-row lg:items-center lg:justify-between gap-2 pt-1.5 pb-2">
               <nav
                 aria-label={ui.title}
-                className="flex items-center gap-5 sm:gap-6 overflow-x-auto no-scrollbar mask-fade-x border-b lg:border-b-0 border-black/[0.06] dark:border-white/[0.06] pb-1 lg:pb-0"
+                className="inline-flex items-center p-1 gap-0.5 rounded-xl bg-black/[0.06] dark:bg-white/[0.08] overflow-x-auto no-scrollbar max-w-full"
               >
                 {(
                   [
@@ -1036,10 +1036,10 @@ export const LawsModal: React.FC<LawsModalProps> = ({
                         triggerHaptic('selection', hapticsEnabled);
                         setModeTab(tab.id);
                       }}
-                      className={`relative py-1.5 text-xs sm:text-[13px] inline-flex items-center gap-1.5 whitespace-nowrap shrink-0 cursor-pointer tabular-nums transition-colors ${
+                      className={`px-3 py-1.5 rounded-lg text-xs inline-flex items-center gap-1.5 whitespace-nowrap shrink-0 cursor-pointer tabular-nums transition-all ${
                         active
-                          ? 'font-bold text-neutral-950 dark:text-white border-b-2 border-[var(--ios-accent)]'
-                          : 'font-medium text-neutral-500 dark:text-neutral-400 hover:text-neutral-900 dark:hover:text-neutral-100'
+                          ? 'bg-white dark:bg-[#3A3A3C] text-neutral-950 dark:text-white font-semibold shadow-[0_1px_4px_rgba(0,0,0,0.08),0_0_0_0.5px_rgba(0,0,0,0.04)] dark:shadow-[0_1px_4px_rgba(0,0,0,0.35),inset_0_1px_0_rgba(255,255,255,0.12)]'
+                          : 'font-medium text-neutral-600 dark:text-neutral-400 hover:text-neutral-900 dark:hover:text-neutral-100'
                       }`}
                     >
                       <Icon className="w-3.5 h-3.5 shrink-0" />
@@ -1058,7 +1058,7 @@ export const LawsModal: React.FC<LawsModalProps> = ({
                     e.preventDefault();
                     recordSearchQuery(searchQuery);
                   }}
-                  className="flex items-center gap-2 bg-[#F2F2F7] dark:bg-[#2C2C2E] rounded-xl px-3 min-h-[38px] lg:w-80 border border-black/[0.06] dark:border-white/[0.08] focus-within:border-[var(--ios-accent)]"
+                  className="flex items-center gap-2 bg-[#F2F2F7] dark:bg-[#2C2C2E] rounded-xl px-3 min-h-[38px] lg:w-80 border border-black/[0.06] dark:border-white/[0.09] focus-within:border-[var(--ios-accent)]"
                 >
                   <Search className="w-3.5 h-3.5 text-neutral-400 shrink-0" />
                   <input
@@ -1091,7 +1091,7 @@ export const LawsModal: React.FC<LawsModalProps> = ({
           <div className="flex-1 min-h-0 flex flex-col overflow-hidden relative">
             {/* Unified Sticky Statute Top Bar */}
             <div
-              className={`shrink-0 min-h-[44px] px-3 sm:px-5 pb-2 border-b border-black/[0.06] dark:border-white/[0.08] flex items-center justify-between gap-2 bg-white/80 dark:bg-[#1C1C1E]/85 backdrop-blur-2xl backdrop-saturate-180 ${
+              className={`shrink-0 min-h-[44px] px-3 sm:px-5 pb-2 border-b border-black/[0.06] dark:border-white/[0.09] flex items-center justify-between gap-2 bg-white/80 dark:bg-[#1C1C1E]/85 backdrop-blur-2xl backdrop-saturate-180 ${
                 embedded
                   ? 'pt-[max(0.5rem,var(--safe-top,env(safe-area-inset-top)))] sm:pt-3 [@media(max-height:580px)]:pt-[max(0.35rem,var(--safe-top,env(safe-area-inset-top)))]'
                   : 'pt-3'
@@ -1122,7 +1122,7 @@ export const LawsModal: React.FC<LawsModalProps> = ({
                   type="button"
                   onClick={cycleFontScale}
                   title={isZh ? '调节条文字号' : 'Adjust Font Size'}
-                  className="px-2.5 py-1.5 rounded-full bg-[#F2F2F7] dark:bg-[#2C2C2E] text-xs font-semibold tabular-nums text-neutral-700 dark:text-neutral-200 hover:bg-black/[0.07] dark:hover:bg-white/[0.12] cursor-pointer"
+                  className="px-2.5 py-1.5 rounded-full bg-[#F2F2F7] dark:bg-[#2C2C2E] text-xs font-semibold tabular-nums text-neutral-700 dark:text-neutral-200 hover:bg-black/[0.07] dark:hover:bg-white/[0.12] cursor-pointer whitespace-nowrap shrink-0"
                 >
                   A {fontScale}
                 </button>
@@ -1205,8 +1205,8 @@ export const LawsModal: React.FC<LawsModalProps> = ({
               {/* Desktop Left Chapter Navigator & In-Statute Search Rail */}
               {isChapterRailOpen && (
                 <aside className="hidden lg:flex lg:w-72 xl:w-80 shrink-0 flex-col min-h-0 bg-white/50 dark:bg-[#1C1C1E]/60">
-                  <div className="p-3.5 border-b border-black/[0.06] dark:border-white/[0.08] space-y-2.5 shrink-0">
-                    <div className="flex items-center gap-2 bg-[#F2F2F7] dark:bg-[#2C2C2E] rounded-lg px-2.5 min-h-[36px] border border-black/[0.06] dark:border-white/[0.08]">
+                  <div className="p-3.5 border-b border-black/[0.06] dark:border-white/[0.09] space-y-2.5 shrink-0">
+                    <div className="flex items-center gap-2 bg-[#F2F2F7] dark:bg-[#2C2C2E] rounded-lg px-2.5 min-h-[36px] border border-black/[0.06] dark:border-white/[0.09]">
                       <Search className="w-3.5 h-3.5 text-neutral-400 shrink-0" />
                       <input
                         type="text"
@@ -1304,13 +1304,13 @@ export const LawsModal: React.FC<LawsModalProps> = ({
               >
                 <div className="max-w-[70ch] mx-auto space-y-6">
                   {/* Statute Masthead */}
-                  <header className="space-y-2.5 pb-5 border-b border-black/[0.06] dark:border-white/[0.08]">
+                  <header className="space-y-2.5 pb-5 border-b border-black/[0.06] dark:border-white/[0.09]">
                     <div className="flex items-start justify-between gap-3">
-                      <h3 className="text-xl sm:text-2xl font-serif font-bold text-neutral-950 dark:text-neutral-50 leading-snug text-balance">
+                      <h3 className="min-w-0 flex-1 break-words text-xl sm:text-2xl font-serif font-bold text-neutral-950 dark:text-neutral-50 leading-snug text-balance">
                         {selectedLaw.title}
                       </h3>
                       {fullTextCache[selectedLaw.id] && (
-                        <span className="text-[11px] font-semibold text-emerald-700 dark:text-emerald-300 shrink-0 pt-1">
+                        <span className="px-2.5 py-0.5 rounded-full bg-[#007AFF]/10 text-[11px] font-semibold text-[#007AFF] dark:text-[#60A5FA] shrink-0 whitespace-nowrap mt-0.5">
                           {extra.offlineCachedBadge}
                         </span>
                       )}
@@ -1336,7 +1336,7 @@ export const LawsModal: React.FC<LawsModalProps> = ({
 
                     {/* Mobile / Tablet Compact In-Statute Filter + Chapters */}
                     <div className="lg:hidden pt-2 space-y-2">
-                      <div className="flex items-center gap-2 bg-[#F2F2F7] dark:bg-[#2C2C2E] rounded-lg px-3 min-h-[38px] border border-black/[0.06] dark:border-white/[0.08]">
+                      <div className="flex items-center gap-2 bg-[#F2F2F7] dark:bg-[#2C2C2E] rounded-lg px-3 min-h-[38px] border border-black/[0.06] dark:border-white/[0.09]">
                         <Search className="w-3.5 h-3.5 text-neutral-400 shrink-0" />
                         <input
                           type="text"
@@ -1437,7 +1437,7 @@ export const LawsModal: React.FC<LawsModalProps> = ({
                             return (
                               <p
                                 key={idx}
-                                className="py-2 border-b border-stone-200/50 dark:border-white/[0.06] text-stone-900 dark:text-stone-100"
+                                className="py-2 border-b border-stone-200/50 dark:border-white/[0.09] text-stone-900 dark:text-stone-100"
                               >
                                 {highlightMatch(block.text, activeFilter)}
                               </p>
@@ -1511,7 +1511,7 @@ export const LawsModal: React.FC<LawsModalProps> = ({
                                     onClick={() => toggleArticleBookmark(selectedLaw.id, art.id)}
                                     className={`p-1.5 rounded-lg cursor-pointer ${
                                       saved
-                                        ? 'text-amber-600 dark:text-amber-400'
+                                        ? 'text-[#007AFF] dark:text-[#60A5FA]'
                                         : 'text-stone-400 hover:text-stone-700 dark:hover:text-stone-200'
                                     }`}
                                     title={saved ? ui.bookmarkRemove : ui.bookmarkAdd}
@@ -1558,7 +1558,7 @@ export const LawsModal: React.FC<LawsModalProps> = ({
           /* JUDICIAL CASE DETAIL VIEW — Archival Legal Dossier */
           <div className="flex-1 min-h-0 flex flex-col overflow-hidden relative">
             <div
-              className={`shrink-0 min-h-[44px] px-3 sm:px-5 pb-2 border-b border-black/[0.06] dark:border-white/[0.08] flex items-center justify-between gap-2 bg-white/80 dark:bg-[#1C1C1E]/85 backdrop-blur-2xl backdrop-saturate-180 ${
+              className={`shrink-0 min-h-[44px] px-3 sm:px-5 pb-2 border-b border-black/[0.06] dark:border-white/[0.09] flex items-center justify-between gap-2 bg-white/80 dark:bg-[#1C1C1E]/85 backdrop-blur-2xl backdrop-saturate-180 ${
                 embedded
                   ? 'pt-[max(0.5rem,var(--safe-top,env(safe-area-inset-top)))] sm:pt-3 [@media(max-height:580px)]:pt-[max(0.35rem,var(--safe-top,env(safe-area-inset-top)))]'
                   : 'pt-3'
@@ -1576,7 +1576,7 @@ export const LawsModal: React.FC<LawsModalProps> = ({
                   type="button"
                   onClick={cycleFontScale}
                   title={isZh ? '调节字号' : 'Font Size'}
-                  className="px-2.5 py-1.5 rounded-full bg-[#F2F2F7] dark:bg-[#2C2C2E] text-xs font-semibold tabular-nums text-neutral-700 dark:text-neutral-200 cursor-pointer"
+                  className="px-2.5 py-1.5 rounded-full bg-[#F2F2F7] dark:bg-[#2C2C2E] text-xs font-semibold tabular-nums text-neutral-700 dark:text-neutral-200 cursor-pointer whitespace-nowrap shrink-0"
                 >
                   A {fontScale}
                 </button>
@@ -1629,7 +1629,7 @@ export const LawsModal: React.FC<LawsModalProps> = ({
               className="flex-1 min-h-0 overflow-y-auto px-4 sm:px-9 py-6 sm:py-9 pb-[calc(env(safe-area-inset-bottom)+24px)] select-text"
             >
               <article className="max-w-[70ch] mx-auto space-y-6">
-                <header className="space-y-2.5 pb-5 border-b border-black/[0.06] dark:border-white/[0.08]">
+                <header className="space-y-2.5 pb-5 border-b border-black/[0.06] dark:border-white/[0.09]">
                   <div className="text-xs font-semibold text-[var(--ios-accent)] tabular-nums">
                     {selectedCase.category} · {selectedCase.caseNumber}
                   </div>
@@ -1659,7 +1659,7 @@ export const LawsModal: React.FC<LawsModalProps> = ({
                   </p>
                 </section>
 
-                <section className="p-4 sm:p-5 rounded-2xl border border-black/[0.06] dark:border-white/[0.08] bg-white dark:bg-[#1C1C1E] space-y-2">
+                <section className="p-4 sm:p-5 rounded-2xl border border-black/[0.06] dark:border-white/[0.09] bg-white dark:bg-[#1C1C1E] space-y-2">
                   <div className="text-xs font-bold text-[var(--ios-accent)]">
                     {ui.caseHoldingLabel}
                   </div>
@@ -1671,7 +1671,7 @@ export const LawsModal: React.FC<LawsModalProps> = ({
                   </p>
                 </section>
 
-                <section className="pt-2 border-t border-black/[0.06] dark:border-white/[0.08] space-y-2.5">
+                <section className="pt-2 border-t border-black/[0.06] dark:border-white/[0.09] space-y-2.5">
                   <div className="flex items-center justify-between gap-2">
                     <div className="text-xs font-bold text-neutral-600 dark:text-neutral-300">
                       {ui.caseRelatedLabel}
@@ -1709,7 +1709,7 @@ export const LawsModal: React.FC<LawsModalProps> = ({
           /* ARCHIVAL DIRECTORY LISTS (Statutes / Cases / Timeframes / Bookmarks) */
           <div className="flex-1 min-h-0 overflow-y-auto px-4 sm:px-6 py-4 sm:py-5 pb-[calc(env(safe-area-inset-bottom)+84px)]">
             {modeTab !== 'bookmarks' && (
-              <div className="mb-3 pb-2.5 border-b border-black/[0.06] dark:border-white/[0.08] space-y-1.5">
+              <div className="mb-3 pb-2.5 border-b border-black/[0.06] dark:border-white/[0.09] space-y-1.5">
                 <SearchHistoryBar
                   history={lawsSearchHistory.history}
                   language={settings.language}
@@ -1723,7 +1723,7 @@ export const LawsModal: React.FC<LawsModalProps> = ({
                 />
 
                 {modeTab === 'statutes' && (
-                  <div className="flex items-center gap-3 sm:gap-4 overflow-x-auto no-scrollbar mask-fade-x text-xs pt-0.5">
+                  <div className="flex items-center gap-1.5 overflow-x-auto no-scrollbar mask-fade-x text-xs pt-0.5">
                     {(
                       [
                         'all',
@@ -1744,10 +1744,10 @@ export const LawsModal: React.FC<LawsModalProps> = ({
                             triggerHaptic('selection', hapticsEnabled);
                             setCategory(cat);
                           }}
-                          className={`py-1.5 whitespace-nowrap shrink-0 cursor-pointer transition-colors ${
+                          className={`px-3 py-1 rounded-full whitespace-nowrap shrink-0 cursor-pointer transition-colors ${
                             active
-                              ? 'font-bold text-neutral-950 dark:text-white border-b-2 border-[var(--ios-accent)]'
-                              : 'font-medium text-neutral-500 dark:text-neutral-400 hover:text-neutral-900 dark:hover:text-neutral-100'
+                              ? 'bg-[#007AFF]/12 text-[#007AFF] dark:text-[#60A5FA] font-semibold'
+                              : 'font-medium text-neutral-600 dark:text-neutral-400 hover:bg-black/[0.04] dark:hover:bg-white/[0.06] hover:text-neutral-900 dark:hover:text-neutral-100'
                           }`}
                         >
                           {ui.categories[cat]}
@@ -1833,14 +1833,14 @@ export const LawsModal: React.FC<LawsModalProps> = ({
                       return (
                         <div
                           key={tf.id}
-                          className="ios-list-cv py-3.5 border-b border-black/[0.06] dark:border-white/[0.08] flex flex-col justify-between gap-2"
+                          className="ios-list-cv py-3.5 border-b border-black/[0.06] dark:border-white/[0.09] flex flex-col justify-between gap-2"
                         >
                           <div className="space-y-1">
-                            <div className="flex items-baseline justify-between gap-3">
-                              <h4 className="text-sm font-serif font-bold text-stone-950 dark:text-stone-50">
+                            <div className="flex items-start justify-between gap-3">
+                              <h4 className="min-w-0 flex-1 break-words text-sm font-serif font-bold text-stone-950 dark:text-stone-50 leading-snug">
                                 {tf.title}
                               </h4>
-                              <span className="text-xs sm:text-sm font-serif font-bold text-[#9A3412] dark:text-[#FDBA74] shrink-0 tabular-nums">
+                              <span className="text-xs sm:text-sm font-serif font-bold text-[#007AFF] dark:text-[#60A5FA] shrink-0 whitespace-nowrap tabular-nums text-right">
                                 {tf.duration}
                               </span>
                             </div>
@@ -1920,7 +1920,7 @@ export const LawsModal: React.FC<LawsModalProps> = ({
                                       toggleStatuteBookmark(doc.id);
                                     }}
                                     title={ui.bookmarkRemove}
-                                    className="p-1.5 rounded-lg text-amber-600 dark:text-amber-400 hover:bg-amber-500/10 cursor-pointer"
+                                    className="p-1.5 rounded-full text-[#007AFF] dark:text-[#60A5FA] hover:bg-[#007AFF]/10 cursor-pointer"
                                   >
                                     <Bookmark className="w-4 h-4 fill-current" />
                                   </button>
@@ -1973,7 +1973,7 @@ export const LawsModal: React.FC<LawsModalProps> = ({
                                   <button
                                     type="button"
                                     onClick={() => toggleArticleBookmark(law.id, article.id)}
-                                    className="p-1.5 rounded-lg text-amber-600 dark:text-amber-400 cursor-pointer"
+                                    className="p-1.5 rounded-full text-[#007AFF] dark:text-[#60A5FA] hover:bg-[#007AFF]/10 cursor-pointer"
                                     title={ui.bookmarkRemove}
                                   >
                                     <Bookmark className="w-3.5 h-3.5 fill-current" />
@@ -2025,7 +2025,7 @@ export const LawsModal: React.FC<LawsModalProps> = ({
                                     toggleCaseBookmark(c.id);
                                   }}
                                   title={ui.bookmarkRemove}
-                                  className="p-1.5 rounded-lg text-amber-600 dark:text-amber-400 hover:bg-amber-500/10 cursor-pointer"
+                                  className="p-1.5 rounded-full text-[#007AFF] dark:text-[#60A5FA] hover:bg-[#007AFF]/10 cursor-pointer"
                                 >
                                   <Bookmark className="w-4 h-4 fill-current" />
                                 </button>
@@ -2082,7 +2082,7 @@ export const LawsModal: React.FC<LawsModalProps> = ({
                               openCase(item);
                             }
                           }}
-                          className="ios-list-cv group py-3.5 px-2 -mx-2 border-b border-black/[0.06] dark:border-white/[0.08] hover:bg-black/[0.03] dark:hover:bg-white/[0.04] text-start transition-colors space-y-1.5 cursor-pointer"
+                          className="ios-list-cv group py-3.5 px-2 -mx-2 border-b border-black/[0.06] dark:border-white/[0.09] hover:bg-black/[0.03] dark:hover:bg-white/[0.04] text-start transition-colors space-y-1.5 cursor-pointer"
                         >
                           <div className="flex items-start justify-between gap-3">
                             <div className="min-w-0 flex-1 space-y-1">
@@ -2106,8 +2106,8 @@ export const LawsModal: React.FC<LawsModalProps> = ({
                                 title={saved ? ui.bookmarkRemove : ui.bookmarkAdd}
                                 className={`p-1 rounded-md cursor-pointer transition-colors ${
                                   saved
-                                    ? 'text-amber-600 dark:text-amber-400'
-                                    : 'text-stone-400 opacity-70 group-hover:opacity-100 hover:text-amber-600'
+                                    ? 'text-[#007AFF] dark:text-[#60A5FA]'
+                                    : 'text-stone-400 opacity-70 group-hover:opacity-100 hover:text-[#007AFF]'
                                 }`}
                               >
                                 <Bookmark
@@ -2217,7 +2217,7 @@ export const LawsModal: React.FC<LawsModalProps> = ({
                               );
                             }
                           }}
-                          className="ios-list-cv group py-3.5 px-2 -mx-2 border-b border-black/[0.06] dark:border-white/[0.08] hover:bg-black/[0.03] dark:hover:bg-white/[0.04] flex items-start justify-between gap-3 text-start transition-colors cursor-pointer"
+                          className="ios-list-cv group py-3.5 px-2 -mx-2 border-b border-black/[0.06] dark:border-white/[0.09] hover:bg-black/[0.03] dark:hover:bg-white/[0.04] flex items-start justify-between gap-3 text-start transition-colors cursor-pointer"
                         >
                           <div className="min-w-0 space-y-1 flex-1">
                             <div className="flex items-center gap-2 flex-wrap text-[11px] tabular-nums">
@@ -2270,8 +2270,8 @@ export const LawsModal: React.FC<LawsModalProps> = ({
                               title={saved ? ui.bookmarkRemove : ui.bookmarkAdd}
                               className={`p-1.5 rounded-lg cursor-pointer transition-colors ${
                                 saved
-                                  ? 'text-amber-600 dark:text-amber-400'
-                                  : 'text-stone-400 opacity-70 group-hover:opacity-100 hover:text-amber-600'
+                                  ? 'text-[#007AFF] dark:text-[#60A5FA]'
+                                  : 'text-stone-400 opacity-70 group-hover:opacity-100 hover:text-[#007AFF]'
                               }`}
                             >
                               <Bookmark

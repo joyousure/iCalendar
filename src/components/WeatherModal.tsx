@@ -1104,6 +1104,10 @@ export const WeatherModal: React.FC<WeatherModalProps> = ({
     }
     setFavoriteCities(getFavoriteWeatherCities(language));
     setExpandedDayDate(null);
+    setIsHeaderCollapsed(false);
+    if (scrollContainerRef.current) {
+      scrollContainerRef.current.scrollTop = 0;
+    }
     loadWeather(location);
     if (!offlineMode && !didAutoLocateOnOpenRef.current) {
       didAutoLocateOnOpenRef.current = true;
@@ -1433,108 +1437,40 @@ export const WeatherModal: React.FC<WeatherModalProps> = ({
 
   const windFormatted = fmtWindSpeed(normCurrent?.windSpeed ?? 0);
 
-  const myLocationBadgeText =
-    language === 'zh-CN'
-      ? '我的位置'
-      : language === 'zh-TW'
-      ? '我的位置'
-      : language === 'ja'
-      ? '現在地'
-      : language === 'ko'
-      ? '나의 위치'
-      : 'My Location';
-
   // Reusable Section Renderers (Mounted ONCE per render without DOM duplication)
-  const renderHeroSection = (compactLandscape: boolean) => {
+  const renderHeroSection = () => {
     if (!normCurrent) return null;
 
-    if (compactLandscape) {
-      return (
-        <div className="flex items-center justify-between gap-4 px-1 py-0.5">
-          <div className="min-w-0 space-y-0.5">
-            <button
-              type="button"
-              onClick={() => loadWeather(location, true)}
-              disabled={isLoading}
-              className="inline-flex items-center gap-1 text-[12px] font-medium text-white/85 hover:text-white transition-colors cursor-pointer tabular-nums"
-              title={ui.toolRefreshLive}
-            >
-              {isGpsLocation && <Navigation className="w-3 h-3 fill-current shrink-0" />}
-              <span>
-                {isGpsLocation ? myLocationBadgeText : `${wCopy.localLabel} ${locationClockStr}`}
-              </span>
-              {isOfflineSnapshot && (
-                <span className="inline-flex items-center gap-1 text-amber-200/90 ms-1">
-                  · <WifiOff className="w-3 h-3" />
-                </span>
-              )}
-              <RefreshCw className={`w-3 h-3 ms-0.5 opacity-75 ${isLoading ? 'animate-spin' : ''}`} />
-            </button>
-            <div>
-              <button
-                type="button"
-                onClick={() => setIsSearchingCity((v) => !v)}
-                className="text-[28px] leading-tight font-semibold tracking-tight text-white hover:text-white/90 transition-colors cursor-pointer truncate max-w-full text-start"
-              >
-                {location.name}
-              </button>
-            </div>
-          </div>
-
-          <div className="flex items-center gap-4 shrink-0">
-            <div className="inline-flex items-start font-extralight text-[56px] tracking-tight tabular-nums leading-none">
-              <span>{fmtTemp(normCurrent.temp)}</span>
-              <span className="-mr-2">°</span>
-            </div>
-            <div className="text-start space-y-0.5">
-              <div className="flex items-center gap-1.5 text-sm font-medium text-white">
-                <PixelWeatherIllustration code={normCurrent.weatherCode} isDay={isDayNow} size="sm" />
-                <span>{normCurrent.weatherText}</span>
-              </div>
-              <div className="text-[12px] font-medium text-white/80 tabular-nums">
-                {todayForecast && (
-                  <span>
-                    {wCopy.highShort} {fmtTemp(todayForecast.maxTemp)}° / {wCopy.lowShort}{' '}
-                    {fmtTemp(todayForecast.minTemp)}°
-                  </span>
-                )}
-              </div>
-            </div>
-          </div>
-        </div>
-      );
-    }
-
     return (
-      <div className="flex flex-col items-center justify-center text-center pt-1 pb-2.5">
+      <div className="flex flex-col items-center justify-center text-center pt-1 pb-2 landscape:pt-1 landscape:pb-1 lg:pt-2 lg:pb-2.5">
         {/* 1. City Name */}
         <button
           type="button"
           onClick={() => setIsSearchingCity((v) => !v)}
-          className="inline-flex items-center justify-center gap-1.5 text-[28px] leading-tight font-medium tracking-[-0.02em] text-white hover:text-white/90 transition-colors cursor-pointer truncate max-w-full px-4 drop-shadow-[0_2px_10px_rgba(0,0,0,0.18)]"
+          className="inline-flex items-center justify-center gap-1.5 text-[28px] landscape:text-[24px] lg:text-[30px] leading-tight font-medium tracking-[-0.02em] text-white hover:text-white/90 transition-colors cursor-pointer truncate max-w-full px-3 drop-shadow-[0_2px_10px_rgba(0,0,0,0.18)]"
           title={ui.weatherSearchPlaceholder}
         >
           {isGpsLocation && (
-            <Navigation className="w-4 h-4 fill-white/90 text-white/90 shrink-0" />
+            <Navigation className="w-4 h-4 landscape:w-3.5 landscape:h-3.5 fill-white/90 text-white/90 shrink-0" />
           )}
           <span className="truncate">{location.name}</span>
         </button>
 
         {/* 2. Ultralight Large Live Temperature */}
-        <div className="mt-1 inline-flex items-start justify-center font-thin text-[76px] tracking-[-0.04em] tabular-nums leading-none text-white drop-shadow-[0_4px_18px_rgba(0,0,0,0.16)] select-text">
+        <div className="mt-1 landscape:mt-0.5 inline-flex items-start justify-center font-thin text-[76px] landscape:text-[58px] lg:text-[78px] tracking-[-0.04em] tabular-nums leading-none text-white drop-shadow-[0_4px_18px_rgba(0,0,0,0.16)] select-text">
           <span>{fmtTemp(normCurrent.temp)}</span>
-          <span className="-mr-4 text-[62px] font-extralight leading-[0.95]">°</span>
+          <span className="-mr-4 landscape:-mr-3 lg:-mr-4 text-[62px] landscape:text-[46px] lg:text-[62px] font-extralight leading-[0.95]">°</span>
         </div>
 
         {/* 3. Weather Condition */}
-        <div className="mt-2 flex items-center justify-center gap-1.5 text-[17px] font-medium text-white/95">
+        <div className="mt-2 landscape:mt-1 flex items-center justify-center gap-1.5 text-[17px] landscape:text-[14px] lg:text-[17px] font-medium text-white/95">
           <PixelWeatherIllustration code={normCurrent.weatherCode} isDay={isDayNow} size="sm" />
           <span>{normCurrent.weatherText}</span>
         </div>
 
         {/* 4. High / Low Temperature */}
         {todayForecast && (
-          <div className="mt-1 text-[14px] font-medium text-white/85 tabular-nums flex items-center justify-center gap-2.5">
+          <div className="mt-1 landscape:mt-0.5 text-[14px] landscape:text-[12.5px] lg:text-[14px] font-medium text-white/85 tabular-nums flex items-center justify-center gap-2.5">
             <span>
               {wCopy.highShort} {fmtTemp(todayForecast.maxTemp)}°
             </span>
@@ -1917,31 +1853,32 @@ export const WeatherModal: React.FC<WeatherModalProps> = ({
   const renderBentoMetricsSection = () => {
     if (!normCurrent) return null;
     const gridColsClass =
+      'grid grid-cols-2 landscape:grid-cols-3 lg:grid-cols-3 gap-2.5 lg:gap-3 items-stretch';
+    const tileMinH =
       viewportMode === 'phone-landscape'
-        ? 'grid grid-cols-3 gap-2.5 items-stretch'
-        : 'grid grid-cols-2 lg:grid-cols-3 gap-3 items-stretch';
-    const tileMinH = viewportMode === 'phone-portrait' ? 'min-h-[154px]' : 'min-h-[158px] h-full';
+        ? 'min-h-[132px] h-full'
+        : 'min-h-[154px] landscape:min-h-[138px] lg:min-h-[158px] h-full';
 
     return (
       <div className={gridColsClass}>
         {/* Gauge 1: UV Index Arc */}
-        <SpecularGlassCard className={`${tileMinH} p-3.5 sm:p-4`}>
+        <SpecularGlassCard className={`${tileMinH} p-3.5 landscape:p-2.5 lg:p-4`}>
           <div className="h-full flex flex-col justify-between gap-2">
             <div className="flex items-center gap-1.5 text-[11px] font-semibold uppercase tracking-wider text-white/75">
               <Sun className="w-3.5 h-3.5 text-amber-300 shrink-0" />
               <span className="truncate">{wCopy.uvTitle}</span>
             </div>
 
-            <div className="flex items-center justify-between gap-2">
+            <div className="flex items-center justify-between gap-1.5">
               <div className="min-w-0">
-                <div className="text-2xl sm:text-[28px] font-light tabular-nums leading-none">
+                <div className="text-2xl landscape:text-[20px] lg:text-[28px] font-light tabular-nums leading-none">
                   {uvVal}
                 </div>
                 <div className="mt-1 text-xs font-semibold text-amber-200 truncate">
                   {uvMeta.label}
                 </div>
               </div>
-              <svg viewBox="0 0 120 68" className="w-[74px] sm:w-[84px] h-11 sm:h-12 shrink-0" aria-hidden="true">
+              <svg viewBox="0 0 120 68" className="w-[70px] landscape:w-[58px] lg:w-[84px] h-10 landscape:h-9 lg:h-12 shrink-0" aria-hidden="true">
                 <defs>
                   <linearGradient id="pxUvGrad" x1="0" y1="0" x2="1" y2="0">
                     <stop offset="0%" stopColor="#34D399" />
@@ -1965,18 +1902,18 @@ export const WeatherModal: React.FC<WeatherModalProps> = ({
         </SpecularGlassCard>
 
         {/* Gauge 2: Wind Compass (km/h) */}
-        <SpecularGlassCard className={`${tileMinH} p-3.5 sm:p-4`}>
+        <SpecularGlassCard className={`${tileMinH} p-3.5 landscape:p-2.5 lg:p-4`}>
           <div className="h-full flex flex-col justify-between gap-2">
             <div className="flex items-center gap-1.5 text-[11px] font-semibold uppercase tracking-wider text-white/75">
               <Wind className="w-3.5 h-3.5 text-cyan-300 shrink-0" />
               <span className="truncate">{ui.weatherWind}</span>
             </div>
 
-            <div className="flex items-center justify-between gap-2">
+            <div className="flex items-center justify-between gap-1.5">
               <div className="min-w-0">
-                <div className="text-2xl sm:text-[26px] font-light tabular-nums leading-none">
+                <div className="text-2xl landscape:text-[19px] lg:text-[26px] font-light tabular-nums leading-none whitespace-nowrap">
                   {windFormatted.value}
-                  <span className="text-[11px] font-normal ms-1 text-white/70">
+                  <span className="text-[10.5px] font-normal ms-1 text-white/70">
                     {windFormatted.unit}
                   </span>
                 </div>
@@ -1985,7 +1922,7 @@ export const WeatherModal: React.FC<WeatherModalProps> = ({
                 </div>
               </div>
 
-              <svg viewBox="0 0 80 80" className="w-14 h-14 sm:w-[60px] sm:h-[60px] shrink-0" aria-hidden="true">
+              <svg viewBox="0 0 80 80" className="w-12 h-12 landscape:w-11 landscape:h-11 lg:w-[60px] lg:h-[60px] shrink-0" aria-hidden="true">
                 <circle
                   cx="40"
                   cy="40"
@@ -2029,7 +1966,7 @@ export const WeatherModal: React.FC<WeatherModalProps> = ({
         </SpecularGlassCard>
 
         {/* Gauge 3: Sunrise & Sunset Solar Arc */}
-        <SpecularGlassCard className={`${tileMinH} p-3.5 sm:p-4`}>
+        <SpecularGlassCard className={`${tileMinH} p-3.5 landscape:p-2.5 lg:p-4`}>
           <div className="h-full flex flex-col justify-between gap-2">
             <div className="flex items-center justify-between gap-1 text-[11px] font-semibold uppercase tracking-wider text-white/75">
               <span className="flex items-center gap-1.5 min-w-0">
@@ -2041,7 +1978,7 @@ export const WeatherModal: React.FC<WeatherModalProps> = ({
               </span>
             </div>
 
-            <svg viewBox="0 0 140 62" className="w-full h-12 sm:h-14" aria-hidden="true">
+            <svg viewBox="0 0 140 62" className="w-full h-12 landscape:h-10 lg:h-14" aria-hidden="true">
               <line
                 x1="8"
                 y1="52"
@@ -2061,7 +1998,7 @@ export const WeatherModal: React.FC<WeatherModalProps> = ({
               <circle cx={solarArcX} cy={solarArcY} r="5" fill="#FDE047" stroke="#FFFFFF" strokeWidth="1.5" />
             </svg>
 
-            <div className="flex items-center justify-between text-[11px] sm:text-xs font-medium tabular-nums">
+            <div className="flex items-center justify-between text-[11px] landscape:text-[10px] lg:text-xs font-medium tabular-nums">
               <span className="flex items-center gap-1 text-white/90">
                 <Sunrise className="w-3.5 h-3.5 text-amber-300 shrink-0" />
                 {normCurrent.sunrise}
@@ -2075,7 +2012,7 @@ export const WeatherModal: React.FC<WeatherModalProps> = ({
         </SpecularGlassCard>
 
         {/* Gauge 4: Humidity & Dew Point */}
-        <SpecularGlassCard className={`${tileMinH} p-3.5 sm:p-4`}>
+        <SpecularGlassCard className={`${tileMinH} p-3.5 landscape:p-2.5 lg:p-4`}>
           <div className="h-full flex flex-col justify-between gap-2">
             <div className="flex items-center gap-1.5 text-[11px] font-semibold uppercase tracking-wider text-white/75">
               <Droplets className="w-3.5 h-3.5 text-sky-300 shrink-0" />
@@ -2083,10 +2020,10 @@ export const WeatherModal: React.FC<WeatherModalProps> = ({
             </div>
 
             <div className="flex items-baseline justify-between gap-1.5">
-              <div className="text-2xl sm:text-[28px] font-light tabular-nums leading-none">
+              <div className="text-2xl landscape:text-[20px] lg:text-[28px] font-light tabular-nums leading-none">
                 {normCurrent.humidity}%
               </div>
-              <span className="text-[11px] tabular-nums text-sky-200 truncate">
+              <span className="text-[11px] landscape:text-[10px] lg:text-[11px] tabular-nums text-sky-200 truncate">
                 {wCopy.dewLabel} {fmtTemp(normCurrent.dewPoint ?? normCurrent.temp - 4)}°
               </span>
             </div>
@@ -2109,7 +2046,7 @@ export const WeatherModal: React.FC<WeatherModalProps> = ({
         </SpecularGlassCard>
 
         {/* Gauge 5: Precision 240° Radial Barometer Gauge (hPa) */}
-        <SpecularGlassCard className={`${tileMinH} p-3.5 sm:p-4`}>
+        <SpecularGlassCard className={`${tileMinH} p-3.5 landscape:p-2.5 lg:p-4`}>
           <div className="h-full flex flex-col justify-between gap-1">
             <div className="flex items-center gap-1.5 text-[11px] font-semibold uppercase tracking-wider text-white/75">
               <Gauge className="w-3.5 h-3.5 text-sky-200 shrink-0" />
@@ -2117,7 +2054,7 @@ export const WeatherModal: React.FC<WeatherModalProps> = ({
             </div>
 
             <div className="flex items-center justify-center">
-              <svg viewBox="0 0 120 100" className="w-[106px] h-[88px] shrink-0" aria-hidden="true">
+              <svg viewBox="0 0 120 100" className="w-[96px] h-[80px] landscape:w-[86px] landscape:h-[72px] lg:w-[106px] lg:h-[88px] shrink-0" aria-hidden="true">
                 <defs>
                   <linearGradient id="pxBaroGrad" x1="0%" y1="100%" x2="100%" y2="0%">
                     <stop offset="0%" stopColor="#38BDF8" />
@@ -2234,18 +2171,18 @@ export const WeatherModal: React.FC<WeatherModalProps> = ({
         </SpecularGlassCard>
 
         {/* Gauge 6: Visibility & Feels Like */}
-        <SpecularGlassCard className={`${tileMinH} p-3.5 sm:p-4`}>
+        <SpecularGlassCard className={`${tileMinH} p-3.5 landscape:p-2.5 lg:p-4`}>
           <div className="h-full flex flex-col justify-between gap-2">
             <div className="flex items-center gap-1.5 text-[11px] font-semibold uppercase tracking-wider text-white/75">
               <Eye className="w-3.5 h-3.5 text-teal-200 shrink-0" />
               <span className="truncate">{wCopy.visibilityTitle}</span>
             </div>
 
-            <div className="flex items-baseline justify-between gap-2">
+            <div className="flex items-baseline justify-between gap-1.5">
               <div className="min-w-0">
-                <div className="text-2xl sm:text-[26px] font-light tabular-nums leading-none">
+                <div className="text-2xl landscape:text-[19px] lg:text-[26px] font-light tabular-nums leading-none whitespace-nowrap">
                   {normCurrent.visibility}
-                  <span className="text-[11px] font-normal ms-1 text-white/70">km</span>
+                  <span className="text-[10.5px] font-normal ms-1 text-white/70">km</span>
                 </div>
                 <div className="mt-1 text-[11px] text-teal-200 font-semibold truncate">
                   {normCurrent.visibility >= 12
@@ -2261,7 +2198,7 @@ export const WeatherModal: React.FC<WeatherModalProps> = ({
                   <Thermometer className="w-3 h-3" />
                   <span>{ui.weatherFeelsLike}</span>
                 </div>
-                <div className="text-base sm:text-lg font-medium tabular-nums">
+                <div className="text-base landscape:text-[14px] lg:text-lg font-medium tabular-nums">
                   {fmtTemp(normCurrent.feelsLike)}°C
                 </div>
               </div>
@@ -2292,7 +2229,7 @@ export const WeatherModal: React.FC<WeatherModalProps> = ({
         role="dialog"
         aria-modal="true"
         aria-label={`${location.name} ${ui.weatherBtnTooltip}`}
-        className={`econ-modal-cq relative w-full h-[100dvh] rounded-none border-0 flex flex-col bg-gradient-to-b ${modalGradientClass} text-white overflow-hidden animate-modal-sheet pt-[env(safe-area-inset-top)] pb-[env(safe-area-inset-bottom)]`}
+        className={`econ-modal-cq relative w-full h-[100dvh] rounded-none border-0 flex flex-col bg-gradient-to-b ${modalGradientClass} text-white overflow-hidden animate-modal-sheet`}
       >
         {/* Dynamic Sky Atmospheric Backdrop (Zero big yellow moon sticker) */}
         <svg
@@ -2329,9 +2266,9 @@ export const WeatherModal: React.FC<WeatherModalProps> = ({
 
         {/* Independent Floating Top Header Bar (Never overlaps Hero) */}
         <header
-          className={`relative z-30 pl-[max(1rem,env(safe-area-inset-left))] pr-[max(1rem,env(safe-area-inset-right))] pt-2.5 pb-2 phone-land:py-1.5 flex items-center justify-between gap-2 shrink-0 transition-all duration-300 ease-[cubic-bezier(0.32,0.72,0,1)] ${
+          className={`absolute top-0 inset-x-0 z-30 pl-[max(1rem,env(safe-area-inset-left))] pr-[max(1rem,env(safe-area-inset-right))] pt-[max(0.625rem,env(safe-area-inset-top))] pb-2 landscape:pt-[max(0.375rem,env(safe-area-inset-top))] landscape:pb-1.5 flex items-center justify-between gap-2 shrink-0 transition-all duration-300 ease-[cubic-bezier(0.32,0.72,0,1)] ${
             isHeaderCollapsed
-              ? 'bg-black/28 backdrop-blur-2xl border-b border-white/[0.14] shadow-sm'
+              ? 'bg-black/32 backdrop-blur-2xl border-b border-white/[0.14] shadow-sm'
               : 'bg-transparent border-b border-transparent'
           }`}
         >
@@ -2398,7 +2335,7 @@ export const WeatherModal: React.FC<WeatherModalProps> = ({
 
         {/* Collapsible City Search + Saved Favorite Cities Overlay */}
         {isSearchingCity && (
-          <div className="relative z-30 pl-[max(1rem,env(safe-area-inset-left))] pr-[max(1rem,env(safe-area-inset-right))] py-3 bg-neutral-950/85 backdrop-blur-2xl border-y border-white/15 space-y-3 shrink-0 max-h-[65dvh] overflow-y-auto">
+          <div className="absolute top-[calc(env(safe-area-inset-top)+3.25rem)] landscape:top-[calc(env(safe-area-inset-top)+2.85rem)] inset-x-0 z-40 pl-[max(1rem,env(safe-area-inset-left))] pr-[max(1rem,env(safe-area-inset-right))] py-3 bg-neutral-950/88 backdrop-blur-2xl border-y border-white/15 space-y-3 max-h-[65dvh] overflow-y-auto shadow-2xl">
             <div className="max-w-6xl mx-auto space-y-3">
               <div className="flex items-center gap-2">
                 <form
@@ -2426,7 +2363,8 @@ export const WeatherModal: React.FC<WeatherModalProps> = ({
                     <button
                       type="button"
                       onClick={() => setSearchQuery('')}
-                      className="w-8 h-8 rounded-full flex items-center justify-center text-white/70 hover:text-white cursor-pointer"
+                      aria-label="Clear search"
+                      className="min-w-[44px] min-h-[44px] -mr-2 rounded-full flex items-center justify-center text-white/70 hover:text-white cursor-pointer shrink-0"
                     >
                       <X className="w-4 h-4" />
                     </button>
@@ -2556,9 +2494,9 @@ export const WeatherModal: React.FC<WeatherModalProps> = ({
         <div
           ref={scrollContainerRef}
           onScroll={handleScroll}
-          className="relative z-10 flex-1 overflow-y-auto overscroll-contain pl-[max(1rem,env(safe-area-inset-left))] pr-[max(1rem,env(safe-area-inset-right))] pb-[calc(env(safe-area-inset-bottom)+84px)]"
+          className="relative z-10 flex-1 min-h-0 overflow-y-auto overscroll-contain pt-[env(safe-area-inset-top)] pl-[max(1rem,env(safe-area-inset-left))] pr-[max(1rem,env(safe-area-inset-right))] pb-[calc(env(safe-area-inset-bottom)+72px)] landscape:pb-[calc(env(safe-area-inset-bottom)+24px)]"
         >
-          <div className="max-w-6xl mx-auto pt-1 space-y-4">
+          <div className="max-w-6xl mx-auto pt-14 landscape:pt-12 space-y-4 landscape:space-y-3">
             {isLoading && !normalizedData ? (
               <div className="py-6 space-y-4">
                 <div className="flex items-center justify-center gap-2 text-white/85">
@@ -2569,38 +2507,20 @@ export const WeatherModal: React.FC<WeatherModalProps> = ({
               </div>
             ) : normalizedData ? (
               <>
-                {viewportMode === 'phone-landscape' ? (
-                  /* Phone Landscape: Compact Row Hero + 12-Col Split (Left 5 / Right 7 with 3x2 Gauges) */
-                  <div className="space-y-3">
-                    {renderHeroSection(true)}
-                    <div className="grid grid-cols-12 gap-3.5 items-start">
-                      <div className="col-span-5 space-y-3">
-                        {renderAiSummaryCard()}
-                        {renderTenDayForecastCard()}
-                      </div>
-                      <div className="col-span-7 space-y-3">
-                        {renderHourlyForecastCard('land')}
-                        {renderAqiBannerCard()}
-                        {renderBentoMetricsSection()}
-                      </div>
-                    </div>
+                {/* Unified Portrait -> Landscape 12-Col Split (col-span-5 Hero+Forecast | col-span-7 3x2 Gauges) */}
+                <div className="grid grid-cols-1 landscape:grid-cols-12 lg:grid-cols-12 landscape:min-h-0 gap-4 landscape:gap-3.5 lg:gap-5 items-start">
+                  <div className="landscape:col-span-5 lg:col-span-5 min-w-0 space-y-4 landscape:space-y-2.5 lg:space-y-4">
+                    {renderHeroSection()}
+                    {renderAiSummaryCard()}
+                    <div className="landscape:hidden lg:hidden">{renderHourlyForecastCard('sm')}</div>
+                    {renderTenDayForecastCard()}
                   </div>
-                ) : (
-                  /* Portrait Flow -> Landscape/Wide `lg:` Bento 12-Col Grid (col-span-5 Hero+Forecast | col-span-7 3x2 Gauges) */
-                  <div className="grid grid-cols-1 lg:grid-cols-12 gap-4 lg:gap-5 items-start">
-                    <div className="lg:col-span-5 space-y-4">
-                      {renderHeroSection(false)}
-                      {renderAiSummaryCard()}
-                      <div className="lg:hidden">{renderHourlyForecastCard('sm')}</div>
-                      {renderTenDayForecastCard()}
-                    </div>
-                    <div className="lg:col-span-7 space-y-4">
-                      <div className="hidden lg:block">{renderHourlyForecastCard('lg')}</div>
-                      {renderAqiBannerCard()}
-                      {renderBentoMetricsSection()}
-                    </div>
+                  <div className="landscape:col-span-7 lg:col-span-7 min-w-0 space-y-4 landscape:space-y-2.5 lg:space-y-4">
+                    <div className="hidden landscape:block lg:block">{renderHourlyForecastCard('lg')}</div>
+                    {renderAqiBannerCard()}
+                    {renderBentoMetricsSection()}
                   </div>
-                )}
+                </div>
 
                 <div className="pt-1 pb-2 flex items-center justify-between text-[11px] text-white/65 font-mono tabular-nums px-1">
                   <span className="inline-flex items-center gap-2">

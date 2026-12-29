@@ -841,7 +841,7 @@ export const SettingsView: React.FC<SettingsViewProps> = ({
   const activeSectionMeta = sections.find((s) => s.id === activeSection) || sections[0];
 
   const cardSurfaceClass =
-    'rounded-2xl bg-white dark:bg-[#1C1C1E] [.amoled-mode_&]:bg-[#1C1C1E] border border-black/[0.06] dark:border-white/[0.08] [.amoled-mode_&]:border-white/[0.08] shadow-xs';
+    'rounded-2xl bg-white dark:bg-[#1C1C1E] [.amoled-mode_&]:bg-[#1C1C1E] border border-black/[0.06] dark:border-white/[0.09] [.amoled-mode_&]:border-white/[0.08] shadow-xs';
 
   const renderToggle = (
     checked: boolean,
@@ -1081,7 +1081,7 @@ export const SettingsView: React.FC<SettingsViewProps> = ({
                     <button
                       type="button"
                       onClick={handleTestSysNotif}
-                      className="h-7 px-2.5 rounded-full bg-[#F2F2F7] dark:bg-[#2C2C2E] hover:opacity-90 border border-black/[0.06] dark:border-white/[0.08] text-neutral-700 dark:text-neutral-200 text-[11px] font-semibold transition-colors cursor-pointer whitespace-nowrap"
+                      className="h-7 px-2.5 rounded-full bg-[#F2F2F7] dark:bg-[#2C2C2E] hover:opacity-90 border border-black/[0.06] dark:border-white/[0.09] text-neutral-700 dark:text-neutral-200 text-[11px] font-semibold transition-colors cursor-pointer whitespace-nowrap"
                     >
                       {sysUi.testBtn}
                     </button>
@@ -1254,11 +1254,11 @@ export const SettingsView: React.FC<SettingsViewProps> = ({
                     className={`p-2.5 min-h-[76px] rounded-2xl border text-start transition-all cursor-pointer space-y-2 ${
                       active
                         ? 'border-[var(--ios-accent)] bg-[var(--ios-accent-soft)] ring-2 ring-[var(--ios-accent-ring)]'
-                        : 'border-black/[0.06] dark:border-white/[0.08] bg-[#F2F2F7] dark:bg-[#2C2C2E] hover:opacity-90'
+                        : 'border-black/[0.06] dark:border-white/[0.09] bg-[#F2F2F7] dark:bg-[#2C2C2E] hover:opacity-90'
                     }`}
                   >
                     <div
-                      className={`h-8 w-full rounded-xl border border-black/[0.08] dark:border-white/[0.08] ${item.previewClass}`}
+                      className={`h-8 w-full rounded-xl border border-black/[0.08] dark:border-white/[0.09] ${item.previewClass}`}
                     />
                     <div className="flex items-center justify-between gap-1">
                       <span
@@ -1379,12 +1379,12 @@ export const SettingsView: React.FC<SettingsViewProps> = ({
               value={newCatName}
               onChange={(e) => setNewCatName(e.target.value)}
               placeholder={t.newCategoryPlaceholder}
-              className="flex-1 min-w-0 min-h-[44px] px-3 py-2 text-base sm:text-xs bg-[#F2F2F7] dark:bg-[#2C2C2E] rounded-xl border border-black/[0.06] dark:border-white/[0.08] focus:outline-none focus:border-[var(--ios-accent)] text-neutral-900 dark:text-neutral-100"
+              className="flex-1 min-w-0 min-h-[44px] px-3 py-2 text-base sm:text-xs bg-[#F2F2F7] dark:bg-[#2C2C2E] rounded-xl border border-black/[0.06] dark:border-white/[0.09] focus:outline-none focus:border-[var(--ios-accent)] text-neutral-900 dark:text-neutral-100"
             />
             <button
               type="submit"
               disabled={!newCatName.trim()}
-              className="min-h-[44px] px-4 py-2 rounded-full bg-[#007AFF] dark:bg-[#0A84FF] hover:brightness-105 text-white font-semibold text-xs shadow-[inset_0_1px_0_rgba(255,255,255,0.28),0_2px_8px_rgba(0,122,255,0.22)] disabled:bg-black/[0.05] dark:disabled:bg-white/[0.08] disabled:text-black/25 dark:disabled:text-white/25 disabled:shadow-none disabled:cursor-not-allowed shrink-0 flex items-center gap-1 cursor-pointer transition-all active:scale-[0.98]"
+              className="min-h-[44px] px-4 py-2 rounded-full bg-[#007AFF] dark:bg-[#0A84FF] hover:brightness-105 text-white font-semibold text-xs shadow-[inset_0_1px_0_rgba(255,255,255,0.28),0_2px_8px_rgba(0,122,255,0.22)] disabled:bg-black/[0.05] dark:disabled:bg-white/[0.08] disabled:text-black/25 dark:disabled:text-white/25 disabled:shadow-none disabled:cursor-not-allowed shrink-0 flex items-center gap-1 cursor-pointer transition-all active:scale-[0.98] whitespace-nowrap"
             >
               <Plus className="w-3.5 h-3.5" />
               <span className="whitespace-nowrap">{t.add}</span>
@@ -1503,7 +1503,7 @@ export const SettingsView: React.FC<SettingsViewProps> = ({
                 onClick={handlePickAndImportJson}
                 title={t.restoreJson}
                 aria-label={t.restoreJson}
-                className="min-h-[44px] flex items-center justify-center gap-1.5 px-2.5 py-2 rounded-full bg-[#F2F2F7] dark:bg-[#2C2C2E] hover:opacity-90 text-neutral-800 dark:text-neutral-200 text-xs font-bold leading-tight text-center cursor-pointer transition-all border border-black/[0.06] dark:border-white/[0.08] min-w-0"
+                className="min-h-[44px] flex items-center justify-center gap-1.5 px-2.5 py-2 rounded-full bg-[#F2F2F7] dark:bg-[#2C2C2E] hover:opacity-90 text-neutral-800 dark:text-neutral-200 text-xs font-bold leading-tight text-center cursor-pointer transition-all border border-black/[0.06] dark:border-white/[0.09] min-w-0 whitespace-nowrap shrink-0"
               >
                 <Upload className="w-3.5 h-3.5 shrink-0" />
                 <span className="truncate max-w-full">
@@ -1520,7 +1520,7 @@ export const SettingsView: React.FC<SettingsViewProps> = ({
                 onClick={handleExportIcs}
                 title={t.exportIcs}
                 aria-label={t.exportIcs}
-                className="min-h-[44px] flex items-center justify-center gap-1.5 px-2.5 py-2 rounded-full bg-[#F2F2F7] dark:bg-[#2C2C2E] hover:opacity-90 text-neutral-800 dark:text-neutral-200 text-xs font-bold leading-tight text-center transition-all border border-black/[0.06] dark:border-white/[0.08] active:scale-[0.98] cursor-pointer min-w-0"
+                className="min-h-[44px] flex items-center justify-center gap-1.5 px-2.5 py-2 rounded-full bg-[#F2F2F7] dark:bg-[#2C2C2E] hover:opacity-90 text-neutral-800 dark:text-neutral-200 text-xs font-bold leading-tight text-center transition-all border border-black/[0.06] dark:border-white/[0.09] active:scale-[0.98] cursor-pointer min-w-0 whitespace-nowrap shrink-0"
               >
                 <Download className="w-3.5 h-3.5 shrink-0" />
                 <span className="xl:hidden truncate max-w-full">
@@ -1544,7 +1544,7 @@ export const SettingsView: React.FC<SettingsViewProps> = ({
                 onClick={handlePickAndImportIcs}
                 title={t.importIcs}
                 aria-label={t.importIcs}
-                className="min-h-[44px] flex items-center justify-center gap-1.5 px-2.5 py-2 rounded-full bg-[#F2F2F7] dark:bg-[#2C2C2E] hover:opacity-90 text-neutral-800 dark:text-neutral-200 text-xs font-bold leading-tight text-center cursor-pointer transition-all border border-black/[0.06] dark:border-white/[0.08] min-w-0"
+                className="min-h-[44px] flex items-center justify-center gap-1.5 px-2.5 py-2 rounded-full bg-[#F2F2F7] dark:bg-[#2C2C2E] hover:opacity-90 text-neutral-800 dark:text-neutral-200 text-xs font-bold leading-tight text-center cursor-pointer transition-all border border-black/[0.06] dark:border-white/[0.09] min-w-0 whitespace-nowrap shrink-0"
               >
                 <Upload className="w-3.5 h-3.5 shrink-0" />
                 <span className="xl:hidden truncate max-w-full">
@@ -1571,7 +1571,7 @@ export const SettingsView: React.FC<SettingsViewProps> = ({
                 }}
                 title={t.clearAll}
                 aria-label={t.clearAll}
-                className="col-span-2 sm:col-span-1 min-h-[44px] flex items-center justify-center gap-1.5 px-2.5 py-2 rounded-full bg-[#F2F2F7] dark:bg-[#2C2C2E] hover:opacity-85 text-[#FF3B30] border border-black/[0.06] dark:border-white/[0.08] text-xs font-bold leading-tight text-center transition-all cursor-pointer min-w-0"
+                className="col-span-2 sm:col-span-1 min-h-[44px] flex items-center justify-center gap-1.5 px-2.5 py-2 rounded-full bg-[#F2F2F7] dark:bg-[#2C2C2E] hover:opacity-85 text-[#FF3B30] border border-black/[0.06] dark:border-white/[0.09] text-xs font-bold leading-tight text-center transition-all cursor-pointer min-w-0"
               >
                 <RotateCcw className="w-3.5 h-3.5 shrink-0" />
                 <span className="xl:hidden truncate max-w-full">
@@ -1603,7 +1603,7 @@ export const SettingsView: React.FC<SettingsViewProps> = ({
                   className={`px-2.5 py-1 rounded-full text-[11px] font-bold border transition-colors cursor-pointer ${
                     offlineReport?.persisted
                       ? 'bg-[#30D158]/15 border-[#30D158]/25 text-emerald-700 dark:text-[#32D74B]'
-                      : 'bg-[#F2F2F7] dark:bg-[#2C2C2E] border-black/[0.06] dark:border-white/[0.08] text-neutral-700 dark:text-neutral-200'
+                      : 'bg-[#F2F2F7] dark:bg-[#2C2C2E] border-black/[0.06] dark:border-white/[0.09] text-neutral-700 dark:text-neutral-200'
                   }`}
                 >
                   {offlineReport?.persisted ? '持久化防清理：已启用' : '开启持久化保护'}
@@ -1621,13 +1621,13 @@ export const SettingsView: React.FC<SettingsViewProps> = ({
 
             {offlineReport && (
               <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 gap-2 text-[11px]">
-                <div className="rounded-xl bg-[#F2F2F7] dark:bg-[#2C2C2E] border border-black/[0.04] dark:border-white/[0.06] px-2.5 py-2">
+                <div className="rounded-xl bg-[#F2F2F7] dark:bg-[#2C2C2E] border border-black/[0.04] dark:border-white/[0.09] px-2.5 py-2">
                   <div className="text-neutral-400">IndexedDB 已用</div>
                   <div className="font-bold font-mono tabular-nums text-neutral-900 dark:text-neutral-100 mt-0.5">
                     {formatBytesLabel(offlineReport.totalIdbBytes)}
                   </div>
                 </div>
-                <div className="rounded-xl bg-[#F2F2F7] dark:bg-[#2C2C2E] border border-black/[0.04] dark:border-white/[0.06] px-2.5 py-2">
+                <div className="rounded-xl bg-[#F2F2F7] dark:bg-[#2C2C2E] border border-black/[0.04] dark:border-white/[0.09] px-2.5 py-2">
                   <div className="text-neutral-400">浏览器可用配额</div>
                   <div className="font-bold font-mono tabular-nums text-neutral-900 dark:text-neutral-100 mt-0.5">
                     {offlineReport.browserQuotaBytes
@@ -1635,7 +1635,7 @@ export const SettingsView: React.FC<SettingsViewProps> = ({
                       : '动态扩容'}
                   </div>
                 </div>
-                <div className="rounded-xl bg-[#F2F2F7] dark:bg-[#2C2C2E] border border-black/[0.04] dark:border-white/[0.06] px-2.5 py-2">
+                <div className="rounded-xl bg-[#F2F2F7] dark:bg-[#2C2C2E] border border-black/[0.04] dark:border-white/[0.09] px-2.5 py-2">
                   <div className="text-neutral-400">法规 · 指南</div>
                   <div className="font-bold font-mono tabular-nums text-neutral-900 dark:text-neutral-100 mt-0.5">
                     {formatBytesLabel(
@@ -1645,7 +1645,7 @@ export const SettingsView: React.FC<SettingsViewProps> = ({
                     )}
                   </div>
                 </div>
-                <div className="rounded-xl bg-[#F2F2F7] dark:bg-[#2C2C2E] border border-black/[0.04] dark:border-white/[0.06] px-2.5 py-2">
+                <div className="rounded-xl bg-[#F2F2F7] dark:bg-[#2C2C2E] border border-black/[0.04] dark:border-white/[0.09] px-2.5 py-2">
                   <div className="text-neutral-400">观点 · 宏观 · 进度</div>
                   <div className="font-bold font-mono tabular-nums text-neutral-900 dark:text-neutral-100 mt-0.5">
                     {formatBytesLabel(
@@ -1728,7 +1728,7 @@ export const SettingsView: React.FC<SettingsViewProps> = ({
                 type="button"
                 disabled={isVaultBusy}
                 onClick={() => void handleImportFullVault()}
-                className="min-h-[44px] flex items-center justify-center gap-1.5 px-3 py-2 rounded-full bg-[#F2F2F7] dark:bg-[#2C2C2E] hover:opacity-90 disabled:opacity-60 text-neutral-800 dark:text-neutral-200 text-xs font-bold cursor-pointer transition-all border border-black/[0.06] dark:border-white/[0.08] min-w-0"
+                className="min-h-[44px] flex items-center justify-center gap-1.5 px-3 py-2 rounded-full bg-[#F2F2F7] dark:bg-[#2C2C2E] hover:opacity-90 disabled:opacity-60 text-neutral-800 dark:text-neutral-200 text-xs font-bold cursor-pointer transition-all border border-black/[0.06] dark:border-white/[0.09] min-w-0"
               >
                 <Upload className="w-3.5 h-3.5 shrink-0" />
                 <span className="truncate">无上限恢复全量备份</span>
@@ -1784,7 +1784,7 @@ export const SettingsView: React.FC<SettingsViewProps> = ({
                       type="button"
                       disabled={isVaultBusy || !pasteBackupText.trim()}
                       onClick={() => void handlePasteBackupRestore()}
-                      className="px-3.5 py-1.5 rounded-full bg-[var(--ios-accent)] hover:opacity-90 disabled:opacity-50 text-xs font-bold text-white cursor-pointer"
+                      className="px-3.5 py-1.5 rounded-full bg-[#007AFF] hover:bg-[#0066D6] disabled:opacity-50 text-xs font-bold text-white cursor-pointer transition-colors"
                     >
                       立即原子恢复
                     </button>
@@ -1848,7 +1848,7 @@ export const SettingsView: React.FC<SettingsViewProps> = ({
                     setCleanupStartDate(e.target.value);
                     setSelectedCleanupIds(new Set());
                   }}
-                  className="w-full min-h-[42px] px-2.5 py-1.5 rounded-xl bg-[#F2F2F7] dark:bg-[#2C2C2E] border border-black/[0.06] dark:border-white/[0.08] text-base sm:text-xs font-mono text-neutral-800 dark:text-neutral-100"
+                  className="w-full min-h-[42px] px-2.5 py-1.5 rounded-xl bg-[#F2F2F7] dark:bg-[#2C2C2E] border border-black/[0.06] dark:border-white/[0.09] text-base sm:text-xs font-mono text-neutral-800 dark:text-neutral-100"
                   aria-label={ui.cleanupStartDateAria}
                 />
                 <input
@@ -1858,7 +1858,7 @@ export const SettingsView: React.FC<SettingsViewProps> = ({
                     setCleanupEndDate(e.target.value);
                     setSelectedCleanupIds(new Set());
                   }}
-                  className="w-full min-h-[42px] px-2.5 py-1.5 rounded-xl bg-[#F2F2F7] dark:bg-[#2C2C2E] border border-black/[0.06] dark:border-white/[0.08] text-base sm:text-xs font-mono text-neutral-800 dark:text-neutral-100"
+                  className="w-full min-h-[42px] px-2.5 py-1.5 rounded-xl bg-[#F2F2F7] dark:bg-[#2C2C2E] border border-black/[0.06] dark:border-white/[0.09] text-base sm:text-xs font-mono text-neutral-800 dark:text-neutral-100"
                   aria-label={ui.cleanupEndDateAria}
                 />
               </div>
@@ -1872,7 +1872,7 @@ export const SettingsView: React.FC<SettingsViewProps> = ({
                     setCleanupCategoryId(e.target.value);
                     setSelectedCleanupIds(new Set());
                   }}
-                  className="min-h-[40px] px-2.5 py-1.5 rounded-xl bg-[#F2F2F7] dark:bg-[#2C2C2E] border border-black/[0.06] dark:border-white/[0.08] text-base sm:text-xs font-semibold text-neutral-800 dark:text-neutral-100"
+                  className="min-h-[40px] px-2.5 py-1.5 rounded-xl bg-[#F2F2F7] dark:bg-[#2C2C2E] border border-black/[0.06] dark:border-white/[0.09] text-base sm:text-xs font-semibold text-neutral-800 dark:text-neutral-100"
                   aria-label={ui.cleanupCategoryAria}
                 >
                   <option value="all">{ui.cleanupAllCategories}</option>
@@ -1964,7 +1964,7 @@ export const SettingsView: React.FC<SettingsViewProps> = ({
                 type="button"
                 disabled={cleanupCandidates.length === 0}
                 onClick={handleExecuteBatchCleanup}
-                className="min-h-[40px] flex items-center gap-1.5 px-4 py-2 rounded-full bg-[#F2F2F7] dark:bg-[#2C2C2E] hover:opacity-85 disabled:opacity-40 text-[#FF3B30] border border-black/[0.06] dark:border-white/[0.08] text-xs font-bold transition-all active:scale-95 cursor-pointer"
+                className="min-h-[40px] flex items-center gap-1.5 px-4 py-2 rounded-full bg-[#F2F2F7] dark:bg-[#2C2C2E] hover:opacity-85 disabled:opacity-40 text-[#FF3B30] border border-black/[0.06] dark:border-white/[0.09] text-xs font-bold transition-all active:scale-95 cursor-pointer whitespace-nowrap shrink-0"
               >
                 <Trash2 className="w-3.5 h-3.5" />
                 <span>
@@ -1997,7 +1997,7 @@ export const SettingsView: React.FC<SettingsViewProps> = ({
   return (
     <div
       dir={isRtl ? 'rtl' : 'ltr'}
-      className="flex-1 flex flex-col h-full overflow-y-auto select-none pb-[calc(env(safe-area-inset-bottom)+84px)] bg-[#F2F2F7] dark:bg-black"
+      className="flex-1 flex flex-col h-full min-h-0 overflow-y-auto select-none pb-[calc(env(safe-area-inset-bottom)+84px)] landscape:pb-24 bg-[#F2F2F7] dark:bg-black"
     >
       <PushHeader
         title={headerTitle}
@@ -2023,7 +2023,7 @@ export const SettingsView: React.FC<SettingsViewProps> = ({
       <div className="px-3 sm:px-5 lg:px-8 max-w-7xl mx-auto w-full space-y-3 pt-3">
         {/* 30-Day Unbacked-Up Gentle Reminder Banner */}
         {backupReminderInfo.shouldRemind && !dismissedBackupBanner && (
-          <div className="px-3.5 py-2.5 rounded-2xl bg-white dark:bg-[#1C1C1E] border border-black/[0.06] dark:border-white/[0.08] text-neutral-800 dark:text-neutral-200 text-xs flex flex-wrap items-center justify-between gap-2 animate-fade-in">
+          <div className="px-3.5 py-2.5 rounded-2xl bg-white dark:bg-[#1C1C1E] border border-black/[0.06] dark:border-white/[0.09] text-neutral-800 dark:text-neutral-200 text-xs flex flex-wrap items-center justify-between gap-2 animate-fade-in">
             <div className="flex items-center gap-2 min-w-0">
               <AlertCircle className="w-4 h-4 text-amber-500 shrink-0" />
               <span className="font-medium leading-snug">
@@ -2039,7 +2039,7 @@ export const SettingsView: React.FC<SettingsViewProps> = ({
               <button
                 type="button"
                 onClick={handleExportData}
-                className="min-h-[34px] px-3 py-1 rounded-full bg-[var(--ios-accent)] hover:opacity-90 text-white text-[11px] font-bold transition-colors cursor-pointer"
+                className="min-h-[34px] px-3 py-1 rounded-full bg-[#007AFF] hover:bg-[#0066D6] text-white text-[11px] font-bold transition-colors cursor-pointer whitespace-nowrap shrink-0"
               >
                 {ui.backupReminderAction}
               </button>
@@ -2160,7 +2160,7 @@ export const SettingsView: React.FC<SettingsViewProps> = ({
           <div className="grid grid-cols-12 gap-4 lg:gap-5 items-start">
             {/* Sticky Master Sidebar */}
             <div className="col-span-4 xl:col-span-3 space-y-3 sticky top-16">
-            <div className={`${cardSurfaceClass} overflow-hidden divide-y divide-black/[0.06] dark:divide-white/[0.08]`}>
+            <div className={`${cardSurfaceClass} p-1.5 space-y-0.5 overflow-hidden`}>
               {sections.map((sec) => {
                 const Icon = sec.icon;
                 const isActive = activeSection === sec.id;
@@ -2172,35 +2172,35 @@ export const SettingsView: React.FC<SettingsViewProps> = ({
                       triggerHaptic('selection', hapticsEnabled);
                       setActiveSection(sec.id);
                     }}
-                    className={`w-full px-3.5 py-2.5 min-h-[52px] flex items-center justify-between gap-2.5 text-start transition-colors cursor-pointer ${
+                    className={`w-full px-3 py-2.5 min-h-[48px] rounded-[12px] flex items-center justify-between gap-2.5 text-start transition-colors cursor-pointer ${
                       isActive
-                        ? 'bg-[var(--ios-accent)] text-white'
-                        : 'text-neutral-800 dark:text-neutral-200 hover:bg-neutral-50/80 dark:hover:bg-white/[0.05]'
+                        ? 'bg-[#007AFF]/12 dark:bg-[#0A84FF]/20 text-[#007AFF] dark:text-[#64D2FF] font-semibold'
+                        : 'text-neutral-800 dark:text-neutral-200 hover:bg-black/[0.04] dark:hover:bg-white/[0.06]'
                     }`}
                   >
                     <div className="flex items-center gap-2.5 min-w-0">
                       <div
                         className={`w-7 h-7 rounded-lg flex items-center justify-center shrink-0 ${
                           isActive
-                            ? 'bg-white/20 text-white'
+                            ? 'bg-[#007AFF]/14 dark:bg-[#0A84FF]/25 text-[#007AFF] dark:text-[#64D2FF]'
                             : sec.iconBgClass
                         }`}
                       >
                         <Icon className="w-3.5 h-3.5" />
                       </div>
-                      <span className="text-[13px] font-bold truncate">{sec.label}</span>
+                      <span className={`text-[13px] truncate ${isActive ? 'font-semibold' : 'font-bold'}`}>{sec.label}</span>
                     </div>
                     <div className="flex items-center gap-1.5 shrink-0">
                       {sec.id === 'appearance' && (
                         <span
-                          className="w-2.5 h-2.5 rounded-full border border-white/50 dark:border-black/30 shrink-0"
+                          className="w-2.5 h-2.5 rounded-full border border-black/10 dark:border-white/20 shrink-0"
                           style={{ backgroundColor: settings.accentColor }}
                         />
                       )}
                       <span
                         className={`text-[11px] font-mono tabular-nums truncate max-w-[90px] ${
                           isActive
-                            ? 'text-white/80'
+                            ? 'text-[#007AFF]/80 dark:text-[#64D2FF]/80'
                             : 'text-neutral-400 dark:text-neutral-500'
                         }`}
                       >
@@ -2214,7 +2214,7 @@ export const SettingsView: React.FC<SettingsViewProps> = ({
           </div>
 
             {/* Detail Content Pane */}
-            <div className="col-span-8 xl:col-span-9 min-w-0">
+            <div className="col-span-8 xl:col-span-9 min-w-0 pb-6 landscape:pb-20">
               {renderActiveSectionContent()}
             </div>
           </div>

@@ -731,7 +731,7 @@ export const CountdownView: React.FC<CountdownViewProps> = ({
           </span>
         </div>
 
-        <div className="rounded-2xl bg-white dark:bg-[#1C1C1E] [.amoled-mode_&]:bg-[#0E0E10] border border-black/[0.06] dark:border-white/[0.08] shadow-[0_1px_3px_rgba(0,0,0,0.03)] overflow-hidden ios-list-cv">
+        <div className="rounded-2xl bg-white dark:bg-[#1C1C1E] [.amoled-mode_&]:bg-[#0E0E10] border border-black/[0.06] dark:border-white/[0.09] shadow-[0_1px_3px_rgba(0,0,0,0.03)] overflow-hidden ios-list-cv">
           {rows.map((comp, idx) => {
             const { item } = comp;
             const theme = getMorandiTheme(item.themeColor);
@@ -832,7 +832,7 @@ export const CountdownView: React.FC<CountdownViewProps> = ({
       )}
 
       {/* Unified Top Header Bar */}
-      <header className="sticky top-0 z-20 shrink-0 bg-[#F2F2F7]/85 dark:bg-black/85 [.amoled-mode_&]:bg-black/85 backdrop-blur-2xl backdrop-saturate-180 border-b border-black/[0.06] dark:border-white/[0.08]">
+      <header className="sticky top-0 z-20 shrink-0 bg-[#F2F2F7]/85 dark:bg-black/85 [.amoled-mode_&]:bg-black/85 backdrop-blur-2xl backdrop-saturate-180 border-b border-black/[0.06] dark:border-white/[0.09]">
         <div className="max-w-5xl mx-auto px-3 sm:px-5 pt-[max(0.5rem,var(--safe-top,env(safe-area-inset-top)))] sm:pt-3 [@media(max-height:580px)]:pt-[max(0.35rem,var(--safe-top,env(safe-area-inset-top)))] pb-2 min-h-[44px] flex items-center justify-between gap-2">
           <div className="flex items-center gap-2 min-w-0">
             <div className="w-7 h-7 rounded-xl bg-black/[0.06] dark:bg-white/[0.10] text-[var(--ios-accent)] flex items-center justify-center shrink-0">
@@ -886,7 +886,7 @@ export const CountdownView: React.FC<CountdownViewProps> = ({
                       }
                     }}
                     placeholder="搜索纪念日、农历日期或备注"
-                    className="w-full ps-9 pe-8 py-2 rounded-2xl bg-white dark:bg-[#1C1C1E] border border-black/[0.06] dark:border-white/[0.08] focus:border-[var(--ios-accent)] text-base sm:text-[14px] text-neutral-950 dark:text-white placeholder:text-neutral-400 outline-none transition-colors"
+                    className="w-full ps-9 pe-8 py-2 rounded-2xl bg-white dark:bg-[#1C1C1E] border border-black/[0.06] dark:border-white/[0.09] focus:border-[var(--ios-accent)] text-base sm:text-[14px] text-neutral-950 dark:text-white placeholder:text-neutral-400 outline-none transition-colors"
                   />
                   {searchQuery && (
                     <button
@@ -903,7 +903,7 @@ export const CountdownView: React.FC<CountdownViewProps> = ({
                 <button
                   type="button"
                   onClick={() => setSortMode((prev) => (prev === 'soonest' ? 'newest' : 'soonest'))}
-                  className="px-3 py-2 rounded-2xl bg-white dark:bg-[#1C1C1E] border border-black/[0.06] dark:border-white/[0.08] text-[12px] font-semibold text-neutral-700 dark:text-neutral-200 whitespace-nowrap shrink-0 cursor-pointer active:scale-95 transition-transform"
+                  className="px-3 py-2 rounded-2xl bg-white dark:bg-[#1C1C1E] border border-black/[0.06] dark:border-white/[0.09] text-[12px] font-semibold text-neutral-700 dark:text-neutral-200 whitespace-nowrap shrink-0 cursor-pointer active:scale-95 transition-transform"
                 >
                   {sortMode === 'soonest' ? '按近期' : '按创建'}
                 </button>
@@ -942,7 +942,7 @@ export const CountdownView: React.FC<CountdownViewProps> = ({
                         className={`px-3.5 py-1.5 rounded-full text-[13px] font-semibold whitespace-nowrap shrink-0 transition-all cursor-pointer ${
                           active
                             ? 'bg-[var(--ios-accent)] text-white shadow-[0_2px_8px_var(--ios-accent-ring)]'
-                            : 'bg-white/90 dark:bg-[#1C1C1E] text-neutral-600 dark:text-neutral-300 border border-black/[0.06] dark:border-white/[0.08] hover:text-neutral-900 dark:hover:text-white'
+                            : 'bg-white/90 dark:bg-[#1C1C1E] text-neutral-600 dark:text-neutral-300 border border-black/[0.06] dark:border-white/[0.09] hover:text-neutral-900 dark:hover:text-white'
                         }`}
                       >
                         {tab.label}
@@ -957,7 +957,7 @@ export const CountdownView: React.FC<CountdownViewProps> = ({
           {/* Cold-Start Empty State */}
           {countdowns.length === 0 ? (
             <div className="pt-4 space-y-5">
-              <div className="rounded-[22px] bg-white dark:bg-[#1C1C1E] [.amoled-mode_&]:bg-[#0E0E10] border border-black/[0.06] dark:border-white/[0.08] p-6 sm:p-8 text-center space-y-4 shadow-[0_6px_24px_rgba(0,0,0,0.04)]">
+              <div className="rounded-[22px] bg-white dark:bg-[#1C1C1E] [.amoled-mode_&]:bg-[#0E0E10] border border-black/[0.06] dark:border-white/[0.09] p-6 sm:p-8 text-center space-y-4 shadow-[0_6px_24px_rgba(0,0,0,0.04)]">
                 <div className="w-14 h-14 mx-auto rounded-2xl bg-[#6B8CAE]/15 dark:bg-[#6B8CAE]/25 text-[#4B6B8D] dark:text-[#9BB8D6] flex items-center justify-center">
                   <Clock className="w-7 h-7" />
                 </div>
@@ -994,7 +994,7 @@ export const CountdownView: React.FC<CountdownViewProps> = ({
                         key={tpl.key}
                         type="button"
                         onClick={() => openCreateForm(tpl)}
-                        className="inline-flex items-center gap-2 px-3.5 py-2 rounded-2xl bg-white dark:bg-[#1C1C1E] border border-black/[0.05] dark:border-white/[0.08] text-[13px] font-semibold text-neutral-800 dark:text-neutral-100 hover:border-black/15 dark:hover:border-white/20 active:scale-95 transition-all cursor-pointer shadow-2xs"
+                        className="inline-flex items-center gap-2 px-3.5 py-2 rounded-2xl bg-white dark:bg-[#1C1C1E] border border-black/[0.05] dark:border-white/[0.09] text-[13px] font-semibold text-neutral-800 dark:text-neutral-100 hover:border-black/15 dark:hover:border-white/20 active:scale-95 transition-all cursor-pointer shadow-2xs"
                       >
                         <span
                           className={`w-6 h-6 rounded-lg flex items-center justify-center ${theme.iconBgClass} ${theme.iconTextClass}`}
@@ -1119,7 +1119,7 @@ export const CountdownView: React.FC<CountdownViewProps> = ({
                 })()}
 
                 {/* Tablet / Landscape Quick Overview Card */}
-                <div className="hidden md:block [@media(orientation:landscape)_and_(min-width:560px)]:block rounded-2xl bg-white dark:bg-[#1C1C1E] [.amoled-mode_&]:bg-[#0E0E10] border border-black/[0.04] dark:border-white/[0.08] p-4 space-y-3">
+                <div className="hidden md:block [@media(orientation:landscape)_and_(min-width:560px)]:block rounded-2xl bg-white dark:bg-[#1C1C1E] [.amoled-mode_&]:bg-[#0E0E10] border border-black/[0.04] dark:border-white/[0.09] p-4 space-y-3">
                   <div className="flex items-center justify-between text-[13px] font-semibold text-neutral-700 dark:text-neutral-200">
                     <span>日程概览</span>
                     <button
@@ -1156,7 +1156,7 @@ export const CountdownView: React.FC<CountdownViewProps> = ({
               {/* RIGHT COLUMN: Inset Grouped Lists */}
               <div className="md:col-span-7 [@media(orientation:landscape)_and_(min-width:560px)]:col-span-7 space-y-5">
                 {upcomingRows.length === 0 && pastRows.length === 0 ? (
-                  <div className="rounded-2xl bg-white dark:bg-[#1C1C1E] border border-black/[0.04] dark:border-white/[0.08] p-8 text-center space-y-2">
+                  <div className="rounded-2xl bg-white dark:bg-[#1C1C1E] border border-black/[0.04] dark:border-white/[0.09] p-8 text-center space-y-2">
                     <p className="text-[14px] font-semibold text-neutral-700 dark:text-neutral-200">
                       未找到匹配的纪念日
                     </p>
@@ -1208,7 +1208,7 @@ export const CountdownView: React.FC<CountdownViewProps> = ({
               {/* Grab Handle + Swipeable Header */}
               <div
                 {...detailSwipe.handleTouchHandlers}
-                className="shrink-0 pt-2.5 pb-2 px-5 flex flex-col items-center border-b border-black/[0.06] dark:border-white/[0.08] touch-none select-none"
+                className="shrink-0 pt-2.5 pb-2 px-5 flex flex-col items-center border-b border-black/[0.06] dark:border-white/[0.09] touch-none select-none"
               >
                 <div className="w-9 h-1 rounded-full bg-black/20 dark:bg-white/25 mb-2.5" />
                 <div className="w-full flex items-center justify-between gap-2">
@@ -1306,7 +1306,7 @@ export const CountdownView: React.FC<CountdownViewProps> = ({
                       {(detailComputed.naturalSpanFromOrigin ||
                         detailComputed.nextHundredMilestone ||
                         detailComputed.nextThousandMilestone) && (
-                        <div className="rounded-2xl bg-white dark:bg-white/[0.06] border border-black/[0.04] dark:border-white/[0.08] overflow-hidden">
+                        <div className="rounded-2xl bg-white dark:bg-white/[0.06] border border-black/[0.04] dark:border-white/[0.09] overflow-hidden">
                           {detailComputed.naturalSpanFromOrigin && (
                             <div className="px-4 py-3 flex items-center justify-between gap-3">
                               <span className="text-[13px] text-neutral-500 dark:text-neutral-400">
@@ -1323,7 +1323,7 @@ export const CountdownView: React.FC<CountdownViewProps> = ({
                           {detailComputed.nextHundredMilestone && (
                             <>
                               {detailComputed.naturalSpanFromOrigin && (
-                                <div className="ms-4 border-t border-black/[0.06] dark:border-white/[0.08]" />
+                                <div className="ms-4 border-t border-black/[0.06] dark:border-white/[0.09]" />
                               )}
                               <div className="px-4 py-3 flex items-center justify-between gap-3">
                                 <span className="text-[13px] text-neutral-500 dark:text-neutral-400">
@@ -1338,7 +1338,7 @@ export const CountdownView: React.FC<CountdownViewProps> = ({
 
                           {detailComputed.nextThousandMilestone && (
                             <>
-                              <div className="ms-4 border-t border-black/[0.06] dark:border-white/[0.08]" />
+                              <div className="ms-4 border-t border-black/[0.06] dark:border-white/[0.09]" />
                               <div className="px-4 py-3 flex items-center justify-between gap-3">
                                 <span className="text-[13px] text-neutral-500 dark:text-neutral-400">
                                   下一个整千日（第 {detailComputed.nextThousandMilestone.targetDay} 天）
@@ -1354,7 +1354,7 @@ export const CountdownView: React.FC<CountdownViewProps> = ({
 
                       {/* Notes */}
                       {item.notes && (
-                        <div className="rounded-2xl bg-white dark:bg-white/[0.06] border border-black/[0.04] dark:border-white/[0.08] px-4 py-3 space-y-1">
+                        <div className="rounded-2xl bg-white dark:bg-white/[0.06] border border-black/[0.04] dark:border-white/[0.09] px-4 py-3 space-y-1">
                           <div className="text-[12px] font-semibold text-neutral-400 dark:text-neutral-500">
                             备注
                           </div>
@@ -1365,7 +1365,7 @@ export const CountdownView: React.FC<CountdownViewProps> = ({
                       )}
 
                       {/* Inset Action Controls */}
-                      <div className="rounded-2xl bg-white dark:bg-white/[0.06] border border-black/[0.04] dark:border-white/[0.08] overflow-hidden">
+                      <div className="rounded-2xl bg-white dark:bg-white/[0.06] border border-black/[0.04] dark:border-white/[0.09] overflow-hidden">
                         <button
                           type="button"
                           onClick={() => handleTogglePin(item.id)}
@@ -1390,7 +1390,7 @@ export const CountdownView: React.FC<CountdownViewProps> = ({
                           </span>
                         </button>
 
-                        <div className="ms-4 border-t border-black/[0.06] dark:border-white/[0.08]" />
+                        <div className="ms-4 border-t border-black/[0.06] dark:border-white/[0.09]" />
 
                         <button
                           type="button"
@@ -1412,7 +1412,7 @@ export const CountdownView: React.FC<CountdownViewProps> = ({
                           </span>
                         </button>
 
-                        <div className="ms-4 border-t border-black/[0.06] dark:border-white/[0.08]" />
+                        <div className="ms-4 border-t border-black/[0.06] dark:border-white/[0.09]" />
 
                         <button
                           type="button"
@@ -1426,7 +1426,7 @@ export const CountdownView: React.FC<CountdownViewProps> = ({
                           <ChevronRight className="w-4 h-4 opacity-50 rtl:rotate-180" />
                         </button>
 
-                        <div className="ms-4 border-t border-black/[0.06] dark:border-white/[0.08]" />
+                        <div className="ms-4 border-t border-black/[0.06] dark:border-white/[0.09]" />
 
                         {confirmDeleteId === item.id ? (
                           <div className="px-4 py-3 flex items-center justify-between gap-2 bg-rose-500/[0.06]">
@@ -1504,7 +1504,7 @@ export const CountdownView: React.FC<CountdownViewProps> = ({
               {/* Grab Handle + Swipeable Header */}
               <div
                 {...formSwipe.handleTouchHandlers}
-                className="shrink-0 pt-2.5 pb-2.5 px-5 flex flex-col items-center border-b border-black/[0.06] dark:border-white/[0.08] touch-none select-none"
+                className="shrink-0 pt-2.5 pb-2.5 px-5 flex flex-col items-center border-b border-black/[0.06] dark:border-white/[0.09] touch-none select-none"
               >
                 <div className="w-9 h-1 rounded-full bg-black/20 dark:bg-white/25 mb-2.5" />
                 <div className="w-full flex items-center justify-between gap-2">
@@ -1522,7 +1522,7 @@ export const CountdownView: React.FC<CountdownViewProps> = ({
               {/* Scrollable Form Fields */}
               <div className="flex-1 min-h-0 overflow-y-auto overscroll-contain p-4 sm:p-5 space-y-4">
                 {/* Title Input */}
-                <div className="rounded-2xl bg-white dark:bg-white/[0.06] border border-black/[0.04] dark:border-white/[0.08] px-4 py-3">
+                <div className="rounded-2xl bg-white dark:bg-white/[0.06] border border-black/[0.04] dark:border-white/[0.09] px-4 py-3">
                   <label className="block text-[12px] font-semibold text-neutral-400 dark:text-neutral-500 mb-1">
                     标题
                   </label>
@@ -1597,7 +1597,7 @@ export const CountdownView: React.FC<CountdownViewProps> = ({
                 </div>
 
                 {/* Linked Date Selector (Solar Native YYYY-MM-DD OR Lunar Year/Month/Day) */}
-                <div className="rounded-2xl bg-white dark:bg-white/[0.06] border border-black/[0.04] dark:border-white/[0.08] p-4 space-y-3">
+                <div className="rounded-2xl bg-white dark:bg-white/[0.06] border border-black/[0.04] dark:border-white/[0.09] p-4 space-y-3">
                   <div className="flex items-center justify-between gap-2">
                     <span className="text-[13px] font-semibold text-neutral-700 dark:text-neutral-200">
                       {formCalendarType === 'solar' ? '公历日期 (YYYY-MM-DD)' : '农历日期选择'}
@@ -1615,7 +1615,7 @@ export const CountdownView: React.FC<CountdownViewProps> = ({
                       max={`${MAX_CALC_YEAR}-12-31`}
                       value={formSolarYmd}
                       onChange={(e) => handleSolarDateInputChange(e.target.value)}
-                      className="w-full min-h-[42px] px-3 py-2 rounded-xl bg-[#F2F2F7] dark:bg-[#2C2C2E] border border-black/[0.06] dark:border-white/[0.08] text-base sm:text-[14px] font-mono font-semibold tabular-nums text-neutral-950 dark:text-white outline-none focus:border-[var(--ios-accent)] cursor-pointer"
+                      className="w-full min-h-[42px] px-3 py-2 rounded-xl bg-[#F2F2F7] dark:bg-[#2C2C2E] border border-black/[0.06] dark:border-white/[0.09] text-base sm:text-[14px] font-mono font-semibold tabular-nums text-neutral-950 dark:text-white outline-none focus:border-[var(--ios-accent)] cursor-pointer"
                     />
                   ) : (
                     <div className="grid grid-cols-3 gap-2">
@@ -1704,7 +1704,7 @@ export const CountdownView: React.FC<CountdownViewProps> = ({
                           className={`inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-full text-[13px] font-semibold transition-all cursor-pointer ${
                             active
                               ? 'bg-[var(--ios-accent)] text-white shadow-[0_2px_8px_var(--ios-accent-ring)]'
-                              : 'bg-white dark:bg-[#2C2C2E] text-neutral-600 dark:text-neutral-300 border border-black/[0.05] dark:border-white/[0.08]'
+                              : 'bg-white dark:bg-[#2C2C2E] text-neutral-600 dark:text-neutral-300 border border-black/[0.05] dark:border-white/[0.09]'
                           }`}
                         >
                           {getCategoryIcon(cat, 'w-3.5 h-3.5')}
@@ -1716,7 +1716,7 @@ export const CountdownView: React.FC<CountdownViewProps> = ({
                 </div>
 
                 {/* 6 Low-Saturation Morandi Color Swatches (No Image Upload) */}
-                <div className="rounded-2xl bg-white dark:bg-white/[0.06] border border-black/[0.04] dark:border-white/[0.08] p-4 space-y-2.5">
+                <div className="rounded-2xl bg-white dark:bg-white/[0.06] border border-black/[0.04] dark:border-white/[0.09] p-4 space-y-2.5">
                   <div className="flex items-center justify-between text-[13px] font-semibold text-neutral-700 dark:text-neutral-200">
                     <span>莫兰迪主题色</span>
                     <span className="text-[12px] text-neutral-400">
@@ -1746,7 +1746,7 @@ export const CountdownView: React.FC<CountdownViewProps> = ({
                 </div>
 
                 {/* Pin & Sync to Calendar Toggles */}
-                <div className="rounded-2xl bg-white dark:bg-white/[0.06] border border-black/[0.04] dark:border-white/[0.08] overflow-hidden">
+                <div className="rounded-2xl bg-white dark:bg-white/[0.06] border border-black/[0.04] dark:border-white/[0.09] overflow-hidden">
                   <button
                     type="button"
                     onClick={() => setFormPinned((v) => !v)}
@@ -1764,7 +1764,7 @@ export const CountdownView: React.FC<CountdownViewProps> = ({
                     </span>
                   </button>
 
-                  <div className="ms-4 border-t border-black/[0.06] dark:border-white/[0.08]" />
+                  <div className="ms-4 border-t border-black/[0.06] dark:border-white/[0.09]" />
 
                   <button
                     type="button"
@@ -1785,7 +1785,7 @@ export const CountdownView: React.FC<CountdownViewProps> = ({
                 </div>
 
                 {/* Optional Notes */}
-                <div className="rounded-2xl bg-white dark:bg-white/[0.06] border border-black/[0.04] dark:border-white/[0.08] px-4 py-3">
+                <div className="rounded-2xl bg-white dark:bg-white/[0.06] border border-black/[0.04] dark:border-white/[0.09] px-4 py-3">
                   <label className="block text-[12px] font-semibold text-neutral-400 dark:text-neutral-500 mb-1">
                     备注（可选）
                   </label>
@@ -1801,11 +1801,11 @@ export const CountdownView: React.FC<CountdownViewProps> = ({
               </div>
 
               {/* Safe-Area Sticky Footer (Never covered by soft keyboard) */}
-              <div className="shrink-0 px-4 sm:px-5 pt-3 pb-[max(0.75rem,env(safe-area-inset-bottom))] bg-[#F2F2F7]/95 dark:bg-[#1C1C1E]/95 backdrop-blur-2xl border-t border-black/[0.06] dark:border-white/[0.08] flex items-center gap-2.5">
+              <div className="shrink-0 px-4 sm:px-5 pt-3 pb-[max(0.75rem,env(safe-area-inset-bottom))] bg-[#F2F2F7]/95 dark:bg-[#1C1C1E]/95 backdrop-blur-2xl border-t border-black/[0.06] dark:border-white/[0.09] flex items-center gap-2.5">
                 <button
                   type="button"
                   onClick={closeFormSheet}
-                  className="min-h-[44px] px-5 py-2.5 rounded-full bg-black/[0.06] dark:bg-white/[0.1] text-[15px] font-semibold text-neutral-700 dark:text-neutral-200 cursor-pointer active:scale-95 transition-transform"
+                  className="min-h-[44px] px-5 py-2.5 rounded-full bg-black/[0.06] dark:bg-white/[0.1] text-[15px] font-semibold text-neutral-700 dark:text-neutral-200 cursor-pointer active:scale-95 transition-transform whitespace-nowrap shrink-0"
                 >
                   取消
                 </button>

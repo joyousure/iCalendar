@@ -72,7 +72,7 @@ export const EventDetailModal: React.FC<EventDetailModalProps> = ({
     >
       <div className="w-full max-w-lg max-h-[calc(100dvh-1.5rem-env(safe-area-inset-top)-env(safe-area-inset-bottom))] overflow-y-auto rounded-3xl bg-white dark:bg-[#1C1C1E] border border-black/[0.08] dark:border-white/[0.12] shadow-2xl p-5 sm:p-6 space-y-5 animate-modal-sheet" role="dialog" aria-modal="true">
         {/* Top Header */}
-        <div className="flex items-center justify-between border-b border-black/[0.06] dark:border-white/[0.08] pb-3">
+        <div className="flex items-center justify-between border-b border-black/[0.06] dark:border-white/[0.09] pb-3">
           <div className="flex items-center gap-2">
             <button
               type="button"
@@ -110,7 +110,7 @@ export const EventDetailModal: React.FC<EventDetailModalProps> = ({
         </div>
 
         {/* Date and Time Details */}
-        <div className="space-y-2 p-3.5 rounded-2xl bg-[#F2F2F7] dark:bg-[#2C2C2E] border border-transparent dark:border-white/[0.08] text-xs tabular-nums">
+        <div className="space-y-2 p-3.5 rounded-2xl bg-[#F2F2F7] dark:bg-[#2C2C2E] border border-transparent dark:border-white/[0.09] text-xs tabular-nums">
           <div className="flex items-center gap-2 text-neutral-700 dark:text-neutral-300 font-medium">
             <Calendar className="w-4 h-4 text-blue-500 shrink-0" />
             <span>{event.startDate} {event.endDate !== event.startDate && `– ${event.endDate}`}</span>
@@ -171,7 +171,7 @@ export const EventDetailModal: React.FC<EventDetailModalProps> = ({
 
         {/* Notes */}
         {event.description && (
-          <div className="text-xs text-neutral-700 dark:text-neutral-300 whitespace-pre-wrap leading-relaxed p-3.5 rounded-2xl bg-[#F2F2F7] dark:bg-[#2C2C2E] border border-transparent dark:border-white/[0.08]">
+          <div className="text-xs text-neutral-700 dark:text-neutral-300 whitespace-pre-wrap leading-relaxed p-3.5 rounded-2xl bg-[#F2F2F7] dark:bg-[#2C2C2E] border border-transparent dark:border-white/[0.09]">
             {event.description}
           </div>
         )}
@@ -205,7 +205,7 @@ export const EventDetailModal: React.FC<EventDetailModalProps> = ({
         )}
 
         {/* Action Buttons */}
-        <div className="flex items-center justify-between pt-3 border-t border-black/[0.06] dark:border-white/[0.08]">
+        <div className="flex items-center justify-between pt-3 border-t border-black/[0.06] dark:border-white/[0.09]">
           <div className="flex items-center gap-1.5">
             <button
               type="button"

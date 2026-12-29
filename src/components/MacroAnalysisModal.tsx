@@ -763,7 +763,7 @@ export const MacroAnalysisModal: React.FC<MacroAnalysisModalProps> = ({
         role="dialog"
         aria-modal="true"
         aria-label={activeIndicator.officialName}
-        className="econ-modal-cq my-auto w-full max-w-xl sm:max-w-2xl lg:max-w-4xl xl:max-w-5xl [@media(max-height:560px)]:max-w-5xl max-h-[calc(100dvh-2.4rem-env(safe-area-inset-top)-env(safe-area-inset-bottom))] sm:max-h-[min(860px,calc(100dvh-3.2rem-env(safe-area-inset-top)-env(safe-area-inset-bottom)))] [@media(max-height:560px)]:max-h-[calc(100dvh-1.3rem-env(safe-area-inset-top)-env(safe-area-inset-bottom))] flex flex-col overflow-hidden rounded-2xl bg-[#F2F2F7]/95 dark:bg-[#1C1C1E]/95 [.amoled-mode_&]:bg-black backdrop-blur-2xl backdrop-saturate-180 border border-black/[0.06] dark:border-white/[0.08] shadow-2xl p-2.5 sm:p-3.5 lg:p-4 [@media(max-height:560px)]:p-2 gap-1.5 sm:gap-2 [@media(max-height:560px)]:gap-1.5 animate-modal-sheet"
+        className="econ-modal-cq my-auto w-full max-w-xl sm:max-w-2xl lg:max-w-4xl xl:max-w-5xl [@media(max-height:560px)]:max-w-5xl max-h-[calc(100dvh-2.4rem-env(safe-area-inset-top)-env(safe-area-inset-bottom))] sm:max-h-[min(860px,calc(100dvh-3.2rem-env(safe-area-inset-top)-env(safe-area-inset-bottom)))] [@media(max-height:560px)]:max-h-[calc(100dvh-1.3rem-env(safe-area-inset-top)-env(safe-area-inset-bottom))] flex flex-col overflow-hidden rounded-2xl bg-[#F2F2F7]/95 dark:bg-[#1C1C1E]/95 [.amoled-mode_&]:bg-black backdrop-blur-2xl backdrop-saturate-180 border border-black/[0.06] dark:border-white/[0.09] shadow-2xl p-2.5 sm:p-3.5 lg:p-4 [@media(max-height:560px)]:p-2 gap-1.5 sm:gap-2 [@media(max-height:560px)]:gap-1.5 animate-modal-sheet"
       >
         {/* Top Title Header */}
         <div className="shrink-0 flex items-center justify-between gap-2 pb-1.5 border-b border-black/[0.08] dark:border-white/[0.1]">
@@ -818,9 +818,9 @@ export const MacroAnalysisModal: React.FC<MacroAnalysisModalProps> = ({
         </div>
 
         {/* Main Compact Card Container (Single-Column Portrait / Container-Query Split Panel) */}
-        <div className="econ-split-panel flex-1 min-h-0 rounded-2xl bg-white dark:bg-[#2C2C2E] [.amoled-mode_&]:bg-[#1C1C1E] border border-black/[0.06] dark:border-white/[0.08] p-2 sm:p-3 lg:p-3.5 [@media(max-height:560px)]:p-2 flex flex-col justify-between gap-1.5 sm:gap-2 landscape:grid landscape:grid-cols-12 landscape:gap-4 landscape:items-stretch overflow-y-auto overscroll-contain">
+        <div className="econ-split-panel flex-1 min-h-0 rounded-2xl bg-white dark:bg-[#2C2C2E] [.amoled-mode_&]:bg-[#1C1C1E] border border-black/[0.06] dark:border-white/[0.09] p-2 sm:p-3 lg:p-3.5 [@media(max-height:560px)]:p-2 flex flex-col justify-between gap-1.5 sm:gap-2 landscape:grid landscape:grid-cols-12 landscape:min-h-0 landscape:gap-4 landscape:items-start overflow-y-auto overscroll-contain">
           {/* Left Pane: Hero Readout + Timeframe Switcher + Chart */}
-          <div className="econ-split-main min-w-0 flex-1 min-h-0 flex flex-col justify-between gap-1.5 landscape:col-span-6">
+          <div className="econ-split-main min-w-0 flex-1 min-h-0 flex flex-col justify-between gap-1.5 landscape:col-span-6 landscape:h-full">
             {/* Hero Value + Period Delta + Release Date */}
             <div className="space-y-1">
               <div className="flex flex-wrap items-baseline gap-x-2 gap-y-0.5">
@@ -886,14 +886,14 @@ export const MacroAnalysisModal: React.FC<MacroAnalysisModalProps> = ({
               )}
 
               {showDisclaimer && (
-                <p className="text-[11px] text-neutral-500 dark:text-neutral-400 bg-[#F2F2F7] dark:bg-[#1C1C1E] [.amoled-mode_&]:bg-black rounded-xl px-2.5 py-1.5 border border-black/[0.06] dark:border-white/[0.08]">
+                <p className="text-[11px] text-neutral-500 dark:text-neutral-400 bg-[#F2F2F7] dark:bg-[#1C1C1E] [.amoled-mode_&]:bg-black rounded-xl px-2.5 py-1.5 border border-black/[0.06] dark:border-white/[0.09]">
                   {ui.gfDisclaimerText}
                 </p>
               )}
             </div>
 
             {/* Timeframe Selector Row */}
-            <div className="grid grid-cols-5 gap-1 p-1 rounded-xl bg-[#F2F2F7] dark:bg-[#1C1C1E] [.amoled-mode_&]:bg-black border border-black/[0.06] dark:border-white/[0.08] w-full">
+            <div className="grid grid-cols-5 gap-1 p-1 rounded-xl bg-[#F2F2F7] dark:bg-[#1C1C1E] [.amoled-mode_&]:bg-black border border-black/[0.06] dark:border-white/[0.09] w-full">
               {MACRO_TIMEFRAMES.map((tf) => {
                 const isActive = timeframe === tf;
                 return (
@@ -1130,7 +1130,7 @@ export const MacroAnalysisModal: React.FC<MacroAnalysisModalProps> = ({
           </div>
 
           {/* Right Pane: Key Stats Grid + Macro Interpretation + Drill-Down Comparison */}
-          <div className="econ-split-side min-w-0 shrink-0 flex flex-col justify-between gap-1.5 landscape:col-span-6 landscape:overflow-y-auto landscape:border-s landscape:border-neutral-200/80 dark:landscape:border-neutral-700/70 [.amoled-mode_&]:landscape:border-white/12 landscape:ps-3">
+          <div className="econ-split-side min-w-0 shrink-0 flex flex-col justify-between gap-1.5 landscape:col-span-6 landscape:min-h-0 landscape:overflow-y-auto landscape:pb-12 landscape:border-s landscape:border-neutral-200/80 dark:landscape:border-neutral-700/70 [.amoled-mode_&]:landscape:border-white/12 landscape:ps-3">
             {/* Bottom / Right 2-Column Key Stats Grid */}
             <div className="pt-1.5 border-t border-neutral-200/90 dark:border-neutral-700/70 [.amoled-mode_&]:border-white/10 landscape:pt-0 landscape:border-t-0 grid grid-cols-2 gap-x-2.5 sm:gap-x-4 gap-y-0.5 text-[10px] sm:text-xs">
               <div className="space-y-1 min-w-0">

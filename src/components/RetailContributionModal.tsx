@@ -431,7 +431,7 @@ export const RetailContributionModal: React.FC<RetailContributionModalProps> = (
         role="dialog"
         aria-modal="true"
         aria-label={title}
-        className="econ-modal-cq my-auto w-full max-w-2xl lg:max-w-4xl xl:max-w-5xl [@media(max-height:560px)]:max-w-5xl max-h-[calc(100dvh-2.4rem-env(safe-area-inset-top)-env(safe-area-inset-bottom))] sm:max-h-[min(860px,calc(100dvh-3.2rem-env(safe-area-inset-top)-env(safe-area-inset-bottom)))] [@media(max-height:560px)]:max-h-[calc(100dvh-1.3rem-env(safe-area-inset-top)-env(safe-area-inset-bottom))] flex flex-col overflow-hidden rounded-2xl bg-[#F2F2F7]/95 dark:bg-[#1C1C1E]/95 [.amoled-mode_&]:bg-black backdrop-blur-2xl backdrop-saturate-180 border border-black/[0.06] dark:border-white/[0.08] shadow-2xl p-2.5 sm:p-4 [@media(max-height:560px)]:p-2.5 gap-1 sm:gap-1.5 animate-modal-sheet"
+        className="econ-modal-cq my-auto w-full max-w-2xl lg:max-w-4xl xl:max-w-5xl [@media(max-height:560px)]:max-w-5xl max-h-[calc(100dvh-2.4rem-env(safe-area-inset-top)-env(safe-area-inset-bottom))] sm:max-h-[min(860px,calc(100dvh-3.2rem-env(safe-area-inset-top)-env(safe-area-inset-bottom)))] [@media(max-height:560px)]:max-h-[calc(100dvh-1.3rem-env(safe-area-inset-top)-env(safe-area-inset-bottom))] flex flex-col overflow-hidden rounded-2xl bg-[#F2F2F7]/95 dark:bg-[#1C1C1E]/95 [.amoled-mode_&]:bg-black backdrop-blur-2xl backdrop-saturate-180 border border-black/[0.06] dark:border-white/[0.09] shadow-2xl p-2.5 sm:p-4 [@media(max-height:560px)]:p-2.5 gap-1 sm:gap-1.5 animate-modal-sheet"
       >
         {/* Header Title + Divider */}
         <div className="shrink-0 flex items-center justify-between gap-2 pb-1.5 border-b border-black/[0.08] dark:border-white/[0.1]">
@@ -553,8 +553,9 @@ export const RetailContributionModal: React.FC<RetailContributionModalProps> = (
           </div>
         </div>
 
+        <div className="contents landscape:grid landscape:grid-cols-12 landscape:flex-1 landscape:min-h-0 landscape:gap-4 landscape:items-start">
         {/* Subtitle Metadata Block */}
-        <div className="shrink-0 space-y-0.5 text-[10px] sm:text-[11px] [@media(max-height:560px)]:text-[9.5px] leading-snug">
+        <div className="shrink-0 landscape:col-span-6 landscape:order-2 landscape:min-h-0 landscape:max-h-full landscape:overflow-y-auto landscape:rounded-2xl landscape:bg-white dark:landscape:bg-[#2C2C2E] [.amoled-mode_&]:landscape:bg-[#1C1C1E] landscape:border landscape:border-black/[0.06] dark:landscape:border-white/[0.08] landscape:p-3 landscape:pb-12 space-y-0.5 landscape:space-y-2 text-[10px] sm:text-[11px] [@media(max-height:560px)]:text-[9.5px] leading-snug">
           <p className="font-medium text-neutral-700 dark:text-neutral-200 tabular-nums">
             {sourceText}
           </p>
@@ -568,7 +569,7 @@ export const RetailContributionModal: React.FC<RetailContributionModalProps> = (
         </div>
 
         {/* Waterfall Chart Panel */}
-        <div className="flex-1 min-h-0 rounded-2xl bg-white dark:bg-[#2C2C2E] [.amoled-mode_&]:bg-[#1C1C1E] border border-black/[0.06] dark:border-white/[0.08] p-2 sm:p-3 [@media(max-height:560px)]:p-1.5 flex flex-col justify-between gap-1 overflow-y-auto overscroll-contain relative">
+        <div className="flex-1 min-h-0 landscape:col-span-6 landscape:order-1 landscape:h-full rounded-2xl bg-white dark:bg-[#2C2C2E] [.amoled-mode_&]:bg-[#1C1C1E] border border-black/[0.06] dark:border-white/[0.09] p-2 sm:p-3 [@media(max-height:560px)]:p-1.5 flex flex-col justify-between gap-1 overflow-y-auto overscroll-contain relative">
           {isLoading && (
             <div className="absolute inset-0 z-10 flex items-center justify-center bg-white/40 dark:bg-black/40 backdrop-blur-[1px]">
               <div className="w-5 h-5 rounded-full border-2 border-sky-500 border-t-transparent animate-spin" />
@@ -823,6 +824,7 @@ export const RetailContributionModal: React.FC<RetailContributionModalProps> = (
               </span>
             </div>
           )}
+        </div>
         </div>
       </div>
     </div>

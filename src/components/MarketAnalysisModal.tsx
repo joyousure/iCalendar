@@ -341,7 +341,7 @@ export const MarketAnalysisModal: React.FC<MarketAnalysisModalProps> = ({
         role="dialog"
         aria-modal="true"
         aria-label={officialTitle}
-        className="econ-modal-cq my-auto w-full max-w-xl sm:max-w-2xl lg:max-w-3xl [@media(max-height:560px)]:max-w-5xl max-h-[calc(100dvh-2.4rem-env(safe-area-inset-top)-env(safe-area-inset-bottom))] sm:max-h-[min(860px,calc(100dvh-3.2rem-env(safe-area-inset-top)-env(safe-area-inset-bottom)))] [@media(max-height:560px)]:max-h-[calc(100dvh-1.3rem-env(safe-area-inset-top)-env(safe-area-inset-bottom))] flex flex-col overflow-hidden rounded-[22px] bg-white dark:bg-[#1C1C1E] [.amoled-mode_&]:bg-black border border-black/[0.08] dark:border-white/[0.08] shadow-2xl p-2.5 sm:p-4 pb-[max(1rem,env(safe-area-inset-bottom))] sm:pb-[max(1rem,env(safe-area-inset-bottom))] [@media(max-height:560px)]:p-2 gap-1.5 sm:gap-2 [@media(max-height:560px)]:gap-1.5 animate-modal-sheet"
+        className="econ-modal-cq my-auto w-full max-w-xl sm:max-w-2xl lg:max-w-3xl landscape:max-w-5xl max-h-[calc(100dvh-2.4rem-env(safe-area-inset-top)-env(safe-area-inset-bottom))] sm:max-h-[min(860px,calc(100dvh-3.2rem-env(safe-area-inset-top)-env(safe-area-inset-bottom)))] landscape:max-h-[calc(100dvh-1.3rem-env(safe-area-inset-top)-env(safe-area-inset-bottom))] flex flex-col overflow-hidden rounded-[22px] bg-white dark:bg-[#1C1C1E] [.amoled-mode_&]:bg-black border border-black/[0.08] dark:border-white/[0.09] shadow-2xl p-2.5 sm:p-4 pb-[max(1rem,env(safe-area-inset-bottom))] sm:pb-[max(1rem,env(safe-area-inset-bottom))] landscape:p-3 gap-1.5 sm:gap-2 landscape:gap-2 animate-modal-sheet"
       >
         {/* Top Title Header */}
         <div className="shrink-0 flex items-center justify-between gap-2.5">
@@ -379,9 +379,9 @@ export const MarketAnalysisModal: React.FC<MarketAnalysisModalProps> = ({
           </div>
         </div>
 
-        {/* Main Compact Card Container */}
-        <div className="econ-split-panel flex-1 min-h-0 rounded-2xl bg-[#F2F2F7] dark:bg-[#2C2C2E] [.amoled-mode_&]:bg-neutral-900/90 border border-black/[0.06] dark:border-white/[0.08] p-2.5 sm:p-3.5 [@media(max-height:560px)]:p-2 flex flex-col justify-between gap-2 [@media(max-height:560px)]:grid [@media(max-height:560px)]:grid-cols-12 [@media(max-height:560px)]:gap-3 overflow-y-auto overscroll-contain">
-          <div className="econ-split-main min-w-0 flex-1 min-h-0 flex flex-col justify-between gap-1.5 sm:gap-2 [@media(max-height:560px)]:col-span-8">
+        {/* Main Compact Card Container: Portrait Stacked / Landscape 7:5 Dual-Column */}
+        <div className="econ-split-panel flex-1 min-h-0 rounded-2xl bg-[#F2F2F7] dark:bg-[#2C2C2E] [.amoled-mode_&]:bg-neutral-900/90 border border-black/[0.06] dark:border-white/[0.09] p-2.5 sm:p-3.5 landscape:p-3 flex flex-col justify-between gap-2 landscape:grid landscape:grid-cols-12 landscape:min-h-0 landscape:gap-4 overflow-y-auto landscape:overflow-hidden overscroll-contain">
+          <div className="econ-split-main min-w-0 flex-1 min-h-0 flex flex-col justify-between gap-1.5 sm:gap-2 landscape:col-span-7 landscape:h-full">
           {/* Price + Change + Timestamp */}
           <div className="space-y-1">
             <div className="flex flex-wrap items-baseline gap-x-2.5 gap-y-1">
@@ -413,7 +413,7 @@ export const MarketAnalysisModal: React.FC<MarketAnalysisModalProps> = ({
 
             <div className="flex flex-wrap items-center gap-x-2 gap-y-1 text-[11px] text-neutral-500 dark:text-neutral-400">
               {(quote.category === 'metal' || quote.category === 'energy') && (
-                <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-md bg-amber-500/10 dark:bg-amber-500/15 border border-amber-500/20 text-[10.5px] font-semibold text-amber-700 dark:text-amber-300 font-mono tabular-nums">
+                <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full bg-black/[0.05] dark:bg-white/[0.08] text-[10.5px] font-semibold text-[#6E6E73] dark:text-[#AEAEB2] font-mono tabular-nums">
                   {quote.category === 'metal' ? (
                     quote.unit === '$/t' ? (
                       <>
@@ -507,7 +507,7 @@ export const MarketAnalysisModal: React.FC<MarketAnalysisModalProps> = ({
 
           {/* Timeframe Selector Row (single horizontal row on all viewports) */}
           <div className="w-full">
-            <div className="mask-fade-x flex items-center justify-between gap-0.5 p-0.5 sm:p-1 rounded-full bg-white/80 dark:bg-[#1C1C1E] border border-black/[0.06] dark:border-white/[0.08] w-full overflow-x-auto no-scrollbar">
+            <div className="mask-fade-x flex items-center justify-between gap-0.5 p-0.5 sm:p-1 rounded-full bg-white/80 dark:bg-[#1C1C1E] border border-black/[0.06] dark:border-white/[0.09] w-full overflow-x-auto no-scrollbar">
               {TIMEFRAMES.map((tf) => {
                 const isActive = timeframe === tf;
                 return (
@@ -532,7 +532,7 @@ export const MarketAnalysisModal: React.FC<MarketAnalysisModalProps> = ({
           </div>
 
           {/* Interactive SVG Area Chart */}
-          <div className="econ-chart-cq relative w-full flex-1 min-h-[100px] sm:min-h-[128px] [@media(max-height:560px)]:min-h-[92px] flex items-center justify-center overflow-hidden">
+          <div className="econ-chart-cq relative w-full flex-1 min-h-[100px] sm:min-h-[128px] landscape:min-h-[168px] flex items-center justify-center overflow-hidden">
             {isLoading && points.length === 0 ? (
               <div className="w-full h-28 sm:h-36 [@media(max-height:560px)]:h-24 flex flex-col items-center justify-center gap-1.5 text-xs text-neutral-400">
                 <RefreshCw className="w-4 h-4 animate-spin text-blue-500" />
@@ -740,7 +740,7 @@ export const MarketAnalysisModal: React.FC<MarketAnalysisModalProps> = ({
           </div>
 
           {/* Bottom / Side 2-Column Key Stats Grid */}
-          <div className="econ-split-side shrink-0 pt-2 border-t border-neutral-200/90 dark:border-neutral-700/70 [@media(max-height:560px)]:col-span-4 [@media(max-height:560px)]:pt-0 [@media(max-height:560px)]:border-t-0 [@media(max-height:560px)]:border-s [@media(max-height:560px)]:ps-2.5 [@media(max-height:560px)]:flex [@media(max-height:560px)]:flex-col [@media(max-height:560px)]:justify-center grid grid-cols-2 [@media(max-height:560px)]:grid-cols-1 gap-x-3 sm:gap-x-5 gap-y-1 text-[10.5px] sm:text-xs">
+          <div className="econ-split-side shrink-0 pt-2 border-t border-neutral-200/90 dark:border-neutral-700/70 landscape:col-span-5 landscape:min-h-0 landscape:pt-0 landscape:border-t-0 landscape:border-s landscape:ps-4 landscape:flex landscape:flex-col landscape:justify-center grid grid-cols-2 landscape:grid-cols-1 gap-x-3 sm:gap-x-5 gap-y-1.5 text-[10.5px] sm:text-xs">
             <div className="space-y-1 min-w-0">
               <div className="flex items-center justify-between gap-1.5">
                 <span className="text-neutral-500 dark:text-neutral-400 truncate">{ui.gfOpen}</span>

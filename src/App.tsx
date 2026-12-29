@@ -283,13 +283,34 @@ export function App() {
       typeof window !== 'undefined' ? window.matchMedia('(prefers-color-scheme: dark)') : null;
 
     const syncWebThemeMetaAndSafeTop = (isDark: boolean, isAmoled: boolean) => {
-      const bgHex = isAmoled || isDark ? '#000000' : '#F2F2F7';
+      const useLightText = isAmoled || isDark || isWeatherModalOpen;
+      const bgHex = isWeatherModalOpen ? '#0F172A' : isAmoled || isDark ? '#000000' : '#F2F2F7';
       const meta = document.querySelector<HTMLMetaElement>('meta[name="theme-color"]');
       if (meta) {
         meta.content = bgHex;
       }
       try {
         root.style.setProperty('--safe-top', 'env(safe-area-inset-top, 0px)');
+      } catch {}
+      try {
+        const statusBar = (
+          window as unknown as {
+            Capacitor?: {
+              Plugins?: {
+                StatusBar?: {
+                  setStyle?: (opts: { style: 'DARK' | 'LIGHT' }) => Promise<void> | void;
+                  setBackgroundColor?: (opts: { color: string }) => Promise<void> | void;
+                };
+              };
+            };
+          }
+        ).Capacitor?.Plugins?.StatusBar;
+        if (statusBar?.setStyle) {
+          void statusBar.setStyle({ style: useLightText ? 'DARK' : 'LIGHT' });
+        }
+        if (statusBar?.setBackgroundColor) {
+          void statusBar.setBackgroundColor({ color: bgHex });
+        }
       } catch {}
     };
 
@@ -345,7 +366,7 @@ export function App() {
       window.removeEventListener('resize', syncTvModeClass);
       mediaQuery.removeListener?.(onSystemThemeChange);
     };
-  }, [settings]);
+  }, [settings, isWeatherModalOpen]);
 
   // 4. Unified Full Live Sync coordinator + initial launch, year-change, online & calendar-entry sync
   const lastSyncRef = useRef<number>(0);
@@ -1315,7 +1336,7 @@ export function App() {
       className={`min-h-screen h-[100dvh] overflow-hidden bg-[#F2F2F7] dark:bg-black text-neutral-900 dark:text-[#F5F5F7] flex flex-col font-sans transition-colors duration-200 antialiased selection:bg-[var(--ios-accent)]/20 selection:text-[var(--ios-accent)] ${
         shouldHideDock
           ? ''
-          : '[@media(orientation:landscape)_and_(max-height:500px)]:ps-[76px]'
+          : '[@media(orientation:landscape)_and_(max-height:500px)]:ps-[90px]'
       }`}
     >
       {/* Top Header (Shown on Calendar tab; hidden on Agenda, Explore, Tools & Settings) */}

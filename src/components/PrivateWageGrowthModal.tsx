@@ -252,8 +252,10 @@ export const PrivateWageGrowthModal: React.FC<PrivateWageGrowthModalProps> = ({
           })}
         </div>
 
+        <div className="contents landscape:grid landscape:grid-cols-12 landscape:min-h-0 landscape:gap-4 landscape:items-start">
+        <div className="contents landscape:flex landscape:flex-col landscape:gap-2 landscape:col-span-6 landscape:order-2 landscape:min-h-0 landscape:overflow-y-auto landscape:pb-12">
         {/* Dynamic KPI Strip (follows dragged industry bar) */}
-        <div className="shrink-0 grid grid-cols-4 gap-1.5 [@media(max-height:540px)]:gap-1 tabular-nums">
+        <div className="shrink-0 grid grid-cols-4 landscape:grid-cols-2 gap-1.5 [@media(max-height:540px)]:gap-1 tabular-nums">
           <div className="rounded-xl bg-white/85 dark:bg-white/[0.05] border border-black/[0.05] dark:border-white/[0.07] px-2 py-1.5">
             <div className="text-[9.5px] sm:text-[10px] font-medium text-neutral-500 dark:text-neutral-400 truncate">
               {isTw ? focusedDef.shortTw : isZh ? focusedDef.shortZh : focusedDef.shortEn}
@@ -318,9 +320,10 @@ export const PrivateWageGrowthModal: React.FC<PrivateWageGrowthModalProps> = ({
             </div>
           </div>
         </div>
+        </div>
 
         {/* Interactive Column Bar Chart Card */}
-        <div className="rounded-2xl bg-white/90 dark:bg-white/[0.04] border border-black/[0.05] dark:border-white/[0.07] p-2.5 sm:p-3.5">
+        <div className="rounded-2xl bg-white/90 dark:bg-white/[0.04] border border-black/[0.05] dark:border-white/[0.07] p-2.5 sm:p-3.5 landscape:col-span-6 landscape:order-1 landscape:min-h-0">
           {/* Dynamic scrubbing readout bar */}
           <div className="flex flex-wrap items-center justify-between gap-2 text-[11px] sm:text-xs tabular-nums mb-1.5">
             <span className="font-bold text-neutral-900 dark:text-neutral-50 truncate">
@@ -470,7 +473,7 @@ export const PrivateWageGrowthModal: React.FC<PrivateWageGrowthModalProps> = ({
         </div>
 
         {/* Footer Note */}
-        <div className="shrink-0 text-[10px] text-neutral-500 dark:text-neutral-400 px-1 flex flex-wrap items-center justify-between gap-1">
+        <div className="shrink-0 text-[10px] text-neutral-500 dark:text-neutral-400 px-1 flex flex-wrap items-center justify-between gap-1 landscape:col-span-6 landscape:order-2 landscape:pb-12">
           <span>
             {isTw
               ? currentYearData.noteTw || '來源：國家統計局《城鎮單位就業人員年平均工資情況》（表5）'
@@ -481,6 +484,7 @@ export const PrivateWageGrowthModal: React.FC<PrivateWageGrowthModalProps> = ({
           <span className="font-mono">
             {isZh ? '拖动柱状图查看各行业数值 · 单位：%' : 'Drag bars to scrub'}
           </span>
+        </div>
         </div>
       </div>
     </div>,

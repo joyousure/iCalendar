@@ -75,7 +75,7 @@ export const WeekView: React.FC<WeekViewProps> = ({
   return (
     <div className="flex-1 flex flex-col h-full overflow-y-auto select-none px-3 sm:px-5 pt-2.5 sm:pt-4 max-w-7xl mx-auto w-full pb-[calc(env(safe-area-inset-bottom)+88px)] space-y-3 bg-[#F2F2F7] dark:bg-black">
       {settings.showWeekNumbers !== false && (
-        <div className="flex items-center justify-between px-3.5 py-2 rounded-2xl bg-white dark:bg-[#1C1C1E] border border-black/[0.06] dark:border-white/[0.08] text-xs">
+        <div className="flex items-center justify-between px-3.5 py-2 rounded-2xl bg-white dark:bg-[#1C1C1E] border border-black/[0.06] dark:border-white/[0.09] text-xs">
           <div className="flex items-center gap-2 font-mono tabular-nums text-neutral-700 dark:text-neutral-200 font-bold">
             <span className="text-[11px] uppercase tracking-wider text-neutral-400 dark:text-neutral-500 font-sans font-semibold">
               ISO 8601
@@ -112,11 +112,11 @@ export const WeekView: React.FC<WeekViewProps> = ({
               className={`flex flex-col rounded-2xl p-3 border min-w-0 transition-all cursor-pointer active:scale-[0.99] ${
                 isToday
                   ? 'bg-[var(--ios-accent-soft)] border-[var(--ios-accent)]/40 ring-1 ring-[var(--ios-accent)]/35'
-                  : 'bg-white dark:bg-[#1C1C1E] border-black/[0.06] dark:border-white/[0.08] hover:border-black/15 dark:hover:border-white/15'
+                  : 'bg-white dark:bg-[#1C1C1E] border-black/[0.06] dark:border-white/[0.09] hover:border-black/15 dark:hover:border-white/15'
               }`}
             >
               {/* Header */}
-              <div className="flex items-center justify-between border-b border-black/[0.05] dark:border-white/[0.08] pb-2">
+              <div className="flex items-center justify-between border-b border-black/[0.05] dark:border-white/[0.09] pb-2">
                 <div>
                   <div className="text-xs font-bold text-neutral-500 dark:text-neutral-400">
                     {weekdayNames[idx]}
@@ -140,7 +140,7 @@ export const WeekView: React.FC<WeekViewProps> = ({
                 <div className="flex items-center gap-1.5">
                   {settings.showWeekNumbers !== false && (spansMultipleIsoWeeks ? dayDate.getDay() === 1 || idx === 0 : idx === 0) && (
                     <span
-                      className="text-[9px] font-mono tabular-nums px-1.5 py-0.5 rounded bg-[#F2F2F7] dark:bg-[#2C2C2E] text-neutral-500 dark:text-neutral-400 border border-black/[0.05] dark:border-white/[0.08]"
+                      className="text-[9px] font-mono tabular-nums px-1.5 py-0.5 rounded bg-[#F2F2F7] dark:bg-[#2C2C2E] text-neutral-500 dark:text-neutral-400 border border-black/[0.05] dark:border-white/[0.09]"
                       title={`${formatISOWeekCode(getISOWeekInfo(dayDate))} (ISO 8601)`}
                     >
                       W{String(getISOWeekInfo(dayDate).week).padStart(2, '0')}

@@ -153,13 +153,13 @@ export const TickTickStatsPanel: React.FC<TickTickStatsPanelProps> = ({
       case 0:
         return 'fill-neutral-100 dark:fill-white/[0.06]';
       case 1:
-        return 'fill-orange-200 dark:fill-orange-900/60';
+        return 'fill-[#007AFF]/20 dark:fill-[#0A84FF]/25';
       case 2:
-        return 'fill-orange-300 dark:fill-orange-700/80';
+        return 'fill-[#007AFF]/42 dark:fill-[#0A84FF]/48';
       case 3:
-        return 'fill-orange-500 dark:fill-orange-500';
+        return 'fill-[#007AFF]/72 dark:fill-[#0A84FF]/78';
       case 4:
-        return 'fill-orange-600 dark:fill-orange-400';
+        return 'fill-[#007AFF] dark:fill-[#64D2FF]';
     }
   };
 
@@ -167,9 +167,9 @@ export const TickTickStatsPanel: React.FC<TickTickStatsPanelProps> = ({
     <div className="space-y-4">
       {/* 4 KPI Summary Cards */}
       <div className="grid grid-cols-2 lg:grid-cols-4 gap-3">
-        <div className="rounded-3xl bg-white/95 dark:bg-neutral-900/95 [.amoled-mode_&]:bg-neutral-950 border border-neutral-200/80 dark:border-white/10 p-4">
+        <div className="rounded-3xl bg-[#007AFF]/[0.04] dark:bg-[#0A84FF]/[0.06] border border-[#007AFF]/[0.10] dark:border-[#0A84FF]/[0.14] p-4">
           <div className="text-xs font-semibold text-neutral-500 dark:text-neutral-400 flex items-center gap-1.5">
-            <Award className="w-4 h-4 text-orange-500" />
+            <Award className="w-4 h-4 text-[#007AFF] dark:text-[#64D2FF]" />
             <span>{tt.achievementScore}</span>
           </div>
           <div className="mt-2 text-2xl font-extrabold text-neutral-900 dark:text-neutral-100 tabular-nums">
@@ -222,8 +222,8 @@ export const TickTickStatsPanel: React.FC<TickTickStatsPanelProps> = ({
       </div>
 
       {/* 16-Week Activity Contribution Heatmap */}
-      <div className="rounded-3xl bg-white/95 dark:bg-neutral-900/95 [.amoled-mode_&]:bg-neutral-950 border border-neutral-200/80 dark:border-white/10 p-4 sm:p-5 space-y-3">
-        <div className="flex items-center justify-between flex-wrap gap-2">
+      <div className="rounded-3xl bg-white/95 dark:bg-neutral-900/95 [.amoled-mode_&]:bg-neutral-950 border border-black/[0.06] dark:border-white/[0.09] p-4 sm:p-5">
+        <div className="flex items-center justify-between flex-wrap gap-2 mb-3">
           <h3 className="text-sm font-extrabold text-neutral-900 dark:text-neutral-100">
             {tt.heatmapTitle}
           </h3>
@@ -314,7 +314,7 @@ export const TickTickStatsPanel: React.FC<TickTickStatsPanelProps> = ({
                   </span>
                   <div className="w-full max-w-[28px] flex-1 flex items-end rounded-lg bg-neutral-100/80 dark:bg-white/5 overflow-hidden">
                     <div
-                      className="w-full rounded-t-lg bg-orange-500 transition-all duration-300"
+                      className="w-full rounded-t-lg bg-gradient-to-t from-[#007AFF] to-[#64D2FF] transition-all duration-300"
                       style={{ height: `${Math.max(day.completed > 0 ? 14 : 4, barPct)}%` }}
                     />
                   </div>
@@ -335,14 +335,14 @@ export const TickTickStatsPanel: React.FC<TickTickStatsPanelProps> = ({
             <h3 className="text-sm font-extrabold text-neutral-900 dark:text-neutral-100">
               {tt.summaryTitle}
             </h3>
-            <div className="inline-flex rounded-xl border border-neutral-200/80 dark:border-white/10 p-0.5 bg-neutral-100/70 dark:bg-white/5">
+            <div className="inline-flex rounded-[12px] bg-black/[0.05] dark:bg-white/[0.08] p-[3px]">
               <button
                 type="button"
                 onClick={() => handleSwitchPeriod('daily')}
-                className={`px-2.5 py-1 rounded-lg text-xs font-semibold cursor-pointer ${
+                className={`px-3 py-1 rounded-[9px] text-xs font-semibold cursor-pointer transition-all ${
                   summaryPeriod === 'daily'
-                    ? 'bg-white dark:bg-neutral-800 text-neutral-900 dark:text-white'
-                    : 'text-neutral-500'
+                    ? 'bg-white dark:bg-[#3A3A3C] text-[#1D1D1F] dark:text-white shadow-[0_1px_4px_rgba(0,0,0,0.08)]'
+                    : 'text-[#6E6E73] dark:text-[#98989D]'
                 }`}
               >
                 {isZh ? '每日总结' : 'Daily'}
@@ -350,10 +350,10 @@ export const TickTickStatsPanel: React.FC<TickTickStatsPanelProps> = ({
               <button
                 type="button"
                 onClick={() => handleSwitchPeriod('weekly')}
-                className={`px-2.5 py-1 rounded-lg text-xs font-semibold cursor-pointer ${
+                className={`px-3 py-1 rounded-[9px] text-xs font-semibold cursor-pointer transition-all ${
                   summaryPeriod === 'weekly'
-                    ? 'bg-white dark:bg-neutral-800 text-neutral-900 dark:text-white'
-                    : 'text-neutral-500'
+                    ? 'bg-white dark:bg-[#3A3A3C] text-[#1D1D1F] dark:text-white shadow-[0_1px_4px_rgba(0,0,0,0.08)]'
+                    : 'text-[#6E6E73] dark:text-[#98989D]'
                 }`}
               >
                 {isZh ? '每周复盘' : 'Weekly'}
@@ -381,7 +381,7 @@ export const TickTickStatsPanel: React.FC<TickTickStatsPanelProps> = ({
             <button
               type="button"
               onClick={handleCopyMarkdown}
-              className="min-h-[36px] px-3 rounded-full bg-black/[0.045] dark:bg-white/[0.08] hover:bg-black/[0.08] dark:hover:bg-white/[0.12] text-xs font-medium text-[#1D1D1F] dark:text-[#F5F5F7] flex items-center gap-1.5 cursor-pointer transition-colors"
+              className="min-h-[36px] px-3 rounded-full bg-black/[0.045] dark:bg-white/[0.08] hover:bg-black/[0.08] dark:hover:bg-white/[0.12] text-xs font-medium text-[#1D1D1F] dark:text-[#F5F5F7] flex items-center gap-1.5 cursor-pointer transition-colors whitespace-nowrap shrink-0"
             >
               {copied ? <Check className="w-3.5 h-3.5 text-emerald-500" /> : <Copy className="w-3.5 h-3.5" />}
               <span>{copied ? (isZh ? '已复制' : 'Copied') : tt.copySummary}</span>
@@ -414,7 +414,7 @@ export const TickTickStatsPanel: React.FC<TickTickStatsPanelProps> = ({
             value={summaryDraft}
             onChange={(e) => setSummaryDraft(e.target.value)}
             rows={10}
-            className="w-full rounded-2xl border border-black/[0.06] dark:border-white/[0.08] bg-[#F2F2F7]/70 dark:bg-white/[0.04] p-3.5 text-xs font-mono text-[#1D1D1F] dark:text-[#F5F5F7] focus:outline-none focus:ring-2 focus:ring-[#007AFF]/20 resize-y"
+            className="w-full rounded-2xl border border-black/[0.06] dark:border-white/[0.09] bg-[#F2F2F7]/70 dark:bg-white/[0.04] p-3.5 text-xs font-mono text-[#1D1D1F] dark:text-[#F5F5F7] focus:outline-none focus:ring-2 focus:ring-[#007AFF]/20 resize-y"
           />
         ) : (
           <div className="rounded-[20px] bg-[#F2F2F7]/70 dark:bg-white/[0.04] border border-black/[0.05] dark:border-white/[0.07] p-3.5 sm:p-4 space-y-3">

@@ -265,7 +265,7 @@ export const IndustrialReceivablesModal: React.FC<IndustrialReceivablesModalProp
         role="dialog"
         aria-modal="true"
         aria-label={title}
-        className="econ-modal-cq my-auto w-full max-w-2xl lg:max-w-4xl xl:max-w-5xl [@media(max-height:560px)]:max-w-5xl max-h-[calc(100dvh-2.4rem-env(safe-area-inset-top)-env(safe-area-inset-bottom))] sm:max-h-[min(860px,calc(100dvh-3.2rem-env(safe-area-inset-top)-env(safe-area-inset-bottom)))] [@media(max-height:560px)]:max-h-[calc(100dvh-1.3rem-env(safe-area-inset-top)-env(safe-area-inset-bottom))] flex flex-col overflow-hidden rounded-2xl bg-[#F2F2F7]/95 dark:bg-[#1C1C1E]/95 [.amoled-mode_&]:bg-black backdrop-blur-2xl backdrop-saturate-180 border border-black/[0.06] dark:border-white/[0.08] shadow-2xl p-2.5 sm:p-4 [@media(max-height:560px)]:p-2.5 gap-1.5 sm:gap-2 animate-modal-sheet"
+        className="econ-modal-cq my-auto w-full max-w-2xl lg:max-w-4xl xl:max-w-5xl [@media(max-height:560px)]:max-w-5xl max-h-[calc(100dvh-2.4rem-env(safe-area-inset-top)-env(safe-area-inset-bottom))] sm:max-h-[min(860px,calc(100dvh-3.2rem-env(safe-area-inset-top)-env(safe-area-inset-bottom)))] [@media(max-height:560px)]:max-h-[calc(100dvh-1.3rem-env(safe-area-inset-top)-env(safe-area-inset-bottom))] flex flex-col overflow-hidden rounded-2xl bg-[#F2F2F7]/95 dark:bg-[#1C1C1E]/95 [.amoled-mode_&]:bg-black backdrop-blur-2xl backdrop-saturate-180 border border-black/[0.06] dark:border-white/[0.09] shadow-2xl p-2.5 sm:p-4 [@media(max-height:560px)]:p-2.5 gap-1.5 sm:gap-2 animate-modal-sheet"
       >
         {/* Header (unified with MacroAnalysisModal, no red vertical bar) */}
         <div className="shrink-0 flex items-center justify-between gap-2 pb-1.5 border-b border-black/[0.08] dark:border-white/[0.1]">
@@ -324,7 +324,7 @@ export const IndustrialReceivablesModal: React.FC<IndustrialReceivablesModalProp
               {fmtSigned(activePt.daysYoYDelta, isZh ? '天' : 'd')}
             </div>
           </div>
-          <div className="min-w-0 rounded-xl bg-white dark:bg-[#2C2C2E] [.amoled-mode_&]:bg-[#1C1C1E] border border-black/[0.06] dark:border-white/[0.08] px-1.5 sm:px-2 py-1 sm:py-1.5">
+          <div className="min-w-0 rounded-xl bg-white dark:bg-[#2C2C2E] [.amoled-mode_&]:bg-[#1C1C1E] border border-black/[0.06] dark:border-white/[0.09] px-1.5 sm:px-2 py-1 sm:py-1.5">
             <div className="text-[9.5px] sm:text-[10px] text-neutral-500 dark:text-neutral-400 truncate leading-tight">
               {showActivePrivateDays
                 ? isTw
@@ -363,11 +363,12 @@ export const IndustrialReceivablesModal: React.FC<IndustrialReceivablesModalProp
         </div>
 
         {/* Main White Chart Card */}
-        <div className="flex-1 min-h-0 rounded-2xl bg-white dark:bg-[#2C2C2E] [.amoled-mode_&]:bg-[#1C1C1E] border border-black/[0.06] dark:border-white/[0.08] p-2 sm:p-3 pb-[max(0.75rem,env(safe-area-inset-bottom))] flex flex-col gap-1.5 overflow-y-auto overscroll-contain relative">
+        <div className="flex-1 min-h-0 rounded-2xl bg-white dark:bg-[#2C2C2E] [.amoled-mode_&]:bg-[#1C1C1E] border border-black/[0.06] dark:border-white/[0.09] p-2 sm:p-3 pb-[max(0.75rem,env(safe-area-inset-bottom))] flex flex-col gap-1.5 landscape:grid landscape:grid-cols-12 landscape:min-h-0 landscape:gap-4 landscape:items-start overflow-y-auto overscroll-contain relative">
           {isLoading && (
             <div className="absolute top-2 end-2 z-10 w-4 h-4 rounded-full border-2 border-blue-500 border-t-transparent animate-spin" />
           )}
 
+          <div className="contents landscape:flex landscape:flex-col landscape:gap-1.5 landscape:col-span-6 landscape:min-h-0 landscape:h-full">
           {/* Legend + Same-Month Period Switcher */}
           <div className="shrink-0 flex flex-wrap items-center justify-between gap-2 text-[10.5px] sm:text-[11px] text-neutral-700 dark:text-neutral-200">
             <div className="flex flex-wrap items-center gap-3">
@@ -708,8 +709,11 @@ export const IndustrialReceivablesModal: React.FC<IndustrialReceivablesModalProp
             </svg>
           </div>
 
+          </div>
+
+          <div className="contents landscape:flex landscape:flex-col landscape:justify-start landscape:gap-2 landscape:col-span-6 landscape:min-h-0 landscape:max-h-full landscape:overflow-y-auto landscape:pb-12">
           {/* Compact Scrollable Data Table */}
-          <div className="shrink-0 overflow-x-auto rounded-xl border border-black/[0.06] dark:border-white/[0.08]">
+          <div className="shrink-0 overflow-x-auto rounded-xl border border-black/[0.06] dark:border-white/[0.09]">
             <table className="w-full min-w-[460px] text-[10.5px] sm:text-[11px] font-mono tabular-nums border-collapse">
               <thead>
                 <tr className="bg-black/[0.03] dark:bg-white/[0.06] text-neutral-600 dark:text-neutral-300 font-sans">
@@ -730,7 +734,7 @@ export const IndustrialReceivablesModal: React.FC<IndustrialReceivablesModalProp
                 </tr>
               </thead>
               <tbody>
-                <tr className="border-t border-black/[0.05] dark:border-white/[0.06]">
+                <tr className="border-t border-black/[0.05] dark:border-white/[0.09]">
                   <td className="py-1 px-2 font-sans font-semibold text-blue-700 dark:text-blue-300 whitespace-nowrap">
                     {isZh ? '余额(万亿)' : 'Bal(T)'}
                   </td>
@@ -747,7 +751,7 @@ export const IndustrialReceivablesModal: React.FC<IndustrialReceivablesModalProp
                     </td>
                   ))}
                 </tr>
-                <tr className="border-t border-black/[0.05] dark:border-white/[0.06]">
+                <tr className="border-t border-black/[0.05] dark:border-white/[0.09]">
                   <td className="py-1 px-2 font-sans font-semibold text-rose-700 dark:text-rose-300 whitespace-nowrap">
                     {isZh ? '回收期(天)' : 'Days'}
                   </td>
@@ -771,6 +775,7 @@ export const IndustrialReceivablesModal: React.FC<IndustrialReceivablesModalProp
           <p className="shrink-0 text-[10px] text-neutral-500 dark:text-neutral-400 leading-snug">
             {caliberNote}
           </p>
+          </div>
         </div>
       </div>
     </div>

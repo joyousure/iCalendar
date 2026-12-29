@@ -333,7 +333,7 @@ const HouseholdLoanSubCard: React.FC<SubChartCardProps> = ({
       type="button"
       onClick={handleCardClick}
       onMouseLeave={() => setHoveredIdx(null)}
-      className="group h-full min-h-0 text-start rounded-2xl bg-white dark:bg-[#2C2C2E] [.amoled-mode_&]:bg-[#1C1C1E] border border-black/[0.06] dark:border-white/[0.08] hover:border-black/[0.14] dark:hover:border-white/[0.16] px-2 pt-1.5 pb-1 sm:px-3.5 sm:pt-2.5 sm:pb-2 [@media(max-height:560px)]:px-2 [@media(max-height:560px)]:py-1 transition-all active:scale-[0.98] cursor-pointer flex flex-col justify-between gap-0.5 shadow-2xs overflow-hidden"
+      className="group h-full min-h-0 text-start rounded-2xl bg-white dark:bg-[#2C2C2E] [.amoled-mode_&]:bg-[#1C1C1E] border border-black/[0.06] dark:border-white/[0.09] hover:border-black/[0.14] dark:hover:border-white/[0.16] px-2 pt-1.5 pb-1 sm:px-3.5 sm:pt-2.5 sm:pb-2 [@media(max-height:560px)]:px-2 [@media(max-height:560px)]:py-1 transition-all active:scale-[0.98] cursor-pointer flex flex-col justify-between gap-0.5 shadow-2xs overflow-hidden"
     >
       {/* Colored Title & Dynamically Computed Status Subtitle */}
       <div className="px-0.5 sm:px-1 min-w-0 w-full shrink-0 flex items-start justify-between gap-1">
@@ -602,7 +602,7 @@ export const HouseholdLoansModal: React.FC<HouseholdLoansModalProps> = ({
         role="dialog"
         aria-modal="true"
         aria-label={copy.title}
-        className="econ-modal-cq my-auto w-full max-w-3xl lg:max-w-5xl xl:max-w-6xl [@media(max-height:560px)]:max-w-6xl h-[calc(100dvh-1.6rem-env(safe-area-inset-top)-env(safe-area-inset-bottom))] sm:h-[min(840px,calc(100dvh-2.6rem-env(safe-area-inset-top)-env(safe-area-inset-bottom)))] [@media(max-height:560px)]:h-[calc(100dvh-0.9rem-env(safe-area-inset-top)-env(safe-area-inset-bottom))] flex flex-col overflow-hidden rounded-2xl bg-[#F2F2F7]/95 dark:bg-[#1C1C1E]/95 [.amoled-mode_&]:bg-black backdrop-blur-2xl backdrop-saturate-180 border border-black/[0.06] dark:border-white/[0.08] shadow-2xl p-2 sm:p-3.5 pb-[max(1rem,env(safe-area-inset-bottom))] sm:pb-[max(1rem,env(safe-area-inset-bottom))] [@media(max-height:560px)]:p-2 gap-1.5 sm:gap-2 [@media(max-height:560px)]:gap-1 animate-modal-sheet"
+        className="econ-modal-cq my-auto w-full max-w-3xl lg:max-w-5xl xl:max-w-6xl [@media(max-height:560px)]:max-w-6xl h-[calc(100dvh-1.6rem-env(safe-area-inset-top)-env(safe-area-inset-bottom))] sm:h-[min(840px,calc(100dvh-2.6rem-env(safe-area-inset-top)-env(safe-area-inset-bottom)))] [@media(max-height:560px)]:h-[calc(100dvh-0.9rem-env(safe-area-inset-top)-env(safe-area-inset-bottom))] flex flex-col overflow-hidden rounded-2xl bg-[#F2F2F7]/95 dark:bg-[#1C1C1E]/95 [.amoled-mode_&]:bg-black backdrop-blur-2xl backdrop-saturate-180 border border-black/[0.06] dark:border-white/[0.09] shadow-2xl p-2 sm:p-3.5 pb-[max(1rem,env(safe-area-inset-bottom))] sm:pb-[max(1rem,env(safe-area-inset-bottom))] [@media(max-height:560px)]:p-2 gap-1.5 sm:gap-2 [@media(max-height:560px)]:gap-1 animate-modal-sheet"
       >
         {/* Header */}
         <div className="flex items-center justify-between gap-2 shrink-0">
@@ -634,6 +634,7 @@ export const HouseholdLoansModal: React.FC<HouseholdLoansModalProps> = ({
           </div>
         </div>
 
+        <div className="contents landscape:grid landscape:grid-cols-12 landscape:flex-1 landscape:min-h-0 landscape:gap-4 landscape:items-start">
         {/* PBOC Latest Monthly Release Strip (non-truncated, exact cumulative & single-month deltas) */}
         {pbocLive && typeof pbocLive.householdLoanAccumTrillion === 'number' && (() => {
           const isTw = language === 'zh-TW';
@@ -641,7 +642,7 @@ export const HouseholdLoansModal: React.FC<HouseholdLoansModalProps> = ({
           const unitYi = isTw ? '億' : isZh ? '亿' : '×100M';
           const monthWord = isTw ? '當月' : isZh ? '当月' : 'MoM ';
           return (
-          <div className="shrink-0 rounded-xl bg-white/85 dark:bg-[#2C2C2E]/85 [.amoled-mode_&]:bg-[#141416] border border-black/[0.06] dark:border-white/[0.08] px-2.5 py-1.5 [@media(max-height:560px)]:py-1 flex flex-wrap items-center justify-between gap-x-3 gap-y-1 text-[10.5px] sm:text-[11px] leading-snug">
+          <div className="shrink-0 landscape:col-span-6 landscape:order-2 landscape:min-h-0 landscape:max-h-full landscape:overflow-y-auto landscape:pb-12 rounded-xl bg-white/85 dark:bg-[#2C2C2E]/85 [.amoled-mode_&]:bg-[#141416] border border-black/[0.06] dark:border-white/[0.09] px-2.5 py-1.5 [@media(max-height:560px)]:py-1 flex flex-wrap landscape:flex-col items-center landscape:items-start justify-between gap-x-3 gap-y-1 landscape:gap-y-2 text-[10.5px] sm:text-[11px] leading-snug">
             <div className="flex flex-wrap items-center gap-x-2.5 gap-y-0.5 tabular-nums text-neutral-700 dark:text-neutral-200">
               <span className="font-bold text-neutral-900 dark:text-neutral-50">
                 {isTw
@@ -719,7 +720,13 @@ export const HouseholdLoansModal: React.FC<HouseholdLoansModalProps> = ({
         })()}
 
         {/* 4 Sub-Indicator Cards: strictly 2x2 田字格 adaptive layout across portrait, landscape, tablet & desktop */}
-        <div className="econ-loans-grid flex-1 min-h-0 overflow-hidden gap-1.5 sm:gap-2.5 [@media(max-height:560px)]:gap-1.5">
+        <div
+          className={`econ-loans-grid flex-1 min-h-0 overflow-hidden gap-1.5 sm:gap-2.5 [@media(max-height:560px)]:gap-1.5 landscape:order-1 landscape:h-full ${
+            pbocLive && typeof pbocLive.householdLoanAccumTrillion === 'number'
+              ? 'landscape:col-span-6'
+              : 'landscape:col-span-12'
+          }`}
+        >
           {HOUSEHOLD_LOAN_SUB_INDICATORS.map((item) => (
             <HouseholdLoanSubCard
               key={`${item.id}-${item.statPeriod}-${item.latestVal}-${liveTick}`}
@@ -734,6 +741,7 @@ export const HouseholdLoansModal: React.FC<HouseholdLoansModalProps> = ({
               onSelect={onSelectSubIndicator}
             />
           ))}
+        </div>
         </div>
       </div>
     </div>

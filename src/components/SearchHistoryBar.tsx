@@ -82,7 +82,7 @@ export const SearchHistoryBar: React.FC<SearchHistoryBarProps> = ({
           isGlassDark
             ? 'text-rose-300 hover:text-rose-200 bg-rose-500/15 hover:bg-rose-500/25'
             : 'text-rose-600 dark:text-rose-400 hover:bg-rose-500/10'
-        }`}
+        } whitespace-nowrap`}
       >
         <Trash2 className="w-2.5 h-2.5 shrink-0" />
         <span>{labels.clearLabel}</span>

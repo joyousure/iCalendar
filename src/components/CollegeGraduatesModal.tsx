@@ -303,8 +303,9 @@ export const CollegeGraduatesModal: React.FC<CollegeGraduatesModalProps> = ({
           </div>
         </div>
 
+        <div className="contents landscape:grid landscape:grid-cols-12 landscape:min-h-0 landscape:gap-4 landscape:items-start">
         {/* Interactive Chart Card */}
-        <div className="rounded-2xl bg-white/90 dark:bg-white/[0.04] border border-black/[0.05] dark:border-white/[0.07] p-2.5 sm:p-3.5">
+        <div className="rounded-2xl bg-white/90 dark:bg-white/[0.04] border border-black/[0.05] dark:border-white/[0.07] p-2.5 sm:p-3.5 landscape:col-span-6 landscape:min-h-0">
           {/* Dynamic scrubbing readout + legend */}
           <div className="flex flex-wrap items-center justify-between gap-2 text-[11px] sm:text-xs tabular-nums mb-1.5">
             <div className="flex items-center gap-2 font-bold">
@@ -506,6 +507,7 @@ export const CollegeGraduatesModal: React.FC<CollegeGraduatesModalProps> = ({
           </svg>
         </div>
 
+        <div className="contents landscape:flex landscape:flex-col landscape:gap-2 landscape:col-span-6 landscape:min-h-0 landscape:overflow-y-auto landscape:pb-12">
         {/* Four Cycle Phase Cards (Climbing / Plateau / Retreat / Decline) */}
         <div className="shrink-0 grid grid-cols-1 sm:grid-cols-2 gap-1.5 [@media(max-height:540px)]:gap-1">
           {GRADUATE_PHASES.map((ph) => {
@@ -568,6 +570,8 @@ export const CollegeGraduatesModal: React.FC<CollegeGraduatesModalProps> = ({
             </span>
             <span className="font-mono">{isZh ? '拖动走势图查看逐年数值 · 单位：万人' : 'Drag chart to scrub'}</span>
           </div>
+        </div>
+        </div>
         </div>
       </div>
     </div>,

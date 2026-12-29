@@ -534,7 +534,7 @@ export const MetalQuantDetailPanel: React.FC<MetalQuantDetailPanelProps> = ({
 
       {/* 2. 四维工作台分段切换 */}
       <div
-        className={`grid grid-cols-4 gap-1 p-1 rounded-xl border ${theme.surfaceSubtle}`}
+        className={`grid grid-cols-4 gap-1 p-[3px] rounded-full ${darkMode ? 'bg-white/[0.08]' : 'bg-black/[0.05]'}`}
         role="tablist"
         aria-label="四维机构预测工作台视图"
       >
@@ -547,12 +547,12 @@ export const MetalQuantDetailPanel: React.FC<MetalQuantDetailPanelProps> = ({
               role="tab"
               aria-selected={active}
               onClick={() => setActiveTab(tab.id)}
-              className={`py-1.5 rounded-lg text-[11.5px] font-extrabold transition-all cursor-pointer ${
+              className={`py-1.5 rounded-full text-[11.5px] transition-all cursor-pointer ${
                 active
                   ? darkMode
-                    ? 'bg-amber-500 text-black shadow-xs'
-                    : 'bg-white text-slate-900 shadow-xs'
-                  : `${theme.textMuted} hover:opacity-85`
+                    ? 'bg-[#3A3A3C] text-white font-semibold shadow-sm'
+                    : 'bg-white text-[#1D1D1F] font-semibold shadow-sm'
+                  : `${theme.textMuted} font-medium hover:opacity-85`
               }`}
             >
               {tab.label}
@@ -578,7 +578,7 @@ export const MetalQuantDetailPanel: React.FC<MetalQuantDetailPanelProps> = ({
               <div className="flex items-center gap-1.5">
                 {/* 期限切换 */}
                 <div
-                  className={`flex rounded-lg border p-0.5 ${theme.surface}`}
+                  className={`flex rounded-full p-[2px] ${darkMode ? 'bg-white/[0.08]' : 'bg-black/[0.05]'}`}
                 >
                   {([30, 60, 90] as ForecastHorizonDays[]).map((h) => (
                     <button
@@ -588,10 +588,12 @@ export const MetalQuantDetailPanel: React.FC<MetalQuantDetailPanelProps> = ({
                         setHorizonDays(h);
                         setHoverIdx(null);
                       }}
-                      className={`px-1.5 py-0.5 rounded-md text-[10px] font-extrabold cursor-pointer ${
+                      className={`px-2 py-0.5 rounded-full text-[10px] transition-all cursor-pointer ${
                         horizonDays === h
-                          ? 'bg-amber-500 text-black'
-                          : theme.textMuted
+                          ? darkMode
+                            ? 'bg-[#3A3A3C] text-white font-semibold shadow-sm'
+                            : 'bg-white text-[#1D1D1F] font-semibold shadow-sm'
+                          : `${theme.textMuted} font-medium`
                       }`}
                     >
                       {h}D
@@ -1530,7 +1532,7 @@ export const MetalQuantDetailPanel: React.FC<MetalQuantDetailPanelProps> = ({
 
             <div className={`grid grid-cols-1 ${isPreciousZeroVat ? '' : 'sm:grid-cols-2'} gap-2`}>
               <div className={`p-2.5 rounded-xl border ${theme.surface}`}>
-                <div className="text-[10.5px] font-extrabold text-sky-500">
+                <div className="text-[10.5px] font-semibold text-[#007AFF] dark:text-[#64D2FF]">
                   ① 实物交割对冲 (1:1 物理重量)
                 </div>
                 <div className="text-base font-black mt-1 flex flex-wrap items-baseline gap-1.5">
@@ -1543,7 +1545,7 @@ export const MetalQuantDetailPanel: React.FC<MetalQuantDetailPanelProps> = ({
                   外盘名义：${Math.round(hedgeCalculation.foreignNotionalPhysicalUsd).toLocaleString('en-US')}
                 </div>
                 {isPreciousZeroVat && (
-                  <div className="mt-1.5 px-2 py-1 rounded-lg bg-amber-500/12 border border-amber-500/25 text-[10.5px] font-bold text-amber-600 dark:text-amber-300">
+                  <div className="mt-1.5 px-2.5 py-1 rounded-[10px] bg-[#007AFF]/[0.07] dark:bg-[#0A84FF]/[0.12] border border-[#007AFF]/15 text-[10.5px] font-medium text-[#007AFF] dark:text-[#64D2FF]">
                     交易所通道增值税 0%，建议搭配微型合约补齐敞口
                   </div>
                 )}
@@ -1595,7 +1597,7 @@ export const MetalQuantDetailPanel: React.FC<MetalQuantDetailPanelProps> = ({
                 <span className={theme.textMuted}>
                   交易摩擦损耗 (双边2‱手续费 + 20bps锁汇滑点)
                 </span>
-                <span className="font-extrabold text-amber-500">
+                <span className="font-bold text-[#1D1D1F] dark:text-neutral-100">
                   ¥{Math.round(hedgeCalculation.totalFrictionRmb).toLocaleString('en-US')}
                 </span>
               </div>

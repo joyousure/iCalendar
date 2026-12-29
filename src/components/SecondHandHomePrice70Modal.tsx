@@ -310,7 +310,7 @@ export const SecondHandHomePrice70Modal: React.FC<SecondHandHomePrice70ModalProp
         role="dialog"
         aria-modal="true"
         aria-label={title}
-        className="econ-modal-cq w-full max-w-2xl lg:max-w-4xl xl:max-w-5xl [@media(max-height:540px)]:max-w-[min(100%,1024px)] h-[calc(100dvh-1.1rem-env(safe-area-inset-top)-env(safe-area-inset-bottom))] sm:h-[min(700px,calc(100dvh-2rem-env(safe-area-inset-top)-env(safe-area-inset-bottom)))] [@media(max-height:540px)]:h-[calc(100dvh-0.75rem-env(safe-area-inset-top)-env(safe-area-inset-bottom))] flex flex-col overflow-hidden rounded-2xl bg-[#F2F2F7]/95 dark:bg-[#1C1C1E]/95 [.amoled-mode_&]:bg-black backdrop-blur-2xl backdrop-saturate-180 border border-black/[0.06] dark:border-white/[0.08] shadow-2xl p-2 sm:p-3.5 [@media(max-height:540px)]:px-2.5 [@media(max-height:540px)]:py-1.5 gap-1.5 [@media(max-height:540px)]:gap-1 animate-modal-sheet"
+        className="econ-modal-cq w-full max-w-2xl lg:max-w-4xl xl:max-w-5xl [@media(max-height:540px)]:max-w-[min(100%,1024px)] h-[calc(100dvh-1.1rem-env(safe-area-inset-top)-env(safe-area-inset-bottom))] sm:h-[min(700px,calc(100dvh-2rem-env(safe-area-inset-top)-env(safe-area-inset-bottom)))] [@media(max-height:540px)]:h-[calc(100dvh-0.75rem-env(safe-area-inset-top)-env(safe-area-inset-bottom))] flex flex-col overflow-hidden rounded-2xl bg-[#F2F2F7]/95 dark:bg-[#1C1C1E]/95 [.amoled-mode_&]:bg-black backdrop-blur-2xl backdrop-saturate-180 border border-black/[0.06] dark:border-white/[0.09] shadow-2xl p-2 sm:p-3.5 [@media(max-height:540px)]:px-2.5 [@media(max-height:540px)]:py-1.5 gap-1.5 [@media(max-height:540px)]:gap-1 animate-modal-sheet"
       >
         {/* Header — unified with MacroAnalysisModal / IndustrialReceivablesModal / PrivateInvShareModal */}
         <div className="shrink-0 flex items-center justify-between gap-2 pb-1.5 [@media(max-height:540px)]:pb-1 border-b border-black/[0.08] dark:border-white/[0.1]">
@@ -340,8 +340,10 @@ export const SecondHandHomePrice70Modal: React.FC<SecondHandHomePrice70ModalProp
           </div>
         </div>
 
+        <div className="contents landscape:grid landscape:grid-cols-12 landscape:flex-1 landscape:min-h-0 landscape:gap-4 landscape:items-start">
+        <div className="contents landscape:flex landscape:flex-col landscape:gap-2 landscape:col-span-6 landscape:order-2 landscape:min-h-0 landscape:max-h-full landscape:overflow-y-auto landscape:pb-12">
         {/* Compact Single-Row 3-Card KPI Strip (consistent across drill-down modals) */}
-        <div className="shrink-0 grid grid-cols-3 gap-1 sm:gap-1.5 text-center">
+        <div className="shrink-0 grid grid-cols-3 landscape:grid-cols-1 gap-1 sm:gap-1.5 text-center landscape:text-left">
           <div className={`min-w-0 rounded-xl border px-1.5 sm:px-2 py-1 [@media(max-height:540px)]:py-0.5 ${marketPalette.up.softCardClass}`}>
             <div className="text-[9.5px] sm:text-[10px] truncate leading-tight opacity-90">
               {isTw ? '上漲城市' : isZh ? '上涨城市' : 'Cities Up'}
@@ -380,7 +382,7 @@ export const SecondHandHomePrice70Modal: React.FC<SecondHandHomePrice70ModalProp
             )}
           </div>
 
-          <div className="min-w-0 rounded-xl bg-white dark:bg-[#2C2C2E] [.amoled-mode_&]:bg-[#1C1C1E] border border-black/[0.06] dark:border-white/[0.08] px-1.5 sm:px-2 py-1 [@media(max-height:540px)]:py-0.5">
+          <div className="min-w-0 rounded-xl bg-white dark:bg-[#2C2C2E] [.amoled-mode_&]:bg-[#1C1C1E] border border-black/[0.06] dark:border-white/[0.09] px-1.5 sm:px-2 py-1 [@media(max-height:540px)]:py-0.5">
             <div className="text-[9.5px] sm:text-[10px] text-neutral-500 dark:text-neutral-400 truncate leading-tight">
               {labelMedian}
             </div>
@@ -405,9 +407,29 @@ export const SecondHandHomePrice70Modal: React.FC<SecondHandHomePrice70ModalProp
             )}
           </div>
         </div>
+        {activeItem && (
+          <div className="hidden landscape:flex flex-col gap-1 rounded-xl bg-white dark:bg-[#2C2C2E] [.amoled-mode_&]:bg-[#1C1C1E] border border-black/[0.06] dark:border-white/[0.09] p-2.5 text-xs tabular-nums">
+            <div className="font-bold text-neutral-900 dark:text-neutral-50">
+              #{activeItem.rank} {activeItem.city}
+            </div>
+            <div className="flex items-center justify-between text-neutral-600 dark:text-neutral-300">
+              <span>{isZh ? '同比' : 'YoY'}</span>
+              <span className={`font-mono font-bold ${activeItem.yoyPct > 0 ? marketPalette.up.textClass : activeItem.yoyPct < 0 ? marketPalette.down.textClass : ''}`}>
+                {formatSignedPct(activeItem.yoyPct, true)}
+              </span>
+            </div>
+            {activeItem.momPct !== null && (
+              <div className="flex items-center justify-between text-neutral-600 dark:text-neutral-300">
+                <span>{isTw ? '環比' : isZh ? '环比' : 'MoM'}</span>
+                <span className="font-mono font-bold">{formatSignedPct(activeItem.momPct, true)}</span>
+              </div>
+            )}
+          </div>
+        )}
+        </div>
 
         {/* Main White Frosted Content Card — Single-Screen Adaptive Heatmap */}
-        <div className="flex-1 min-h-0 rounded-2xl bg-white dark:bg-[#2C2C2E] [.amoled-mode_&]:bg-[#1C1C1E] border border-black/[0.06] dark:border-white/[0.08] p-2 sm:p-2.5 [@media(max-height:540px)]:p-1.5 flex flex-col gap-1.5 [@media(max-height:540px)]:gap-1 overflow-hidden">
+        <div className="flex-1 min-h-0 landscape:col-span-6 landscape:order-1 landscape:h-full rounded-2xl bg-white dark:bg-[#2C2C2E] [.amoled-mode_&]:bg-[#1C1C1E] border border-black/[0.06] dark:border-white/[0.09] p-2 sm:p-2.5 [@media(max-height:540px)]:p-1.5 flex flex-col gap-1.5 [@media(max-height:540px)]:gap-1 overflow-hidden">
           {/* Card Top Bar: Active City Readout / Unit Hint + New/Resale Segmented Toggle */}
           <div className="shrink-0 flex items-center justify-between gap-2 text-[10px] sm:text-[11px] [@media(max-height:540px)]:text-[9.5px] text-neutral-500 dark:text-neutral-400 leading-tight">
             <div className="min-w-0 flex items-center gap-x-2 truncate tabular-nums">
@@ -555,6 +577,7 @@ export const SecondHandHomePrice70Modal: React.FC<SecondHandHomePrice70ModalProp
               </div>
             )}
           </div>
+        </div>
         </div>
       </div>
     </div>

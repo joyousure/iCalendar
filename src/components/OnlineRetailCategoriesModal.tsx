@@ -250,7 +250,7 @@ export const OnlineRetailCategoriesModal: React.FC<OnlineRetailCategoriesModalPr
         role="dialog"
         aria-modal="true"
         aria-label={title}
-        className="econ-modal-cq w-full max-w-2xl lg:max-w-4xl xl:max-w-5xl [@media(max-height:540px)]:max-w-[min(100%,1024px)] h-[calc(100dvh-1.1rem-env(safe-area-inset-top)-env(safe-area-inset-bottom))] sm:h-[min(680px,calc(100dvh-2rem-env(safe-area-inset-top)-env(safe-area-inset-bottom)))] [@media(max-height:540px)]:h-[calc(100dvh-0.75rem-env(safe-area-inset-top)-env(safe-area-inset-bottom))] flex flex-col overflow-hidden rounded-2xl bg-[#F2F2F7]/95 dark:bg-[#1C1C1E]/95 [.amoled-mode_&]:bg-black backdrop-blur-2xl backdrop-saturate-180 border border-black/[0.06] dark:border-white/[0.08] shadow-2xl p-2 sm:p-3.5 [@media(max-height:540px)]:px-2.5 [@media(max-height:540px)]:py-1.5 gap-1.5 [@media(max-height:540px)]:gap-1 animate-modal-sheet"
+        className="econ-modal-cq w-full max-w-2xl lg:max-w-4xl xl:max-w-5xl [@media(max-height:540px)]:max-w-[min(100%,1024px)] h-[calc(100dvh-1.1rem-env(safe-area-inset-top)-env(safe-area-inset-bottom))] sm:h-[min(680px,calc(100dvh-2rem-env(safe-area-inset-top)-env(safe-area-inset-bottom)))] [@media(max-height:540px)]:h-[calc(100dvh-0.75rem-env(safe-area-inset-top)-env(safe-area-inset-bottom))] flex flex-col overflow-hidden rounded-2xl bg-[#F2F2F7]/95 dark:bg-[#1C1C1E]/95 [.amoled-mode_&]:bg-black backdrop-blur-2xl backdrop-saturate-180 border border-black/[0.06] dark:border-white/[0.09] shadow-2xl p-2 sm:p-3.5 [@media(max-height:540px)]:px-2.5 [@media(max-height:540px)]:py-1.5 gap-1.5 [@media(max-height:540px)]:gap-1 animate-modal-sheet"
       >
         {/* Header — unified frosted-glass modal chrome */}
         <div className="shrink-0 flex items-center justify-between gap-2 pb-1.5 [@media(max-height:540px)]:pb-1 border-b border-black/[0.08] dark:border-white/[0.1]">
@@ -314,7 +314,8 @@ export const OnlineRetailCategoriesModal: React.FC<OnlineRetailCategoriesModalPr
         </div>
 
         {/* Main White Content Card (Full-Viewport Adaptive, zero vertical overflow) */}
-        <div className="flex-1 min-h-0 rounded-2xl bg-white dark:bg-[#2C2C2E] [.amoled-mode_&]:bg-[#1C1C1E] border border-black/[0.06] dark:border-white/[0.08] p-2 sm:p-2.5 [@media(max-height:540px)]:p-1.5 flex flex-col gap-1.5 [@media(max-height:540px)]:gap-1 overflow-hidden">
+        <div className="flex-1 min-h-0 rounded-2xl bg-white dark:bg-[#2C2C2E] [.amoled-mode_&]:bg-[#1C1C1E] border border-black/[0.06] dark:border-white/[0.09] p-2 sm:p-2.5 [@media(max-height:540px)]:p-1.5 flex flex-col gap-1.5 [@media(max-height:540px)]:gap-1 landscape:grid landscape:grid-cols-12 landscape:min-h-0 landscape:gap-4 landscape:items-start overflow-hidden landscape:overflow-y-auto">
+          <div className="contents landscape:flex landscape:flex-col landscape:gap-1.5 landscape:col-span-6 landscape:min-h-0 landscape:h-full">
           {/* 4-View Segmented Switcher */}
           <div className="shrink-0 grid grid-cols-4 gap-0.5 p-0.5 rounded-xl bg-black/[0.04] dark:bg-white/[0.08]">
             {tabs.map((tab) => {
@@ -661,10 +662,12 @@ export const OnlineRetailCategoriesModal: React.FC<OnlineRetailCategoriesModalPr
               )}
             </svg>
           </div>
+          </div>
 
+          <div className="contents landscape:flex landscape:flex-col landscape:justify-start landscape:gap-2 landscape:col-span-6 landscape:min-h-0 landscape:max-h-full landscape:overflow-y-auto landscape:pb-12">
           {/* Compact Reference Table for 3Y & 5Y Same-Month Views */}
           {isBarMode && (
-            <div className="shrink-0 overflow-x-auto rounded-xl border border-black/[0.06] dark:border-white/[0.08]">
+            <div className="shrink-0 overflow-x-auto rounded-xl border border-black/[0.06] dark:border-white/[0.09]">
               <table className="w-full text-[9.5px] sm:text-[10.5px] [@media(max-height:540px)]:text-[9px] font-mono tabular-nums border-collapse">
                 <thead>
                   <tr className="bg-black/[0.03] dark:bg-white/[0.06] text-neutral-600 dark:text-neutral-300 font-sans">
@@ -689,7 +692,7 @@ export const OnlineRetailCategoriesModal: React.FC<OnlineRetailCategoriesModalPr
                   {categories.map((cat) => (
                     <tr
                       key={cat.key}
-                      className="border-t border-black/[0.05] dark:border-white/[0.06]"
+                      className="border-t border-black/[0.05] dark:border-white/[0.09]"
                     >
                       <td
                         className={`py-0.5 sm:py-1 px-1.5 font-sans font-semibold whitespace-nowrap ${
@@ -727,14 +730,40 @@ export const OnlineRetailCategoriesModal: React.FC<OnlineRetailCategoriesModalPr
             </div>
           )}
 
+          {!isBarMode && (
+            <div className="hidden landscape:flex flex-col gap-1.5 rounded-xl bg-black/[0.025] dark:bg-white/[0.04] border border-black/[0.05] dark:border-white/[0.07] p-2.5 text-xs tabular-nums">
+              <div className="flex items-center justify-between font-semibold text-neutral-900 dark:text-neutral-100">
+                <span>{activePeriodText}</span>
+                {activePt.totalYoY !== null && (
+                  <span className="font-mono text-neutral-500 dark:text-neutral-400">
+                    {totalLabel} {formatSignedPct(activePt.totalYoY)}
+                  </span>
+                )}
+              </div>
+              <div className="flex items-center justify-between text-emerald-700 dark:text-emerald-300">
+                <span>{foodLabel}</span>
+                <span className="font-mono font-bold">{formatSignedPct(activePt.foodYoY)}</span>
+              </div>
+              <div className="flex items-center justify-between text-indigo-700 dark:text-indigo-300">
+                <span>{clothingLabel}</span>
+                <span className="font-mono font-bold">{formatSignedPct(activePt.clothingYoY)}</span>
+              </div>
+              <div className="flex items-center justify-between text-amber-700 dark:text-amber-300">
+                <span>{dailyLabel}</span>
+                <span className="font-mono font-bold">{formatSignedPct(activePt.dailyYoY)}</span>
+              </div>
+            </div>
+          )}
+
           {/* Concise footer note */}
-          <p className="shrink-0 text-[9px] sm:text-[9.5px] text-neutral-500 dark:text-neutral-400 leading-snug truncate">
+          <p className="shrink-0 text-[9px] sm:text-[9.5px] text-neutral-500 dark:text-neutral-400 leading-snug truncate landscape:whitespace-normal">
             {isTw
               ? `口徑：實物商品網上零售額累計同比名義增速（1–2月合併統計）；進入頁面自動聯網更新 · ${sourceLabel}`
               : isZh
               ? `口径：实物商品网上零售额累计同比名义增速（1–2月合并统计）；进入页面自动联网更新 · ${sourceLabel}`
               : `Scope: Cumulative YoY nominal growth of online physical goods (Jan–Feb combined); auto-synced live · ${sourceLabel}`}
           </p>
+          </div>
         </div>
       </div>
     </div>

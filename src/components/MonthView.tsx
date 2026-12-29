@@ -451,9 +451,9 @@ export const MonthView: React.FC<MonthViewProps> = ({
     <div
       ref={scrollContainerRef}
       onScroll={handleContainerScroll}
-      className="flex-1 flex flex-col h-full overflow-y-auto relative select-none pb-[calc(env(safe-area-inset-bottom)+88px)] bg-[#F2F2F7] dark:bg-black transition-colors"
+      className="flex-1 flex flex-col h-[calc(100dvh-84px)] min-h-0 overflow-hidden landscape:h-[100dvh] landscape:min-h-0 landscape:overflow-y-auto landscape:pb-12 relative select-none pb-[calc(env(safe-area-inset-bottom)+84px)] bg-[#F2F2F7] dark:bg-black transition-colors"
     >
-      <div className="max-w-7xl mx-auto w-full px-3 sm:px-5 pt-2.5 sm:pt-3.5 space-y-3">
+      <div className="max-w-7xl mx-auto w-full px-3 sm:px-5 pt-2 sm:pt-3 space-y-2.5 sm:space-y-3 flex-1 min-h-0 flex flex-col justify-between landscape:grid landscape:grid-cols-12 landscape:gap-3 landscape:space-y-0 landscape:items-stretch">
         {/* ==================== SECTION 1: WEEK STRIP / SMOOTH CSS GRID EXPAND MONTH ==================== */}
         <section
           onTouchStart={handleGridTouchStart}
@@ -462,10 +462,10 @@ export const MonthView: React.FC<MonthViewProps> = ({
           onPointerDown={handleCalendarPointerDown}
           onPointerMove={handleCalendarPointerMove}
           onPointerUp={handleCalendarPointerUp}
-          className="rounded-2xl bg-white dark:bg-[#1C1C1E] border border-black/[0.06] dark:border-white/[0.08] overflow-hidden touch-pan-y"
+          className="shrink-0 landscape:col-span-7 rounded-2xl bg-white dark:bg-[#1C1C1E] border border-black/[0.06] dark:border-white/[0.09] overflow-hidden touch-pan-y"
         >
           {/* Weekday Headers */}
-          <div className="grid grid-cols-7 text-center pt-2.5 pb-1.5 px-1 sm:px-2 border-b border-black/[0.05] dark:border-white/[0.08]">
+          <div className="grid grid-cols-7 text-center pt-2.5 pb-1.5 px-1 sm:px-2 border-b border-black/[0.05] dark:border-white/[0.09]">
             {compactWeekdayNames.map((name, idx) => {
               const isWeekend =
                 settings.firstDayOfWeek === 1 ? idx >= 5 : idx === 0 || idx === 6;
@@ -828,9 +828,9 @@ export const MonthView: React.FC<MonthViewProps> = ({
         </section>
 
         {/* ==================== SECTION 2: RESPONSIVE BENTO DASHBOARD (3 CORE CARDS) ==================== */}
-        <div className="grid grid-cols-1 lg:grid-cols-12 gap-3 items-stretch">
+        <div className="flex-1 min-h-0 overflow-y-auto pb-2 grid grid-cols-1 lg:grid-cols-12 landscape:col-span-5 landscape:grid-cols-1 landscape:overflow-y-auto landscape:pb-6 gap-2.5 sm:gap-3 items-stretch">
           {/* CARD 1: Almanac, Zodiac, Live Weather Trend & Bilingual Quote */}
-          <section className="lg:col-span-7 rounded-2xl bg-white dark:bg-[#1C1C1E] border border-black/[0.06] dark:border-white/[0.08] p-3.5 sm:p-5 flex flex-col justify-between gap-3">
+          <section className="lg:col-span-7 landscape:col-span-1 rounded-2xl bg-white dark:bg-[#1C1C1E] border border-black/[0.06] dark:border-white/[0.09] p-3.5 sm:p-5 flex flex-col justify-between gap-3">
             {/* Top Header Split: Left Zodiac + Lunar / Right Live Weather Trend & Advisory */}
             <div className="flex items-start justify-between gap-2.5 sm:gap-3">
               <div
@@ -1015,9 +1015,9 @@ export const MonthView: React.FC<MonthViewProps> = ({
           </section>
 
           {/* RIGHT STACK ON DESKTOP / BOTTOM ON MOBILE */}
-          <div className="lg:col-span-5 flex flex-col gap-3 justify-between">
+          <div className="lg:col-span-5 landscape:col-span-1 flex flex-col gap-2.5 sm:gap-3 justify-between">
             {/* CARD 3: 最近的倒数日 */}
-            <section className="rounded-2xl bg-white dark:bg-[#1C1C1E] border border-black/[0.06] dark:border-white/[0.08] p-4 flex-1 flex flex-col justify-between">
+            <section className="rounded-2xl bg-white dark:bg-[#1C1C1E] border border-black/[0.06] dark:border-white/[0.09] p-4 flex-1 flex flex-col justify-between">
               {upcomingCountdowns.length === 0 ? (
                 <div className="flex flex-col gap-2.5">
                   <div className="flex items-center justify-between gap-2 text-xs text-neutral-500 dark:text-neutral-400">
@@ -1026,7 +1026,7 @@ export const MonthView: React.FC<MonthViewProps> = ({
                       <button
                         type="button"
                         onClick={onOpenCountdowns}
-                        className="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-full bg-[#007AFF]/10 hover:bg-[#007AFF]/16 dark:bg-[#0A84FF]/18 dark:hover:bg-[#0A84FF]/25 text-[#007AFF] dark:text-[#64D2FF] text-[11px] font-semibold transition-all active:scale-[0.98] cursor-pointer shrink-0"
+                        className="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-full bg-[#007AFF]/10 hover:bg-[#007AFF]/16 dark:bg-[#0A84FF]/18 dark:hover:bg-[#0A84FF]/25 text-[#007AFF] dark:text-[#64D2FF] text-[11px] font-semibold transition-all active:scale-[0.98] cursor-pointer shrink-0 whitespace-nowrap"
                       >
                         <Plus className="w-3 h-3 stroke-[1.9]" />
                         <span>{t.add}</span>
@@ -1034,7 +1034,7 @@ export const MonthView: React.FC<MonthViewProps> = ({
                     )}
                   </div>
                   {onOpenCountdowns && (
-                    <div className="flex justify-end border-t border-black/[0.05] dark:border-white/[0.08] pt-2">
+                    <div className="flex justify-end border-t border-black/[0.05] dark:border-white/[0.09] pt-2">
                       <button
                         type="button"
                         onClick={onOpenCountdowns}
@@ -1052,7 +1052,7 @@ export const MonthView: React.FC<MonthViewProps> = ({
                     <button
                       type="button"
                       onClick={() => onOpenCountdowns?.()}
-                      className="text-xs font-extrabold text-[var(--ios-accent)] dark:text-[#64D2FF] hover:underline cursor-pointer flex items-center gap-1"
+                      className="text-xs font-extrabold text-[#007AFF] dark:text-[#64D2FF] hover:underline cursor-pointer flex items-center gap-1"
                     >
                       <span>{ui.recentCountdownsTitle}</span>
                     </button>

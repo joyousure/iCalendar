@@ -666,7 +666,7 @@ export const CrossTimezoneSidebar: React.FC<CrossTimezoneSidebarProps> = ({
       </div>
 
       {/* Live Remote Clock Hero */}
-      <div className="rounded-xl bg-[#F8F8FA] dark:bg-[#2C2C2E] border border-black/[0.05] dark:border-white/[0.08] px-2 py-1.5 space-y-0.5">
+      <div className="rounded-xl bg-[#F8F8FA] dark:bg-[#2C2C2E] border border-black/[0.05] dark:border-white/[0.09] px-2 py-1.5 space-y-0.5">
         <div className="flex items-baseline justify-between gap-1.5">
           <span className="text-base sm:text-lg font-extrabold font-mono tabular-nums tracking-tight text-neutral-950 dark:text-white leading-none">
             {timeFormatter.format(refDate)}

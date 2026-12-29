@@ -776,7 +776,7 @@ export const SearchModal: React.FC<SearchModalProps> = ({
             onChange={(e) => setQuery(e.target.value)}
             onBlur={() => commitHistoryIfValid(query)}
             placeholder={fl.searchAllPlaceholder || t.searchPlaceholder}
-            className="w-full ps-10 pe-20 py-3 rounded-2xl bg-[#F2F2F7] dark:bg-[#2C2C2E] border border-transparent dark:border-white/[0.08] text-base sm:text-sm font-semibold text-neutral-900 dark:text-[#F5F5F7] focus:outline-none focus:ring-2 focus:ring-[var(--ios-accent)]"
+            className="w-full ps-10 pe-20 py-3 rounded-2xl bg-[#F2F2F7] dark:bg-[#2C2C2E] border border-transparent dark:border-white/[0.09] text-base sm:text-sm font-semibold text-neutral-900 dark:text-[#F5F5F7] focus:outline-none focus:ring-2 focus:ring-[var(--ios-accent)]"
           />
           {query ? (
             <button
@@ -859,8 +859,8 @@ export const SearchModal: React.FC<SearchModalProps> = ({
                   }}
                   className={`px-2.5 py-1 rounded-full font-bold transition-all shrink-0 cursor-pointer ${
                     active
-                      ? 'bg-[var(--ios-accent)] text-white shadow-[0_2px_8px_var(--ios-accent-ring)]'
-                      : 'bg-black/[0.05] dark:bg-white/[0.08] text-neutral-700 dark:text-neutral-200 hover:bg-black/[0.09] dark:hover:bg-white/[0.12]'
+                      ? 'bg-white text-neutral-950 dark:bg-[#3A3A3C] dark:text-white shadow-[0_1px_4px_rgba(0,0,0,0.08),0_0_0_0.5px_rgba(0,0,0,0.04)] dark:shadow-[0_1px_4px_rgba(0,0,0,0.35),inset_0_1px_0_rgba(255,255,255,0.12)]'
+                      : 'bg-black/[0.04] dark:bg-white/[0.07] text-neutral-600 dark:text-neutral-300 hover:bg-black/[0.08] dark:hover:bg-white/[0.12]'
                   }`}
                 >
                   {getLawTagLabel(cat)}
@@ -880,8 +880,8 @@ export const SearchModal: React.FC<SearchModalProps> = ({
                 onClick={() => setSelectedCatId('all')}
                 className={`px-3 py-1 rounded-full font-bold transition-all shrink-0 cursor-pointer ${
                   selectedCatId === 'all'
-                    ? 'bg-[var(--ios-accent)] text-white shadow-[0_2px_8px_var(--ios-accent-ring)]'
-                    : 'bg-black/[0.05] dark:bg-white/[0.08] text-neutral-700 dark:text-neutral-200 hover:bg-black/[0.09] dark:hover:bg-white/[0.12]'
+                    ? 'bg-white text-neutral-950 dark:bg-[#3A3A3C] dark:text-white shadow-[0_1px_4px_rgba(0,0,0,0.08),0_0_0_0.5px_rgba(0,0,0,0.04)] dark:shadow-[0_1px_4px_rgba(0,0,0,0.35),inset_0_1px_0_rgba(255,255,255,0.12)]'
+                    : 'bg-black/[0.04] dark:bg-white/[0.07] text-neutral-600 dark:text-neutral-300 hover:bg-black/[0.08] dark:hover:bg-white/[0.12]'
                 }`}
               >
                 {t.allCategories}
@@ -893,8 +893,8 @@ export const SearchModal: React.FC<SearchModalProps> = ({
                   onClick={() => setSelectedCatId(cat.id)}
                   className={`inline-flex items-center gap-1.5 px-3 py-1 rounded-full font-semibold transition-all shrink-0 cursor-pointer ${
                     selectedCatId === cat.id
-                      ? 'bg-[var(--ios-accent)] text-white font-bold shadow-[0_2px_8px_var(--ios-accent-ring)]'
-                      : 'bg-black/[0.05] dark:bg-white/[0.08] text-neutral-700 dark:text-neutral-200 hover:bg-black/[0.09] dark:hover:bg-white/[0.12]'
+                      ? 'bg-white text-neutral-950 dark:bg-[#3A3A3C] dark:text-white font-bold shadow-[0_1px_4px_rgba(0,0,0,0.08),0_0_0_0.5px_rgba(0,0,0,0.04)] dark:shadow-[0_1px_4px_rgba(0,0,0,0.35),inset_0_1px_0_rgba(255,255,255,0.12)]'
+                      : 'bg-black/[0.04] dark:bg-white/[0.07] text-neutral-600 dark:text-neutral-300 hover:bg-black/[0.08] dark:hover:bg-white/[0.12]'
                   }`}
                 >
                   <span className="w-2 h-2 rounded-full shrink-0" style={{ backgroundColor: cat.color }} />
@@ -921,8 +921,8 @@ export const SearchModal: React.FC<SearchModalProps> = ({
                     onClick={() => setDatePreset(item.id)}
                     className={`px-2.5 py-1 rounded-full font-bold transition-all cursor-pointer ${
                       datePreset === item.id
-                        ? 'bg-[var(--ios-accent)] text-white shadow-[0_2px_8px_var(--ios-accent-ring)]'
-                        : 'bg-black/[0.05] dark:bg-white/[0.08] text-neutral-700 dark:text-neutral-200 hover:bg-black/[0.09] dark:hover:bg-white/[0.12]'
+                        ? 'bg-white text-neutral-950 dark:bg-[#3A3A3C] dark:text-white shadow-[0_1px_4px_rgba(0,0,0,0.08),0_0_0_0.5px_rgba(0,0,0,0.04)] dark:shadow-[0_1px_4px_rgba(0,0,0,0.35),inset_0_1px_0_rgba(255,255,255,0.12)]'
+                        : 'bg-black/[0.04] dark:bg-white/[0.07] text-neutral-600 dark:text-neutral-300 hover:bg-black/[0.08] dark:hover:bg-white/[0.12]'
                     }`}
                   >
                     {item.label}
@@ -945,8 +945,8 @@ export const SearchModal: React.FC<SearchModalProps> = ({
                     onClick={() => setReminderFilter(item.id)}
                     className={`px-2.5 py-1 rounded-full font-bold transition-all cursor-pointer ${
                       reminderFilter === item.id
-                        ? 'bg-[var(--ios-accent)] text-white shadow-[0_2px_8px_var(--ios-accent-ring)]'
-                        : 'bg-black/[0.05] dark:bg-white/[0.08] text-neutral-700 dark:text-neutral-200 hover:bg-black/[0.09] dark:hover:bg-white/[0.12]'
+                        ? 'bg-white text-neutral-950 dark:bg-[#3A3A3C] dark:text-white shadow-[0_1px_4px_rgba(0,0,0,0.08),0_0_0_0.5px_rgba(0,0,0,0.04)] dark:shadow-[0_1px_4px_rgba(0,0,0,0.35),inset_0_1px_0_rgba(255,255,255,0.12)]'
+                        : 'bg-black/[0.04] dark:bg-white/[0.07] text-neutral-600 dark:text-neutral-300 hover:bg-black/[0.08] dark:hover:bg-white/[0.12]'
                     }`}
                   >
                     {item.label}
@@ -956,7 +956,7 @@ export const SearchModal: React.FC<SearchModalProps> = ({
             </div>
 
             {datePreset === 'custom' && (
-              <div className="flex items-center gap-2 text-xs p-2 rounded-2xl bg-[#F2F2F7] dark:bg-[#2C2C2E] border border-transparent dark:border-white/[0.08]">
+              <div className="flex items-center gap-2 text-xs p-2 rounded-2xl bg-[#F2F2F7] dark:bg-[#2C2C2E] border border-transparent dark:border-white/[0.09]">
                 <input
                   type="date"
                   value={customFromDate}
@@ -1004,7 +1004,7 @@ export const SearchModal: React.FC<SearchModalProps> = ({
                             onSelectToolResult?.(tool.target);
                             onClose();
                           }}
-                          className="p-3 rounded-2xl bg-[#F2F2F7] dark:bg-[#2C2C2E] border border-black/[0.06] dark:border-white/[0.08] cursor-pointer flex items-center justify-between gap-2 text-start transition-colors hover:bg-black/[0.06] dark:hover:bg-white/[0.10]"
+                          className="p-3 rounded-2xl bg-[#F2F2F7] dark:bg-[#2C2C2E] border border-black/[0.06] dark:border-white/[0.09] cursor-pointer flex items-center justify-between gap-2 text-start transition-colors hover:bg-black/[0.06] dark:hover:bg-white/[0.10]"
                         >
                           <span className="text-xs font-bold text-neutral-900 dark:text-neutral-100 truncate">
                             {renderHighlightedTitle(getToolLabel(tool))}
@@ -1035,7 +1035,7 @@ export const SearchModal: React.FC<SearchModalProps> = ({
                           onSelectLifeGuideResult?.(entry.id);
                           onClose();
                         }}
-                        className="w-full p-3.5 rounded-2xl bg-[#F2F2F7] dark:bg-[#2C2C2E] border border-black/[0.06] dark:border-white/[0.08] cursor-pointer flex items-start justify-between gap-3 text-start transition-colors hover:bg-black/[0.06] dark:hover:bg-white/[0.10]"
+                        className="w-full p-3.5 rounded-2xl bg-[#F2F2F7] dark:bg-[#2C2C2E] border border-black/[0.06] dark:border-white/[0.09] cursor-pointer flex items-start justify-between gap-3 text-start transition-colors hover:bg-black/[0.06] dark:hover:bg-white/[0.10]"
                       >
                         <div className="space-y-1 min-w-0 flex-1">
                           <div className="flex items-center gap-1.5 flex-wrap">
@@ -1100,7 +1100,7 @@ export const SearchModal: React.FC<SearchModalProps> = ({
                                 onClose();
                               }
                             }}
-                            className="p-3.5 rounded-2xl bg-[#F2F2F7] dark:bg-[#2C2C2E] border border-black/[0.06] dark:border-white/[0.08] cursor-pointer flex items-start justify-between gap-3 transition-colors hover:bg-black/[0.06] dark:hover:bg-white/[0.10]"
+                            className="p-3.5 rounded-2xl bg-[#F2F2F7] dark:bg-[#2C2C2E] border border-black/[0.06] dark:border-white/[0.09] cursor-pointer flex items-start justify-between gap-3 transition-colors hover:bg-black/[0.06] dark:hover:bg-white/[0.10]"
                           >
                             <div className="space-y-1.5 min-w-0 flex-1">
                               <div className="flex items-center gap-1.5 flex-wrap">
@@ -1156,7 +1156,7 @@ export const SearchModal: React.FC<SearchModalProps> = ({
                               onClose();
                             }
                           }}
-                          className="p-3.5 rounded-2xl bg-[#F2F2F7] dark:bg-[#2C2C2E] border border-black/[0.06] dark:border-white/[0.08] cursor-pointer flex items-start justify-between gap-3 transition-colors hover:bg-black/[0.06] dark:hover:bg-white/[0.10]"
+                          className="p-3.5 rounded-2xl bg-[#F2F2F7] dark:bg-[#2C2C2E] border border-black/[0.06] dark:border-white/[0.09] cursor-pointer flex items-start justify-between gap-3 transition-colors hover:bg-black/[0.06] dark:hover:bg-white/[0.10]"
                         >
                           <div className="space-y-1.5 min-w-0 flex-1">
                             <div className="flex items-center gap-1.5 flex-wrap">
@@ -1225,7 +1225,7 @@ export const SearchModal: React.FC<SearchModalProps> = ({
                             onSelectEvent(evt);
                             onClose();
                           }}
-                          className="p-3.5 rounded-2xl bg-[#F2F2F7] dark:bg-[#2C2C2E] border border-black/[0.06] dark:border-white/[0.08] cursor-pointer hover:bg-black/[0.06] dark:hover:bg-white/[0.10] flex items-center justify-between gap-3 transition-colors"
+                          className="p-3.5 rounded-2xl bg-[#F2F2F7] dark:bg-[#2C2C2E] border border-black/[0.06] dark:border-white/[0.09] cursor-pointer hover:bg-black/[0.06] dark:hover:bg-white/[0.10] flex items-center justify-between gap-3 transition-colors"
                         >
                           <div className="space-y-1 min-w-0 flex-1">
                             <div className="text-xs sm:text-[13px] font-bold text-neutral-900 dark:text-neutral-100 truncate">
@@ -1263,7 +1263,7 @@ export const SearchModal: React.FC<SearchModalProps> = ({
 
                           {cat && (
                             <span
-                              className="inline-flex items-center gap-1.5 text-[10px] px-2.5 py-1 rounded-full font-bold shrink-0 bg-white dark:bg-[#1C1C1E] border border-black/[0.06] dark:border-white/[0.08] text-neutral-700 dark:text-neutral-200"
+                              className="inline-flex items-center gap-1.5 text-[10px] px-2.5 py-1 rounded-full font-bold shrink-0 bg-white dark:bg-[#1C1C1E] border border-black/[0.06] dark:border-white/[0.09] text-neutral-700 dark:text-neutral-200"
                             >
                               <span className="w-2 h-2 rounded-full shrink-0" style={{ backgroundColor: color }} />
                               <span>{getCategoryDisplayName(cat, settings.language)}</span>

@@ -1009,10 +1009,10 @@ export const WorldClockModal: React.FC<WorldClockModalProps> = ({
       if (c) unpinnedList.push(c);
     }
 
-    // Backfill from CORE_HUB_IDS if fewer than 8
+    // Backfill from CORE_HUB_IDS if fewer than 6
     const presentIds = new Set([...pinnedList, ...unpinnedList].map((c) => c.id));
     for (const hubId of CORE_HUB_IDS) {
-      if (pinnedList.length + unpinnedList.length >= 8) break;
+      if (pinnedList.length + unpinnedList.length >= 6) break;
       if (presentIds.has(hubId)) continue;
       const c = allCitiesPool.get(hubId);
       if (c) {
@@ -1021,7 +1021,7 @@ export const WorldClockModal: React.FC<WorldClockModalProps> = ({
       }
     }
 
-    return [...pinnedList, ...unpinnedList].slice(0, Math.max(8, pinnedList.length));
+    return [...pinnedList, ...unpinnedList].slice(0, Math.max(6, pinnedList.length));
   }, [pinnedCityIds, boardCityIds, allCitiesPool]);
 
   const displayedIdSet = useMemo(
@@ -1051,7 +1051,7 @@ export const WorldClockModal: React.FC<WorldClockModalProps> = ({
   // Rotate ONLY unpinned slots when clicking 【换一批】
   const handleRotateUnpinnedBatch = useCallback(() => {
     const pinnedSet = new Set(pinnedCityIds);
-    const needed = Math.max(0, 8 - pinnedCityIds.length);
+    const needed = Math.max(0, 6 - pinnedCityIds.length);
     if (needed === 0) return;
 
     const currentUnpinnedIds = new Set(
@@ -1089,7 +1089,7 @@ export const WorldClockModal: React.FC<WorldClockModalProps> = ({
       setBoardCityIds((prev) => {
         const pinnedSet = new Set(pinnedCityIds);
         const filtered = prev.filter((id) => id !== city.id && !pinnedSet.has(id));
-        const unpinnedLimit = Math.max(1, 8 - pinnedCityIds.length);
+        const unpinnedLimit = Math.max(1, 6 - pinnedCityIds.length);
         const nextUnpinned = (pinnedSet.has(city.id) ? filtered : [city.id, ...filtered]).slice(
           0,
           unpinnedLimit
@@ -1241,55 +1241,55 @@ export const WorldClockModal: React.FC<WorldClockModalProps> = ({
       onTouchEnd={handleTouchEnd}
       className="fixed inset-0 z-50 flex flex-col pt-[env(safe-area-inset-top)] pb-[env(safe-area-inset-bottom)] bg-[#F2F2F7] dark:bg-black text-neutral-900 dark:text-white select-none overflow-hidden animate-modal-sheet font-sans tabular-nums transition-colors"
     >
-      {/* Scrollable Main Area */}
-      <div className="flex-1 overflow-y-auto overscroll-contain relative px-3.5 sm:px-6 pt-3 sm:pt-5 pb-[calc(env(safe-area-inset-bottom)+84px)] max-w-5xl mx-auto w-full z-10 space-y-3.5 sm:space-y-4">
+      {/* Single-Screen Portrait Stack / Landscape 5:7 Split Container */}
+      <div className="relative z-10 flex-1 min-h-0 max-w-6xl mx-auto w-full px-3.5 sm:px-5 py-2.5 pb-[calc(env(safe-area-inset-bottom)+14px)] overflow-y-auto overscroll-contain flex flex-col justify-between gap-2.5 landscape:h-[100dvh] landscape:max-h-full landscape:min-h-0 landscape:overflow-hidden landscape:grid landscape:grid-cols-12 landscape:grid-rows-[auto_auto] landscape:content-center landscape:gap-4 landscape:gap-y-2.5 landscape:items-center landscape:py-2.5">
         {/* ==================== HERO PRECISION CLOCK CARD ==================== */}
-        <div className="rounded-2xl bg-white dark:bg-[#1C1C1E] border border-black/[0.06] dark:border-white/[0.08] overflow-hidden shadow-xs dark:shadow-none relative z-10">
+        <div className="rounded-2xl bg-white dark:bg-[#1C1C1E] border border-black/[0.06] dark:border-white/[0.09] overflow-hidden shadow-xs dark:shadow-none relative z-10 min-w-0 shrink-0 landscape:col-span-5 landscape:col-start-1 landscape:row-start-1">
           <CircleCloseButton
             dataBack={!isSearchModalOpen}
             onClick={onClose}
             ariaLabel="关闭"
             title="关闭 (Esc)"
-            className="absolute top-3 end-3 sm:top-4 sm:end-4 z-20"
+            className="absolute top-2.5 end-2.5 sm:top-3.5 sm:end-3.5 z-20"
           />
 
-          <div className="px-4 sm:px-8 pt-5 sm:pt-6 pb-4.5 sm:pb-5 flex flex-col items-center">
+          <div className="px-4 sm:px-6 landscape:px-4 pt-4 sm:pt-5 landscape:pt-3.5 pb-3.5 sm:pb-4 landscape:pb-2.5 flex flex-col items-center">
             {/* Full Date Header */}
-            <div className="text-center text-xs sm:text-sm font-medium text-neutral-500 dark:text-neutral-300 tracking-wide mb-3 px-10 tabular-nums">
+            <div className="text-center text-xs sm:text-sm landscape:text-[11.5px] font-medium text-neutral-500 dark:text-neutral-300 tracking-wide mb-2 landscape:mb-1.5 px-9 tabular-nums">
               {cityDateStr}
             </div>
 
             {/* Paired Digital Clock & Matched-Width Slim Year Progress Bar */}
-            <div className="w-fit max-w-full mx-auto flex flex-col items-stretch gap-2.5 sm:gap-3">
+            <div className="w-fit max-w-full mx-auto flex flex-col items-stretch gap-2 sm:gap-2.5 landscape:gap-1.5">
               {/* Digital Clock */}
               <div
                 dir="ltr"
-                className="flex items-baseline justify-center gap-0.5 sm:gap-2 text-center font-mono tabular-nums text-neutral-950 dark:text-white leading-none dark:drop-shadow-[0_8px_24px_rgba(0,0,0,0.65)] max-w-full overflow-hidden"
+                className="flex items-baseline justify-center gap-0.5 sm:gap-1.5 landscape:gap-0.5 text-center font-mono tabular-nums text-neutral-950 dark:text-white leading-none dark:drop-shadow-[0_8px_24px_rgba(0,0,0,0.65)] max-w-full overflow-hidden"
               >
-                <span className="text-[clamp(1.7rem,8.4vw,4.1rem)] font-extrabold tracking-tight tabular-nums">
+                <span className="text-[clamp(1.75rem,8.4vw,3.9rem)] landscape:text-[clamp(1.8rem,4.6vw,3.2rem)] font-extrabold tracking-tight tabular-nums">
                   {hourStr}
                 </span>
-                <span className="text-[clamp(1.35rem,6.6vw,3.3rem)] font-bold text-neutral-400/90 dark:text-neutral-400 px-0.5">
+                <span className="text-[clamp(1.35rem,6.6vw,3.1rem)] landscape:text-[clamp(1.4rem,3.6vw,2.6rem)] font-bold text-neutral-400/90 dark:text-neutral-400 px-0.5">
                   :
                 </span>
-                <span className="text-[clamp(1.7rem,8.4vw,4.1rem)] font-extrabold tracking-tight tabular-nums">
+                <span className="text-[clamp(1.75rem,8.4vw,3.9rem)] landscape:text-[clamp(1.8rem,4.6vw,3.2rem)] font-extrabold tracking-tight tabular-nums">
                   {minStr}
                 </span>
-                <span className="text-[clamp(1.35rem,6.6vw,3.3rem)] font-bold text-neutral-400/90 dark:text-neutral-400 px-0.5">
+                <span className="text-[clamp(1.35rem,6.6vw,3.1rem)] landscape:text-[clamp(1.4rem,3.6vw,2.6rem)] font-bold text-neutral-400/90 dark:text-neutral-400 px-0.5">
                   :
                 </span>
-                <span className="text-[clamp(1.7rem,8.4vw,4.1rem)] font-extrabold tracking-tight tabular-nums">
+                <span className="text-[clamp(1.75rem,8.4vw,3.9rem)] landscape:text-[clamp(1.8rem,4.6vw,3.2rem)] font-extrabold tracking-tight tabular-nums">
                   {secStr}
                 </span>
                 {activeHeroSnap.periodLabel && (
-                  <span className="ms-1.5 text-xs sm:text-sm font-bold text-neutral-500 dark:text-neutral-400">
+                  <span className="ms-1 text-xs sm:text-sm landscape:text-[11px] font-bold text-neutral-500 dark:text-neutral-400">
                     {activeHeroSnap.periodLabel}
                   </span>
                 )}
               </div>
 
               {/* Slim iOS 27.3.1 Frosted Glass Year Progress Rail (dayOfYear | daysLeft | pct%) */}
-              <div className="w-full min-w-[230px] pt-1 space-y-2">
+              <div className="w-full min-w-[200px] sm:min-w-[230px] landscape:min-w-[190px] pt-1 space-y-1.5">
                 <div
                   role="progressbar"
                   aria-label={`${dayOfYear} / ${totalDaysInYear} (${yearProgressPct}%)`}
@@ -1329,7 +1329,7 @@ export const WorldClockModal: React.FC<WorldClockModalProps> = ({
           </div>
 
           {/* Location + Time Sync Calibration Strip */}
-          <div className="bg-[#F2F2F7]/85 dark:bg-[#2C2C2E] border-t border-black/[0.06] dark:border-white/[0.08] px-3.5 sm:px-4 py-2.5 flex items-center justify-between gap-2 flex-wrap sm:flex-nowrap">
+          <div className="bg-[#F2F2F7]/85 dark:bg-[#2C2C2E] border-t border-black/[0.06] dark:border-white/[0.09] px-3 sm:px-4 py-2 flex items-center justify-between gap-2 flex-nowrap">
             <button
               type="button"
               onClick={() => detectLiveDeviceLocation(true)}
@@ -1388,9 +1388,9 @@ export const WorldClockModal: React.FC<WorldClockModalProps> = ({
         </div>
 
         {/* ==================== GLOBAL CORE HUBS GRID ==================== */}
-        <div className="rounded-2xl bg-white dark:bg-[#1C1C1E] border border-black/[0.06] dark:border-white/[0.08] shadow-xs dark:shadow-none p-3.5 sm:p-4 space-y-3">
+        <div className="rounded-2xl bg-white dark:bg-[#1C1C1E] border border-black/[0.06] dark:border-white/[0.09] shadow-xs dark:shadow-none p-3 sm:p-3.5 landscape:p-3 space-y-2.5 landscape:space-y-2 min-w-0 max-h-full flex flex-col min-h-0 landscape:col-span-7 landscape:col-start-6 landscape:row-start-1 landscape:row-span-2">
           {/* Toolbar Row: Title + Compact Search Q Button + Rotate Unpinned Batch */}
-          <div className="flex items-center justify-between gap-2 px-0.5">
+          <div className="flex items-center justify-between gap-2 px-0.5 shrink-0">
             <div className="flex items-center gap-2 min-w-0">
               <h2 className="text-[12.5px] sm:text-xs font-bold text-neutral-800 dark:text-neutral-200 truncate">
                 {ui.wcGridTitle}
@@ -1409,7 +1409,7 @@ export const WorldClockModal: React.FC<WorldClockModalProps> = ({
                 onClick={() => setIsSearchModalOpen(true)}
                 aria-label="搜索全球城市或机场三字码"
                 title="搜索全球城市、英文名或机场三字码 (Q)"
-                className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-[#F2F2F7] dark:bg-[#2C2C2E] hover:bg-neutral-200/80 dark:hover:bg-[#3A3A3C] border border-black/[0.06] dark:border-white/[0.08] text-[11.5px] font-semibold text-neutral-700 dark:text-neutral-200 transition-all active:scale-[0.98] cursor-pointer whitespace-nowrap shrink-0"
+                className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-[#F2F2F7] dark:bg-[#2C2C2E] hover:bg-neutral-200/80 dark:hover:bg-[#3A3A3C] border border-black/[0.06] dark:border-white/[0.09] text-[11.5px] font-semibold text-neutral-700 dark:text-neutral-200 transition-all active:scale-[0.98] cursor-pointer whitespace-nowrap shrink-0"
               >
                 <Search className="w-3.5 h-3.5 stroke-[1.75]" />
                 <span>检索城市</span>
@@ -1419,7 +1419,7 @@ export const WorldClockModal: React.FC<WorldClockModalProps> = ({
                 <button
                   type="button"
                   onClick={handleRotateUnpinnedBatch}
-                  className="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-full text-[11.5px] font-semibold text-[var(--ios-accent)] hover:bg-[var(--ios-accent-soft)] transition-colors cursor-pointer shrink-0 whitespace-nowrap active:scale-[0.98]"
+                  className="inline-flex items-center gap-1 px-3 py-1.5 rounded-full bg-[#007AFF]/10 dark:bg-[#0A84FF]/18 hover:bg-[#007AFF]/16 dark:hover:bg-[#0A84FF]/26 border border-[#007AFF]/20 dark:border-[#0A84FF]/30 text-[11.5px] font-semibold text-[#007AFF] dark:text-[#64D2FF] shadow-[0_1px_6px_rgba(0,122,255,0.12)] transition-all cursor-pointer shrink-0 whitespace-nowrap active:scale-[0.97]"
                 >
                   <RefreshCw className="w-3 h-3 stroke-[1.75]" />
                   <span>{ui.wcNextBatch}</span>
@@ -1428,8 +1428,8 @@ export const WorldClockModal: React.FC<WorldClockModalProps> = ({
             </div>
           </div>
 
-          {/* 8-City Responsive Grid (2 cols mobile, 4 cols desktop) */}
-          <div className="grid grid-cols-2 lg:grid-cols-4 gap-2.5 sm:gap-3">
+          {/* 6-City Responsive 2x3 Grid (always 2 columns in portrait & landscape col-span-7) */}
+          <div className="grid grid-cols-2 gap-2 sm:gap-2.5 landscape:gap-2 overflow-y-auto overscroll-contain min-h-0">
             {displayedGridCities.map((c) => {
               const isCur = selectedCity.id === c.id;
               const isPinned = pinnedSet.has(c.id);
@@ -1456,8 +1456,8 @@ export const WorldClockModal: React.FC<WorldClockModalProps> = ({
 
               // Restrained Day (06:00–17:59) vs Night (18:00–05:59) Surface Micro-Contrast
               const dayNightSurfaceClass = snap.isDaytime
-                ? 'bg-[#F9F9FB] hover:bg-neutral-100 dark:bg-[#2C2C2E] dark:hover:bg-[#363638] border-black/[0.06] dark:border-white/[0.08]'
-                : 'bg-[#ECEEF2] hover:bg-[#E4E7EC] dark:bg-[#161618] dark:hover:bg-[#1E1E20] border-black/[0.06] dark:border-white/[0.06]';
+                ? 'bg-[#F9F9FB] hover:bg-neutral-100 dark:bg-[#2C2C2E] dark:hover:bg-[#363638] border-black/[0.06] dark:border-white/[0.09]'
+                : 'bg-[#ECEEF2] hover:bg-[#E4E7EC] dark:bg-[#161618] dark:hover:bg-[#1E1E20] border-black/[0.06] dark:border-white/[0.09]';
 
               return (
                 <div
@@ -1475,9 +1475,9 @@ export const WorldClockModal: React.FC<WorldClockModalProps> = ({
                       setSelectedCity(c);
                     }
                   }}
-                  className={`group text-start px-3 py-3 rounded-2xl cursor-pointer transition-all active:scale-[0.98] border flex flex-col justify-between gap-2.5 ${dayNightSurfaceClass} ${
+                  className={`group text-start px-3 py-2.5 landscape:py-2 rounded-2xl cursor-pointer transition-all active:scale-[0.98] border flex flex-col justify-between gap-2 landscape:gap-1.5 ${dayNightSurfaceClass} ${
                     isCur
-                      ? 'ring-[1.5px] ring-[var(--ios-accent)] border-[var(--ios-accent)]'
+                      ? 'ring-[1.5px] ring-[#007AFF] dark:ring-[#0A84FF] border-[#007AFF] dark:border-[#0A84FF]'
                       : ''
                   }`}
                 >
@@ -1547,7 +1547,7 @@ export const WorldClockModal: React.FC<WorldClockModalProps> = ({
                   {/* Bottom Row: Big Tabular Time + Dynamic DST UTC Offset */}
                   <div className="flex items-baseline justify-between gap-2">
                     <div className="flex items-baseline gap-1">
-                      <span className="text-[22px] sm:text-2xl font-bold font-mono text-neutral-950 dark:text-white tabular-nums leading-none tracking-tight">
+                      <span className="text-[20px] sm:text-2xl landscape:text-[20px] font-bold font-mono text-neutral-950 dark:text-white tabular-nums leading-none tracking-tight">
                         {snap.timeShort}
                       </span>
                       {snap.periodLabel && (
@@ -1571,40 +1571,57 @@ export const WorldClockModal: React.FC<WorldClockModalProps> = ({
         <div
           onTouchStart={(e) => e.stopPropagation()}
           onTouchEnd={(e) => e.stopPropagation()}
-          className="rounded-[24px] bg-white/80 dark:bg-[#1C1C1E]/80 backdrop-blur-2xl border border-black/[0.05] dark:border-white/[0.10] px-4 sm:px-5 py-3 shadow-[0_8px_32px_rgba(0,0,0,0.06),inset_0_1px_0_rgba(255,255,255,0.75)] dark:shadow-[0_8px_32px_rgba(0,0,0,0.40),inset_0_1px_0_rgba(255,255,255,0.08)] flex items-center gap-3.5 flex-wrap sm:flex-nowrap"
+          className="rounded-[22px] bg-white/85 dark:bg-[#1C1C1E]/85 backdrop-blur-2xl border border-black/[0.05] dark:border-white/[0.10] px-3.5 sm:px-4 py-2.5 landscape:py-2 shadow-[0_8px_28px_rgba(0,0,0,0.06),inset_0_1px_0_rgba(255,255,255,0.75)] dark:shadow-[0_8px_28px_rgba(0,0,0,0.40),inset_0_1px_0_rgba(255,255,255,0.08)] flex flex-col gap-1.5 min-w-0 shrink-0 landscape:col-span-5 landscape:col-start-1 landscape:row-start-2"
         >
-          {/* Left Readout: Live Atom Sync OR Projected Future Local Time */}
-          <div className="flex items-center gap-2 min-w-0 shrink-0">
-            <Clock
-              strokeWidth={1.75}
-              className={`w-4 h-4 shrink-0 ${
-                scrubHours > 0
-                  ? 'text-[#007AFF] dark:text-[#0A84FF]'
-                  : 'text-neutral-500 dark:text-neutral-400'
-              }`}
-            />
-            <span
-              className={`text-xs sm:text-[13px] font-semibold tabular-nums whitespace-nowrap ${
-                scrubHours > 0
-                  ? 'text-[#007AFF] dark:text-[#0A84FF]'
-                  : 'text-neutral-800 dark:text-neutral-100'
-              }`}
-            >
-              {scrubReadoutLabel}
-            </span>
+          {/* Top Row: Readout + Reset Capsule */}
+          <div className="flex items-center justify-between gap-2 min-w-0">
+            <div className="flex items-center gap-1.5 min-w-0">
+              <Clock
+                strokeWidth={1.75}
+                className={`w-3.5 h-3.5 shrink-0 ${
+                  scrubHours > 0
+                    ? 'text-[#007AFF] dark:text-[#64D2FF]'
+                    : 'text-[#007AFF]/75 dark:text-[#64D2FF]/80'
+                }`}
+              />
+              <span
+                className={`text-xs font-semibold tabular-nums truncate ${
+                  scrubHours > 0
+                    ? 'text-[#007AFF] dark:text-[#64D2FF]'
+                    : 'text-neutral-800 dark:text-neutral-100'
+                }`}
+              >
+                {scrubReadoutLabel}
+              </span>
+            </div>
+
+            {scrubHours > 0 ? (
+              <button
+                type="button"
+                onClick={() => setScrubHours(0)}
+                className="inline-flex items-center gap-1 px-2.5 py-1 rounded-full bg-[#007AFF] dark:bg-[#0A84FF] text-white text-[11px] font-semibold shadow-[inset_0_1px_0_rgba(255,255,255,0.32),0_2px_8px_rgba(0,122,255,0.28)] active:scale-[0.97] transition-all cursor-pointer whitespace-nowrap shrink-0"
+              >
+                <RotateCcw className="w-3 h-3 stroke-[2]" />
+                <span>恢复实时</span>
+              </button>
+            ) : (
+              <span className="text-[10.5px] font-medium tabular-nums text-[#007AFF]/80 dark:text-[#64D2FF]/80 whitespace-nowrap shrink-0">
+                0h – +24h
+              </span>
+            )}
           </div>
 
-          {/* Center iOS 27.3.1 Thin Frosted Rail & Micro-Thumb (0 to +24h, step 1h, >= 36px touch height) */}
+          {/* Center iOS 27.3.1 Thin Luminous #007AFF Rail & Micro-Thumb (0 to +24h, step 1h) */}
           <div
-            className="relative flex-1 min-w-[168px] flex flex-col justify-center select-none"
+            className="relative w-full flex flex-col justify-center select-none"
             style={{ touchAction: 'pan-x' }}
           >
-            <div className="relative w-full h-9 flex items-center">
+            <div className="relative w-full h-7 flex items-center">
               {/* Ultra-Fine Frosted Glass Groove Track */}
-              <div className="relative w-full h-[3.5px] rounded-full bg-black/[0.06] dark:bg-white/[0.11] backdrop-blur-lg shadow-[inset_0_0.5px_1px_rgba(0,0,0,0.08)] pointer-events-none">
-                {/* Active Luminous Fill */}
+              <div className="relative w-full h-[4px] rounded-full bg-[#007AFF]/[0.10] dark:bg-white/[0.12] backdrop-blur-lg shadow-[inset_0_0.5px_1px_rgba(0,122,255,0.12)] pointer-events-none">
+                {/* Active Luminous #007AFF Fill */}
                 <div
-                  className="absolute inset-y-0 start-0 rounded-full bg-gradient-to-r from-[#007AFF]/85 via-[#0A84FF] to-[#64D2FF] shadow-[0_0_8px_rgba(10,132,255,0.28)] transition-[width] duration-75"
+                  className="absolute inset-y-0 start-0 rounded-full bg-gradient-to-r from-[#007AFF] via-[#0A84FF] to-[#64D2FF] shadow-[0_0_10px_rgba(0,122,255,0.38)] transition-[width] duration-75"
                   style={{ width: `${(scrubHours / 24) * 100}%` }}
                 />
 
@@ -1613,26 +1630,20 @@ export const WorldClockModal: React.FC<WorldClockModalProps> = ({
                   <span
                     key={pct}
                     aria-hidden="true"
-                    className="absolute top-1/2 -translate-y-1/2 -translate-x-1/2 w-[1px] h-[6px] rounded-full bg-black/[0.14] dark:bg-white/[0.22]"
+                    className="absolute top-1/2 -translate-y-1/2 -translate-x-1/2 w-[1px] h-[6px] rounded-full bg-[#007AFF]/20 dark:bg-white/[0.22]"
                     style={{ insetInlineStart: `${pct}%` }}
                   />
                 ))}
 
-                {/* Delicate Frosted Glass Micro-Thumb */}
+                {/* Delicate Frosted Glass Luminous Micro-Thumb */}
                 <span
                   aria-hidden="true"
-                  className={`absolute top-1/2 -translate-y-1/2 -translate-x-1/2 rtl:translate-x-1/2 w-[18px] h-[14px] rounded-full bg-white/92 dark:bg-white/90 backdrop-blur-xl border border-white/80 dark:border-white/75 shadow-[0_2px_6px_rgba(0,0,0,0.16),0_0_0_0.5px_rgba(0,0,0,0.06),inset_0_1px_0_rgba(255,255,255,0.95)] flex items-center justify-center transition-[inset-inline-start,transform] duration-75 ${
+                  className={`absolute top-1/2 -translate-y-1/2 -translate-x-1/2 rtl:translate-x-1/2 w-[18px] h-[14px] rounded-full bg-white/95 dark:bg-white/95 backdrop-blur-xl border border-[#007AFF]/35 shadow-[0_2px_8px_rgba(0,122,255,0.28),0_0_0_2.5px_rgba(0,122,255,0.12),inset_0_1px_0_rgba(255,255,255,0.95)] flex items-center justify-center transition-[inset-inline-start,transform] duration-75 ${
                     scrubHours > 0 ? 'scale-105' : ''
                   }`}
                   style={{ insetInlineStart: `${(scrubHours / 24) * 100}%` }}
                 >
-                  <span
-                    className={`w-[4px] h-[4px] rounded-full transition-colors ${
-                      scrubHours > 0
-                        ? 'bg-[#007AFF] dark:bg-[#0A84FF]'
-                        : 'bg-neutral-400/65 dark:bg-neutral-500/75'
-                    }`}
-                  />
+                  <span className="w-[4.5px] h-[4.5px] rounded-full bg-[#007AFF] dark:bg-[#0A84FF] shadow-[0_0_4px_rgba(0,122,255,0.55)]" />
                 </span>
               </div>
 
@@ -1651,27 +1662,11 @@ export const WorldClockModal: React.FC<WorldClockModalProps> = ({
             </div>
 
             {/* Subtle Unclipped Scale Meta Row */}
-            <div className="flex items-center justify-between text-[10px] font-medium tabular-nums text-neutral-400 dark:text-neutral-500 leading-none px-0.5 -mt-0.5">
+            <div className="flex items-center justify-between text-[10px] font-medium tabular-nums text-neutral-400 dark:text-neutral-500 leading-none px-0.5">
               <span>{scrubHours === 0 ? '+0h · 滑动推演未来 24 小时' : '0h'}</span>
               <span>+24h</span>
             </div>
           </div>
-
-          {/* Right Action: Highlighted Reset Capsule when Scrubbing */}
-          {scrubHours > 0 ? (
-            <button
-              type="button"
-              onClick={() => setScrubHours(0)}
-              className="inline-flex items-center gap-1.5 px-3.5 py-2 min-h-[36px] rounded-full bg-[#007AFF] dark:bg-[#0A84FF] text-white text-xs font-semibold shadow-[inset_0_1px_0_rgba(255,255,255,0.28),0_2px_8px_rgba(0,122,255,0.22)] active:scale-[0.98] transition-all cursor-pointer whitespace-nowrap shrink-0"
-            >
-              <RotateCcw className="w-3.5 h-3.5 stroke-[2]" />
-              <span>恢复实时</span>
-            </button>
-          ) : (
-            <span className="hidden sm:inline-block text-[11px] font-medium tabular-nums text-neutral-400 dark:text-neutral-500 whitespace-nowrap shrink-0">
-              0h – +24h
-            </span>
-          )}
         </div>
       </div>
 
@@ -1699,7 +1694,7 @@ export const WorldClockModal: React.FC<WorldClockModalProps> = ({
               className="relative w-full max-w-lg max-h-[82dvh] flex flex-col rounded-2xl bg-white dark:bg-[#1C1C1E] text-neutral-950 dark:text-white border border-black/[0.06] dark:border-white/[0.12] shadow-2xl overflow-hidden animate-modal-sheet"
             >
               {/* Search Header */}
-              <div className="shrink-0 p-3.5 sm:p-4 border-b border-black/[0.06] dark:border-white/[0.08] flex items-center gap-2.5">
+              <div className="shrink-0 p-3.5 sm:p-4 border-b border-black/[0.06] dark:border-white/[0.09] flex items-center gap-2.5">
                 <div className="flex-1 min-w-0 flex items-center gap-2 px-3.5 py-2 rounded-xl bg-[#F2F2F7] dark:bg-[#2C2C2E] border border-transparent focus-within:border-[var(--ios-accent)] transition-colors">
                   <Search className="w-4 h-4 text-neutral-400 shrink-0" strokeWidth={1.75} />
                   <input
@@ -1738,7 +1733,7 @@ export const WorldClockModal: React.FC<WorldClockModalProps> = ({
 
               {/* Search History */}
               {worldClockSearchHistory.history.length > 0 && (
-                <div className="shrink-0 px-4 py-2 border-b border-black/[0.05] dark:border-white/[0.06]">
+                <div className="shrink-0 px-4 py-2 border-b border-black/[0.05] dark:border-white/[0.09]">
                   <SearchHistoryBar
                     history={worldClockSearchHistory.history}
                     language={settings.language}

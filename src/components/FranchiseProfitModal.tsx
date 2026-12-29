@@ -302,7 +302,7 @@ export const FranchiseProfitModal: React.FC<FranchiseProfitModalProps> = ({
         role="dialog"
         aria-modal="true"
         aria-label={title}
-        className="econ-modal-cq w-full max-w-2xl lg:max-w-4xl xl:max-w-5xl [@media(max-height:540px)]:max-w-[min(100%,1024px)] h-[calc(100dvh-1.1rem-env(safe-area-inset-top)-env(safe-area-inset-bottom))] sm:h-[min(680px,calc(100dvh-2rem-env(safe-area-inset-top)-env(safe-area-inset-bottom)))] [@media(max-height:540px)]:h-[calc(100dvh-0.75rem-env(safe-area-inset-top)-env(safe-area-inset-bottom))] flex flex-col overflow-hidden rounded-2xl bg-[#F2F2F7]/95 dark:bg-[#1C1C1E]/95 [.amoled-mode_&]:bg-black backdrop-blur-2xl backdrop-saturate-180 border border-black/[0.06] dark:border-white/[0.08] shadow-2xl p-2 sm:p-3.5 [@media(max-height:540px)]:px-2.5 [@media(max-height:540px)]:py-1.5 gap-1.5 [@media(max-height:540px)]:gap-1 animate-modal-sheet"
+        className="econ-modal-cq w-full max-w-2xl lg:max-w-4xl xl:max-w-5xl [@media(max-height:540px)]:max-w-[min(100%,1024px)] h-[calc(100dvh-1.1rem-env(safe-area-inset-top)-env(safe-area-inset-bottom))] sm:h-[min(680px,calc(100dvh-2rem-env(safe-area-inset-top)-env(safe-area-inset-bottom)))] [@media(max-height:540px)]:h-[calc(100dvh-0.75rem-env(safe-area-inset-top)-env(safe-area-inset-bottom))] flex flex-col overflow-hidden rounded-2xl bg-[#F2F2F7]/95 dark:bg-[#1C1C1E]/95 [.amoled-mode_&]:bg-black backdrop-blur-2xl backdrop-saturate-180 border border-black/[0.06] dark:border-white/[0.09] shadow-2xl p-2 sm:p-3.5 [@media(max-height:540px)]:px-2.5 [@media(max-height:540px)]:py-1.5 gap-1.5 [@media(max-height:540px)]:gap-1 animate-modal-sheet"
       >
         {/* Header — unified frosted-glass modal chrome (no red vertical bar) */}
         <div className="shrink-0 flex items-center justify-between gap-2 pb-1.5 [@media(max-height:540px)]:pb-1 border-b border-black/[0.08] dark:border-white/[0.1]">
@@ -369,7 +369,7 @@ export const FranchiseProfitModal: React.FC<FranchiseProfitModalProps> = ({
             </div>
           </div>
 
-          <div className="min-w-0 rounded-xl bg-white dark:bg-[#2C2C2E] [.amoled-mode_&]:bg-[#1C1C1E] border border-black/[0.06] dark:border-white/[0.08] px-1.5 sm:px-2 py-1 [@media(max-height:540px)]:py-0.5">
+          <div className="min-w-0 rounded-xl bg-white dark:bg-[#2C2C2E] [.amoled-mode_&]:bg-[#1C1C1E] border border-black/[0.06] dark:border-white/[0.09] px-1.5 sm:px-2 py-1 [@media(max-height:540px)]:py-0.5">
             <div className="text-[9.5px] sm:text-[10px] text-neutral-500 dark:text-neutral-400 font-semibold truncate leading-tight">
               {isTw ? '含貨回本' : isZh ? '含货回本' : 'Payback (Incl.)'}
             </div>
@@ -383,7 +383,8 @@ export const FranchiseProfitModal: React.FC<FranchiseProfitModalProps> = ({
         </div>
 
         {/* Main White Content Card (Full Single-Screen Adaptive) */}
-        <div className="flex-1 min-h-0 rounded-2xl bg-white dark:bg-[#2C2C2E] [.amoled-mode_&]:bg-[#1C1C1E] border border-black/[0.06] dark:border-white/[0.08] p-2 sm:p-3 [@media(max-height:540px)]:p-1.5 flex flex-col gap-1.5 [@media(max-height:540px)]:gap-1 overflow-hidden">
+        <div className="flex-1 min-h-0 rounded-2xl bg-white dark:bg-[#2C2C2E] [.amoled-mode_&]:bg-[#1C1C1E] border border-black/[0.06] dark:border-white/[0.09] p-2 sm:p-3 [@media(max-height:540px)]:p-1.5 flex flex-col gap-1.5 [@media(max-height:540px)]:gap-1 landscape:grid landscape:grid-cols-12 landscape:min-h-0 landscape:gap-4 landscape:items-start overflow-hidden landscape:overflow-y-auto">
+          <div className="contents landscape:flex landscape:flex-col landscape:gap-1.5 landscape:col-span-6 landscape:min-h-0 landscape:h-full">
           {/* Interactive Scenario Controls (Monthly Sales Tier + Gross Margin Toggle) */}
           <div className="shrink-0 flex flex-wrap items-center justify-between gap-1.5">
             <div className="flex items-center gap-1 min-w-0">
@@ -626,9 +627,11 @@ export const FranchiseProfitModal: React.FC<FranchiseProfitModalProps> = ({
               </g>
             </svg>
           </div>
+          </div>
 
+          <div className="contents landscape:flex landscape:flex-col landscape:justify-start landscape:gap-2 landscape:col-span-6 landscape:min-h-0 landscape:max-h-full landscape:overflow-y-auto landscape:pb-12">
           {/* Lower Chart: Horizontal Payback Period Bars */}
-          <div className="shrink-0 rounded-xl bg-black/[0.025] dark:bg-white/[0.04] border border-black/[0.05] dark:border-white/[0.06] px-2.5 sm:px-3 py-2 [@media(max-height:540px)]:py-1.5 flex flex-col gap-1.5 [@media(max-height:540px)]:gap-1">
+          <div className="shrink-0 rounded-xl bg-black/[0.025] dark:bg-white/[0.04] border border-black/[0.05] dark:border-white/[0.09] px-2.5 sm:px-3 py-2 [@media(max-height:540px)]:py-1.5 flex flex-col gap-1.5 [@media(max-height:540px)]:gap-1">
             <div className="flex flex-wrap items-center justify-between gap-x-2 gap-y-0.5">
               <span className="text-[10.5px] sm:text-[11px] [@media(max-height:540px)]:text-[9.5px] font-bold text-rose-700 dark:text-rose-300">
                 {isTw
@@ -680,13 +683,14 @@ export const FranchiseProfitModal: React.FC<FranchiseProfitModalProps> = ({
           </div>
 
           {/* Concise Note Line */}
-          <p className="shrink-0 text-[9px] sm:text-[9.5px] text-neutral-500 dark:text-neutral-400 leading-snug truncate">
+          <p className="shrink-0 text-[9px] sm:text-[9.5px] text-neutral-500 dark:text-neutral-400 leading-snug truncate landscape:whitespace-normal">
             {isTw
               ? '註：高盛據湖南加盟商專家估算，均為約數；不含門面轉讓費。點擊上方檔位與毛利率可動態測算回本週期。'
               : isZh
               ? '注：高盛据湖南加盟商专家估算，均为约数；不含门面转让费。点击上方档位与毛利率可动态测算回本周期。'
               : 'Note: Goldman Sachs Hunan franchisee expert estimate; excl. transfer fee. Adjust sales tier or margin to recalculate.'}
           </p>
+          </div>
         </div>
       </div>
     </div>

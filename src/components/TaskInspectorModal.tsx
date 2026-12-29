@@ -506,7 +506,7 @@ export const TaskInspectorModal: React.FC<TaskInspectorModalProps> = ({
         </div>
 
         {/* Scrollable Body (Isolated from swipe-down close, overscroll-contain + safe bottom space) */}
-        <div className="flex-1 min-h-0 overflow-y-auto overscroll-contain px-4 sm:px-6 py-4 pb-[calc(1.25rem+env(safe-area-inset-bottom))] space-y-5">
+        <div className="flex-1 min-h-0 overflow-y-auto overscroll-contain px-4 sm:px-6 py-4 pb-[calc(env(safe-area-inset-bottom)+24px)] space-y-5">
           {/* Title & Description */}
           <div className="space-y-2.5">
             <input
@@ -740,6 +740,7 @@ export const TaskInspectorModal: React.FC<TaskInspectorModalProps> = ({
                   <span>🍅</span>
                   <input
                     type="number"
+                    inputMode="decimal"
                     min={1}
                     max={12}
                     value={estimatedPomodoros}
@@ -853,6 +854,7 @@ export const TaskInspectorModal: React.FC<TaskInspectorModalProps> = ({
                     <span>{isZh ? '每' : 'Every'}</span>
                     <input
                       type="number"
+                      inputMode="decimal"
                       min={1}
                       max={30}
                       value={customRule.interval}

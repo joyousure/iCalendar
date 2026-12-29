@@ -369,11 +369,11 @@ export const MajorMacroMatrixModal: React.FC<MajorMacroMatrixModalProps> = ({
       className={
         embedded
           ? 'econ-modal-cq flex-1 h-full w-full min-h-0 flex flex-col overflow-hidden gap-1 sm:gap-1.5 [@media(max-height:600px)]:gap-1 pb-[env(safe-area-inset-bottom)]'
-          : 'econ-modal-cq my-auto w-full max-w-6xl 2xl:max-w-7xl h-[calc(100dvh-2rem-env(safe-area-inset-top)-env(safe-area-inset-bottom))] sm:h-[min(860px,calc(100dvh-3rem-env(safe-area-inset-top)-env(safe-area-inset-bottom)))] [@media(max-height:600px)]:h-[calc(100dvh-1.2rem-env(safe-area-inset-top)-env(safe-area-inset-bottom))] flex flex-col overflow-hidden rounded-2xl bg-[#F2F2F7]/95 dark:bg-[#1C1C1E]/95 [.amoled-mode_&]:bg-black backdrop-blur-2xl backdrop-saturate-180 border border-black/[0.06] dark:border-white/[0.08] shadow-2xl p-2.5 sm:p-3.5 lg:p-4 [@media(max-height:600px)]:p-2 gap-1 sm:gap-1.5 animate-modal-sheet'
+          : 'econ-modal-cq my-auto w-full max-w-6xl 2xl:max-w-7xl h-[calc(100dvh-2rem-env(safe-area-inset-top)-env(safe-area-inset-bottom))] sm:h-[min(860px,calc(100dvh-3rem-env(safe-area-inset-top)-env(safe-area-inset-bottom)))] [@media(max-height:600px)]:h-[calc(100dvh-1.2rem-env(safe-area-inset-top)-env(safe-area-inset-bottom))] flex flex-col overflow-hidden rounded-2xl bg-[#F2F2F7]/95 dark:bg-[#1C1C1E]/95 [.amoled-mode_&]:bg-black backdrop-blur-2xl backdrop-saturate-180 border border-black/[0.06] dark:border-white/[0.09] shadow-2xl p-2.5 sm:p-3.5 lg:p-4 [@media(max-height:600px)]:p-2 gap-1 sm:gap-1.5 animate-modal-sheet'
       }
     >
       {/* Top Compact Header Band */}
-      <div className="shrink-0 min-h-[42px] flex items-start justify-between gap-1.5 sm:gap-2 pb-1.5 border-b border-black/[0.06] dark:border-white/[0.08]">
+      <div className="shrink-0 min-h-[42px] flex items-start justify-between gap-1.5 sm:gap-2 pb-1.5 border-b border-black/[0.06] dark:border-white/[0.09]">
         <div className="min-w-0 flex-1 space-y-0.5 [@media(orientation:portrait)_and_(max-height:680px)]:space-y-0">
           <div className="flex items-center gap-x-1.5 sm:gap-x-2 min-w-0 overflow-hidden">
             <h2 className="econ-modal-title font-extrabold tracking-tight text-neutral-900 dark:text-neutral-50 leading-none shrink-0">
@@ -427,7 +427,7 @@ export const MajorMacroMatrixModal: React.FC<MajorMacroMatrixModalProps> = ({
             }}
             title={isZh ? '宏观经济全景研判' : 'Macro Panorama Briefing'}
             aria-label={isZh ? '宏观经济全景研判' : 'Macro Panorama Briefing'}
-            className="w-8 h-8 [@media(max-height:600px)]:w-7 [@media(max-height:600px)]:h-7 rounded-full flex items-center justify-center text-amber-600 dark:text-amber-400 hover:bg-amber-500/15 active:scale-[0.98] transition-all cursor-pointer"
+            className="w-8 h-8 [@media(max-height:600px)]:w-7 [@media(max-height:600px)]:h-7 rounded-full flex items-center justify-center text-[#007AFF] bg-[#007AFF]/[0.06] hover:bg-[#007AFF]/12 active:scale-[0.98] transition-all cursor-pointer"
           >
             <Compass className="w-3.5 h-3.5" strokeWidth={2} />
           </button>
@@ -449,10 +449,11 @@ export const MajorMacroMatrixModal: React.FC<MajorMacroMatrixModalProps> = ({
         </div>
       </div>
 
+      <div className="contents landscape:grid landscape:grid-cols-12 landscape:flex-1 landscape:min-h-0 landscape:gap-4 landscape:items-start">
       {/* Height-Adaptive Single-Viewport Matrix Table */}
       <div
         ref={tableScrollRef}
-        className="econ-matrix-cq relative flex-1 min-h-0 overflow-auto touch-pan-x touch-pan-y overscroll-contain rounded-2xl border border-black/[0.06] dark:border-white/[0.08] bg-white dark:bg-[#1C1C1E] shadow-2xs"
+        className="econ-matrix-cq relative flex-1 min-h-0 overflow-auto touch-pan-x touch-pan-y overscroll-contain rounded-2xl border border-black/[0.06] dark:border-white/[0.09] bg-white dark:bg-[#1C1C1E] shadow-2xs landscape:col-span-8 landscape:h-full"
       >
         <table className="econ-matrix-table w-full min-w-[540px] sm:min-w-0 border-separate">
           <thead className="sticky top-0 z-20 bg-[#F2F2F7] dark:bg-[#2C2C2E] [.amoled-mode_&]:bg-[#141416]">
@@ -474,7 +475,7 @@ export const MajorMacroMatrixModal: React.FC<MajorMacroMatrixModalProps> = ({
                 <th
                   key={yg.year}
                   colSpan={yg.colSpan}
-                  className="econ-matrix-head-cell px-0.5 text-center font-bold text-neutral-700 dark:text-neutral-200 border-b border-black/[0.06] dark:border-white/[0.08]"
+                  className="econ-matrix-head-cell px-0.5 text-center font-bold text-neutral-700 dark:text-neutral-200 border-b border-black/[0.06] dark:border-white/[0.09]"
                 >
                   {yg.year}
                 </th>
@@ -537,7 +538,7 @@ export const MajorMacroMatrixModal: React.FC<MajorMacroMatrixModalProps> = ({
                         {rowIdx === 0 && (
                           <td
                             rowSpan={group.rows.length}
-                            className={`econ-matrix-sticky-1 sticky start-0 z-10 align-middle text-center px-1 bg-[#F8F9FA] dark:bg-[#222224] [.amoled-mode_&]:bg-[#121214] border-s-[3px] border-e border-black/[0.06] dark:border-white/[0.08] ${
+                            className={`econ-matrix-sticky-1 sticky start-0 z-10 align-middle text-center px-1 bg-[#F8F9FA] dark:bg-[#222224] [.amoled-mode_&]:bg-[#121214] border-s-[3px] border-e border-black/[0.06] dark:border-white/[0.09] ${
                               isGroupTopBorder ? 'border-t border-black/[0.08] dark:border-white/[0.10]' : ''
                             }`}
                             style={{ borderInlineStartColor: group.accentHex }}
@@ -661,8 +662,8 @@ export const MajorMacroMatrixModal: React.FC<MajorMacroMatrixModalProps> = ({
       </div>
 
       {/* Standalone Analytical Summary Card Below Matrix Table */}
-      <div className="shrink-0 space-y-1 [@media(max-height:600px)]:space-y-0.5">
-        <div className="rounded-2xl bg-white dark:bg-[#1C1C1E] [.amoled-mode_&]:bg-[#1C1C1E] border border-black/[0.06] dark:border-white/[0.08] px-2.5 sm:px-3 py-1.5 [@media(max-height:600px)]:py-1 flex flex-wrap sm:flex-nowrap items-center justify-between gap-1.5 text-[10.5px] sm:text-xs [@media(max-height:600px)]:text-[9.5px] shadow-2xs">
+      <div className="shrink-0 space-y-1 [@media(max-height:600px)]:space-y-0.5 landscape:col-span-4 landscape:min-h-0 landscape:max-h-full landscape:overflow-y-auto landscape:pb-12">
+        <div className="rounded-2xl bg-white dark:bg-[#1C1C1E] [.amoled-mode_&]:bg-[#1C1C1E] border border-black/[0.06] dark:border-white/[0.09] px-2.5 sm:px-3 py-1.5 [@media(max-height:600px)]:py-1 flex flex-wrap sm:flex-nowrap landscape:flex-col landscape:items-start items-center justify-between gap-1.5 text-[10.5px] sm:text-xs [@media(max-height:600px)]:text-[9.5px] shadow-2xs">
           {selectedContext ? (
             <>
               <div className="min-w-0 flex-1 flex flex-wrap items-center gap-x-2 gap-y-0.5 leading-snug">
@@ -709,7 +710,7 @@ export const MajorMacroMatrixModal: React.FC<MajorMacroMatrixModalProps> = ({
                     setSelectedRowId(null);
                     setSelectedColIdx(null);
                   }}
-                  className="px-2.5 py-1 rounded-full bg-[#F2F2F7] dark:bg-[#2C2C2E] text-neutral-700 dark:text-neutral-200 text-[10.5px] font-semibold border border-black/[0.06] dark:border-white/[0.08] shrink-0 cursor-pointer active:scale-[0.98]"
+                  className="px-2.5 py-1 rounded-full bg-[#F2F2F7] dark:bg-[#2C2C2E] text-neutral-700 dark:text-neutral-200 text-[10.5px] font-semibold border border-black/[0.06] dark:border-white/[0.09] shrink-0 cursor-pointer active:scale-[0.98]"
                 >
                   {isZh ? '总评' : 'All'}
                 </button>
@@ -725,7 +726,7 @@ export const MajorMacroMatrixModal: React.FC<MajorMacroMatrixModalProps> = ({
         </div>
 
         {/* Bottom Legend & Statistical Conventions — Single Compact Row */}
-        <div className="flex items-center justify-between flex-nowrap gap-x-1 sm:gap-x-2 text-[8.5px] sm:text-[10.5px] text-neutral-500 dark:text-neutral-400 whitespace-nowrap overflow-hidden">
+        <div className="flex items-center justify-between flex-nowrap landscape:flex-wrap gap-x-1 sm:gap-x-2 gap-y-1 text-[8.5px] sm:text-[10.5px] text-neutral-500 dark:text-neutral-400 whitespace-nowrap overflow-hidden">
           <div className="flex items-center gap-0.5 sm:gap-1.5 min-w-0 flex-1 overflow-hidden">
             <span className="font-semibold text-sky-600 dark:text-sky-400 shrink-0">偏弱</span>
             <div className="flex items-center gap-[1px] sm:gap-[1.5px] shrink-0">
@@ -751,6 +752,7 @@ export const MajorMacroMatrixModal: React.FC<MajorMacroMatrixModalProps> = ({
             </span>
           </div>
         </div>
+      </div>
       </div>
     </div>
   );

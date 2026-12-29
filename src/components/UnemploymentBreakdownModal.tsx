@@ -162,7 +162,7 @@ export const UnemploymentBreakdownModal: React.FC<UnemploymentBreakdownModalProp
         role="dialog"
         aria-modal="true"
         aria-label={title}
-        className="econ-modal-cq w-full max-w-2xl lg:max-w-4xl xl:max-w-5xl [@media(max-height:540px)]:max-w-[min(100%,1024px)] h-[calc(100dvh-1.1rem-env(safe-area-inset-top)-env(safe-area-inset-bottom))] sm:h-[min(700px,calc(100dvh-2rem-env(safe-area-inset-top)-env(safe-area-inset-bottom)))] [@media(max-height:540px)]:h-[calc(100dvh-0.75rem-env(safe-area-inset-top)-env(safe-area-inset-bottom))] flex flex-col overflow-hidden rounded-2xl bg-[#F2F2F7]/95 dark:bg-[#1C1C1E]/95 [.amoled-mode_&]:bg-black backdrop-blur-2xl backdrop-saturate-180 border border-black/[0.06] dark:border-white/[0.08] shadow-2xl p-2 sm:p-3.5 [@media(max-height:540px)]:px-2.5 [@media(max-height:540px)]:py-1.5 gap-1.5 [@media(max-height:540px)]:gap-1 animate-modal-sheet"
+        className="econ-modal-cq w-full max-w-2xl lg:max-w-4xl xl:max-w-5xl [@media(max-height:540px)]:max-w-[min(100%,1024px)] h-[calc(100dvh-1.1rem-env(safe-area-inset-top)-env(safe-area-inset-bottom))] sm:h-[min(700px,calc(100dvh-2rem-env(safe-area-inset-top)-env(safe-area-inset-bottom)))] [@media(max-height:540px)]:h-[calc(100dvh-0.75rem-env(safe-area-inset-top)-env(safe-area-inset-bottom))] flex flex-col overflow-hidden rounded-2xl bg-[#F2F2F7]/95 dark:bg-[#1C1C1E]/95 [.amoled-mode_&]:bg-black backdrop-blur-2xl backdrop-saturate-180 border border-black/[0.06] dark:border-white/[0.09] shadow-2xl p-2 sm:p-3.5 [@media(max-height:540px)]:px-2.5 [@media(max-height:540px)]:py-1.5 gap-1.5 [@media(max-height:540px)]:gap-1 animate-modal-sheet"
       >
         {/* Header */}
         <div className="shrink-0 flex items-center justify-between gap-2 pb-1.5 [@media(max-height:540px)]:pb-1 border-b border-black/[0.08] dark:border-white/[0.1]">
@@ -201,7 +201,7 @@ export const UnemploymentBreakdownModal: React.FC<UnemploymentBreakdownModalProp
               className={`min-w-0 rounded-xl px-1.5 sm:px-2 py-1 [@media(max-height:540px)]:py-0.5 border ${
                 idx === 0
                   ? 'bg-rose-500/8 dark:bg-rose-500/12 border-rose-500/20'
-                  : 'bg-white dark:bg-[#2C2C2E] [.amoled-mode_&]:bg-[#1C1C1E] border-black/[0.06] dark:border-white/[0.08]'
+                  : 'bg-white dark:bg-[#2C2C2E] [.amoled-mode_&]:bg-[#1C1C1E] border-black/[0.06] dark:border-white/[0.09]'
               }`}
             >
               <div className="text-[9.5px] sm:text-[10px] text-neutral-500 dark:text-neutral-400 font-semibold truncate leading-tight">
@@ -230,7 +230,7 @@ export const UnemploymentBreakdownModal: React.FC<UnemploymentBreakdownModalProp
         </div>
 
         {/* Main White Content Card */}
-        <div className="flex-1 min-h-0 rounded-2xl bg-white dark:bg-[#2C2C2E] [.amoled-mode_&]:bg-[#1C1C1E] border border-black/[0.06] dark:border-white/[0.08] p-2 sm:p-2.5 [@media(max-height:540px)]:p-1.5 flex flex-col gap-1.5 [@media(max-height:540px)]:gap-1 overflow-hidden">
+        <div className="flex-1 min-h-0 rounded-2xl bg-white dark:bg-[#2C2C2E] [.amoled-mode_&]:bg-[#1C1C1E] border border-black/[0.06] dark:border-white/[0.09] p-2 sm:p-2.5 [@media(max-height:540px)]:p-1.5 flex flex-col gap-1.5 [@media(max-height:540px)]:gap-1 overflow-hidden">
           {/* Controls row: Chart Mode + Month Switcher */}
           <div className="shrink-0 flex flex-wrap items-center justify-between gap-1.5">
             <div className="inline-flex items-center gap-0.5 p-0.5 rounded-lg bg-black/[0.04] dark:bg-white/[0.08]">
@@ -281,11 +281,11 @@ export const UnemploymentBreakdownModal: React.FC<UnemploymentBreakdownModalProp
             )}
           </div>
 
-          {/* Chart + Table Container (stacked portrait / side-by-side short landscape) */}
-          <div className="flex-1 min-h-0 flex flex-col [@media(max-height:540px)]:grid [@media(max-height:540px)]:grid-cols-12 gap-1.5 [@media(max-height:540px)]:gap-2 overflow-hidden">
+          {/* Chart + Table Container (stacked portrait / side-by-side landscape) */}
+          <div className="flex-1 min-h-0 flex flex-col landscape:grid landscape:grid-cols-12 landscape:min-h-0 landscape:gap-4 landscape:items-start [@media(max-height:540px)]:grid [@media(max-height:540px)]:grid-cols-12 gap-1.5 [@media(max-height:540px)]:gap-2 overflow-hidden">
           {/* Chart SVG Area */}
           <div
-            className="flex-1 min-h-0 [@media(max-height:540px)]:col-span-7 flex items-center justify-center overflow-hidden"
+            className="flex-1 min-h-0 landscape:col-span-6 landscape:h-full [@media(max-height:540px)]:col-span-6 flex items-center justify-center overflow-hidden"
             onMouseLeave={() => setHoveredKey(null)}
           >
             <svg
@@ -519,7 +519,7 @@ export const UnemploymentBreakdownModal: React.FC<UnemploymentBreakdownModalProp
           </div>
 
           {/* Compact Reference Table */}
-          <div className="shrink-0 [@media(max-height:540px)]:col-span-5 [@media(max-height:540px)]:min-h-0 [@media(max-height:540px)]:flex [@media(max-height:540px)]:items-center overflow-x-auto [@media(max-height:540px)]:overflow-y-auto rounded-xl border border-black/[0.06] dark:border-white/[0.08]">
+          <div className="shrink-0 landscape:col-span-6 landscape:min-h-0 landscape:max-h-full landscape:overflow-y-auto landscape:pb-12 [@media(max-height:540px)]:col-span-6 [@media(max-height:540px)]:min-h-0 [@media(max-height:540px)]:flex [@media(max-height:540px)]:items-start overflow-x-auto [@media(max-height:540px)]:overflow-y-auto rounded-xl border border-black/[0.06] dark:border-white/[0.09]">
             <table className="w-full text-[9.5px] sm:text-[10.5px] [@media(max-height:540px)]:text-[8.8px] font-mono tabular-nums border-collapse">
               <thead>
                 <tr className="bg-black/[0.03] dark:bg-white/[0.06] text-neutral-600 dark:text-neutral-300 font-sans">
@@ -545,7 +545,7 @@ export const UnemploymentBreakdownModal: React.FC<UnemploymentBreakdownModalProp
                       key={item.key}
                       onMouseEnter={() => setHoveredKey(item.key)}
                       onMouseLeave={() => setHoveredKey(null)}
-                      className={`border-t border-black/[0.05] dark:border-white/[0.06] transition-colors cursor-pointer ${
+                      className={`border-t border-black/[0.05] dark:border-white/[0.09] transition-colors cursor-pointer ${
                         isHovered ? 'bg-black/[0.03] dark:bg-white/[0.06]' : ''
                       }`}
                     >
@@ -577,7 +577,7 @@ export const UnemploymentBreakdownModal: React.FC<UnemploymentBreakdownModalProp
           </div>
           </div>
 
-          <p className="shrink-0 text-[9px] sm:text-[9.5px] text-neutral-500 dark:text-neutral-400 leading-snug truncate">
+          <p className="shrink-0 text-[9px] sm:text-[9.5px] text-neutral-500 dark:text-neutral-400 leading-snug truncate landscape:whitespace-normal">
             {isTw
               ? `註：分年齡段為不含在校生口徑；配色隨系統區域自動切換（${palette.schemeLabel}）；進入頁面自動聯網更新。`
               : isZh

@@ -404,7 +404,7 @@ export const VoiceModal: React.FC<VoiceModalProps> = ({
         </div>
 
         {/* Live Transcript / Feedback */}
-        <div className="p-3.5 rounded-2xl bg-[#F2F2F7] dark:bg-[#2C2C2E] border border-transparent dark:border-white/[0.08] min-h-[56px] flex items-center justify-center text-center mb-4">
+        <div className="p-3.5 rounded-2xl bg-[#F2F2F7] dark:bg-[#2C2C2E] border border-transparent dark:border-white/[0.09] min-h-[56px] flex items-center justify-center text-center mb-4">
           <p className="text-sm font-bold text-neutral-800 dark:text-[#F5F5F7]">
             {transcript || feedback || t.voiceControlHelp}
           </p>
@@ -417,7 +417,7 @@ export const VoiceModal: React.FC<VoiceModalProps> = ({
             value={manualInput}
             onChange={(e) => setManualInput(e.target.value)}
             placeholder={ui.voicePlaceholder}
-            className="w-full ps-3.5 pe-12 py-2.5 rounded-2xl bg-[#F2F2F7] dark:bg-[#2C2C2E] border border-transparent dark:border-white/[0.08] text-base sm:text-xs focus:outline-none focus:ring-2 focus:ring-[var(--ios-accent)] text-neutral-800 dark:text-[#F5F5F7]"
+            className="w-full ps-3.5 pe-12 py-2.5 rounded-2xl bg-[#F2F2F7] dark:bg-[#2C2C2E] border border-transparent dark:border-white/[0.09] text-base sm:text-xs focus:outline-none focus:ring-2 focus:ring-[var(--ios-accent)] text-neutral-800 dark:text-[#F5F5F7]"
           />
           <button
             type="submit"

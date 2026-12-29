@@ -324,8 +324,10 @@ export const LprPricingModal: React.FC<LprPricingModalProps> = ({ open, language
           </div>
         </div>
 
+        <div className="contents landscape:grid landscape:grid-cols-12 landscape:min-h-0 landscape:gap-4 landscape:items-start">
+        <div className="contents landscape:flex landscape:flex-col landscape:gap-2 landscape:col-span-6 landscape:order-2 landscape:min-h-0 landscape:overflow-y-auto landscape:pb-12">
         {/* KPI Strip (dynamically follows dragged month) */}
-        <div className="shrink-0 grid grid-cols-4 gap-1.5 [@media(max-height:540px)]:gap-1 tabular-nums">
+        <div className="shrink-0 grid grid-cols-4 landscape:grid-cols-2 gap-1.5 [@media(max-height:540px)]:gap-1 tabular-nums">
           <div className="rounded-xl bg-white/85 dark:bg-white/[0.05] border border-black/[0.05] dark:border-white/[0.07] px-2 py-1.5">
             <div className="text-[9.5px] sm:text-[10px] font-medium text-neutral-500 dark:text-neutral-400 truncate">
               {isTw ? '低於LPR佔比' : isZh ? '低于LPR占比' : 'Below LPR'}
@@ -396,9 +398,10 @@ export const LprPricingModal: React.FC<LprPricingModalProps> = ({ open, language
             </div>
           </div>
         </div>
+        </div>
 
         {/* Synchronized Dual-Panel SVG Chart */}
-        <div className="rounded-2xl bg-white/90 dark:bg-white/[0.04] border border-black/[0.05] dark:border-white/[0.07] p-2.5 sm:p-3.5">
+        <div className="rounded-2xl bg-white/90 dark:bg-white/[0.04] border border-black/[0.05] dark:border-white/[0.07] p-2.5 sm:p-3.5 landscape:col-span-6 landscape:order-1 landscape:min-h-0">
           {/* Dynamic scrubbing readout bar */}
           <div className="flex flex-wrap items-center justify-between gap-2 text-[11px] sm:text-xs tabular-nums mb-1 px-0.5">
             <span className="font-bold text-neutral-900 dark:text-neutral-100">
@@ -747,7 +750,7 @@ export const LprPricingModal: React.FC<LprPricingModalProps> = ({ open, language
         </div>
 
         {/* Source Footer */}
-        <div className="shrink-0 text-[10px] text-neutral-500 dark:text-neutral-400 px-1 flex flex-wrap items-center justify-between gap-1">
+        <div className="shrink-0 text-[10px] text-neutral-500 dark:text-neutral-400 px-1 flex flex-wrap items-center justify-between gap-1 landscape:col-span-6 landscape:order-2 landscape:pb-12">
           <span>
             {isTw
               ? '來源：央行《貨幣政策執行報告》（2026Q3）及全國銀行間同業拆借中心，已接入聯網自動同步'
@@ -758,6 +761,7 @@ export const LprPricingModal: React.FC<LprPricingModalProps> = ({ open, language
           <span className="font-mono">
             {isZh ? '拖动或悬停查看逐月数值' : 'Hover/drag to scrub'}
           </span>
+        </div>
         </div>
       </div>
     </div>,

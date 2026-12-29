@@ -58,7 +58,7 @@ export const YearView: React.FC<YearViewProps> = ({
             <div
               key={m}
               onClick={() => onNavigateToMonth(year, m)}
-              className="p-3.5 rounded-2xl bg-white dark:bg-[#1C1C1E] border border-black/[0.06] dark:border-white/[0.08] cursor-pointer hover:border-[var(--ios-accent)]/40 transition-all active:scale-[0.98] group"
+              className="p-3.5 rounded-2xl bg-white dark:bg-[#1C1C1E] border border-black/[0.06] dark:border-white/[0.09] cursor-pointer hover:border-[var(--ios-accent)]/40 transition-all active:scale-[0.98] group"
             >
               <div className="flex items-center justify-between text-sm font-black text-neutral-900 dark:text-[#F5F5F7] mb-2">
                 <span>{monthName}</span>

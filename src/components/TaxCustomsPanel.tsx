@@ -311,7 +311,7 @@ type RailTone = 'emerald' | 'amber' | 'red' | 'blue';
 
 function railAlertClass(tone: RailTone): string {
   const base =
-    'rounded-[14px] border border-black/[0.06] dark:border-white/[0.08] border-l-[3.5px]';
+    'rounded-[14px] border border-black/[0.06] dark:border-white/[0.09] border-l-[3.5px]';
   switch (tone) {
     case 'emerald':
       return `${base} border-l-[#34C759] bg-[#34C759]/[0.04] dark:bg-[#30D158]/[0.06]`;
@@ -852,7 +852,7 @@ export const TaxCustomsPanel: React.FC<TaxCustomsPanelProps> = ({
   ];
 
   const mainCardClass =
-    'rounded-[18px] border border-black/[0.05] bg-white p-3 shadow-[0_2px_10px_rgba(0,0,0,0.026)] dark:border-white/[0.08] dark:bg-[#1C1C1E] [.amoled-mode_&]:bg-[#1C1C1E] dark:shadow-[0_6px_22px_rgba(0,0,0,0.36)]';
+    'rounded-[18px] border border-black/[0.05] bg-white p-2.5 sm:p-3 shadow-[0_2px_10px_rgba(0,0,0,0.026)] dark:border-white/[0.09] dark:bg-[#1C1C1E] [.amoled-mode_&]:bg-[#1C1C1E] dark:shadow-[0_6px_22px_rgba(0,0,0,0.36)]';
   const subBlockClass =
     'rounded-[10px] bg-[#F8F8FA] p-2 dark:bg-[#2C2C2E]';
 
@@ -874,8 +874,12 @@ export const TaxCustomsPanel: React.FC<TaxCustomsPanelProps> = ({
   return (
     <div className="flex-1 h-full min-h-0 flex flex-col overflow-hidden bg-[#F2F2F7] dark:bg-[#000000] text-[#1D1D1F] dark:text-[#F5F5F7] antialiased">
       {/* iOS / macOS 27.3.1 Frosted Sticky Header */}
-      <header className="sticky top-0 z-20 shrink-0 -mx-3 sm:-mx-5 px-3 sm:px-5 pb-1.5 pt-0 space-y-1.5 bg-[#F2F2F7]/85 dark:bg-[#000000]/80 backdrop-blur-2xl border-b border-black/[0.06] dark:border-white/[0.08]">
-        <div className="max-w-5xl mx-auto w-full min-h-[34px] [@media(max-height:580px)]:min-h-[32px] flex items-center justify-between gap-2">
+      <header
+        className={`sticky top-0 shrink-0 -mx-3 sm:-mx-5 px-3 sm:px-5 pb-1 pt-0 space-y-1 bg-[#F2F2F7]/88 dark:bg-[#000000]/85 backdrop-blur-2xl border-b border-black/[0.06] dark:border-white/[0.09] ${
+          isLayerFilterOpen ? 'z-50' : 'z-20'
+        }`}
+      >
+        <div className="max-w-5xl mx-auto w-full min-h-[32px] flex items-center justify-between gap-2">
           <div className="flex items-center gap-2 min-w-0">
             <h2 className="text-[15px] sm:text-lg font-extrabold tracking-tight text-[#1D1D1F] dark:text-[#F5F5F7] flex items-center gap-1.5 truncate">
               <Scale className="w-4 h-4 text-[#007AFF] dark:text-[#0A84FF] shrink-0" strokeWidth={1.9} />
@@ -904,11 +908,11 @@ export const TaxCustomsPanel: React.FC<TaxCustomsPanelProps> = ({
               {isLayerFilterOpen ? (
                 <>
                   <div
-                    className="fixed inset-0 z-30"
+                    className="fixed inset-0 z-40 bg-black/[0.08] dark:bg-black/35 backdrop-blur-[1px]"
                     onClick={() => setIsLayerFilterOpen(false)}
                     aria-hidden="true"
                   />
-                  <div className="absolute right-0 top-[calc(100%+8px)] z-40 w-[290px] sm:w-[320px] rounded-[20px] bg-white/95 dark:bg-[#1C1C1E]/95 backdrop-blur-2xl border border-black/[0.08] dark:border-white/[0.12] shadow-[0_16px_44px_rgba(0,0,0,0.18)] p-3.5 space-y-2.5 text-start">
+                  <div className="absolute right-0 top-[calc(100%+8px)] z-50 w-[290px] sm:w-[320px] rounded-[20px] bg-white/98 dark:bg-[#1C1C1E]/98 backdrop-blur-2xl border border-black/[0.08] dark:border-white/[0.14] shadow-2xl p-3.5 space-y-2.5 text-start">
                     <div className="flex items-center justify-between gap-2">
                       <span className="text-[12.5px] font-bold text-[#1D1D1F] dark:text-[#F5F5F7] flex items-center gap-1.5">
                         <CalendarCheck2 className="h-3.5 w-3.5 text-[#007AFF] dark:text-[#0A84FF]" />
@@ -1015,11 +1019,11 @@ export const TaxCustomsPanel: React.FC<TaxCustomsPanelProps> = ({
         </div>
       </header>
 
-      {/* Scrollable Body — Portrait Single-Screen Stack / Landscape 7:5 Dual-Column */}
-      <main className="flex-1 min-h-0 overflow-y-auto overscroll-contain pb-[calc(env(safe-area-inset-bottom)+24px)]">
-        <div className="max-w-5xl mx-auto w-full grid grid-cols-1 lg:grid-cols-12 gap-2.5 lg:gap-4 items-start pt-2 pb-20">
+      {/* Scrollable Body — Portrait First-Screen Stack / Landscape 7:5 Locked Dual-Column */}
+      <main className="flex-1 min-h-0 overflow-y-auto overscroll-contain pb-[calc(env(safe-area-inset-bottom)+18px)] landscape:overflow-hidden landscape:focus-within:overflow-y-auto landscape:pb-2">
+        <div className="max-w-5xl mx-auto w-full landscape:h-full landscape:min-h-0 grid grid-cols-1 landscape:grid-cols-12 lg:grid-cols-12 gap-2 landscape:gap-3 lg:gap-4 items-start landscape:items-stretch pt-2 pb-16 landscape:py-2">
           {/* LEFT COLUMN (7/12): Active Calculator */}
-          <div className="lg:col-span-7 space-y-2 min-w-0">
+          <div className="landscape:col-span-7 lg:col-span-7 landscape:h-full landscape:min-h-0 landscape:overflow-y-auto landscape:overscroll-contain landscape:pr-0.5 space-y-2 min-w-0">
             {/* TAB 1: INDIVIDUAL */}
             {activeTab === 'individual' && (
               <div className="space-y-2">
@@ -1043,7 +1047,7 @@ export const TaxCustomsPanel: React.FC<TaxCustomsPanelProps> = ({
                         onClick={() => setAnnualBonusStr('37000')}
                         className={`rounded-[9px] px-2.5 py-0.5 text-[11px] transition-all cursor-pointer tabular-nums ${
                           isBonus37k
-                            ? 'bg-[#FF9500]/18 text-[#C93400] dark:bg-[#FF9F0A]/25 dark:text-[#FFD60A] shadow-[0_1px_2px_rgba(255,149,0,0.16)] font-semibold'
+                            ? 'bg-white text-[#C93400] dark:bg-[#3A3A3C] dark:text-[#FF9F0A] shadow-[0_1px_3px_rgba(0,0,0,0.08),0_0_0_0.5px_rgba(0,0,0,0.04)] font-semibold'
                             : 'text-[#6E6E73] hover:text-[#1D1D1F] dark:text-[#98989D] dark:hover:text-[#F5F5F7] font-medium'
                         }`}
                       >
@@ -1339,7 +1343,7 @@ export const TaxCustomsPanel: React.FC<TaxCustomsPanelProps> = ({
                   </div>
 
                   {/* Invoice Game */}
-                  <div className="mt-2.5 border-t border-black/[0.06] pt-2.5 dark:border-white/[0.08]">
+                  <div className="mt-2 border-t border-black/[0.06] pt-2 dark:border-white/[0.09]">
                     <h3 className="mb-1.5 text-[12.5px] font-bold text-[#1D1D1F] dark:text-[#F5F5F7]">
                       {labels.invGameTitle}
                     </h3>
@@ -1644,7 +1648,7 @@ export const TaxCustomsPanel: React.FC<TaxCustomsPanelProps> = ({
 
                 {/* DTA Withholding Shield */}
                 <section className={mainCardClass}>
-                  <h2 className="mb-2 text-[14.5px] font-bold text-[#1D1D1F] dark:text-[#F5F5F7]">
+                  <h2 className="mb-2 text-[13.5px] font-bold text-[#1D1D1F] dark:text-[#F5F5F7]">
                     {labels.dtaTitle}
                   </h2>
                   <div className={`mb-2 inline-flex flex-wrap gap-0.5 max-w-full ${GROOVE_WRAP_CLASS}`}>
@@ -1721,11 +1725,11 @@ export const TaxCustomsPanel: React.FC<TaxCustomsPanelProps> = ({
           </div>
 
           {/* RIGHT COLUMN (5/12): COPILOT REVIEW PANEL */}
-          <section className={`${mainCardClass} lg:col-span-5 lg:sticky lg:top-2.5 min-w-0`}>
-            <div className="flex flex-wrap items-center justify-between gap-2">
+          <section className={`${mainCardClass} landscape:col-span-5 lg:col-span-5 landscape:h-full landscape:min-h-0 landscape:flex landscape:flex-col landscape:overflow-y-auto landscape:overscroll-contain lg:sticky lg:top-2.5 min-w-0`}>
+            <div className="flex flex-wrap items-center justify-between gap-2 shrink-0">
               <div className="flex items-center gap-2 min-w-0">
                 <Sparkles className="h-4 w-4 text-[#007AFF] dark:text-[#0A84FF] shrink-0" />
-                <h2 className="text-[15px] font-bold text-[#1D1D1F] dark:text-[#F5F5F7] truncate">
+                <h2 className="text-[14px] font-bold text-[#1D1D1F] dark:text-[#F5F5F7] truncate">
                   {labels.copilotTitle}
                 </h2>
               </div>
@@ -1738,18 +1742,18 @@ export const TaxCustomsPanel: React.FC<TaxCustomsPanelProps> = ({
                 <span>{labels.pasteBtn}</span>
               </button>
             </div>
-            <p className="mt-1 text-[11.5px] leading-relaxed text-[#6E6E73] dark:text-[#98989D]">{labels.copilotSub}</p>
+            <p className="mt-1 text-[11px] leading-snug text-[#6E6E73] dark:text-[#98989D] shrink-0">{labels.copilotSub}</p>
 
             <textarea
-              rows={5}
+              rows={4}
               maxLength={2000}
               value={copilotPrompt}
               onChange={(e) => setCopilotPrompt(e.target.value)}
               placeholder={labels.placeholder}
-              className="mt-2.5 w-full resize-none rounded-[10px] border border-transparent bg-black/[0.04] px-3 py-2 text-[13px] leading-relaxed text-[#1D1D1F] outline-none transition-all placeholder:text-[#6E6E73]/75 focus:bg-white focus:border-[#007AFF]/40 focus:ring-4 focus:ring-[#007AFF]/12 dark:bg-white/[0.07] dark:text-[#F5F5F7] dark:placeholder:text-[#98989D]/70 dark:focus:bg-[#1C1C1E] dark:focus:border-[#0A84FF]/50 dark:focus:ring-[#0A84FF]/15"
+              className="mt-2 w-full resize-none rounded-[10px] border border-transparent bg-black/[0.04] px-3 py-2 text-[13px] leading-relaxed text-[#1D1D1F] outline-none transition-all placeholder:text-[#6E6E73]/75 focus:bg-white focus:border-[#007AFF]/40 focus:ring-4 focus:ring-[#007AFF]/12 dark:bg-white/[0.07] dark:text-[#F5F5F7] dark:placeholder:text-[#98989D]/70 dark:focus:bg-[#1C1C1E] dark:focus:border-[#0A84FF]/50 dark:focus:ring-[#0A84FF]/15 landscape:flex-1 landscape:min-h-[110px]"
             />
 
-            <div className="mt-3 flex items-center justify-between gap-3">
+            <div className="mt-2.5 flex items-center justify-between gap-3 shrink-0">
               <span className="text-[11px] tabular-nums text-[#6E6E73] dark:text-[#98989D]">
                 {copilotPrompt.length} / 2000
               </span>
@@ -1815,7 +1819,7 @@ export const TaxCustomsPanel: React.FC<TaxCustomsPanelProps> = ({
                 ) : null}
 
                 {copilotResult.disclaimer ? (
-                  <p className="border-t border-black/[0.06] pt-2 text-[10.5px] leading-relaxed text-[#6E6E73] dark:border-white/[0.08] dark:text-[#98989D]">
+                  <p className="border-t border-black/[0.06] pt-2 text-[10.5px] leading-relaxed text-[#6E6E73] dark:border-white/[0.09] dark:text-[#98989D]">
                     {copilotResult.disclaimer}
                   </p>
                 ) : null}

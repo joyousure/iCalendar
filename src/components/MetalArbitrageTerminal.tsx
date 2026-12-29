@@ -1627,7 +1627,7 @@ export const MetalArbitrageTerminal: React.FC<MetalArbitrageTerminalProps> = ({
             sheetBg: 'bg-[#1C1C1E] border-white/[0.1] text-slate-100',
             divider: 'border-white/[0.08]',
             deadbandFill: 'bg-neutral-700/45 border-neutral-600/50',
-            zeroLine: 'bg-amber-400',
+            zeroLine: 'bg-[#0A84FF]',
             bridgeLine: 'bg-neutral-400/75',
           }
         : {
@@ -1646,7 +1646,7 @@ export const MetalArbitrageTerminal: React.FC<MetalArbitrageTerminalProps> = ({
             sheetBg: 'bg-white border-black/[0.08] text-slate-900',
             divider: 'border-black/[0.06]',
             deadbandFill: 'bg-neutral-200/85 border-neutral-300/75',
-            zeroLine: 'bg-amber-600',
+            zeroLine: 'bg-[#007AFF]',
             bridgeLine: 'bg-neutral-500/75',
           },
     [d]
@@ -1688,7 +1688,7 @@ export const MetalArbitrageTerminal: React.FC<MetalArbitrageTerminalProps> = ({
       <div className={`shrink-0 z-20 border-b px-3 py-2 ${theme.stickyBar}`}>
         <div className="flex flex-wrap items-center justify-between gap-2">
           <div className="flex items-center gap-1.5 min-w-0">
-            <span className="text-amber-500 shrink-0">{SVG_ICONS.radar}</span>
+            <span className="text-[#007AFF] dark:text-[#0A84FF] shrink-0">{SVG_ICONS.radar}</span>
             <span className="text-[12px] font-extrabold tracking-tight truncate">
               四维金属套利雷达
             </span>
@@ -1761,7 +1761,7 @@ export const MetalArbitrageTerminal: React.FC<MetalArbitrageTerminalProps> = ({
               type="button"
               onClick={handleResetBenchmark}
               disabled={isLiveSyncing}
-              className={`h-7 px-2 rounded-lg border text-[10px] font-bold flex items-center gap-1 transition-all active:scale-95 cursor-pointer whitespace-nowrap ${
+              className={`h-7 px-2.5 rounded-full border text-[10px] font-semibold flex items-center gap-1 transition-all active:scale-95 cursor-pointer whitespace-nowrap ${
                 resetToast
                   ? 'bg-emerald-500/15 text-emerald-500 border-emerald-500/40'
                   : theme.controlNeutral
@@ -2078,12 +2078,12 @@ export const MetalArbitrageTerminal: React.FC<MetalArbitrageTerminalProps> = ({
           <div className={`px-3 py-3 border-b shrink-0 ${theme.divider}`}>
             <div className="flex flex-wrap items-center justify-between gap-2 mb-2">
               <div className="flex items-center gap-1.5 text-[12px] font-extrabold">
-                <span className="text-amber-500">{SVG_ICONS.chart}</span>
+                <span className="text-[#007AFF] dark:text-[#0A84FF]">{SVG_ICONS.chart}</span>
                 <span>双轨全景子弹图（按期货盘面溢价降序）</span>
               </div>
               <div className={`flex flex-wrap items-center gap-2.5 text-[10px] font-semibold ${theme.textMuted}`}>
                 <span className="flex items-center gap-1">
-                  <span className="inline-block w-2.5 h-2.5 rounded-full bg-amber-500" />
+                  <span className="inline-block w-2.5 h-2.5 rounded-full bg-[#007AFF] dark:bg-[#0A84FF]" />
                   实心点: 期货溢价
                 </span>
                 <span className="flex items-center gap-1">
@@ -2108,7 +2108,7 @@ export const MetalArbitrageTerminal: React.FC<MetalArbitrageTerminalProps> = ({
                   {bulletScale.minBound}%
                 </span>
                 <span
-                  className="absolute top-0 translate-x-[-100%] pr-1.5 text-amber-500 whitespace-nowrap"
+                  className="absolute top-0 translate-x-[-100%] pr-1.5 text-[#007AFF] dark:text-[#64D2FF] whitespace-nowrap"
                   style={{
                     left: `${bulletScale.toPctPos(0)}%`,
                   }}
@@ -2137,13 +2137,13 @@ export const MetalArbitrageTerminal: React.FC<MetalArbitrageTerminalProps> = ({
                     ? 'bg-emerald-500 border-emerald-400'
                     : m.signal === 'EXPORT_OPEN'
                     ? 'bg-rose-500 border-rose-400'
-                    : 'bg-amber-500 border-amber-400';
+                    : 'bg-[#007AFF] border-[#007AFF]/60';
 
                 const spotTickColor =
                   m.spotPremiumPct > 0
                     ? 'bg-emerald-500'
                     : m.spotPremiumPct < m.deadbandLowerPct
-                    ? 'bg-rose-500'
+                    ? 'bg-rose-500/80'
                     : d
                     ? 'bg-sky-400'
                     : 'bg-sky-600';
@@ -2160,8 +2160,8 @@ export const MetalArbitrageTerminal: React.FC<MetalArbitrageTerminalProps> = ({
                     key={m.config.code}
                     type="button"
                     onClick={() => setSelectedCode(m.config.code)}
-                    className={`w-full flex items-center gap-2 py-1 px-1 rounded-lg hover:bg-amber-500/8 transition-colors cursor-pointer text-left ${
-                      activeDetailCode === m.config.code && isDesktopMd ? 'bg-amber-500/10' : ''
+                    className={`w-full flex items-center gap-2 py-1 px-1 rounded-lg hover:bg-[#007AFF]/[0.06] transition-colors cursor-pointer text-left ${
+                      activeDetailCode === m.config.code && isDesktopMd ? 'bg-[#007AFF]/[0.09]' : ''
                     }`}
                   >
                     <div className="w-11 shrink-0 text-[11px] font-extrabold tabular-nums">
@@ -2257,9 +2257,9 @@ export const MetalArbitrageTerminal: React.FC<MetalArbitrageTerminalProps> = ({
 
                 const signalClass =
                   m.signal === 'IMPORT_OPEN'
-                    ? 'bg-emerald-500/15 text-emerald-500 border-emerald-500/35'
+                    ? 'bg-emerald-500/[0.09] text-emerald-600 dark:text-emerald-300 border-emerald-500/20'
                     : m.signal === 'EXPORT_OPEN'
-                    ? 'bg-rose-500/15 text-rose-500 border-rose-500/35'
+                    ? 'bg-rose-500/[0.09] text-rose-600/90 dark:text-rose-300 border-rose-500/20'
                     : theme.controlNeutral;
 
                 const isBack = m.domBasis > 0;
@@ -2295,9 +2295,9 @@ export const MetalArbitrageTerminal: React.FC<MetalArbitrageTerminalProps> = ({
                       aria-hidden="true"
                       className={`absolute left-0 top-0 bottom-0 w-[3.5px] ${
                         m.signal === 'IMPORT_OPEN'
-                          ? 'bg-emerald-500/80'
+                          ? 'bg-emerald-500/75'
                           : m.signal === 'EXPORT_OPEN'
-                          ? 'bg-rose-500/80'
+                          ? 'bg-rose-500/65'
                           : d
                           ? 'bg-white/18'
                           : 'bg-black/14'

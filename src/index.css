@@ -1044,3 +1044,61 @@ html.tv-mode textarea:focus-visible {
     animation: none !important;
   }
 }
+
+/* Soft Optical Micro-Glow Shimmer (eliminates harsh pulse flashing) */
+@keyframes iosOpticalShimmer {
+  0% {
+    transform: translate3d(-100%, 0, 0);
+  }
+  100% {
+    transform: translate3d(100%, 0, 0);
+  }
+}
+
+.ios-shimmer-card {
+  position: relative;
+  overflow: hidden;
+  box-shadow: 0 2px 12px rgba(0, 0, 0, 0.03), inset 0 1px 0 rgba(255, 255, 255, 0.65);
+}
+
+.dark .ios-shimmer-card,
+.amoled-mode .ios-shimmer-card {
+  box-shadow: 0 4px 16px rgba(0, 0, 0, 0.28), inset 0 1px 0 rgba(255, 255, 255, 0.06);
+}
+
+.ios-shimmer-card::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  background: linear-gradient(
+    105deg,
+    transparent 25%,
+    rgba(255, 255, 255, 0.48) 50%,
+    transparent 75%
+  );
+  transform: translate3d(-100%, 0, 0);
+  animation: iosOpticalShimmer 1.9s cubic-bezier(0.32, 0.72, 0, 1) infinite;
+}
+
+.dark .ios-shimmer-card::after,
+.amoled-mode .ios-shimmer-card::after {
+  background: linear-gradient(
+    105deg,
+    transparent 25%,
+    rgba(255, 255, 255, 0.06) 50%,
+    transparent 75%
+  );
+}
+
+.ios-shimmer-bar {
+  transition: opacity 0.2s ease;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .ios-shimmer-card::after {
+    animation: none !important;
+    opacity: 0;
+  }
+}
+

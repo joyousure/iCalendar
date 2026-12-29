@@ -1596,7 +1596,7 @@ export const ToolsView: React.FC<ToolsViewProps> = ({
       dir={isRtl ? 'rtl' : 'ltr'}
       className={`flex-1 flex flex-col relative mx-auto w-full ${
         isHubView
-          ? 'h-full min-h-0 overflow-y-auto bg-[#F2F2F7] dark:bg-[#000000] [.amoled-mode_&]:bg-black select-none'
+          ? 'h-full min-h-0 overflow-y-auto landscape:h-[100dvh] landscape:overflow-hidden bg-[#F2F2F7] dark:bg-[#000000] [.amoled-mode_&]:bg-black select-none'
           : isEdgeToEdgeDetail
           ? `h-dvh overflow-hidden gap-1.5 sm:gap-2 pt-0 px-0 pb-0 bg-[#F2F2F7] dark:bg-black [.amoled-mode_&]:bg-black ${
               isFullWidthEmbeddedDetail ? 'max-w-none' : 'max-w-7xl'
@@ -1615,25 +1615,25 @@ export const ToolsView: React.FC<ToolsViewProps> = ({
       )}
 
       {viewMode === 'hub' ? (
-        /* Single-Screen Above-the-Dock 3 Groups × 4 Cards (2×2) Two-Layer Bento Hub */
-        <div className="min-h-full w-full bg-[#F2F2F7] dark:bg-[#000000] px-3.5 sm:px-5 pt-[max(0.75rem,var(--safe-top,env(safe-area-inset-top)))] pb-[calc(env(safe-area-inset-bottom)+78px)] [@media(orientation:landscape)_and_(max-height:500px)]:pt-2 [@media(orientation:landscape)_and_(max-height:500px)]:pb-3 flex flex-col justify-center">
-          <div className="w-full max-w-5xl mx-auto flex flex-col gap-2 [@media(min-height:760px)]:gap-3 lg:grid lg:grid-cols-3 lg:gap-4 [@media(orientation:landscape)_and_(max-height:500px)]:grid [@media(orientation:landscape)_and_(max-height:500px)]:grid-cols-3 [@media(orientation:landscape)_and_(max-height:500px)]:gap-2.5">
+        /* Single-Screen Above-the-Dock 3 Groups × 4 Cards (2×2) Two-Layer Bento Hub — Landscape 3-Col Locked 100dvh */
+        <div className="min-h-full landscape:h-[100dvh] landscape:min-h-0 landscape:overflow-hidden w-full bg-[#F2F2F7] dark:bg-[#000000] px-3.5 sm:px-5 pt-[max(0.75rem,var(--safe-top,env(safe-area-inset-top)))] pb-[calc(env(safe-area-inset-bottom)+78px)] landscape:py-3 [@media(orientation:landscape)_and_(max-height:460px)]:py-2 flex flex-col justify-center">
+          <div className="w-full max-w-5xl mx-auto flex flex-col gap-2 [@media(min-height:760px)]:gap-3 landscape:grid landscape:grid-cols-3 landscape:gap-3 landscape:items-center lg:grid lg:grid-cols-3 lg:gap-4 lg:items-center">
             {toolGroups.map((group) => (
-              <section key={group.id} aria-labelledby={`tools-group-${group.id}`} className="flex flex-col">
+              <section key={group.id} aria-labelledby={`tools-group-${group.id}`} className="flex flex-col min-w-0">
                 <h2
                   id={`tools-group-${group.id}`}
-                  className="text-[11px] font-semibold text-[#86868B] dark:text-neutral-400 px-1 mb-1 [@media(min-height:760px)]:mb-1.5 tracking-wide leading-tight"
+                  className="text-[11px] font-semibold text-[#86868B] dark:text-neutral-400 px-1 mb-1 landscape:mb-1.5 [@media(min-height:760px)]:mb-1.5 tracking-wide leading-tight"
                 >
                   {group.title}
                 </h2>
-                <div className="grid grid-cols-2 gap-1.5 [@media(min-height:760px)]:gap-2 items-stretch">
+                <div className="grid grid-cols-2 gap-1.5 landscape:gap-2 [@media(min-height:760px)]:gap-2 items-stretch">
                   {group.items.map((tab) => (
                     <button
                       key={tab.id}
                       type="button"
                       onClick={() => handleOpenTool(tab.id)}
                       style={sharedTransitionStyle(`hero-tool-${tab.id}`)}
-                      className="group relative w-full text-start flex flex-col gap-1 [@media(min-height:760px)]:gap-1.5 px-2.5 py-1.5 [@media(max-height:660px)]:py-1 [@media(min-height:760px)]:p-2.5 rounded-[16px] [@media(min-height:760px)]:rounded-[18px] bg-white dark:bg-[#1C1C1E] border border-black/[0.05] dark:border-white/[0.08] shadow-[0_1px_6px_rgba(0,0,0,0.025)] hover:shadow-[0_6px_18px_rgba(0,0,0,0.05)] dark:hover:border-white/[0.14] transition-all duration-200 ease-out active:scale-[0.97] motion-reduce:transition-none motion-reduce:active:scale-100 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--ios-accent)]/50 cursor-pointer"
+                      className="group relative w-full text-start flex flex-col gap-1 [@media(min-height:760px)]:gap-1.5 px-2.5 py-1.5 [@media(max-height:660px)]:py-1 landscape:py-2 [@media(orientation:landscape)_and_(max-height:460px)]:py-1.5 [@media(min-height:760px)]:p-2.5 rounded-[16px] [@media(min-height:760px)]:rounded-[18px] bg-white dark:bg-[#1C1C1E] border border-black/[0.05] dark:border-white/[0.09] shadow-[0_1px_6px_rgba(0,0,0,0.025)] hover:shadow-[0_6px_18px_rgba(0,0,0,0.05)] dark:hover:border-white/[0.14] transition-all duration-200 ease-out active:scale-[0.97] motion-reduce:transition-none motion-reduce:active:scale-100 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--ios-accent)]/50 cursor-pointer"
                     >
                       <div className="flex items-center justify-between w-full gap-1.5">
                         <ToolBentoIcon id={tab.id} />
@@ -1703,7 +1703,7 @@ export const ToolsView: React.FC<ToolsViewProps> = ({
         {activeTab === 'stocks' && (
           <div className="h-full flex flex-col justify-between overflow-hidden gap-1.5 md:gap-2">
             {/* Unified Header: <768px 2-row | >=768px single 44px row */}
-            <div className="flex flex-col md:flex-row md:items-center md:justify-between md:min-h-[44px] [@media(orientation:landscape)_and_(max-height:600px)]:flex-row [@media(orientation:landscape)_and_(max-height:600px)]:items-center [@media(orientation:landscape)_and_(max-height:600px)]:justify-between gap-1.5 md:gap-3 border-b border-black/[0.06] dark:border-white/[0.08] pb-2 [@media(max-height:580px)]:pb-1.5 md:pb-2 shrink-0">
+            <div className="flex flex-col md:flex-row md:items-center md:justify-between md:min-h-[44px] [@media(orientation:landscape)_and_(max-height:600px)]:flex-row [@media(orientation:landscape)_and_(max-height:600px)]:items-center [@media(orientation:landscape)_and_(max-height:600px)]:justify-between gap-1.5 md:gap-3 border-b border-black/[0.06] dark:border-white/[0.09] pb-2 [@media(max-height:580px)]:pb-1.5 md:pb-2 shrink-0">
               <div className="flex items-center justify-between gap-2 min-w-0">
                 <div className="flex items-center gap-2 min-w-0">
                   <h2 className="text-base sm:text-lg font-extrabold tracking-tight text-neutral-950 dark:text-neutral-50 flex items-center gap-2 truncate">
@@ -1744,7 +1744,7 @@ export const ToolsView: React.FC<ToolsViewProps> = ({
               </div>
 
               {/* 4-Segment Category Switcher (股市 | 能源 | 金属 | 风向) */}
-              <div className="h-9 flex items-center gap-1 overflow-x-auto [scrollbar-width:none] [&::-webkit-scrollbar]:hidden p-1 rounded-full bg-black/[0.05] dark:bg-white/[0.08] border border-black/[0.05] dark:border-white/[0.08] w-full md:w-auto md:min-w-[360px] [@media(orientation:landscape)_and_(max-height:600px)]:w-auto [@media(orientation:landscape)_and_(max-height:600px)]:min-w-[320px] shrink-0">
+              <div className="h-9 flex items-center gap-1 overflow-x-auto [scrollbar-width:none] [&::-webkit-scrollbar]:hidden p-1 rounded-full bg-black/[0.05] dark:bg-white/[0.08] border border-black/[0.05] dark:border-white/[0.09] w-full md:w-auto md:min-w-[360px] [@media(orientation:landscape)_and_(max-height:600px)]:w-auto [@media(orientation:landscape)_and_(max-height:600px)]:min-w-[320px] shrink-0">
                 <button
                   type="button"
                   onClick={() => setMarketCategoryTab('index')}
@@ -1811,7 +1811,7 @@ export const ToolsView: React.FC<ToolsViewProps> = ({
 
             {/* Regional Filter Row for Stocks */}
             {marketCategoryTab === 'index' && (
-              <div className="h-8 grid grid-cols-4 gap-0.5 p-0.5 rounded-full bg-black/[0.05] dark:bg-white/[0.08] border border-black/[0.05] dark:border-white/[0.08] w-full shrink-0">
+              <div className="h-8 grid grid-cols-4 gap-0.5 p-0.5 rounded-full bg-black/[0.05] dark:bg-white/[0.08] border border-black/[0.05] dark:border-white/[0.09] w-full shrink-0">
                 {(
                   [
                     { id: 'cn', label: ui.marketRegionCn },
@@ -1970,7 +1970,7 @@ export const ToolsView: React.FC<ToolsViewProps> = ({
                     key={item.id}
                     type="button"
                     onClick={() => setSelectedQuote(item)}
-                    className="ios-list-cv w-full text-start px-3.5 sm:px-4 py-3 sm:py-3.5 rounded-2xl bg-white dark:bg-[#1C1C1E] border border-black/[0.06] dark:border-white/[0.08] hover:border-blue-400/60 dark:hover:border-blue-400/50 hover:bg-white dark:hover:bg-[#2C2C2E]/80 transition-all cursor-pointer group flex items-center justify-between gap-2.5 shadow-2xs"
+                    className="ios-list-cv w-full text-start px-3.5 sm:px-4 py-3 sm:py-3.5 rounded-2xl bg-white dark:bg-[#1C1C1E] border border-black/[0.06] dark:border-white/[0.09] hover:border-blue-400/60 dark:hover:border-blue-400/50 hover:bg-white dark:hover:bg-[#2C2C2E]/80 transition-all cursor-pointer group flex items-center justify-between gap-2.5 shadow-2xs"
                   >
                     <div className="min-w-0 flex-1 space-y-1">
                       <div className="flex flex-wrap items-baseline gap-x-2 gap-y-0.5">
@@ -2188,7 +2188,7 @@ export const ToolsView: React.FC<ToolsViewProps> = ({
           return (
             <div className="max-w-6xl mx-auto w-full h-full flex flex-col overflow-hidden gap-1.5">
               {/* Unified Header Bar */}
-              <div className="min-h-[44px] flex items-center justify-between gap-2 border-b border-black/[0.06] dark:border-white/[0.08] pb-2 [@media(max-height:580px)]:pb-1.5 shrink-0">
+              <div className="min-h-[44px] flex items-center justify-between gap-2 border-b border-black/[0.06] dark:border-white/[0.09] pb-2 [@media(max-height:580px)]:pb-1.5 shrink-0">
                 <div className="flex-1 min-w-0 space-y-0.5">
                   <div className="flex items-center gap-2 min-w-0">
                     <h2 className="text-base sm:text-lg font-extrabold tracking-tight text-neutral-950 dark:text-neutral-50 flex items-center gap-1.5 truncate">
@@ -2241,7 +2241,7 @@ export const ToolsView: React.FC<ToolsViewProps> = ({
                       <span>{nySession.isOpen ? forexPro.marketOpen : forexPro.marketClosed}</span>
                     </span>
                     {isOfflineSnapshot && (
-                      <span className="px-1.5 py-0 rounded bg-amber-500/12 text-amber-700 dark:text-amber-300 border border-amber-500/25 font-sans text-[9.5px] font-semibold">
+                      <span className="px-2 py-0.5 rounded-full bg-black/[0.05] dark:bg-white/[0.08] text-[#6E6E73] dark:text-[#98989D] font-sans text-[9.5px] font-semibold">
                         {forexPro.offlineBadge}
                       </span>
                     )}
@@ -2258,14 +2258,14 @@ export const ToolsView: React.FC<ToolsViewProps> = ({
                 {/* Left Column: Bidirectional Converter + iOS Inset Grouped Strip + Trend Chart */}
                 <div className="shrink-0 md:shrink [@media(max-height:560px)]:shrink md:col-span-6 [@media(max-height:560px)]:col-span-6 flex flex-col gap-2 md:min-h-0 [@media(max-height:560px)]:min-h-0 md:h-full [@media(max-height:560px)]:h-full md:overflow-y-auto [@media(max-height:560px)]:overflow-y-auto md:pb-6 [@media(max-height:560px)]:pb-6 pe-0.5">
                   {/* Bidirectional Dual-Currency Converter Card */}
-                  <div className="rounded-2xl bg-white dark:bg-[#1C1C1E] [.amoled-mode_&]:bg-[#1C1C1E] border border-black/[0.06] dark:border-white/[0.08] p-2.5 space-y-2 shadow-2xs shrink-0">
+                  <div className="rounded-2xl bg-white dark:bg-[#1C1C1E] [.amoled-mode_&]:bg-[#1C1C1E] border border-black/[0.06] dark:border-white/[0.09] p-2.5 space-y-2 shadow-2xs shrink-0">
                     <div className="grid grid-cols-[minmax(0,1fr)_auto_minmax(0,1fr)] items-center gap-1 sm:gap-1.5">
                       {/* From Side (Clean Decimal Input without Inner Crowded Icons) */}
                       <div
                         className={`rounded-xl bg-[#F2F2F7] dark:bg-[#2C2C2E] border px-2.5 py-2 space-y-1 transition-all min-w-0 overflow-hidden ${
                           forexActiveSide === 'base'
                             ? 'border-[var(--ios-accent)] ring-1 ring-[var(--ios-accent)]/20'
-                            : 'border-black/[0.06] dark:border-white/[0.08]'
+                            : 'border-black/[0.06] dark:border-white/[0.09]'
                         } focus-within:border-[var(--ios-accent)] focus-within:ring-2 focus-within:ring-[var(--ios-accent)]/20`}
                       >
                         <div className="flex items-center gap-1 min-w-0 overflow-hidden">
@@ -2323,7 +2323,7 @@ export const ToolsView: React.FC<ToolsViewProps> = ({
                           onClick={handleSwapForexPair}
                           title={forexPro.swapLabel}
                           aria-label={forexPro.swapLabel}
-                          className="w-7 h-7 sm:w-8 sm:h-8 rounded-full bg-[#F2F2F7] dark:bg-[#2C2C2E] border border-black/[0.06] dark:border-white/[0.08] hover:bg-[var(--ios-accent)] hover:text-white hover:border-[var(--ios-accent)] text-[var(--ios-accent)] flex items-center justify-center active:scale-95 transition-all cursor-pointer shrink-0"
+                          className="w-7 h-7 sm:w-8 sm:h-8 rounded-full bg-[#F2F2F7] dark:bg-[#2C2C2E] border border-black/[0.06] dark:border-white/[0.09] hover:bg-[var(--ios-accent)] hover:text-white hover:border-[var(--ios-accent)] text-[var(--ios-accent)] flex items-center justify-center active:scale-95 transition-all cursor-pointer shrink-0"
                         >
                           <ArrowRightLeft className="w-3.5 h-3.5" strokeWidth={1.75} />
                         </button>
@@ -2334,7 +2334,7 @@ export const ToolsView: React.FC<ToolsViewProps> = ({
                         className={`rounded-xl bg-[#F2F2F7] dark:bg-[#2C2C2E] border px-2.5 py-2 space-y-1 transition-all min-w-0 overflow-hidden ${
                           forexActiveSide === 'quote'
                             ? 'border-[#34C759] dark:border-[#32D74B] ring-1 ring-[#34C759]/20'
-                            : 'border-black/[0.06] dark:border-white/[0.08]'
+                            : 'border-black/[0.06] dark:border-white/[0.09]'
                         } focus-within:border-[var(--ios-accent)] focus-within:ring-2 focus-within:ring-[var(--ios-accent)]/20`}
                       >
                         <div className="flex items-center justify-between gap-1 min-w-0">
@@ -2399,7 +2399,7 @@ export const ToolsView: React.FC<ToolsViewProps> = ({
 
                     {/* One-Handed Quick Amount Row + Adaptive Precision Quote */}
                     <div className="flex flex-wrap items-center justify-between gap-1.5">
-                      <div className="flex flex-wrap items-center gap-1">
+                      <div className="inline-flex items-center p-[3px] rounded-full bg-black/[0.05] dark:bg-white/[0.08] gap-0.5">
                         {[100, 1000, 5000, 10000].map((amt) => {
                           const activeMatch =
                             forexActiveSide === 'base' && displayBaseStr === String(amt);
@@ -2408,10 +2408,10 @@ export const ToolsView: React.FC<ToolsViewProps> = ({
                               key={amt}
                               type="button"
                               onClick={() => handleApplyQuickForexAmount(amt)}
-                              className={`px-2 py-0.5 rounded-lg text-[10.5px] font-mono tabular-nums font-bold border transition-colors cursor-pointer ${
+                              className={`px-2.5 py-1 rounded-full text-[10.5px] font-mono tabular-nums transition-all cursor-pointer ${
                                 activeMatch
-                                  ? 'bg-[var(--ios-accent)] text-white border-transparent shadow-[0_2px_8px_var(--ios-accent-ring)]'
-                                  : 'bg-[#F2F2F7] dark:bg-[#2C2C2E] text-neutral-700 dark:text-neutral-300 border-black/[0.06] dark:border-white/[0.08] hover:border-black/20 dark:hover:border-white/25'
+                                  ? 'bg-white dark:bg-[#3A3A3C] text-[#1D1D1F] dark:text-white shadow-sm font-semibold'
+                                  : 'text-[#6E6E73] dark:text-[#98989D] hover:text-[#1D1D1F] dark:hover:text-white font-medium'
                               }`}
                             >
                               {amt.toLocaleString('en-US')}
@@ -2431,7 +2431,7 @@ export const ToolsView: React.FC<ToolsViewProps> = ({
                     </div>
 
                     {/* iOS Inset Grouped 3-Equal-Column Spread / Cross Reference Strip */}
-                    <div className="rounded-xl bg-[#F2F2F7] dark:bg-[#2C2C2E] border border-black/[0.06] dark:border-white/[0.08] grid grid-cols-3 divide-x divide-black/[0.06] dark:divide-white/[0.08] overflow-hidden">
+                    <div className="rounded-xl bg-[#F2F2F7] dark:bg-[#2C2C2E] border border-black/[0.06] dark:border-white/[0.09] grid grid-cols-3 divide-x divide-black/[0.06] dark:divide-white/[0.08] overflow-hidden">
                       {deskInfo.involvesCny ? (
                         <>
                           <div className="px-2 py-1.5 min-w-0">
@@ -2525,7 +2525,7 @@ export const ToolsView: React.FC<ToolsViewProps> = ({
                   </div>
 
                   {/* Interactive Apple Stocks-Grade Pair Trend + Touch Scrub + Range Watermark Bar */}
-                  <div className="rounded-2xl bg-white dark:bg-[#1C1C1E] [.amoled-mode_&]:bg-[#1C1C1E] border border-black/[0.06] dark:border-white/[0.08] p-2.5 flex flex-col justify-between gap-2 shrink-0">
+                  <div className="rounded-2xl bg-white dark:bg-[#1C1C1E] [.amoled-mode_&]:bg-[#1C1C1E] border border-black/[0.06] dark:border-white/[0.09] p-2.5 flex flex-col justify-between gap-2 shrink-0">
                     <div className="flex flex-wrap items-center justify-between gap-1.5 shrink-0">
                       <div className="flex items-center gap-1.5 min-w-0">
                         <TrendingUp className="w-3.5 h-3.5 text-[var(--ios-accent)] shrink-0" strokeWidth={1.75} />
@@ -2539,7 +2539,7 @@ export const ToolsView: React.FC<ToolsViewProps> = ({
                           </span>
                         )}
                         {forexPairSeries?.isOfflineFallback && (
-                          <span className="px-1.5 py-0.5 rounded-md text-[9.5px] font-semibold bg-amber-500/12 text-amber-700 dark:text-amber-300 border border-amber-500/25 shrink-0">
+                          <span className="px-2 py-0.5 rounded-full text-[9.5px] font-semibold bg-black/[0.05] dark:bg-white/[0.08] text-[#6E6E73] dark:text-[#98989D] shrink-0">
                             {forexPro.offlineRefLabel}
                           </span>
                         )}
@@ -2551,7 +2551,7 @@ export const ToolsView: React.FC<ToolsViewProps> = ({
                       </div>
 
                       <div className="flex items-center gap-1.5 shrink-0">
-                        <div className="grid grid-cols-4 gap-0.5 p-0.5 rounded-full bg-[#F2F2F7] dark:bg-[#2C2C2E] border border-black/[0.06] dark:border-white/[0.08]">
+                        <div className="grid grid-cols-4 gap-0.5 p-0.5 rounded-full bg-[#F2F2F7] dark:bg-[#2C2C2E] border border-black/[0.06] dark:border-white/[0.09]">
                           {(['7D', '1M', '3M', '1Y'] as ForexPairTimeframe[]).map((tf) => (
                             <button
                               key={tf}
@@ -2577,7 +2577,7 @@ export const ToolsView: React.FC<ToolsViewProps> = ({
                           className={`inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[10px] font-bold border transition-colors cursor-pointer whitespace-nowrap ${
                             isForexChartInverted
                               ? 'bg-[var(--ios-accent)] text-white border-transparent shadow-[0_2px_8px_var(--ios-accent-ring)]'
-                              : 'bg-[#F2F2F7] dark:bg-[#2C2C2E] text-neutral-600 dark:text-neutral-300 border-black/[0.06] dark:border-white/[0.08] hover:border-black/20 dark:hover:border-white/25'
+                              : 'bg-[#F2F2F7] dark:bg-[#2C2C2E] text-neutral-600 dark:text-neutral-300 border-black/[0.06] dark:border-white/[0.09] hover:border-black/20 dark:hover:border-white/25'
                           }`}
                         >
                           <ArrowRightLeft className="w-2.5 h-2.5 shrink-0" strokeWidth={1.75} />
@@ -2677,7 +2677,7 @@ export const ToolsView: React.FC<ToolsViewProps> = ({
                             <span>
                               {forexPro.lowLabel} {formatAdaptiveFx(fxMin)}
                             </span>
-                            <span className="font-sans font-semibold text-[var(--ios-accent)]">
+                            <span className="px-2 py-0.5 rounded-full bg-[#007AFF]/10 text-[#007AFF] dark:text-[#64D2FF] font-sans font-semibold">
                               {forexPro.percentilePrefix}
                               <span className="font-mono tabular-nums">{rangePct}</span>
                               {forexPro.percentileSuffix}
@@ -2743,7 +2743,7 @@ export const ToolsView: React.FC<ToolsViewProps> = ({
                               ? 'border-[var(--ios-accent)] shadow-xs ring-1 ring-[var(--ios-accent)]/35'
                               : isTarget
                               ? 'border-[#34C759] dark:border-[#32D74B] shadow-xs ring-1 ring-[#34C759]/30'
-                              : 'border-black/[0.06] dark:border-white/[0.08] hover:border-black/20 dark:hover:border-white/25 dark:hover:bg-[#2C2C2E]'
+                              : 'border-black/[0.06] dark:border-white/[0.09] hover:border-black/20 dark:hover:border-white/25 dark:hover:bg-[#2C2C2E]'
                           }`}
                         >
                           <div className="flex items-center justify-between text-[11px] font-bold text-neutral-600 dark:text-neutral-300 gap-1">
@@ -2781,12 +2781,21 @@ export const ToolsView: React.FC<ToolsViewProps> = ({
               </div>
 
               {/* Standalone Full-Width Authoritative Attribution Footer */}
-              <div className="w-full shrink-0 text-[11px] text-[#86868B] mt-3 px-1 pt-2 border-t border-black/[0.06] dark:border-white/[0.08] flex flex-wrap items-center justify-between gap-x-2 gap-y-0.5 pb-[calc(env(safe-area-inset-bottom)+4px)]">
-                <span className="leading-relaxed">
+              <div className="w-full shrink-0 flex items-center justify-between gap-2 text-[11px] text-[#86868B] pt-3 mt-2 border-t border-black/[0.05] dark:border-white/[0.09] px-1 pb-[calc(env(safe-area-inset-bottom)+4px)]">
+                <span className="truncate leading-relaxed">
                   {forexPro.sourcePrefix}：{providerDisplay} · {forexPro.disclaimer}
                 </span>
-                <span className="font-mono tabular-nums shrink-0 font-semibold">
-                  {isOfflineSnapshot ? 'OFFLINE' : 'LIVE'}
+                <span
+                  className={`inline-flex items-center gap-1.5 px-2 py-0.5 rounded-full font-mono tabular-nums text-[10px] font-semibold shrink-0 ${
+                    isOfflineSnapshot
+                      ? 'bg-black/[0.05] dark:bg-white/[0.08] text-[#6E6E73] dark:text-[#98989D]'
+                      : 'bg-emerald-500/10 text-emerald-600 dark:text-emerald-400'
+                  }`}
+                >
+                  {!isOfflineSnapshot && (
+                    <span className="w-1.5 h-1.5 rounded-full bg-emerald-500 animate-pulse shrink-0" aria-hidden="true" />
+                  )}
+                  <span>{isOfflineSnapshot ? 'OFFLINE' : 'LIVE'}</span>
                 </span>
               </div>
             </div>

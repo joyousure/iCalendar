@@ -297,7 +297,7 @@ export const MajorMacroDetailModal: React.FC<MajorMacroDetailModalProps> = ({
         role="dialog"
         aria-modal="true"
         aria-label={`${group.title} ${row.name}`}
-        className="econ-modal-cq my-auto w-full max-w-3xl [@media(max-height:560px)]:max-w-5xl max-h-[calc(100dvh-2.4rem-env(safe-area-inset-top)-env(safe-area-inset-bottom))] sm:max-h-[min(860px,calc(100dvh-3.2rem-env(safe-area-inset-top)-env(safe-area-inset-bottom)))] [@media(max-height:560px)]:max-h-[calc(100dvh-1.3rem-env(safe-area-inset-top)-env(safe-area-inset-bottom))] flex flex-col overflow-hidden rounded-2xl bg-[#F2F2F7]/95 dark:bg-[#1C1C1E]/95 [.amoled-mode_&]:bg-black backdrop-blur-2xl backdrop-saturate-180 border border-black/[0.06] dark:border-white/[0.08] shadow-2xl p-2.5 sm:p-4 pb-[max(1rem,env(safe-area-inset-bottom))] sm:pb-[max(1rem,env(safe-area-inset-bottom))] [@media(max-height:560px)]:p-2.5 gap-1.5 sm:gap-2 animate-modal-sheet"
+        className="econ-modal-cq my-auto w-full max-w-3xl [@media(max-height:560px)]:max-w-5xl max-h-[calc(100dvh-2.4rem-env(safe-area-inset-top)-env(safe-area-inset-bottom))] sm:max-h-[min(860px,calc(100dvh-3.2rem-env(safe-area-inset-top)-env(safe-area-inset-bottom)))] [@media(max-height:560px)]:max-h-[calc(100dvh-1.3rem-env(safe-area-inset-top)-env(safe-area-inset-bottom))] flex flex-col overflow-hidden rounded-2xl bg-[#F2F2F7]/95 dark:bg-[#1C1C1E]/95 [.amoled-mode_&]:bg-black backdrop-blur-2xl backdrop-saturate-180 border border-black/[0.06] dark:border-white/[0.09] shadow-2xl p-2.5 sm:p-4 pb-[max(1rem,env(safe-area-inset-bottom))] sm:pb-[max(1rem,env(safe-area-inset-bottom))] [@media(max-height:560px)]:p-2.5 gap-1.5 sm:gap-2 animate-modal-sheet"
       >
         {/* Top Bar: Indicator Title + Scope Switcher + X Close Button */}
         <div className="shrink-0 flex flex-wrap items-center justify-between gap-x-2 gap-y-1.5">
@@ -316,7 +316,7 @@ export const MajorMacroDetailModal: React.FC<MajorMacroDetailModalProps> = ({
           </div>
 
           <div className="flex items-center gap-1.5 shrink-0">
-            <div className="flex items-center rounded-xl bg-white dark:bg-[#2C2C2E] [.amoled-mode_&]:bg-[#1C1C1E] p-0.5 border border-black/[0.06] dark:border-white/[0.08]">
+            <div className="flex items-center rounded-xl bg-white dark:bg-[#2C2C2E] [.amoled-mode_&]:bg-[#1C1C1E] p-0.5 border border-black/[0.06] dark:border-white/[0.09]">
               {(
                 [
                   { id: 'trailing12', zh: '近1年', en: '1Y' },
@@ -351,7 +351,7 @@ export const MajorMacroDetailModal: React.FC<MajorMacroDetailModalProps> = ({
         </div>
 
         {/* Top Month Selector Band (Year + 12 Months) */}
-        <div className="shrink-0 flex flex-col gap-1 rounded-xl bg-white dark:bg-[#2C2C2E] [.amoled-mode_&]:bg-[#1C1C1E] border border-black/[0.06] dark:border-white/[0.08] px-2 py-1.5">
+        <div className="shrink-0 flex flex-col gap-1 rounded-xl bg-white dark:bg-[#2C2C2E] [.amoled-mode_&]:bg-[#1C1C1E] border border-black/[0.06] dark:border-white/[0.09] px-2 py-1.5">
           <div className="flex items-center gap-1 overflow-x-auto no-scrollbar mask-fade-x">
             <span className="text-[10px] font-semibold text-neutral-500 dark:text-neutral-400 shrink-0 me-1">
               {isZh ? '年份' : 'Year'}
@@ -439,7 +439,7 @@ export const MajorMacroDetailModal: React.FC<MajorMacroDetailModalProps> = ({
           </div>
 
           {showDisclaimer && (
-            <p className="text-[11px] text-neutral-500 dark:text-neutral-400 bg-white dark:bg-[#2C2C2E] [.amoled-mode_&]:bg-[#1C1C1E] rounded-xl px-2.5 py-1.5 border border-black/[0.06] dark:border-white/[0.08]">
+            <p className="text-[11px] text-neutral-500 dark:text-neutral-400 bg-white dark:bg-[#2C2C2E] [.amoled-mode_&]:bg-[#1C1C1E] rounded-xl px-2.5 py-1.5 border border-black/[0.06] dark:border-white/[0.09]">
               {isTw
                 ? '宏觀數據來源於官方公開統計發布，僅供參考，不構成任何投資建議。'
                 : isZh
@@ -449,9 +449,9 @@ export const MajorMacroDetailModal: React.FC<MajorMacroDetailModalProps> = ({
           )}
         </div>
 
-        <div className="flex-1 min-h-0 flex flex-col gap-1.5 overflow-y-auto overscroll-contain landscape:grid landscape:grid-cols-12 landscape:gap-4 landscape:items-stretch landscape:overflow-hidden">
+        <div className="flex-1 min-h-0 flex flex-col gap-1.5 overflow-y-auto overscroll-contain landscape:grid landscape:grid-cols-12 landscape:min-h-0 landscape:gap-4 landscape:items-start landscape:overflow-hidden pb-[calc(env(safe-area-inset-bottom)+24px)]">
           {/* Main Dynamic Chart Area + Auto-Computed Callout Box (标注框) */}
-          <div className="flex-1 min-h-0 landscape:col-span-6 rounded-2xl bg-white dark:bg-[#2C2C2E] [.amoled-mode_&]:bg-[#1C1C1E] border border-black/[0.06] dark:border-white/[0.08] p-2 sm:p-3 flex flex-col justify-between overflow-y-auto landscape:overflow-hidden overscroll-contain">
+          <div className="flex-1 min-h-0 landscape:col-span-6 landscape:h-full rounded-2xl bg-white dark:bg-[#2C2C2E] [.amoled-mode_&]:bg-[#1C1C1E] border border-black/[0.06] dark:border-white/[0.09] p-2 sm:p-3 flex flex-col justify-between overflow-y-auto landscape:overflow-hidden overscroll-contain">
           <div className="econ-chart-cq flex-1 min-h-[160px] flex items-center justify-center">
             {publishedPts.length === 0 ? (
               <div className="text-xs font-medium text-neutral-500 dark:text-neutral-400 py-8">
@@ -697,9 +697,9 @@ export const MajorMacroDetailModal: React.FC<MajorMacroDetailModalProps> = ({
         </div>
 
           {/* Bottom Auto-Computed Key Stats + Same-Sector Peer Comparison */}
-          <div className="shrink-0 landscape:col-span-6 min-h-0 flex flex-col gap-1.5 landscape:justify-center landscape:gap-2.5 landscape:overflow-y-auto">
+          <div className="shrink-0 landscape:col-span-6 landscape:min-h-0 min-h-0 flex flex-col gap-1.5 landscape:justify-start landscape:gap-2.5 landscape:overflow-y-auto landscape:max-h-full landscape:pb-12">
           <div className="grid grid-cols-2 sm:grid-cols-4 gap-1.5 text-[10.5px] sm:text-xs">
-            <div className="rounded-xl bg-white dark:bg-[#2C2C2E] [.amoled-mode_&]:bg-[#1C1C1E] border border-black/[0.06] dark:border-white/[0.08] px-2 py-1.5">
+            <div className="rounded-xl bg-white dark:bg-[#2C2C2E] [.amoled-mode_&]:bg-[#1C1C1E] border border-black/[0.06] dark:border-white/[0.09] px-2 py-1.5">
               <div className="text-[10px] text-neutral-500 dark:text-neutral-400 truncate">
                 {isZh ? '当期读数' : 'Reading'}
               </div>
@@ -707,7 +707,7 @@ export const MajorMacroDetailModal: React.FC<MajorMacroDetailModalProps> = ({
                 {highlightedPt ? formatRowValue(highlightedPt.value, row, true) : '--'}
               </div>
             </div>
-            <div className="rounded-xl bg-white dark:bg-[#2C2C2E] [.amoled-mode_&]:bg-[#1C1C1E] border border-black/[0.06] dark:border-white/[0.08] px-2 py-1.5">
+            <div className="rounded-xl bg-white dark:bg-[#2C2C2E] [.amoled-mode_&]:bg-[#1C1C1E] border border-black/[0.06] dark:border-white/[0.09] px-2 py-1.5">
               <div className="text-[10px] text-neutral-500 dark:text-neutral-400 truncate">
                 {isZh ? '较上期' : 'MoM'}
               </div>
@@ -727,7 +727,7 @@ export const MajorMacroDetailModal: React.FC<MajorMacroDetailModalProps> = ({
                   : '--'}
               </div>
             </div>
-            <div className="rounded-xl bg-white dark:bg-[#2C2C2E] [.amoled-mode_&]:bg-[#1C1C1E] border border-black/[0.06] dark:border-white/[0.08] px-2 py-1.5">
+            <div className="rounded-xl bg-white dark:bg-[#2C2C2E] [.amoled-mode_&]:bg-[#1C1C1E] border border-black/[0.06] dark:border-white/[0.09] px-2 py-1.5">
               <div className="text-[10px] text-neutral-500 dark:text-neutral-400 truncate">
                 {isZh ? '区间均值' : 'Period Avg'}
               </div>
@@ -735,7 +735,7 @@ export const MajorMacroDetailModal: React.FC<MajorMacroDetailModalProps> = ({
                 {analysis.meanValue !== null ? formatRowValue(analysis.meanValue, row, true) : '--'}
               </div>
             </div>
-            <div className="rounded-xl bg-white dark:bg-[#2C2C2E] [.amoled-mode_&]:bg-[#1C1C1E] border border-black/[0.06] dark:border-white/[0.08] px-2 py-1.5">
+            <div className="rounded-xl bg-white dark:bg-[#2C2C2E] [.amoled-mode_&]:bg-[#1C1C1E] border border-black/[0.06] dark:border-white/[0.09] px-2 py-1.5">
               <div className="text-[10px] text-neutral-500 dark:text-neutral-400 truncate">
                 {isZh ? '区间最高/低' : 'High / Low'}
               </div>
@@ -816,7 +816,7 @@ export const MajorMacroDetailModal: React.FC<MajorMacroDetailModalProps> = ({
                       className={`px-2 py-0.5 rounded-lg font-mono tabular-nums shrink-0 border transition-all inline-flex items-center gap-1 ${
                         isCurrent
                           ? 'border-[var(--ios-accent)]/35 bg-[var(--ios-accent-soft)] text-[var(--ios-accent)] font-bold cursor-default'
-                          : 'border-black/[0.06] dark:border-white/[0.08] bg-white dark:bg-[#2C2C2E] text-[var(--ios-accent)] hover:border-[var(--ios-accent)]/40 cursor-pointer active:scale-95'
+                          : 'border-black/[0.06] dark:border-white/[0.09] bg-white dark:bg-[#2C2C2E] text-[var(--ios-accent)] hover:border-[var(--ios-accent)]/40 cursor-pointer active:scale-95'
                       }`}
                     >
                       <span>

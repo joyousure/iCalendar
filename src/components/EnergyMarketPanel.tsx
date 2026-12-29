@@ -472,43 +472,54 @@ export const EnergyMarketPanel: React.FC<EnergyMarketPanelProps> = ({
 
   return (
     <div className="relative flex-1 min-h-0 flex flex-col gap-2 overflow-hidden">
-      {/* 4-Track Energy Industry Chain Segmented Switcher */}
-      <div className="mask-fade-x flex sm:grid sm:grid-cols-4 gap-1 p-1 rounded-full bg-[#E5E5EA]/75 dark:bg-[#1C1C1E] border border-black/[0.06] dark:border-white/[0.08] w-full shrink-0 overflow-x-auto no-scrollbar">
-        {ENERGY_SUBCATEGORY_TABS.map((tab) => {
-          const isActive = subCategory === tab.id;
-          return (
-            <button
-              key={tab.id}
-              type="button"
-              onClick={() => setSubCategory(tab.id)}
-              className={`shrink-0 whitespace-nowrap px-3 sm:px-2 py-1.5 rounded-full text-xs sm:text-[13px] transition-all text-center cursor-pointer border min-w-0 ${
-                isActive
-                  ? 'bg-white dark:bg-[#3A3A3C] border-black/[0.06] dark:border-white/15 text-neutral-950 dark:text-white font-bold shadow-sm'
-                  : 'bg-transparent border-transparent text-neutral-600 dark:text-neutral-400 hover:text-neutral-900 dark:hover:text-neutral-200 hover:bg-white/60 dark:hover:bg-white/[0.06] font-medium'
-              }`}
-            >
-              {tab.label}
-            </button>
-          );
-        })}
+      {/* 4-Track Energy Industry Chain Segmented Switcher + Inline Add Trigger */}
+      <div className="flex items-center gap-2 w-full shrink-0">
+        <div className="mask-fade-x flex sm:grid sm:grid-cols-4 gap-1 p-[3px] rounded-full bg-black/[0.05] dark:bg-white/[0.08] flex-1 min-w-0 overflow-x-auto no-scrollbar">
+          {ENERGY_SUBCATEGORY_TABS.map((tab) => {
+            const isActive = subCategory === tab.id;
+            return (
+              <button
+                key={tab.id}
+                type="button"
+                onClick={() => setSubCategory(tab.id)}
+                className={`shrink-0 whitespace-nowrap px-3 sm:px-2 py-1.5 rounded-full text-xs sm:text-[13px] transition-all text-center cursor-pointer min-w-0 ${
+                  isActive
+                    ? 'bg-white dark:bg-[#3A3A3C] text-[#1D1D1F] dark:text-white font-semibold shadow-sm'
+                    : 'text-[#6E6E73] dark:text-[#98989D] hover:text-[#1D1D1F] dark:hover:text-white font-medium'
+                }`}
+              >
+                {tab.label}
+              </button>
+            );
+          })}
+        </div>
+        <button
+          type="button"
+          onClick={() => setIsAddModalOpen(true)}
+          aria-label="添加自选能源品种"
+          title="添加或管理自选能源品种"
+          className="w-8 h-8 rounded-full bg-black/[0.05] dark:bg-white/[0.08] hover:bg-black/[0.09] dark:hover:bg-white/[0.14] text-[#007AFF] dark:text-[#0A84FF] flex items-center justify-center active:scale-95 transition-all cursor-pointer shrink-0"
+        >
+          <Plus className="w-4 h-4 stroke-[2.2]" />
+        </button>
       </div>
 
       {/* Main Content Area: <768px 1-col list + z-50 bottom sheet | >=768px 58% Left (2-col grid) + 42% Right Persistent Detail */}
       <div className="flex-1 min-h-0 flex flex-col md:flex-row gap-3 overflow-hidden">
         {/* Left List Pane */}
         <div className="relative flex-1 md:flex-none md:w-[58%] min-h-0 flex flex-col overflow-hidden">
-          <div className="flex-1 min-h-0 overflow-y-auto space-y-2.5 py-0.5 pb-[calc(env(safe-area-inset-bottom)+80px)] md:pb-16 pe-0.5">
+          <div className="flex-1 min-h-0 overflow-y-auto space-y-2.5 py-0.5 pb-[calc(env(safe-area-inset-bottom)+24px)] md:pb-4 pe-0.5">
             {/* Crude Track: 2 Derivative Arbitrage Metric Cards (Brent-WTI + US Gasoline Crack Spread) */}
             {subCategory === 'crude' && (
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
                 {/* 1. 布伦特-WTI 跨区价差 */}
-                <div className="w-full px-3.5 py-2.5 rounded-2xl bg-white dark:bg-[#1C1C1E] border border-black/[0.06] dark:border-white/[0.08] flex items-center justify-between gap-2.5 shadow-2xs">
+                <div className="w-full px-3.5 py-2.5 rounded-2xl bg-white dark:bg-[#1C1C1E] border border-black/[0.06] dark:border-white/[0.09] flex items-center justify-between gap-2.5 shadow-2xs">
                   <div className="min-w-0 space-y-0.5">
                     <div className="flex items-center gap-1.5 text-xs sm:text-[13px] font-bold text-neutral-900 dark:text-neutral-50 min-w-0">
                       <TrendingUp className="w-3.5 h-3.5 text-sky-500 shrink-0" />
                       <span className="truncate">布伦特-WTI 跨区价差</span>
                       {brentWtiSpread.ready && brentWtiSpread.isTwoSigma && (
-                        <span className="px-1.5 py-0.5 rounded bg-amber-500/15 text-amber-600 dark:text-amber-300 border border-amber-500/35 text-[9.5px] font-extrabold shrink-0">
+                        <span className="px-2 py-0.5 rounded-full bg-black/[0.05] dark:bg-white/[0.08] text-[#1D1D1F] dark:text-neutral-200 text-[9.5px] font-semibold shrink-0">
                           2σ极值
                         </span>
                       )}
@@ -531,13 +542,13 @@ export const EnergyMarketPanel: React.FC<EnergyMarketPanelProps> = ({
                 </div>
 
                 {/* 2. 美国汽油裂解价差（Crack Spread） */}
-                <div className="w-full px-3.5 py-2.5 rounded-2xl bg-white dark:bg-[#1C1C1E] border border-black/[0.06] dark:border-white/[0.08] flex items-center justify-between gap-2.5 shadow-2xs">
+                <div className="w-full px-3.5 py-2.5 rounded-2xl bg-white dark:bg-[#1C1C1E] border border-black/[0.06] dark:border-white/[0.09] flex items-center justify-between gap-2.5 shadow-2xs">
                   <div className="min-w-0 space-y-0.5">
                     <div className="flex items-center gap-1.5 text-xs sm:text-[13px] font-bold text-neutral-900 dark:text-neutral-50 min-w-0">
-                      <Layers className="w-3.5 h-3.5 text-amber-500 shrink-0" />
+                      <Layers className="w-3.5 h-3.5 text-[#007AFF] dark:text-[#0A84FF] shrink-0" />
                       <span className="truncate">美国汽油裂解价差（Crack Spread）</span>
                       {gasolineCrackSpread.ready && gasolineCrackSpread.isTwoSigma && (
-                        <span className="px-1.5 py-0.5 rounded bg-amber-500/15 text-amber-600 dark:text-amber-300 border border-amber-500/35 text-[9.5px] font-extrabold shrink-0">
+                        <span className="px-2 py-0.5 rounded-full bg-black/[0.05] dark:bg-white/[0.08] text-[#1D1D1F] dark:text-neutral-200 text-[9.5px] font-semibold shrink-0">
                           2σ极值
                         </span>
                       )}
@@ -561,19 +572,19 @@ export const EnergyMarketPanel: React.FC<EnergyMarketPanelProps> = ({
 
             {/* Coal-Coke-Power Track: J/JM Ratio Card */}
             {subCategory === 'coal_power' && (
-              <div className="w-full px-3.5 sm:px-4 py-2.5 rounded-2xl bg-white dark:bg-[#1C1C1E] border border-black/[0.06] dark:border-white/[0.08] flex items-center justify-between gap-3 shadow-2xs">
+              <div className="w-full px-3.5 sm:px-4 py-2.5 rounded-2xl bg-white dark:bg-[#1C1C1E] border border-black/[0.06] dark:border-white/[0.09] flex items-center justify-between gap-3 shadow-2xs">
                 <div className="min-w-0 space-y-0.5">
                   <div className="flex flex-wrap items-center gap-1.5">
                     <span className="text-xs sm:text-[13px] font-bold text-neutral-900 dark:text-neutral-50 truncate">
                       焦炭/焦煤比值（J/JM Ratio）
                     </span>
                     {cokeCoalRatio.ready && cokeCoalRatio.isTwoSigma && (
-                      <span className="px-1.5 py-0.5 rounded bg-amber-500/15 text-amber-600 dark:text-amber-300 border border-amber-500/35 text-[9.5px] font-extrabold shrink-0">
+                      <span className="px-2 py-0.5 rounded-full bg-black/[0.05] dark:bg-white/[0.08] text-[#1D1D1F] dark:text-neutral-200 text-[9.5px] font-semibold shrink-0">
                         2σ极值
                       </span>
                     )}
                     {cokeCoalRatio.ready && cokeCoalRatio.isPressured && (
-                      <span className="px-1.5 py-0.5 rounded bg-amber-500/15 text-amber-700 dark:text-amber-300 border border-amber-500/30 text-[10px] font-bold shrink-0">
+                      <span className="px-2 py-0.5 rounded-full bg-rose-500/[0.09] text-rose-600/90 dark:text-rose-300 text-[10px] font-semibold shrink-0">
                         焦企利润承压
                       </span>
                     )}
@@ -591,7 +602,7 @@ export const EnergyMarketPanel: React.FC<EnergyMarketPanelProps> = ({
                     !cokeCoalRatio.ready
                       ? 'text-neutral-400 dark:text-neutral-500'
                       : cokeCoalRatio.isPressured
-                      ? 'text-amber-600 dark:text-amber-400'
+                      ? 'text-rose-600 dark:text-rose-400'
                       : 'text-neutral-900 dark:text-neutral-50'
                   }`}
                 >
@@ -653,7 +664,7 @@ export const EnergyMarketPanel: React.FC<EnergyMarketPanelProps> = ({
                     className={`ios-list-cv w-full text-start px-3.5 py-3 pb-2.5 rounded-2xl bg-white dark:bg-[#1C1C1E] border transition-all cursor-pointer group flex flex-col justify-between gap-2 shadow-2xs overflow-hidden ${
                       isSelected
                         ? 'border-blue-500/70 ring-2 ring-blue-500/35'
-                        : 'border-black/[0.06] dark:border-white/[0.08] hover:border-blue-400/60 dark:hover:border-blue-400/50 hover:bg-white dark:hover:bg-[#2C2C2E]/80'
+                        : 'border-black/[0.06] dark:border-white/[0.09] hover:border-blue-400/60 dark:hover:border-blue-400/50 hover:bg-white dark:hover:bg-[#2C2C2E]/80'
                     }`}
                   >
                     <div className="flex items-center justify-between gap-2.5 w-full">
@@ -733,22 +744,11 @@ export const EnergyMarketPanel: React.FC<EnergyMarketPanelProps> = ({
               })}
             </div>
           </div>
-
-          {/* Bottom-Right Floating '+' Custom Watchlist Button inside Left Pane */}
-          <button
-            type="button"
-            onClick={() => setIsAddModalOpen(true)}
-            aria-label="添加自选能源品种"
-            title="添加或管理自选能源品种"
-            className="absolute bottom-3 end-3 z-20 min-w-[44px] min-h-[44px] w-11 h-11 rounded-full bg-[var(--ios-accent)] hover:opacity-95 text-white shadow-lg flex items-center justify-center active:scale-95 transition-all cursor-pointer"
-          >
-            <Plus className="w-5 h-5 stroke-[2.5]" />
-          </button>
         </div>
 
         {/* >=768px Right 42% Persistent Detail Panel */}
         {isDesktopMd && activeDetailItem && (
-          <div className="w-[42%] min-w-0 min-h-0 flex flex-col overflow-hidden rounded-2xl bg-white dark:bg-[#1C1C1E] border border-black/[0.06] dark:border-white/[0.08] shadow-2xs">
+          <div className="w-[42%] min-w-0 min-h-0 flex flex-col overflow-hidden rounded-2xl bg-white dark:bg-[#1C1C1E] border border-black/[0.06] dark:border-white/[0.09] shadow-2xs">
             <EnergyDetailDrawer
               inline
               item={activeDetailItem}
@@ -1012,7 +1012,7 @@ const EnergyDetailDrawer: React.FC<EnergyDetailDrawerProps> = ({
   const innerBody = (
     <div className="flex-1 min-h-0 overflow-y-auto overscroll-contain space-y-3 pe-0.5 pb-[calc(env(safe-area-inset-bottom)+24px)]">
       {/* 1. Quote Hero & Intraday Trajectory Curve */}
-      <div className="rounded-2xl bg-[#F2F2F7] dark:bg-[#2C2C2E] border border-black/[0.06] dark:border-white/[0.08] p-3 sm:p-4 space-y-3">
+      <div className="rounded-2xl bg-[#F2F2F7] dark:bg-[#2C2C2E] border border-black/[0.06] dark:border-white/[0.09] p-3 sm:p-4 space-y-3">
         <div className="flex flex-wrap items-baseline justify-between gap-2">
           <div className="flex flex-wrap items-baseline gap-2.5">
             <span className="text-2xl sm:text-3xl font-black tracking-tight text-neutral-950 dark:text-white font-mono tabular-nums leading-none">
@@ -1210,7 +1210,7 @@ const EnergyDetailDrawer: React.FC<EnergyDetailDrawerProps> = ({
       </div>
 
       {/* 2. Intraday Range Bar (日内波幅刻度条 & 当日振幅) */}
-      <div className="rounded-2xl bg-[#F2F2F7] dark:bg-[#2C2C2E] border border-black/[0.06] dark:border-white/[0.08] p-3 sm:p-4 space-y-2.5">
+      <div className="rounded-2xl bg-[#F2F2F7] dark:bg-[#2C2C2E] border border-black/[0.06] dark:border-white/[0.09] p-3 sm:p-4 space-y-2.5">
         <div className="flex items-center justify-between gap-2 text-xs">
           <span className="font-bold text-neutral-800 dark:text-neutral-200">
             日内波幅区间（Range Bar）
@@ -1254,31 +1254,31 @@ const EnergyDetailDrawer: React.FC<EnergyDetailDrawerProps> = ({
       </div>
 
       {/* 3. Contract Core Specs & Complete Board Data Table */}
-      <div className="rounded-2xl bg-[#F2F2F7] dark:bg-[#2C2C2E] border border-black/[0.06] dark:border-white/[0.08] p-3 sm:p-4 space-y-2.5">
+      <div className="rounded-2xl bg-[#F2F2F7] dark:bg-[#2C2C2E] border border-black/[0.06] dark:border-white/[0.09] p-3 sm:p-4 space-y-2.5">
         <div className="text-xs font-bold text-neutral-800 dark:text-neutral-200">
           核心合约规格与盘口参数
         </div>
 
         <div className="grid grid-cols-2 sm:grid-cols-3 gap-2 text-xs">
-          <div className="rounded-xl bg-white dark:bg-[#1C1C1E] border border-black/[0.06] dark:border-white/[0.08] px-2.5 py-2 flex flex-col gap-0.5">
+          <div className="rounded-xl bg-white dark:bg-[#1C1C1E] border border-black/[0.06] dark:border-white/[0.09] px-2.5 py-2 flex flex-col gap-0.5">
             <span className="text-[11px] text-neutral-500 dark:text-neutral-400">交易所</span>
             <span className="font-mono font-bold text-neutral-900 dark:text-neutral-100 truncate">
               {item.exchange}
             </span>
           </div>
-          <div className="rounded-xl bg-white dark:bg-[#1C1C1E] border border-black/[0.06] dark:border-white/[0.08] px-2.5 py-2 flex flex-col gap-0.5">
+          <div className="rounded-xl bg-white dark:bg-[#1C1C1E] border border-black/[0.06] dark:border-white/[0.09] px-2.5 py-2 flex flex-col gap-0.5">
             <span className="text-[11px] text-neutral-500 dark:text-neutral-400">合约代码</span>
             <span className="font-mono font-bold text-neutral-900 dark:text-neutral-100 truncate">
               {item.symbol}
             </span>
           </div>
-          <div className="rounded-xl bg-white dark:bg-[#1C1C1E] border border-black/[0.06] dark:border-white/[0.08] px-2.5 py-2 flex flex-col gap-0.5">
+          <div className="rounded-xl bg-white dark:bg-[#1C1C1E] border border-black/[0.06] dark:border-white/[0.09] px-2.5 py-2 flex flex-col gap-0.5">
             <span className="text-[11px] text-neutral-500 dark:text-neutral-400">计价单位</span>
             <span className="font-bold text-neutral-900 dark:text-neutral-100 truncate">
               {item.unit}
             </span>
           </div>
-          <div className="col-span-2 sm:col-span-3 rounded-xl bg-white dark:bg-[#1C1C1E] border border-black/[0.06] dark:border-white/[0.08] px-2.5 py-2 flex items-center justify-between gap-2">
+          <div className="col-span-2 sm:col-span-3 rounded-xl bg-white dark:bg-[#1C1C1E] border border-black/[0.06] dark:border-white/[0.09] px-2.5 py-2 flex items-center justify-between gap-2">
             <span className="text-[11px] text-neutral-500 dark:text-neutral-400">
               合约乘数 / 交易单位
             </span>
@@ -1344,7 +1344,7 @@ const EnergyDetailDrawer: React.FC<EnergyDetailDrawerProps> = ({
         role="dialog"
         aria-modal="true"
         aria-label={item.name}
-        className="w-full max-w-xl max-h-[90dvh] flex flex-col overflow-hidden rounded-t-3xl bg-white dark:bg-[#1C1C1E] [.amoled-mode_&]:bg-black border border-black/[0.08] dark:border-white/[0.08] shadow-2xl p-3.5 pb-[max(1rem,env(safe-area-inset-bottom))] gap-3 animate-modal-sheet"
+        className="w-full max-w-xl max-h-[90dvh] flex flex-col overflow-hidden rounded-t-3xl bg-white dark:bg-[#1C1C1E] [.amoled-mode_&]:bg-black border border-black/[0.08] dark:border-white/[0.09] shadow-2xl p-3.5 pb-[max(1rem,env(safe-area-inset-bottom))] gap-3 animate-modal-sheet"
       >
         <div className="w-10 h-1 rounded-full bg-neutral-400/40 mx-auto shrink-0" />
         {detailHeaderAndBody}
@@ -1432,7 +1432,7 @@ const EnergyWatchlistModal: React.FC<EnergyWatchlistModalProps> = ({
         role="dialog"
         aria-modal="true"
         aria-label="自选能源品种管理"
-        className="my-auto w-full max-w-lg max-h-[calc(100dvh-2rem-env(safe-area-inset-top)-env(safe-area-inset-bottom))] flex flex-col overflow-hidden rounded-[22px] bg-white dark:bg-[#1C1C1E] [.amoled-mode_&]:bg-black border border-black/[0.08] dark:border-white/[0.08] shadow-2xl p-3.5 sm:p-4 gap-3 animate-modal-sheet"
+        className="my-auto w-full max-w-lg max-h-[calc(100dvh-2rem-env(safe-area-inset-top)-env(safe-area-inset-bottom))] flex flex-col overflow-hidden rounded-[22px] bg-white dark:bg-[#1C1C1E] [.amoled-mode_&]:bg-black border border-black/[0.08] dark:border-white/[0.09] shadow-2xl p-3.5 sm:p-4 gap-3 animate-modal-sheet"
       >
         <div className="shrink-0 flex items-center justify-between gap-2">
           <h3 className="text-base font-extrabold text-neutral-950 dark:text-white truncate">
@@ -1457,7 +1457,7 @@ const EnergyWatchlistModal: React.FC<EnergyWatchlistModalProps> = ({
                 if (e.nativeEvent.isComposing || e.keyCode === 229) return;
               }}
               placeholder="搜索预设品种（如：海油、燃料油、宁德时代、USO...）"
-              className="w-full ps-9 pe-3 py-2.5 rounded-xl bg-[#F2F2F7] dark:bg-[#2C2C2E] border border-black/[0.06] dark:border-white/[0.08] text-base sm:text-sm text-neutral-900 dark:text-neutral-100 placeholder:text-neutral-400 focus:outline-none focus:ring-2 focus:ring-[var(--ios-accent-ring)]"
+              className="w-full ps-9 pe-3 py-2.5 rounded-xl bg-[#F2F2F7] dark:bg-[#2C2C2E] border border-black/[0.06] dark:border-white/[0.09] text-base sm:text-sm text-neutral-900 dark:text-neutral-100 placeholder:text-neutral-400 focus:outline-none focus:ring-2 focus:ring-[var(--ios-accent-ring)]"
             />
           </div>
 
@@ -1536,7 +1536,7 @@ const EnergyWatchlistModal: React.FC<EnergyWatchlistModalProps> = ({
           </div>
 
           {/* Manual Custom Code Form */}
-          <div className="rounded-xl bg-[#F2F2F7] dark:bg-[#2C2C2E] border border-black/[0.06] dark:border-white/[0.08] p-3 space-y-2.5">
+          <div className="rounded-xl bg-[#F2F2F7] dark:bg-[#2C2C2E] border border-black/[0.06] dark:border-white/[0.09] p-3 space-y-2.5">
             <div className="text-xs font-bold text-neutral-800 dark:text-neutral-200">
               手动录入代码（支持 nf_* / hf_* / gb_* / sh* / sz* / 美股代码）
             </div>
@@ -1550,7 +1550,7 @@ const EnergyWatchlistModal: React.FC<EnergyWatchlistModalProps> = ({
                   if (e.key === 'Enter') handleSubmitCustom();
                 }}
                 placeholder="代码如 nf_BU0 / CVX"
-                className="px-2.5 py-2 rounded-lg bg-white dark:bg-[#1C1C1E] border border-black/[0.08] dark:border-white/[0.08] text-base sm:text-xs text-neutral-900 dark:text-neutral-100 focus:outline-none focus:ring-2 focus:ring-[var(--ios-accent-ring)]"
+                className="px-2.5 py-2 rounded-lg bg-white dark:bg-[#1C1C1E] border border-black/[0.08] dark:border-white/[0.09] text-base sm:text-xs text-neutral-900 dark:text-neutral-100 focus:outline-none focus:ring-2 focus:ring-[var(--ios-accent-ring)]"
               />
               <input
                 type="text"
@@ -1561,14 +1561,14 @@ const EnergyWatchlistModal: React.FC<EnergyWatchlistModalProps> = ({
                   if (e.key === 'Enter') handleSubmitCustom();
                 }}
                 placeholder="名称如 沥青主连"
-                className="px-2.5 py-2 rounded-lg bg-white dark:bg-[#1C1C1E] border border-black/[0.08] dark:border-white/[0.08] text-base sm:text-xs text-neutral-900 dark:text-neutral-100 focus:outline-none focus:ring-2 focus:ring-[var(--ios-accent-ring)]"
+                className="px-2.5 py-2 rounded-lg bg-white dark:bg-[#1C1C1E] border border-black/[0.08] dark:border-white/[0.09] text-base sm:text-xs text-neutral-900 dark:text-neutral-100 focus:outline-none focus:ring-2 focus:ring-[var(--ios-accent-ring)]"
               />
             </div>
             <div className="grid grid-cols-3 gap-2">
               <select
                 value={customSubCat}
                 onChange={(e) => setCustomSubCat(e.target.value as EnergySubCategory)}
-                className="px-2 py-2 rounded-lg bg-white dark:bg-[#1C1C1E] border border-black/[0.08] dark:border-white/[0.08] text-base sm:text-xs text-neutral-900 dark:text-neutral-100"
+                className="px-2 py-2 rounded-lg bg-white dark:bg-[#1C1C1E] border border-black/[0.08] dark:border-white/[0.09] text-base sm:text-xs text-neutral-900 dark:text-neutral-100"
               >
                 {ENERGY_SUBCATEGORY_TABS.map((t) => (
                   <option key={t.id} value={t.id}>
@@ -1581,12 +1581,12 @@ const EnergyWatchlistModal: React.FC<EnergyWatchlistModalProps> = ({
                 value={customUnit}
                 onChange={(e) => setCustomUnit(e.target.value)}
                 placeholder="单位（可选）"
-                className="px-2 py-2 rounded-lg bg-white dark:bg-[#1C1C1E] border border-black/[0.08] dark:border-white/[0.08] text-base sm:text-xs text-neutral-900 dark:text-neutral-100"
+                className="px-2 py-2 rounded-lg bg-white dark:bg-[#1C1C1E] border border-black/[0.08] dark:border-white/[0.09] text-base sm:text-xs text-neutral-900 dark:text-neutral-100"
               />
               <select
                 value={customDecimals}
                 onChange={(e) => setCustomDecimals(Number(e.target.value))}
-                className="px-2 py-2 rounded-lg bg-white dark:bg-[#1C1C1E] border border-black/[0.08] dark:border-white/[0.08] text-base sm:text-xs text-neutral-900 dark:text-neutral-100"
+                className="px-2 py-2 rounded-lg bg-white dark:bg-[#1C1C1E] border border-black/[0.08] dark:border-white/[0.09] text-base sm:text-xs text-neutral-900 dark:text-neutral-100"
               >
                 <option value={0}>整数位</option>
                 <option value={1}>1 位小数</option>

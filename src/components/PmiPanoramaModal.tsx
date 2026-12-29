@@ -989,8 +989,8 @@ export const PmiPanoramaModal: React.FC<PmiPanoramaModalProps> = ({
           </div>
 
           {/* Landscape 6:6 Split Body (exact portrait stack preserved via contents/order) */}
-          <div className="flex flex-col gap-2 landscape:grid landscape:grid-cols-12 landscape:gap-4 landscape:items-center">
-            <div className="contents landscape:flex landscape:flex-col landscape:justify-center landscape:gap-3 landscape:col-span-6 landscape:order-2">
+          <div className="flex flex-col gap-2 landscape:grid landscape:grid-cols-12 landscape:min-h-0 landscape:gap-4 landscape:items-start">
+            <div className="contents landscape:flex landscape:flex-col landscape:justify-start landscape:gap-3 landscape:col-span-6 landscape:min-h-0 landscape:order-2 landscape:pb-12">
               {/* Dynamic KPI Strip */}
               <div className="shrink-0 order-1 grid grid-cols-4 landscape:grid-cols-2 gap-1.5 [@media(max-height:540px)]:gap-1 tabular-nums">
             <div className="rounded-xl bg-white/85 dark:bg-white/[0.05] border border-black/[0.05] dark:border-white/[0.07] px-2 py-1.5">
@@ -1152,7 +1152,7 @@ export const PmiPanoramaModal: React.FC<PmiPanoramaModalProps> = ({
             {renderZoomToolbar(true)}
           </div>
 
-          <div className="flex-1 min-h-0 rounded-2xl bg-white/95 dark:bg-white/[0.04] border border-black/[0.06] dark:border-white/[0.08] p-1.5 sm:p-2.5 overflow-hidden flex flex-col">
+          <div className="flex-1 min-h-0 rounded-2xl bg-white/95 dark:bg-white/[0.04] border border-black/[0.06] dark:border-white/[0.09] p-1.5 sm:p-2.5 overflow-hidden flex flex-col">
             {renderSvgChart(true)}
           </div>
 

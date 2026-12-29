@@ -61,7 +61,7 @@ export const DayView: React.FC<DayViewProps> = ({
   return (
     <div className="flex-1 flex flex-col h-full overflow-y-auto select-none px-3 sm:px-5 pt-2.5 sm:pt-4 max-w-5xl mx-auto w-full pb-[calc(env(safe-area-inset-bottom)+88px)] space-y-3 bg-[#F2F2F7] dark:bg-black">
       {/* Top Banner */}
-      <div className="p-4 sm:p-5 rounded-2xl bg-white dark:bg-[#1C1C1E] border border-black/[0.06] dark:border-white/[0.08] flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+      <div className="p-4 sm:p-5 rounded-2xl bg-white dark:bg-[#1C1C1E] border border-black/[0.06] dark:border-white/[0.09] flex flex-col sm:flex-row sm:items-center justify-between gap-3">
         <div className="space-y-1">
           <div className="flex items-center gap-2">
             <h2 className="text-xl sm:text-2xl font-black text-neutral-900 dark:text-[#F5F5F7] tabular-nums">
@@ -89,7 +89,7 @@ export const DayView: React.FC<DayViewProps> = ({
             <button
               type="button"
               onClick={() => onOpenWeather?.(dateStr)}
-              className="flex items-center gap-2 px-3.5 py-2 rounded-2xl bg-[#F2F2F7] dark:bg-[#2C2C2E] border border-black/[0.06] dark:border-white/[0.08] text-neutral-900 dark:text-white text-xs font-bold hover:bg-black/[0.08] dark:hover:bg-white/[0.12] transition-transform active:scale-[0.98] cursor-pointer"
+              className="flex items-center gap-2 px-3.5 py-2 rounded-2xl bg-[#F2F2F7] dark:bg-[#2C2C2E] border border-black/[0.06] dark:border-white/[0.09] text-neutral-900 dark:text-white text-xs font-bold hover:bg-black/[0.08] dark:hover:bg-white/[0.12] transition-transform active:scale-[0.98] cursor-pointer"
               title={ui.weatherBtnTooltip}
             >
               <span className="text-base">{weather.weatherIcon === 'sun' ? '☀️' : weather.weatherIcon === 'cloud-rain' ? '🌧️' : '⛅'}</span>
@@ -102,11 +102,11 @@ export const DayView: React.FC<DayViewProps> = ({
 
       {/* Hourly Weather Forecast Bar */}
       {hourlyData.length > 0 && (
-        <div className="p-3 rounded-2xl bg-white dark:bg-[#1C1C1E] border border-black/[0.06] dark:border-white/[0.08] flex items-center gap-2 overflow-x-auto mask-fade-x select-none">
+        <div className="p-3 rounded-2xl bg-white dark:bg-[#1C1C1E] border border-black/[0.06] dark:border-white/[0.09] flex items-center gap-2 overflow-x-auto mask-fade-x select-none">
           <span className="text-[11px] font-bold text-neutral-400 shrink-0 px-1">{ui.weatherHourlyTrend}</span>
           <div className="flex items-center gap-2 flex-1">
             {hourlyData.filter((_, i) => i % 3 === 0).map((h: HourlyWeather) => (
-              <div key={h.time} className="flex flex-col items-center min-w-[52px] p-1.5 rounded-xl bg-[#F2F2F7] dark:bg-[#2C2C2E] border border-transparent dark:border-white/[0.08] text-[10px] tabular-nums">
+              <div key={h.time} className="flex flex-col items-center min-w-[52px] p-1.5 rounded-xl bg-[#F2F2F7] dark:bg-[#2C2C2E] border border-transparent dark:border-white/[0.09] text-[10px] tabular-nums">
                 <span className="text-neutral-500 dark:text-neutral-400 font-mono">{h.time}</span>
                 <span className="text-sm my-0.5">{h.weatherIcon === 'sun' ? '☀️' : h.weatherIcon === 'cloud-rain' ? '🌧️' : '⛅'}</span>
                 <span className="font-bold text-neutral-800 dark:text-neutral-200">{h.temp}°</span>
@@ -117,14 +117,14 @@ export const DayView: React.FC<DayViewProps> = ({
       )}
 
       {dayEvents.length === 0 && (
-        <div className="px-4 py-3 rounded-2xl bg-white dark:bg-[#1C1C1E] border border-black/[0.06] dark:border-white/[0.08] flex items-center gap-2 text-xs text-neutral-500 dark:text-neutral-400">
+        <div className="px-4 py-3 rounded-2xl bg-white dark:bg-[#1C1C1E] border border-black/[0.06] dark:border-white/[0.09] flex items-center gap-2 text-xs text-neutral-500 dark:text-neutral-400">
           <CalendarIcon className="w-4 h-4 text-neutral-400 shrink-0 stroke-[1.75]" />
           <span>{ui.emptyDayNoEvents}</span>
         </div>
       )}
 
       {/* 24-Hour Timeline */}
-      <div className="rounded-2xl bg-white dark:bg-[#1C1C1E] border border-black/[0.06] dark:border-white/[0.08] divide-y divide-black/[0.05] dark:divide-white/[0.08] overflow-hidden">
+      <div className="rounded-2xl bg-white dark:bg-[#1C1C1E] border border-black/[0.06] dark:border-white/[0.09] divide-y divide-black/[0.05] dark:divide-white/[0.08] overflow-hidden">
         {hours.map((hour) => {
           const hourStr = `${String(hour).padStart(2, '0')}:00`;
           const hourEvents = dayEvents.filter((e) => {
