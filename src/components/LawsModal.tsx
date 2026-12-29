@@ -1016,7 +1016,7 @@ export const LawsModal: React.FC<LawsModalProps> = ({
             <div className="flex flex-col lg:flex-row lg:items-center lg:justify-between gap-2 pt-1.5 pb-2">
               <nav
                 aria-label={ui.title}
-                className="inline-flex items-center p-1 gap-0.5 rounded-xl bg-black/[0.06] dark:bg-white/[0.08] overflow-x-auto no-scrollbar max-w-full"
+                className="inline-flex items-center p-1 gap-0.5 rounded-full bg-black/[0.055] dark:bg-white/[0.08] border border-black/[0.05] dark:border-white/[0.09] overflow-x-auto no-scrollbar max-w-full"
               >
                 {(
                   [
@@ -1036,10 +1036,10 @@ export const LawsModal: React.FC<LawsModalProps> = ({
                         triggerHaptic('selection', hapticsEnabled);
                         setModeTab(tab.id);
                       }}
-                      className={`px-3 py-1.5 rounded-lg text-xs inline-flex items-center gap-1.5 whitespace-nowrap shrink-0 cursor-pointer tabular-nums transition-all ${
+                      className={`px-3 py-1.5 rounded-full text-xs inline-flex items-center gap-1.5 whitespace-nowrap shrink-0 cursor-pointer tabular-nums transition-all ${
                         active
-                          ? 'bg-white dark:bg-[#3A3A3C] text-neutral-950 dark:text-white font-semibold shadow-[0_1px_4px_rgba(0,0,0,0.08),0_0_0_0.5px_rgba(0,0,0,0.04)] dark:shadow-[0_1px_4px_rgba(0,0,0,0.35),inset_0_1px_0_rgba(255,255,255,0.12)]'
-                          : 'font-medium text-neutral-600 dark:text-neutral-400 hover:text-neutral-900 dark:hover:text-neutral-100'
+                          ? 'bg-white dark:bg-[#3A3A3C] text-[#1D1D1F] dark:text-white font-semibold shadow-[0_1px_4px_rgba(0,0,0,0.08),0_0_0_0.5px_rgba(0,0,0,0.04)] dark:shadow-[0_1px_4px_rgba(0,0,0,0.35),inset_0_1px_0_rgba(255,255,255,0.12)]'
+                          : 'font-medium text-[#6E6E73] dark:text-[#98989D] hover:text-[#1D1D1F] dark:hover:text-white'
                       }`}
                     >
                       <Icon className="w-3.5 h-3.5 shrink-0" />
@@ -1723,7 +1723,7 @@ export const LawsModal: React.FC<LawsModalProps> = ({
                 />
 
                 {modeTab === 'statutes' && (
-                  <div className="flex items-center gap-1.5 overflow-x-auto no-scrollbar mask-fade-x text-xs pt-0.5">
+                  <div className="inline-flex items-center gap-0.5 p-1 rounded-full bg-black/[0.055] dark:bg-white/[0.08] border border-black/[0.05] dark:border-white/[0.09] overflow-x-auto no-scrollbar max-w-full text-xs">
                     {(
                       [
                         'all',
@@ -1744,10 +1744,10 @@ export const LawsModal: React.FC<LawsModalProps> = ({
                             triggerHaptic('selection', hapticsEnabled);
                             setCategory(cat);
                           }}
-                          className={`px-3 py-1 rounded-full whitespace-nowrap shrink-0 cursor-pointer transition-colors ${
+                          className={`px-3 py-1 rounded-full whitespace-nowrap shrink-0 cursor-pointer transition-all ${
                             active
-                              ? 'bg-[#007AFF]/12 text-[#007AFF] dark:text-[#60A5FA] font-semibold'
-                              : 'font-medium text-neutral-600 dark:text-neutral-400 hover:bg-black/[0.04] dark:hover:bg-white/[0.06] hover:text-neutral-900 dark:hover:text-neutral-100'
+                              ? 'bg-white dark:bg-[#3A3A3C] text-[#1D1D1F] dark:text-white font-semibold shadow-[0_1px_4px_rgba(0,0,0,0.08),0_0_0_0.5px_rgba(0,0,0,0.04)] dark:shadow-[0_1px_4px_rgba(0,0,0,0.35),inset_0_1px_0_rgba(255,255,255,0.12)]'
+                              : 'font-medium text-[#6E6E73] dark:text-[#98989D] hover:text-[#1D1D1F] dark:hover:text-white'
                           }`}
                         >
                           {ui.categories[cat]}

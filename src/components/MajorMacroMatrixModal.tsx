@@ -449,11 +449,11 @@ export const MajorMacroMatrixModal: React.FC<MajorMacroMatrixModalProps> = ({
         </div>
       </div>
 
-      <div className="contents landscape:grid landscape:grid-cols-12 landscape:flex-1 landscape:min-h-0 landscape:gap-4 landscape:items-start">
+      <div className="flex-1 min-h-0 flex flex-col gap-1 sm:gap-1.5 [@media(max-height:600px)]:gap-1">
       {/* Height-Adaptive Single-Viewport Matrix Table */}
       <div
         ref={tableScrollRef}
-        className="econ-matrix-cq relative flex-1 min-h-0 overflow-auto touch-pan-x touch-pan-y overscroll-contain rounded-2xl border border-black/[0.06] dark:border-white/[0.09] bg-white dark:bg-[#1C1C1E] shadow-2xs landscape:col-span-8 landscape:h-full"
+        className="econ-matrix-cq relative flex-1 min-h-0 overflow-auto touch-pan-x touch-pan-y overscroll-contain rounded-2xl border border-black/[0.06] dark:border-white/[0.09] bg-white dark:bg-[#1C1C1E] shadow-2xs"
       >
         <table className="econ-matrix-table w-full min-w-[540px] sm:min-w-0 border-separate">
           <thead className="sticky top-0 z-20 bg-[#F2F2F7] dark:bg-[#2C2C2E] [.amoled-mode_&]:bg-[#141416]">
@@ -662,8 +662,8 @@ export const MajorMacroMatrixModal: React.FC<MajorMacroMatrixModalProps> = ({
       </div>
 
       {/* Standalone Analytical Summary Card Below Matrix Table */}
-      <div className="shrink-0 space-y-1 [@media(max-height:600px)]:space-y-0.5 landscape:col-span-4 landscape:min-h-0 landscape:max-h-full landscape:overflow-y-auto landscape:pb-12">
-        <div className="rounded-2xl bg-white dark:bg-[#1C1C1E] [.amoled-mode_&]:bg-[#1C1C1E] border border-black/[0.06] dark:border-white/[0.09] px-2.5 sm:px-3 py-1.5 [@media(max-height:600px)]:py-1 flex flex-wrap sm:flex-nowrap landscape:flex-col landscape:items-start items-center justify-between gap-1.5 text-[10.5px] sm:text-xs [@media(max-height:600px)]:text-[9.5px] shadow-2xs">
+      <div className="shrink-0 space-y-1 [@media(max-height:600px)]:space-y-0.5">
+        <div className="rounded-2xl bg-white dark:bg-[#1C1C1E] [.amoled-mode_&]:bg-[#1C1C1E] border border-black/[0.06] dark:border-white/[0.09] px-2.5 sm:px-3 py-1.5 [@media(max-height:600px)]:py-1 flex flex-wrap sm:flex-nowrap items-center justify-between gap-1.5 text-[10.5px] sm:text-xs [@media(max-height:600px)]:text-[9.5px] shadow-2xs">
           {selectedContext ? (
             <>
               <div className="min-w-0 flex-1 flex flex-wrap items-center gap-x-2 gap-y-0.5 leading-snug">
@@ -726,7 +726,7 @@ export const MajorMacroMatrixModal: React.FC<MajorMacroMatrixModalProps> = ({
         </div>
 
         {/* Bottom Legend & Statistical Conventions — Single Compact Row */}
-        <div className="flex items-center justify-between flex-nowrap landscape:flex-wrap gap-x-1 sm:gap-x-2 gap-y-1 text-[8.5px] sm:text-[10.5px] text-neutral-500 dark:text-neutral-400 whitespace-nowrap overflow-hidden">
+        <div className="flex items-center justify-between flex-nowrap gap-x-1 sm:gap-x-2 gap-y-1 text-[8.5px] sm:text-[10.5px] text-neutral-500 dark:text-neutral-400 whitespace-nowrap overflow-hidden">
           <div className="flex items-center gap-0.5 sm:gap-1.5 min-w-0 flex-1 overflow-hidden">
             <span className="font-semibold text-sky-600 dark:text-sky-400 shrink-0">偏弱</span>
             <div className="flex items-center gap-[1px] sm:gap-[1.5px] shrink-0">

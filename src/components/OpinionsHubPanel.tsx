@@ -1482,15 +1482,15 @@ export const OpinionsHubPanel: React.FC<OpinionsHubPanelProps> = ({
             {/* Editorial Section Nav (Lightweight Apple pill capsules) */}
             <nav
               aria-label="权威媒体专栏导航"
-              className="flex items-center gap-1.5 overflow-x-auto no-scrollbar mask-fade-x pb-0.5 lg:pb-0"
+              className="inline-flex items-center gap-0.5 p-1 rounded-full bg-black/[0.055] dark:bg-white/[0.08] border border-black/[0.05] dark:border-white/[0.09] overflow-x-auto no-scrollbar max-w-full"
             >
               <button
                 type="button"
                 onClick={() => setSelectedSource('all')}
-                className={`px-3 py-1 rounded-full text-xs transition-colors whitespace-nowrap shrink-0 cursor-pointer tabular-nums ${
+                className={`px-3 py-1 rounded-full text-xs transition-all whitespace-nowrap shrink-0 cursor-pointer tabular-nums ${
                   selectedSource === 'all'
-                    ? 'bg-[#007AFF]/12 text-[#007AFF] dark:text-[#60A5FA] font-semibold'
-                    : 'font-medium text-stone-600 dark:text-stone-400 hover:bg-black/[0.04] dark:hover:bg-white/[0.06] hover:text-stone-900 dark:hover:text-stone-100'
+                    ? 'bg-white dark:bg-[#3A3A3C] text-[#1D1D1F] dark:text-white font-semibold shadow-[0_1px_4px_rgba(0,0,0,0.08),0_0_0_0.5px_rgba(0,0,0,0.04)] dark:shadow-[0_1px_4px_rgba(0,0,0,0.35),inset_0_1px_0_rgba(255,255,255,0.12)]'
+                    : 'font-medium text-[#6E6E73] dark:text-[#98989D] hover:text-[#1D1D1F] dark:hover:text-white'
                 }`}
               >
                 全部刊源 ({counts.total})
@@ -1504,10 +1504,10 @@ export const OpinionsHubPanel: React.FC<OpinionsHubPanelProps> = ({
                     type="button"
                     onClick={() => setSelectedSource(src.id)}
                     title={`${src.publisher} · ${src.columnLabel}`}
-                    className={`px-3 py-1 rounded-full text-xs transition-colors whitespace-nowrap shrink-0 cursor-pointer tabular-nums ${
+                    className={`px-3 py-1 rounded-full text-xs transition-all whitespace-nowrap shrink-0 cursor-pointer tabular-nums ${
                       active
-                        ? 'bg-[#007AFF]/12 text-[#007AFF] dark:text-[#60A5FA] font-semibold'
-                        : 'font-medium text-stone-600 dark:text-stone-400 hover:bg-black/[0.04] dark:hover:bg-white/[0.06] hover:text-stone-900 dark:hover:text-stone-100'
+                        ? 'bg-white dark:bg-[#3A3A3C] text-[#1D1D1F] dark:text-white font-semibold shadow-[0_1px_4px_rgba(0,0,0,0.08),0_0_0_0.5px_rgba(0,0,0,0.04)] dark:shadow-[0_1px_4px_rgba(0,0,0,0.35),inset_0_1px_0_rgba(255,255,255,0.12)]'
+                        : 'font-medium text-[#6E6E73] dark:text-[#98989D] hover:text-[#1D1D1F] dark:hover:text-white'
                     }`}
                   >
                     {SOURCE_SHORT_LABEL[src.id]}

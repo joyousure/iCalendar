@@ -177,13 +177,13 @@ export const PomodoroTimer: React.FC<PomodoroTimerProps> = ({
         >
           {/* Mode Switcher Tabs (Soft iOS Frosted Groove) */}
           <div className="flex items-center justify-center">
-            <div className="grid grid-cols-3 p-[3px] rounded-full bg-black/[0.045] dark:bg-white/[0.07] w-full max-w-md">
+            <div className="grid grid-cols-3 gap-0.5 p-1 rounded-full bg-black/[0.055] dark:bg-white/[0.08] border border-black/[0.05] dark:border-white/[0.09] w-full max-w-md">
               <button
                 type="button"
                 onClick={() => pomodoroController.switchMode('work')}
-                className={`px-2 py-1.5 rounded-full text-xs text-center whitespace-nowrap transition-all cursor-pointer ${
+                className={`px-2 py-1.5 rounded-full text-xs text-center whitespace-nowrap shrink-0 transition-all cursor-pointer ${
                   snap.mode === 'work'
-                    ? 'bg-white dark:bg-[#3A3A3C] text-[#1D1D1F] dark:text-white font-semibold shadow-[0_1px_4px_rgba(0,0,0,0.08)]'
+                    ? 'bg-white dark:bg-[#3A3A3C] text-[#1D1D1F] dark:text-white font-semibold shadow-[0_1px_4px_rgba(0,0,0,0.08),0_0_0_0.5px_rgba(0,0,0,0.04)] dark:shadow-[0_1px_4px_rgba(0,0,0,0.35),inset_0_1px_0_rgba(255,255,255,0.12)]'
                     : 'text-[#6E6E73] dark:text-[#98989D] hover:text-[#1D1D1F] dark:hover:text-white font-medium'
                 }`}
               >
@@ -192,9 +192,9 @@ export const PomodoroTimer: React.FC<PomodoroTimerProps> = ({
               <button
                 type="button"
                 onClick={() => pomodoroController.switchMode('short_break')}
-                className={`px-2 py-1.5 rounded-full text-xs text-center whitespace-nowrap transition-all cursor-pointer ${
+                className={`px-2 py-1.5 rounded-full text-xs text-center whitespace-nowrap shrink-0 transition-all cursor-pointer ${
                   snap.mode === 'short_break'
-                    ? 'bg-white dark:bg-[#3A3A3C] text-emerald-700/85 dark:text-emerald-300 font-semibold shadow-[0_1px_4px_rgba(0,0,0,0.08)]'
+                    ? 'bg-white dark:bg-[#3A3A3C] text-[#1D1D1F] dark:text-white font-semibold shadow-[0_1px_4px_rgba(0,0,0,0.08),0_0_0_0.5px_rgba(0,0,0,0.04)] dark:shadow-[0_1px_4px_rgba(0,0,0,0.35),inset_0_1px_0_rgba(255,255,255,0.12)]'
                     : 'text-[#6E6E73] dark:text-[#98989D] hover:text-[#1D1D1F] dark:hover:text-white font-medium'
                 }`}
               >
@@ -203,9 +203,9 @@ export const PomodoroTimer: React.FC<PomodoroTimerProps> = ({
               <button
                 type="button"
                 onClick={() => pomodoroController.switchMode('long_break')}
-                className={`px-2 py-1.5 rounded-full text-xs text-center whitespace-nowrap transition-all cursor-pointer ${
+                className={`px-2 py-1.5 rounded-full text-xs text-center whitespace-nowrap shrink-0 transition-all cursor-pointer ${
                   snap.mode === 'long_break'
-                    ? 'bg-white dark:bg-[#3A3A3C] text-[#007AFF]/90 dark:text-[#64D2FF] font-semibold shadow-[0_1px_4px_rgba(0,0,0,0.08)]'
+                    ? 'bg-white dark:bg-[#3A3A3C] text-[#1D1D1F] dark:text-white font-semibold shadow-[0_1px_4px_rgba(0,0,0,0.08),0_0_0_0.5px_rgba(0,0,0,0.04)] dark:shadow-[0_1px_4px_rgba(0,0,0,0.35),inset_0_1px_0_rgba(255,255,255,0.12)]'
                     : 'text-[#6E6E73] dark:text-[#98989D] hover:text-[#1D1D1F] dark:hover:text-white font-medium'
                 }`}
               >

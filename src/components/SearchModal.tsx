@@ -810,7 +810,7 @@ export const SearchModal: React.FC<SearchModalProps> = ({
         />
 
         {/* Spotlight Scope Switcher */}
-        <div className="flex items-center gap-1.5 overflow-x-auto no-scrollbar mask-fade-x pe-4 p-1 rounded-full bg-black/[0.05] dark:bg-white/[0.08] text-xs">
+        <div className="flex items-center gap-0.5 overflow-x-auto no-scrollbar mask-fade-x pe-4 p-1 rounded-full bg-black/[0.055] dark:bg-white/[0.08] border border-black/[0.05] dark:border-white/[0.09] text-xs">
           {(
             [
               { id: 'all', label: fl.scopeAll },
@@ -827,10 +827,10 @@ export const SearchModal: React.FC<SearchModalProps> = ({
                 setSearchScope(sc.id);
                 if (sc.id !== 'laws' && sc.id !== 'all') setLawCategoryFilter('all');
               }}
-              className={`py-1.5 px-3 rounded-full font-bold transition-all cursor-pointer whitespace-nowrap shrink-0 ${
+              className={`py-1.5 px-3 rounded-full transition-all cursor-pointer whitespace-nowrap shrink-0 ${
                 searchScope === sc.id
-                  ? 'bg-white text-neutral-950 dark:bg-[#3A3A3C] dark:text-white shadow-[0_1px_4px_rgba(0,0,0,0.08),0_0_0_0.5px_rgba(0,0,0,0.04)] dark:shadow-[0_1px_4px_rgba(0,0,0,0.35),inset_0_1px_0_rgba(255,255,255,0.12)]'
-                  : 'text-neutral-600 dark:text-neutral-300 hover:text-neutral-950 dark:hover:text-white'
+                  ? 'bg-white text-[#1D1D1F] dark:bg-[#3A3A3C] dark:text-white shadow-[0_1px_4px_rgba(0,0,0,0.08),0_0_0_0.5px_rgba(0,0,0,0.04)] dark:shadow-[0_1px_4px_rgba(0,0,0,0.35),inset_0_1px_0_rgba(255,255,255,0.12)] font-semibold'
+                  : 'text-[#6E6E73] dark:text-[#98989D] hover:text-[#1D1D1F] dark:hover:text-white font-medium'
               }`}
             >
               {sc.label}

@@ -1543,7 +1543,7 @@ export const CountdownView: React.FC<CountdownViewProps> = ({
                       <Calendar className="w-3.5 h-3.5" />
                       <span>历法选择</span>
                     </div>
-                    <div className="grid grid-cols-2 p-1 rounded-xl bg-black/[0.06] dark:bg-white/[0.08]">
+                    <div className="grid grid-cols-2 gap-0.5 p-1 rounded-full bg-black/[0.055] dark:bg-white/[0.08] border border-black/[0.05] dark:border-white/[0.09]">
                       {(
                         [
                           { id: 'solar', label: '公历' },
@@ -1554,10 +1554,10 @@ export const CountdownView: React.FC<CountdownViewProps> = ({
                           key={opt.id}
                           type="button"
                           onClick={() => handleSwitchFormCalendarType(opt.id)}
-                          className={`py-1.5 rounded-[9px] text-[13px] font-semibold transition-all cursor-pointer ${
+                          className={`py-1.5 rounded-full text-[13px] transition-all cursor-pointer whitespace-nowrap ${
                             formCalendarType === opt.id
-                              ? 'bg-white text-neutral-950 dark:bg-[#3A3A3C] dark:text-white shadow-[0_1px_4px_rgba(0,0,0,0.08),0_0_0_0.5px_rgba(0,0,0,0.04)] dark:shadow-[0_1px_4px_rgba(0,0,0,0.35),inset_0_1px_0_rgba(255,255,255,0.12)] font-bold'
-                              : 'text-neutral-500 dark:text-neutral-400 hover:text-neutral-900 dark:hover:text-neutral-100'
+                              ? 'bg-white text-[#1D1D1F] dark:bg-[#3A3A3C] dark:text-white shadow-[0_1px_4px_rgba(0,0,0,0.08),0_0_0_0.5px_rgba(0,0,0,0.04)] dark:shadow-[0_1px_4px_rgba(0,0,0,0.35),inset_0_1px_0_rgba(255,255,255,0.12)] font-semibold'
+                              : 'text-[#6E6E73] dark:text-[#98989D] hover:text-[#1D1D1F] dark:hover:text-white font-medium'
                           }`}
                         >
                           {opt.label}
@@ -1571,7 +1571,7 @@ export const CountdownView: React.FC<CountdownViewProps> = ({
                       <Repeat className="w-3.5 h-3.5" />
                       <span>周期模式</span>
                     </div>
-                    <div className="grid grid-cols-3 p-1 rounded-xl bg-black/[0.06] dark:bg-white/[0.08]">
+                    <div className="grid grid-cols-3 gap-0.5 p-1 rounded-full bg-black/[0.055] dark:bg-white/[0.08] border border-black/[0.05] dark:border-white/[0.09]">
                       {(
                         [
                           { id: 'none', label: '单次' },
@@ -1583,10 +1583,10 @@ export const CountdownView: React.FC<CountdownViewProps> = ({
                           key={opt.id}
                           type="button"
                           onClick={() => setFormRepeatMode(opt.id)}
-                          className={`py-1.5 rounded-[9px] text-[12.5px] font-semibold transition-all cursor-pointer whitespace-nowrap ${
+                          className={`py-1.5 rounded-full text-[12.5px] transition-all cursor-pointer whitespace-nowrap ${
                             formRepeatMode === opt.id
-                              ? 'bg-white text-neutral-950 dark:bg-[#3A3A3C] dark:text-white shadow-[0_1px_4px_rgba(0,0,0,0.08),0_0_0_0.5px_rgba(0,0,0,0.04)] dark:shadow-[0_1px_4px_rgba(0,0,0,0.35),inset_0_1px_0_rgba(255,255,255,0.12)] font-bold'
-                              : 'text-neutral-500 dark:text-neutral-400 hover:text-neutral-900 dark:hover:text-neutral-100'
+                              ? 'bg-white text-[#1D1D1F] dark:bg-[#3A3A3C] dark:text-white shadow-[0_1px_4px_rgba(0,0,0,0.08),0_0_0_0.5px_rgba(0,0,0,0.04)] dark:shadow-[0_1px_4px_rgba(0,0,0,0.35),inset_0_1px_0_rgba(255,255,255,0.12)] font-semibold'
+                              : 'text-[#6E6E73] dark:text-[#98989D] hover:text-[#1D1D1F] dark:hover:text-white font-medium'
                           }`}
                         >
                           {opt.label}

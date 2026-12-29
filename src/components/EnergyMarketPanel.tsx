@@ -474,7 +474,7 @@ export const EnergyMarketPanel: React.FC<EnergyMarketPanelProps> = ({
     <div className="relative flex-1 min-h-0 flex flex-col gap-2 overflow-hidden">
       {/* 4-Track Energy Industry Chain Segmented Switcher + Inline Add Trigger */}
       <div className="flex items-center gap-2 w-full shrink-0">
-        <div className="mask-fade-x flex sm:grid sm:grid-cols-4 gap-1 p-[3px] rounded-full bg-black/[0.05] dark:bg-white/[0.08] flex-1 min-w-0 overflow-x-auto no-scrollbar">
+        <div className="mask-fade-x flex sm:grid sm:grid-cols-4 gap-0.5 p-1 rounded-full bg-black/[0.055] dark:bg-white/[0.08] border border-black/[0.05] dark:border-white/[0.09] flex-1 min-w-0 overflow-x-auto no-scrollbar">
           {ENERGY_SUBCATEGORY_TABS.map((tab) => {
             const isActive = subCategory === tab.id;
             return (
@@ -484,7 +484,7 @@ export const EnergyMarketPanel: React.FC<EnergyMarketPanelProps> = ({
                 onClick={() => setSubCategory(tab.id)}
                 className={`shrink-0 whitespace-nowrap px-3 sm:px-2 py-1.5 rounded-full text-xs sm:text-[13px] transition-all text-center cursor-pointer min-w-0 ${
                   isActive
-                    ? 'bg-white dark:bg-[#3A3A3C] text-[#1D1D1F] dark:text-white font-semibold shadow-sm'
+                    ? 'bg-white dark:bg-[#3A3A3C] text-[#1D1D1F] dark:text-white font-semibold shadow-[0_1px_4px_rgba(0,0,0,0.08),0_0_0_0.5px_rgba(0,0,0,0.04)] dark:shadow-[0_1px_4px_rgba(0,0,0,0.35),inset_0_1px_0_rgba(255,255,255,0.12)]'
                     : 'text-[#6E6E73] dark:text-[#98989D] hover:text-[#1D1D1F] dark:hover:text-white font-medium'
                 }`}
               >

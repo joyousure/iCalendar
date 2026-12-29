@@ -1744,7 +1744,7 @@ export const ToolsView: React.FC<ToolsViewProps> = ({
               </div>
 
               {/* 4-Segment Category Switcher (股市 | 能源 | 金属 | 风向) */}
-              <div className="h-9 flex items-center gap-1 overflow-x-auto [scrollbar-width:none] [&::-webkit-scrollbar]:hidden p-1 rounded-full bg-black/[0.05] dark:bg-white/[0.08] border border-black/[0.05] dark:border-white/[0.09] w-full md:w-auto md:min-w-[360px] [@media(orientation:landscape)_and_(max-height:600px)]:w-auto [@media(orientation:landscape)_and_(max-height:600px)]:min-w-[320px] shrink-0">
+              <div className="h-9 flex items-center gap-0.5 overflow-x-auto [scrollbar-width:none] [&::-webkit-scrollbar]:hidden p-1 rounded-full bg-black/[0.055] dark:bg-white/[0.08] border border-black/[0.05] dark:border-white/[0.09] w-full md:w-auto md:min-w-[360px] [@media(orientation:landscape)_and_(max-height:600px)]:w-auto [@media(orientation:landscape)_and_(max-height:600px)]:min-w-[320px] shrink-0">
                 <button
                   type="button"
                   onClick={() => setMarketCategoryTab('index')}

@@ -262,7 +262,7 @@ export const SettingsModal: React.FC<SettingsModalProps> = ({
 
         {/* Tab Controls */}
         <div className="px-4 sm:px-6 py-2 bg-white/75 dark:bg-[#1C1C1E]/80 backdrop-blur-xl border-b border-black/[0.06] dark:border-white/[0.09]">
-          <div className="grid grid-cols-3 sm:grid-cols-5 gap-1 p-1 rounded-2xl sm:rounded-full bg-black/[0.05] dark:bg-white/[0.08]">
+          <div className="grid grid-cols-3 sm:grid-cols-5 gap-0.5 p-1 rounded-full bg-black/[0.055] dark:bg-white/[0.08] border border-black/[0.05] dark:border-white/[0.09]">
             {sectionsList.map((sec) => {
               const Icon = sec.icon;
               const isActive = activeSection === sec.id;
@@ -271,10 +271,10 @@ export const SettingsModal: React.FC<SettingsModalProps> = ({
                   key={sec.id}
                   type="button"
                   onClick={() => setActiveSection(sec.id)}
-                  className={`flex items-center justify-center gap-1.5 px-2 py-1.5 rounded-full text-xs transition-all cursor-pointer min-w-0 ${
+                  className={`flex items-center justify-center gap-1.5 px-2 py-1.5 rounded-full text-xs transition-all cursor-pointer whitespace-nowrap min-w-0 ${
                     isActive
-                      ? 'bg-white text-neutral-950 dark:bg-[#3A3A3C] dark:text-white shadow-[0_1px_4px_rgba(0,0,0,0.08),0_0_0_0.5px_rgba(0,0,0,0.04)] dark:shadow-[0_1px_4px_rgba(0,0,0,0.35),inset_0_1px_0_rgba(255,255,255,0.12)] font-bold'
-                      : 'text-neutral-600 dark:text-neutral-400 hover:text-neutral-900 dark:hover:text-neutral-100 font-semibold'
+                      ? 'bg-white text-[#1D1D1F] dark:bg-[#3A3A3C] dark:text-white shadow-[0_1px_4px_rgba(0,0,0,0.08),0_0_0_0.5px_rgba(0,0,0,0.04)] dark:shadow-[0_1px_4px_rgba(0,0,0,0.35),inset_0_1px_0_rgba(255,255,255,0.12)] font-semibold'
+                      : 'text-[#6E6E73] dark:text-[#98989D] hover:text-[#1D1D1F] dark:hover:text-white font-medium'
                   }`}
                 >
                   <Icon className="w-3.5 h-3.5 shrink-0" />

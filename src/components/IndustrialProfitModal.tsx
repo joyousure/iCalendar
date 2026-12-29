@@ -424,7 +424,7 @@ export const IndustrialProfitModal: React.FC<IndustrialProfitModalProps> = ({
         </div>
 
         {/* Ownership Switcher */}
-        <div className="shrink-0 grid grid-cols-5 gap-1 p-1 rounded-xl bg-black/[0.04] dark:bg-white/[0.06] border border-black/[0.05] dark:border-white/[0.07]">
+        <div className="shrink-0 grid grid-cols-5 gap-0.5 p-1 rounded-full bg-black/[0.055] dark:bg-white/[0.08] border border-black/[0.05] dark:border-white/[0.09]">
           {tabs.map((tab) => {
             const active = activeKey === tab.id;
             return (
@@ -432,10 +432,10 @@ export const IndustrialProfitModal: React.FC<IndustrialProfitModalProps> = ({
                 key={tab.id}
                 type="button"
                 onClick={() => setActiveKey(tab.id)}
-                className={`py-1.5 [@media(max-height:540px)]:py-1 rounded-lg text-[11.5px] sm:text-xs font-bold transition-all cursor-pointer truncate ${
+                className={`py-1.5 [@media(max-height:540px)]:py-1 rounded-full text-[11.5px] sm:text-xs transition-all cursor-pointer truncate ${
                   active
-                    ? 'bg-white dark:bg-[#2C2C2E] text-neutral-900 dark:text-neutral-50 shadow-xs'
-                    : 'text-neutral-500 dark:text-neutral-400 hover:text-neutral-800 dark:hover:text-neutral-200'
+                    ? 'bg-white dark:bg-[#3A3A3C] text-[#1D1D1F] dark:text-white font-semibold shadow-[0_1px_4px_rgba(0,0,0,0.08),0_0_0_0.5px_rgba(0,0,0,0.04)] dark:shadow-[0_1px_4px_rgba(0,0,0,0.35),inset_0_1px_0_rgba(255,255,255,0.12)]'
+                    : 'text-[#6E6E73] dark:text-[#98989D] hover:text-[#1D1D1F] dark:hover:text-white font-medium'
                 }`}
               >
                 {tab.label}

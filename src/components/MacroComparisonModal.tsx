@@ -1073,7 +1073,7 @@ export const MacroComparisonModal: React.FC<MacroComparisonModalProps> = ({
               </span>
             )}
             {isBondCompare && (
-              <div className="grid grid-cols-5 gap-0.5 p-0.5 sm:p-1 rounded-xl bg-[#F2F2F7] dark:bg-[#1C1C1E] border border-black/[0.06] dark:border-white/[0.09]">
+              <div className="grid grid-cols-5 gap-0.5 p-1 rounded-full bg-black/[0.055] dark:bg-white/[0.08] border border-black/[0.05] dark:border-white/[0.09]">
                 {(['6M', '1Y', '2Y', '5Y', 'MAX'] as const).map((tf) => {
                   const active = bondTimeframe === tf;
                   return (
@@ -1084,10 +1084,10 @@ export const MacroComparisonModal: React.FC<MacroComparisonModalProps> = ({
                         setBondTimeframe(tf);
                         setHoverIdx(null);
                       }}
-                      className={`px-2 py-1 rounded-lg text-[10.5px] font-semibold whitespace-nowrap transition-colors cursor-pointer ${
+                      className={`px-2 py-1 rounded-full text-[10.5px] whitespace-nowrap transition-all cursor-pointer ${
                         active
-                          ? 'bg-[var(--ios-accent)] text-white font-bold shadow-xs'
-                          : 'text-neutral-600 dark:text-neutral-400 hover:text-neutral-900 dark:hover:text-white'
+                          ? 'bg-white text-[#1D1D1F] dark:bg-[#3A3A3C] dark:text-white font-semibold shadow-[0_1px_4px_rgba(0,0,0,0.08),0_0_0_0.5px_rgba(0,0,0,0.04)] dark:shadow-[0_1px_4px_rgba(0,0,0,0.35),inset_0_1px_0_rgba(255,255,255,0.12)]'
+                          : 'text-[#6E6E73] dark:text-[#98989D] hover:text-[#1D1D1F] dark:hover:text-white font-medium'
                       }`}
                     >
                       {copy.tfLabels[tf]}
@@ -1097,7 +1097,7 @@ export const MacroComparisonModal: React.FC<MacroComparisonModalProps> = ({
               </div>
             )}
             {!isBondCompare && !isTsfSectors && (
-              <div className="grid grid-cols-4 gap-0.5 p-0.5 sm:p-1 rounded-xl bg-[#F2F2F7] dark:bg-[#1C1C1E] border border-black/[0.06] dark:border-white/[0.09]">
+              <div className="grid grid-cols-4 gap-0.5 p-1 rounded-full bg-black/[0.055] dark:bg-white/[0.08] border border-black/[0.05] dark:border-white/[0.09]">
                 {(['1Y', '2Y', '5Y', 'MAX'] as const).map((tf) => {
                   const active = timeframe === tf;
                   return (
@@ -1108,10 +1108,10 @@ export const MacroComparisonModal: React.FC<MacroComparisonModalProps> = ({
                         setTimeframe(tf);
                         setHoverIdx(null);
                       }}
-                      className={`px-2 py-1 rounded-lg text-[10.5px] font-semibold whitespace-nowrap transition-colors cursor-pointer ${
+                      className={`px-2 py-1 rounded-full text-[10.5px] whitespace-nowrap transition-all cursor-pointer ${
                         active
-                          ? 'bg-[var(--ios-accent)] text-white font-bold shadow-xs'
-                          : 'text-neutral-600 dark:text-neutral-400 hover:text-neutral-900 dark:hover:text-white'
+                          ? 'bg-white text-[#1D1D1F] dark:bg-[#3A3A3C] dark:text-white font-semibold shadow-[0_1px_4px_rgba(0,0,0,0.08),0_0_0_0.5px_rgba(0,0,0,0.04)] dark:shadow-[0_1px_4px_rgba(0,0,0,0.35),inset_0_1px_0_rgba(255,255,255,0.12)]'
+                          : 'text-[#6E6E73] dark:text-[#98989D] hover:text-[#1D1D1F] dark:hover:text-white font-medium'
                       }`}
                     >
                       {copy.tfLabels[tf]}

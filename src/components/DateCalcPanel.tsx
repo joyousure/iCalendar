@@ -179,7 +179,7 @@ export const DateCalcPanel: React.FC<DateCalcPanelProps> = ({
   // ---------------------------------------------------------------------------
   const [intervalStart, setIntervalStart] = useState<string>(() => todayYmd);
   const [intervalEnd, setIntervalEnd] = useState<string>(() => addUtcDaysYmd(todayYmd, 100));
-  const [includeEndDay, setIncludeEndDay] = useState<boolean>(true);
+  const [includeEndDay, setIncludeEndDay] = useState<boolean>(false);
   const [showHolidayDetails, setShowHolidayDetails] = useState<boolean>(false);
 
   const intervalResult = useMemo(() => {
@@ -518,14 +518,14 @@ export const DateCalcPanel: React.FC<DateCalcPanelProps> = ({
       </div>
 
       {/* 3-Segment Switcher */}
-      <div className="grid grid-cols-3 gap-1 p-0.5 rounded-full bg-[#E5E5EA]/80 dark:bg-[#1C1C1E] border border-black/[0.06] dark:border-white/[0.09] w-full shrink-0">
+      <div className="grid grid-cols-3 gap-0.5 p-1 rounded-full bg-black/[0.055] dark:bg-white/[0.08] border border-black/[0.05] dark:border-white/[0.09] w-full shrink-0">
         <button
           type="button"
           onClick={() => setSubTab('diff')}
-          className={`flex items-center justify-center gap-1.5 py-1 px-2 sm:px-3 rounded-full text-xs sm:text-sm transition-all cursor-pointer min-w-0 ${
+          className={`flex items-center justify-center gap-1.5 py-1.5 px-2 sm:px-3 rounded-full text-xs sm:text-[13px] transition-all cursor-pointer whitespace-nowrap min-w-0 ${
             subTab === 'diff'
-              ? 'bg-white text-neutral-950 dark:bg-[#3A3A3C] dark:text-white shadow-[0_1px_4px_rgba(0,0,0,0.08),0_0_0_0.5px_rgba(0,0,0,0.04)] dark:shadow-[0_1px_4px_rgba(0,0,0,0.35),inset_0_1px_0_rgba(255,255,255,0.12)] font-bold'
-              : 'text-neutral-600 dark:text-neutral-400 hover:text-neutral-900 dark:hover:text-neutral-100 font-semibold'
+              ? 'bg-white text-[#1D1D1F] dark:bg-[#3A3A3C] dark:text-white shadow-[0_1px_4px_rgba(0,0,0,0.08),0_0_0_0.5px_rgba(0,0,0,0.04)] dark:shadow-[0_1px_4px_rgba(0,0,0,0.35),inset_0_1px_0_rgba(255,255,255,0.12)] font-semibold'
+              : 'text-[#6E6E73] dark:text-[#98989D] hover:text-[#1D1D1F] dark:hover:text-white font-medium'
           }`}
         >
           <CalendarIcon className="w-3.5 h-3.5 sm:w-4 sm:h-4 shrink-0" strokeWidth={1.75} />
@@ -534,10 +534,10 @@ export const DateCalcPanel: React.FC<DateCalcPanelProps> = ({
         <button
           type="button"
           onClick={() => setSubTab('offset')}
-          className={`flex items-center justify-center gap-1.5 py-1 px-2 sm:px-3 rounded-full text-xs sm:text-sm transition-all cursor-pointer min-w-0 ${
+          className={`flex items-center justify-center gap-1.5 py-1.5 px-2 sm:px-3 rounded-full text-xs sm:text-[13px] transition-all cursor-pointer whitespace-nowrap min-w-0 ${
             subTab === 'offset'
-              ? 'bg-white text-neutral-950 dark:bg-[#3A3A3C] dark:text-white shadow-[0_1px_4px_rgba(0,0,0,0.08),0_0_0_0.5px_rgba(0,0,0,0.04)] dark:shadow-[0_1px_4px_rgba(0,0,0,0.35),inset_0_1px_0_rgba(255,255,255,0.12)] font-bold'
-              : 'text-neutral-600 dark:text-neutral-400 hover:text-neutral-900 dark:hover:text-neutral-100 font-semibold'
+              ? 'bg-white text-[#1D1D1F] dark:bg-[#3A3A3C] dark:text-white shadow-[0_1px_4px_rgba(0,0,0,0.08),0_0_0_0.5px_rgba(0,0,0,0.04)] dark:shadow-[0_1px_4px_rgba(0,0,0,0.35),inset_0_1px_0_rgba(255,255,255,0.12)] font-semibold'
+              : 'text-[#6E6E73] dark:text-[#98989D] hover:text-[#1D1D1F] dark:hover:text-white font-medium'
           }`}
         >
           <Clock className="w-3.5 h-3.5 sm:w-4 sm:h-4 shrink-0" strokeWidth={1.75} />
@@ -546,10 +546,10 @@ export const DateCalcPanel: React.FC<DateCalcPanelProps> = ({
         <button
           type="button"
           onClick={() => setSubTab('age')}
-          className={`flex items-center justify-center gap-1.5 py-1 px-2 sm:px-3 rounded-full text-xs sm:text-sm transition-all cursor-pointer min-w-0 ${
+          className={`flex items-center justify-center gap-1.5 py-1.5 px-2 sm:px-3 rounded-full text-xs sm:text-[13px] transition-all cursor-pointer whitespace-nowrap min-w-0 ${
             subTab === 'age'
-              ? 'bg-white text-neutral-950 dark:bg-[#3A3A3C] dark:text-white shadow-[0_1px_4px_rgba(0,0,0,0.08),0_0_0_0.5px_rgba(0,0,0,0.04)] dark:shadow-[0_1px_4px_rgba(0,0,0,0.35),inset_0_1px_0_rgba(255,255,255,0.12)] font-bold'
-              : 'text-neutral-600 dark:text-neutral-400 hover:text-neutral-900 dark:hover:text-neutral-100 font-semibold'
+              ? 'bg-white text-[#1D1D1F] dark:bg-[#3A3A3C] dark:text-white shadow-[0_1px_4px_rgba(0,0,0,0.08),0_0_0_0.5px_rgba(0,0,0,0.04)] dark:shadow-[0_1px_4px_rgba(0,0,0,0.35),inset_0_1px_0_rgba(255,255,255,0.12)] font-semibold'
+              : 'text-[#6E6E73] dark:text-[#98989D] hover:text-[#1D1D1F] dark:hover:text-white font-medium'
           }`}
         >
           <Gift className="w-3.5 h-3.5 sm:w-4 sm:h-4 shrink-0" strokeWidth={1.75} />

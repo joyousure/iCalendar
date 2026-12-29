@@ -859,13 +859,13 @@ export const RatesPanel: React.FC<RatesPanelProps> = ({
 
       {/* 2-Segment Mode Switcher: 存款 | 贷款 */}
       <div className="max-w-6xl mx-auto w-full shrink-0">
-        <div className="h-9 grid grid-cols-2 gap-0.5 p-1 rounded-full bg-black/[0.05] dark:bg-white/[0.08] w-full">
+        <div className="h-9 grid grid-cols-2 gap-0.5 p-1 rounded-full bg-black/[0.055] dark:bg-white/[0.08] border border-black/[0.05] dark:border-white/[0.09] w-full">
           <button
             type="button"
             onClick={() => setRateCalcType('deposit')}
-            className={`h-full flex items-center justify-center gap-1.5 px-3 rounded-full text-xs sm:text-sm transition-all cursor-pointer min-w-0 ${
+            className={`h-full flex items-center justify-center gap-1.5 px-3 rounded-full text-xs sm:text-[13px] transition-all cursor-pointer whitespace-nowrap min-w-0 ${
               rateCalcType === 'deposit'
-                ? 'bg-white dark:bg-[#3A3A3C] text-[#1D1D1F] dark:text-white shadow-sm font-semibold'
+                ? 'bg-white dark:bg-[#3A3A3C] text-[#1D1D1F] dark:text-white shadow-[0_1px_4px_rgba(0,0,0,0.08),0_0_0_0.5px_rgba(0,0,0,0.04)] dark:shadow-[0_1px_4px_rgba(0,0,0,0.35),inset_0_1px_0_rgba(255,255,255,0.12)] font-semibold'
                 : 'text-[#6E6E73] dark:text-[#98989D] hover:text-[#1D1D1F] dark:hover:text-white font-medium'
             }`}
           >
@@ -875,9 +875,9 @@ export const RatesPanel: React.FC<RatesPanelProps> = ({
           <button
             type="button"
             onClick={() => setRateCalcType('loan')}
-            className={`h-full flex items-center justify-center gap-1.5 px-3 rounded-full text-xs sm:text-sm transition-all cursor-pointer min-w-0 ${
+            className={`h-full flex items-center justify-center gap-1.5 px-3 rounded-full text-xs sm:text-[13px] transition-all cursor-pointer whitespace-nowrap min-w-0 ${
               rateCalcType === 'loan'
-                ? 'bg-white dark:bg-[#3A3A3C] text-[#1D1D1F] dark:text-white shadow-sm font-semibold'
+                ? 'bg-white dark:bg-[#3A3A3C] text-[#1D1D1F] dark:text-white shadow-[0_1px_4px_rgba(0,0,0,0.08),0_0_0_0.5px_rgba(0,0,0,0.04)] dark:shadow-[0_1px_4px_rgba(0,0,0,0.35),inset_0_1px_0_rgba(255,255,255,0.12)] font-semibold'
                 : 'text-[#6E6E73] dark:text-[#98989D] hover:text-[#1D1D1F] dark:hover:text-white font-medium'
             }`}
           >

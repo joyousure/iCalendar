@@ -2450,13 +2450,13 @@ const TravelPanelInner: React.FC<TravelPanelProps & { travelDataMod: TravelDataM
         </div>
 
         {/* Dual-Tab Segmented Control (>= sm) */}
-        <div className="hidden sm:flex items-center p-[3px] rounded-full bg-black/[0.05] dark:bg-white/[0.08] shrink-0">
+        <div className="hidden sm:flex items-center gap-0.5 p-1 rounded-full bg-black/[0.055] dark:bg-white/[0.08] border border-black/[0.05] dark:border-white/[0.09] shrink-0">
           <button
             type="button"
             onClick={() => setTopTab('intercity')}
-            className={`px-3 py-1.5 rounded-full text-xs whitespace-nowrap transition-all cursor-pointer ${
+            className={`px-3 py-1.5 rounded-full text-xs whitespace-nowrap shrink-0 transition-all cursor-pointer ${
               topTab === 'intercity'
-                ? 'bg-white dark:bg-[#3A3A3C] text-[#1D1D1F] dark:text-white font-semibold shadow-sm'
+                ? 'bg-white dark:bg-[#3A3A3C] text-[#1D1D1F] dark:text-white font-semibold shadow-[0_1px_4px_rgba(0,0,0,0.08),0_0_0_0.5px_rgba(0,0,0,0.04)] dark:shadow-[0_1px_4px_rgba(0,0,0,0.35),inset_0_1px_0_rgba(255,255,255,0.12)]'
                 : 'text-[#6E6E73] dark:text-[#98989D] hover:text-[#1D1D1F] dark:hover:text-white font-medium'
             }`}
           >
@@ -2465,9 +2465,9 @@ const TravelPanelInner: React.FC<TravelPanelProps & { travelDataMod: TravelDataM
           <button
             type="button"
             onClick={() => setTopTab('transit')}
-            className={`px-3 py-1.5 rounded-full text-xs whitespace-nowrap tabular-nums transition-all cursor-pointer ${
+            className={`px-3 py-1.5 rounded-full text-xs whitespace-nowrap shrink-0 tabular-nums transition-all cursor-pointer ${
               topTab === 'transit'
-                ? 'bg-white dark:bg-[#3A3A3C] text-[#1D1D1F] dark:text-white font-semibold shadow-sm'
+                ? 'bg-white dark:bg-[#3A3A3C] text-[#1D1D1F] dark:text-white font-semibold shadow-[0_1px_4px_rgba(0,0,0,0.08),0_0_0_0.5px_rgba(0,0,0,0.04)] dark:shadow-[0_1px_4px_rgba(0,0,0,0.35),inset_0_1px_0_rgba(255,255,255,0.12)]'
                 : 'text-[#6E6E73] dark:text-[#98989D] hover:text-[#1D1D1F] dark:hover:text-white font-medium'
             }`}
           >

@@ -1220,7 +1220,7 @@ export const ExploreLearningView: React.FC<ExploreLearningViewProps> = ({
           </div>
 
           {/* Primary Module Segmented Navigation */}
-          <div className="flex items-center gap-1.5 overflow-x-auto no-scrollbar mask-fade-x pb-0.5">
+          <div className="inline-flex items-center gap-0.5 p-1 rounded-full bg-black/[0.055] dark:bg-white/[0.08] border border-black/[0.05] dark:border-white/[0.09] overflow-x-auto no-scrollbar max-w-full">
             {(
               [
                 { id: 'learn', label: '课程图谱', icon: BookOpen },
@@ -1243,13 +1243,13 @@ export const ExploreLearningView: React.FC<ExploreLearningViewProps> = ({
                   key={tab.id}
                   type="button"
                   onClick={() => setStudioTab(tab.id)}
-                  className={`inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full text-xs font-bold whitespace-nowrap shrink-0 transition-colors cursor-pointer ${
+                  className={`inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full text-xs whitespace-nowrap shrink-0 transition-all cursor-pointer ${
                     active
-                      ? 'bg-[#007AFF] text-white shadow-[0_2px_8px_rgba(0,122,255,0.25)]'
-                      : 'bg-white dark:bg-[#1C1C1E] text-neutral-600 dark:text-neutral-300 border border-black/[0.06] dark:border-white/[0.09]'
+                      ? 'bg-white dark:bg-[#3A3A3C] text-[#1D1D1F] dark:text-white font-semibold shadow-[0_1px_4px_rgba(0,0,0,0.08),0_0_0_0.5px_rgba(0,0,0,0.04)] dark:shadow-[0_1px_4px_rgba(0,0,0,0.35),inset_0_1px_0_rgba(255,255,255,0.12)]'
+                      : 'text-[#6E6E73] dark:text-[#98989D] hover:text-[#1D1D1F] dark:hover:text-white font-medium'
                   }`}
                 >
-                  <Icon className="w-3.5 h-3.5 stroke-[1.75]" />
+                  <Icon className="w-3.5 h-3.5 stroke-[1.75] shrink-0" />
                   <span>{tab.label}</span>
                 </button>
               );

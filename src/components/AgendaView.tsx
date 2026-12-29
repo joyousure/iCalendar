@@ -1927,7 +1927,7 @@ export const AgendaView: React.FC<AgendaViewProps> = ({
 
         {/* Row 2: Left iOS Segmented Control (专注 | 任务清单 | 习惯打卡 | 统计) | Right Equal-Height Icon Tools */}
         <div className="flex items-center justify-between gap-2">
-          <div className="inline-flex rounded-[12px] bg-black/[0.05] dark:bg-white/[0.08] p-[3px] flex-1 sm:flex-initial overflow-x-auto no-scrollbar">
+          <div className="inline-flex gap-0.5 rounded-full bg-black/[0.055] dark:bg-white/[0.08] border border-black/[0.05] dark:border-white/[0.09] p-1 flex-1 sm:flex-initial overflow-x-auto no-scrollbar">
             {(
               [
                 { id: 'focus', label: tt.workspaceFocus },
@@ -1945,10 +1945,10 @@ export const AgendaView: React.FC<AgendaViewProps> = ({
                     triggerHaptic('tab', hapticsEnabled);
                     setWorkspaceMode(tab.id);
                   }}
-                  className={`flex-1 sm:flex-initial px-2.5 sm:px-3.5 py-1.5 rounded-[9px] text-xs font-bold transition-all cursor-pointer whitespace-nowrap ${
+                  className={`flex-1 sm:flex-initial px-2.5 sm:px-3.5 py-1.5 rounded-full text-xs transition-all cursor-pointer whitespace-nowrap shrink-0 ${
                     active
-                      ? 'bg-white text-[#1D1D1F] dark:bg-[#3A3A3C] dark:text-white shadow-[0_1px_4px_rgba(0,0,0,0.08),0_0_0_0.5px_rgba(0,0,0,0.04)] dark:shadow-[0_1px_4px_rgba(0,0,0,0.35),inset_0_1px_0_rgba(255,255,255,0.12)]'
-                      : 'text-neutral-500 dark:text-neutral-400 hover:text-neutral-800 dark:hover:text-neutral-200'
+                      ? 'bg-white text-[#1D1D1F] dark:bg-[#3A3A3C] dark:text-white shadow-[0_1px_4px_rgba(0,0,0,0.08),0_0_0_0.5px_rgba(0,0,0,0.04)] dark:shadow-[0_1px_4px_rgba(0,0,0,0.35),inset_0_1px_0_rgba(255,255,255,0.12)] font-semibold'
+                      : 'text-[#6E6E73] dark:text-[#98989D] hover:text-[#1D1D1F] dark:hover:text-white font-medium'
                   }`}
                 >
                   {tab.label}

@@ -317,7 +317,7 @@ export const OnlineRetailCategoriesModal: React.FC<OnlineRetailCategoriesModalPr
         <div className="flex-1 min-h-0 rounded-2xl bg-white dark:bg-[#2C2C2E] [.amoled-mode_&]:bg-[#1C1C1E] border border-black/[0.06] dark:border-white/[0.09] p-2 sm:p-2.5 [@media(max-height:540px)]:p-1.5 flex flex-col gap-1.5 [@media(max-height:540px)]:gap-1 landscape:grid landscape:grid-cols-12 landscape:min-h-0 landscape:gap-4 landscape:items-start overflow-hidden landscape:overflow-y-auto">
           <div className="contents landscape:flex landscape:flex-col landscape:gap-1.5 landscape:col-span-6 landscape:min-h-0 landscape:h-full">
           {/* 4-View Segmented Switcher */}
-          <div className="shrink-0 grid grid-cols-4 gap-0.5 p-0.5 rounded-xl bg-black/[0.04] dark:bg-white/[0.08]">
+          <div className="shrink-0 grid grid-cols-4 gap-0.5 p-1 rounded-full bg-black/[0.055] dark:bg-white/[0.08] border border-black/[0.05] dark:border-white/[0.09]">
             {tabs.map((tab) => {
               const selected = mode === tab.id;
               return (
@@ -328,10 +328,10 @@ export const OnlineRetailCategoriesModal: React.FC<OnlineRetailCategoriesModalPr
                     setMode(tab.id);
                     setActiveIdx(null);
                   }}
-                  className={`py-1 [@media(max-height:540px)]:py-0.5 px-1 rounded-lg text-[10px] sm:text-[11px] [@media(max-height:540px)]:text-[9.5px] font-semibold whitespace-nowrap truncate transition-colors cursor-pointer ${
+                  className={`py-1 [@media(max-height:540px)]:py-0.5 px-1 rounded-full text-[10px] sm:text-[11px] [@media(max-height:540px)]:text-[9.5px] whitespace-nowrap truncate transition-all cursor-pointer ${
                     selected
-                      ? 'bg-white dark:bg-[#3A3A3C] text-neutral-900 dark:text-white font-bold shadow-xs'
-                      : 'text-neutral-500 dark:text-neutral-400 hover:text-neutral-800 dark:hover:text-neutral-200'
+                      ? 'bg-white dark:bg-[#3A3A3C] text-[#1D1D1F] dark:text-white font-semibold shadow-[0_1px_4px_rgba(0,0,0,0.08),0_0_0_0.5px_rgba(0,0,0,0.04)] dark:shadow-[0_1px_4px_rgba(0,0,0,0.35),inset_0_1px_0_rgba(255,255,255,0.12)]'
+                      : 'text-[#6E6E73] dark:text-[#98989D] hover:text-[#1D1D1F] dark:hover:text-white font-medium'
                   }`}
                 >
                   {tab.label}

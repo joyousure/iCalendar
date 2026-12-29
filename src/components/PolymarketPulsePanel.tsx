@@ -1832,7 +1832,7 @@ export const PolymarketPulsePanel: React.FC<PolymarketPulsePanelProps> = ({
 
       {/* 5-Category Bar: Hot | Politics | Economy | Tech | Sports */}
       <div className="shrink-0 flex items-center justify-between gap-2">
-        <div className="flex items-center gap-1 overflow-x-auto [scrollbar-width:none] [&::-webkit-scrollbar]:hidden p-1 rounded-full bg-[#E5E5EA]/75 dark:bg-[#1C1C1E] border border-black/[0.06] dark:border-white/[0.09] flex-1 min-w-0">
+        <div className="flex items-center gap-0.5 overflow-x-auto [scrollbar-width:none] [&::-webkit-scrollbar]:hidden p-1 rounded-full bg-black/[0.055] dark:bg-white/[0.08] border border-black/[0.05] dark:border-white/[0.09] flex-1 min-w-0">
           {copy.cats.map((cat) => {
             const isActive = activeCategory === cat.id;
             return (
@@ -1840,10 +1840,10 @@ export const PolymarketPulsePanel: React.FC<PolymarketPulsePanelProps> = ({
                 key={cat.id}
                 type="button"
                 onClick={() => setActiveCategory(cat.id)}
-                className={`flex-1 min-w-max whitespace-nowrap shrink-0 px-3 py-1 rounded-full text-[12px] sm:text-[12.5px] transition-all cursor-pointer ${
+                className={`flex-1 min-w-max whitespace-nowrap shrink-0 px-3 py-1.5 rounded-full text-xs sm:text-[13px] transition-all cursor-pointer ${
                   isActive
-                    ? 'bg-white text-neutral-950 dark:bg-[#3A3A3C] dark:text-white shadow-[0_1px_4px_rgba(0,0,0,0.08)] font-bold'
-                    : 'text-neutral-600 dark:text-neutral-400 hover:text-neutral-900 dark:hover:text-neutral-100 font-semibold'
+                    ? 'bg-white text-[#1D1D1F] dark:bg-[#3A3A3C] dark:text-white shadow-[0_1px_4px_rgba(0,0,0,0.08),0_0_0_0.5px_rgba(0,0,0,0.04)] dark:shadow-[0_1px_4px_rgba(0,0,0,0.35),inset_0_1px_0_rgba(255,255,255,0.12)] font-semibold'
+                    : 'text-[#6E6E73] dark:text-[#98989D] hover:text-[#1D1D1F] dark:hover:text-white font-medium'
                 }`}
               >
                 {cat.label}
