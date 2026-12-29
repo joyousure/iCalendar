@@ -1153,6 +1153,15 @@ export const WorldClockModal: React.FC<WorldClockModalProps> = ({
     return combined;
   }, [searchQuery, remoteSearchCities]);
 
+  const handleClose = useCallback(() => {
+    if (isSearchModalOpen) {
+      closeSearchModal();
+      return;
+    }
+    blurActiveElement();
+    onClose();
+  }, [isSearchModalOpen, closeSearchModal, onClose]);
+
   if (!isOpen) return null;
 
   const handleTouchStart = (e: React.TouchEvent) => {
@@ -1163,7 +1172,7 @@ export const WorldClockModal: React.FC<WorldClockModalProps> = ({
     if (touchStartX.current !== null && !isSearchModalOpen) {
       const diffX = e.changedTouches[0].clientX - touchStartX.current;
       if (diffX > 100) {
-        onClose();
+        handleClose();
       }
     }
     touchStartX.current = null;
@@ -1241,44 +1250,59 @@ export const WorldClockModal: React.FC<WorldClockModalProps> = ({
       onTouchEnd={handleTouchEnd}
       className="fixed inset-0 z-50 flex flex-col pt-[env(safe-area-inset-top)] pb-[env(safe-area-inset-bottom)] bg-[#F2F2F7] dark:bg-black text-neutral-900 dark:text-white select-none overflow-hidden animate-modal-sheet font-sans tabular-nums transition-colors"
     >
-      {/* Single-Screen Portrait Stack / Landscape 5:7 Split Container */}
-      <div className="relative z-10 flex-1 min-h-0 max-w-6xl mx-auto w-full px-3.5 sm:px-5 py-2.5 pb-[calc(env(safe-area-inset-bottom)+14px)] overflow-y-auto overscroll-contain flex flex-col justify-between gap-2.5 landscape:h-[100dvh] landscape:max-h-full landscape:min-h-0 landscape:overflow-hidden landscape:grid landscape:grid-cols-12 landscape:grid-rows-[auto_auto] landscape:content-center landscape:gap-4 landscape:gap-y-2.5 landscape:items-center landscape:py-2.5">
-        {/* ==================== HERO PRECISION CLOCK CARD ==================== */}
-        <div className="rounded-2xl bg-white dark:bg-[#1C1C1E] border border-black/[0.06] dark:border-white/[0.09] overflow-hidden shadow-xs dark:shadow-none relative z-10 min-w-0 shrink-0 landscape:col-span-5 landscape:col-start-1 landscape:row-start-1">
-          <CircleCloseButton
-            dataBack={!isSearchModalOpen}
-            onClick={onClose}
-            ariaLabel="关闭"
-            title="关闭 (Esc)"
-            className="absolute top-2.5 end-2.5 sm:top-3.5 sm:end-3.5 z-20"
-          />
+      {/* Compact Unified Modal Header (ensures X stays pinned to top-right in both portrait & landscape) */}
+      <header className="relative z-20 shrink-0 w-full max-w-6xl mx-auto px-3.5 sm:px-5 landscape:ps-[max(0.875rem,env(safe-area-inset-left))] landscape:pe-[max(0.875rem,env(safe-area-inset-right))] h-11 landscape:h-10 flex items-center justify-between gap-2">
+        <div className="flex items-center gap-2 min-w-0">
+          <span className="w-6 h-6 rounded-full bg-[var(--ios-accent-soft)] border border-[var(--ios-accent)]/20 flex items-center justify-center shrink-0">
+            <Clock className="w-3.5 h-3.5 text-[var(--ios-accent)]" strokeWidth={1.8} />
+          </span>
+          <h1 className="text-[15px] landscape:text-[14px] font-bold tracking-tight text-neutral-900 dark:text-white truncate">
+            {ui.wcTitle}
+          </h1>
+          <span className="hidden sm:inline landscape:inline text-[11px] font-medium text-neutral-400 dark:text-neutral-500 truncate">
+            {selectedCityName}
+          </span>
+        </div>
 
-          <div className="px-4 sm:px-6 landscape:px-4 pt-4 sm:pt-5 landscape:pt-3.5 pb-3.5 sm:pb-4 landscape:pb-2.5 flex flex-col items-center">
+        <CircleCloseButton
+          dataBack={!isSearchModalOpen}
+          onClick={handleClose}
+          ariaLabel="关闭"
+          title="关闭 (Esc)"
+          className="-me-2"
+        />
+      </header>
+
+      {/* Single-Screen Portrait Stack / Landscape Full-Height 5:7 Split Container */}
+      <div className="relative z-10 flex-1 min-h-0 max-w-6xl mx-auto w-full px-3.5 sm:px-5 landscape:ps-[max(0.875rem,env(safe-area-inset-left))] landscape:pe-[max(0.875rem,env(safe-area-inset-right))] pt-0.5 pb-[calc(env(safe-area-inset-bottom)+14px)] landscape:pt-0.5 landscape:pb-2 overflow-y-auto overscroll-contain flex flex-col justify-between gap-2.5 landscape:h-full landscape:max-h-full landscape:min-h-0 landscape:overflow-hidden landscape:grid landscape:grid-cols-12 landscape:grid-rows-[minmax(0,1fr)_auto] landscape:gap-2.5 lg:landscape:gap-3.5 landscape:items-stretch">
+        {/* ==================== HERO PRECISION CLOCK CARD ==================== */}
+        <div className="rounded-2xl bg-white dark:bg-[#1C1C1E] border border-black/[0.06] dark:border-white/[0.09] overflow-hidden shadow-xs dark:shadow-none relative z-10 min-w-0 shrink-0 landscape:col-span-5 landscape:col-start-1 landscape:row-start-1 landscape:h-full landscape:min-h-0 landscape:flex landscape:flex-col">
+          <div className="px-4 sm:px-6 landscape:px-3.5 pt-4 sm:pt-5 landscape:py-2 pb-3.5 sm:pb-4 flex flex-col items-center justify-center flex-1 min-h-0">
             {/* Full Date Header */}
-            <div className="text-center text-xs sm:text-sm landscape:text-[11.5px] font-medium text-neutral-500 dark:text-neutral-300 tracking-wide mb-2 landscape:mb-1.5 px-9 tabular-nums">
+            <div className="text-center text-xs sm:text-sm landscape:text-[11.5px] font-medium text-neutral-500 dark:text-neutral-300 tracking-wide mb-2 landscape:mb-1 tabular-nums">
               {cityDateStr}
             </div>
 
             {/* Paired Digital Clock & Matched-Width Slim Year Progress Bar */}
-            <div className="w-fit max-w-full mx-auto flex flex-col items-stretch gap-2 sm:gap-2.5 landscape:gap-1.5">
+            <div className="w-fit max-w-full mx-auto flex flex-col items-stretch gap-2 sm:gap-2.5 landscape:gap-1.5 [@media(orientation:landscape)_and_(max-height:460px)]:gap-1">
               {/* Digital Clock */}
               <div
                 dir="ltr"
                 className="flex items-baseline justify-center gap-0.5 sm:gap-1.5 landscape:gap-0.5 text-center font-mono tabular-nums text-neutral-950 dark:text-white leading-none dark:drop-shadow-[0_8px_24px_rgba(0,0,0,0.65)] max-w-full overflow-hidden"
               >
-                <span className="text-[clamp(1.75rem,8.4vw,3.9rem)] landscape:text-[clamp(1.8rem,4.6vw,3.2rem)] font-extrabold tracking-tight tabular-nums">
+                <span className="text-[clamp(1.75rem,8.4vw,3.9rem)] landscape:text-[clamp(1.65rem,4.4vw,3.1rem)] [@media(orientation:landscape)_and_(max-height:460px)]:text-[clamp(1.5rem,3.9vw,2.45rem)] font-extrabold tracking-tight tabular-nums">
                   {hourStr}
                 </span>
-                <span className="text-[clamp(1.35rem,6.6vw,3.1rem)] landscape:text-[clamp(1.4rem,3.6vw,2.6rem)] font-bold text-neutral-400/90 dark:text-neutral-400 px-0.5">
+                <span className="text-[clamp(1.35rem,6.6vw,3.1rem)] landscape:text-[clamp(1.3rem,3.4vw,2.5rem)] [@media(orientation:landscape)_and_(max-height:460px)]:text-[clamp(1.2rem,3vw,2rem)] font-bold text-neutral-400/90 dark:text-neutral-400 px-0.5">
                   :
                 </span>
-                <span className="text-[clamp(1.75rem,8.4vw,3.9rem)] landscape:text-[clamp(1.8rem,4.6vw,3.2rem)] font-extrabold tracking-tight tabular-nums">
+                <span className="text-[clamp(1.75rem,8.4vw,3.9rem)] landscape:text-[clamp(1.65rem,4.4vw,3.1rem)] [@media(orientation:landscape)_and_(max-height:460px)]:text-[clamp(1.5rem,3.9vw,2.45rem)] font-extrabold tracking-tight tabular-nums">
                   {minStr}
                 </span>
-                <span className="text-[clamp(1.35rem,6.6vw,3.1rem)] landscape:text-[clamp(1.4rem,3.6vw,2.6rem)] font-bold text-neutral-400/90 dark:text-neutral-400 px-0.5">
+                <span className="text-[clamp(1.35rem,6.6vw,3.1rem)] landscape:text-[clamp(1.3rem,3.4vw,2.5rem)] [@media(orientation:landscape)_and_(max-height:460px)]:text-[clamp(1.2rem,3vw,2rem)] font-bold text-neutral-400/90 dark:text-neutral-400 px-0.5">
                   :
                 </span>
-                <span className="text-[clamp(1.75rem,8.4vw,3.9rem)] landscape:text-[clamp(1.8rem,4.6vw,3.2rem)] font-extrabold tracking-tight tabular-nums">
+                <span className="text-[clamp(1.75rem,8.4vw,3.9rem)] landscape:text-[clamp(1.65rem,4.4vw,3.1rem)] [@media(orientation:landscape)_and_(max-height:460px)]:text-[clamp(1.5rem,3.9vw,2.45rem)] font-extrabold tracking-tight tabular-nums">
                   {secStr}
                 </span>
                 {activeHeroSnap.periodLabel && (
@@ -1289,7 +1313,7 @@ export const WorldClockModal: React.FC<WorldClockModalProps> = ({
               </div>
 
               {/* Slim iOS 27.3.1 Frosted Glass Year Progress Rail (dayOfYear | daysLeft | pct%) */}
-              <div className="w-full min-w-[200px] sm:min-w-[230px] landscape:min-w-[190px] pt-1 space-y-1.5">
+              <div className="w-full min-w-[200px] sm:min-w-[230px] landscape:min-w-[180px] pt-1 landscape:pt-0.5 space-y-1.5 landscape:space-y-1">
                 <div
                   role="progressbar"
                   aria-label={`${dayOfYear} / ${totalDaysInYear} (${yearProgressPct}%)`}
@@ -1329,7 +1353,7 @@ export const WorldClockModal: React.FC<WorldClockModalProps> = ({
           </div>
 
           {/* Location + Time Sync Calibration Strip */}
-          <div className="bg-[#F2F2F7]/85 dark:bg-[#2C2C2E] border-t border-black/[0.06] dark:border-white/[0.09] px-3 sm:px-4 py-2 flex items-center justify-between gap-2 flex-nowrap">
+          <div className="shrink-0 bg-[#F2F2F7]/85 dark:bg-[#2C2C2E] border-t border-black/[0.06] dark:border-white/[0.09] px-3 sm:px-4 py-2 landscape:py-1.5 flex items-center justify-between gap-2 flex-nowrap">
             <button
               type="button"
               onClick={() => detectLiveDeviceLocation(true)}
@@ -1388,7 +1412,7 @@ export const WorldClockModal: React.FC<WorldClockModalProps> = ({
         </div>
 
         {/* ==================== GLOBAL CORE HUBS GRID ==================== */}
-        <div className="rounded-2xl bg-white dark:bg-[#1C1C1E] border border-black/[0.06] dark:border-white/[0.09] shadow-xs dark:shadow-none p-3 sm:p-3.5 landscape:p-3 space-y-2.5 landscape:space-y-2 min-w-0 max-h-full flex flex-col min-h-0 landscape:col-span-7 landscape:col-start-6 landscape:row-start-1 landscape:row-span-2">
+        <div className="rounded-2xl bg-white dark:bg-[#1C1C1E] border border-black/[0.06] dark:border-white/[0.09] shadow-xs dark:shadow-none p-3 sm:p-3.5 landscape:p-2.5 space-y-2.5 landscape:space-y-2 min-w-0 max-h-full flex flex-col min-h-0 landscape:h-full landscape:col-span-7 landscape:col-start-6 landscape:row-start-1 landscape:row-span-2">
           {/* Toolbar Row: Title + Compact Search Q Button + Rotate Unpinned Batch */}
           <div className="flex items-center justify-between gap-2 px-0.5 shrink-0">
             <div className="flex items-center gap-2 min-w-0">
@@ -1402,14 +1426,14 @@ export const WorldClockModal: React.FC<WorldClockModalProps> = ({
               )}
             </div>
 
-            <div className="flex items-center gap-2 shrink-0">
+            <div className="flex items-center gap-1.5 shrink-0">
               {/* Compact Search Trigger Button (Q / Search) */}
               <button
                 type="button"
                 onClick={() => setIsSearchModalOpen(true)}
                 aria-label="搜索全球城市或机场三字码"
                 title="搜索全球城市、英文名或机场三字码 (Q)"
-                className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-[#F2F2F7] dark:bg-[#2C2C2E] hover:bg-neutral-200/80 dark:hover:bg-[#3A3A3C] border border-black/[0.06] dark:border-white/[0.09] text-[11.5px] font-semibold text-neutral-700 dark:text-neutral-200 transition-all active:scale-[0.98] cursor-pointer whitespace-nowrap shrink-0"
+                className="inline-flex items-center gap-1.5 px-3 py-1.5 landscape:py-1 rounded-full bg-[#F2F2F7] dark:bg-[#2C2C2E] hover:bg-neutral-200/80 dark:hover:bg-[#3A3A3C] border border-black/[0.06] dark:border-white/[0.09] text-[11.5px] font-semibold text-neutral-700 dark:text-neutral-200 transition-all active:scale-[0.98] cursor-pointer whitespace-nowrap shrink-0"
               >
                 <Search className="w-3.5 h-3.5 stroke-[1.75]" />
                 <span>检索城市</span>
@@ -1419,7 +1443,7 @@ export const WorldClockModal: React.FC<WorldClockModalProps> = ({
                 <button
                   type="button"
                   onClick={handleRotateUnpinnedBatch}
-                  className="inline-flex items-center gap-1 px-3 py-1.5 rounded-full bg-[#007AFF]/10 dark:bg-[#0A84FF]/18 hover:bg-[#007AFF]/16 dark:hover:bg-[#0A84FF]/26 border border-[#007AFF]/20 dark:border-[#0A84FF]/30 text-[11.5px] font-semibold text-[#007AFF] dark:text-[#64D2FF] shadow-[0_1px_6px_rgba(0,122,255,0.12)] transition-all cursor-pointer shrink-0 whitespace-nowrap active:scale-[0.97]"
+                  className="inline-flex items-center gap-1 px-3 py-1.5 landscape:py-1 rounded-full bg-[#007AFF]/10 dark:bg-[#0A84FF]/18 hover:bg-[#007AFF]/16 dark:hover:bg-[#0A84FF]/26 border border-[#007AFF]/20 dark:border-[#0A84FF]/30 text-[11.5px] font-semibold text-[#007AFF] dark:text-[#64D2FF] shadow-[0_1px_6px_rgba(0,122,255,0.12)] transition-all cursor-pointer shrink-0 whitespace-nowrap active:scale-[0.97]"
                 >
                   <RefreshCw className="w-3 h-3 stroke-[1.75]" />
                   <span>{ui.wcNextBatch}</span>
@@ -1428,8 +1452,12 @@ export const WorldClockModal: React.FC<WorldClockModalProps> = ({
             </div>
           </div>
 
-          {/* 6-City Responsive 2x3 Grid (always 2 columns in portrait & landscape col-span-7) */}
-          <div className="grid grid-cols-2 gap-2 sm:gap-2.5 landscape:gap-2 overflow-y-auto overscroll-contain min-h-0">
+          {/* 6-City Responsive 2x3 Grid (fills full right panel height cleanly in landscape) */}
+          <div
+            className={`grid grid-cols-2 gap-2 sm:gap-2.5 landscape:gap-2 overflow-y-auto overscroll-contain flex-1 min-h-0 ${
+              displayedGridCities.length <= 6 ? 'landscape:grid-rows-3 landscape:auto-rows-fr' : ''
+            }`}
+          >
             {displayedGridCities.map((c) => {
               const isCur = selectedCity.id === c.id;
               const isPinned = pinnedSet.has(c.id);
@@ -1475,7 +1503,7 @@ export const WorldClockModal: React.FC<WorldClockModalProps> = ({
                       setSelectedCity(c);
                     }
                   }}
-                  className={`group text-start px-3 py-2.5 landscape:py-2 rounded-2xl cursor-pointer transition-all active:scale-[0.98] border flex flex-col justify-between gap-2 landscape:gap-1.5 ${dayNightSurfaceClass} ${
+                  className={`group text-start px-3 py-2.5 landscape:px-2.5 landscape:py-1.5 rounded-2xl cursor-pointer transition-all active:scale-[0.98] border flex flex-col justify-between gap-2 landscape:gap-1 min-h-0 ${dayNightSurfaceClass} ${
                     isCur
                       ? 'ring-[1.5px] ring-[#007AFF] dark:ring-[#0A84FF] border-[#007AFF] dark:border-[#0A84FF]'
                       : ''
@@ -1547,7 +1575,7 @@ export const WorldClockModal: React.FC<WorldClockModalProps> = ({
                   {/* Bottom Row: Big Tabular Time + Dynamic DST UTC Offset */}
                   <div className="flex items-baseline justify-between gap-2">
                     <div className="flex items-baseline gap-1">
-                      <span className="text-[20px] sm:text-2xl landscape:text-[20px] font-bold font-mono text-neutral-950 dark:text-white tabular-nums leading-none tracking-tight">
+                      <span className="text-[20px] sm:text-2xl landscape:text-[clamp(1.1rem,2.3vw,1.5rem)] font-bold font-mono text-neutral-950 dark:text-white tabular-nums leading-none tracking-tight">
                         {snap.timeShort}
                       </span>
                       {snap.periodLabel && (
@@ -1571,7 +1599,7 @@ export const WorldClockModal: React.FC<WorldClockModalProps> = ({
         <div
           onTouchStart={(e) => e.stopPropagation()}
           onTouchEnd={(e) => e.stopPropagation()}
-          className="rounded-[22px] bg-white/85 dark:bg-[#1C1C1E]/85 backdrop-blur-2xl border border-black/[0.05] dark:border-white/[0.10] px-3.5 sm:px-4 py-2.5 landscape:py-2 shadow-[0_8px_28px_rgba(0,0,0,0.06),inset_0_1px_0_rgba(255,255,255,0.75)] dark:shadow-[0_8px_28px_rgba(0,0,0,0.40),inset_0_1px_0_rgba(255,255,255,0.08)] flex flex-col gap-1.5 min-w-0 shrink-0 landscape:col-span-5 landscape:col-start-1 landscape:row-start-2"
+          className="rounded-[22px] bg-white/85 dark:bg-[#1C1C1E]/85 backdrop-blur-2xl border border-black/[0.05] dark:border-white/[0.10] px-3.5 sm:px-4 landscape:px-3 py-2.5 landscape:py-1.5 shadow-[0_8px_28px_rgba(0,0,0,0.06),inset_0_1px_0_rgba(255,255,255,0.75)] dark:shadow-[0_8px_28px_rgba(0,0,0,0.40),inset_0_1px_0_rgba(255,255,255,0.08)] flex flex-col gap-1.5 landscape:gap-1 min-w-0 shrink-0 landscape:col-span-5 landscape:col-start-1 landscape:row-start-2"
         >
           {/* Top Row: Readout + Reset Capsule */}
           <div className="flex items-center justify-between gap-2 min-w-0">
@@ -1616,7 +1644,7 @@ export const WorldClockModal: React.FC<WorldClockModalProps> = ({
             className="relative w-full flex flex-col justify-center select-none"
             style={{ touchAction: 'pan-x' }}
           >
-            <div className="relative w-full h-7 flex items-center">
+            <div className="relative w-full h-7 landscape:h-6 flex items-center">
               {/* Ultra-Fine Frosted Glass Groove Track */}
               <div className="relative w-full h-[4px] rounded-full bg-[#007AFF]/[0.10] dark:bg-white/[0.12] backdrop-blur-lg shadow-[inset_0_0.5px_1px_rgba(0,122,255,0.12)] pointer-events-none">
                 {/* Active Luminous #007AFF Fill */}
@@ -1716,7 +1744,7 @@ export const WorldClockModal: React.FC<WorldClockModalProps> = ({
                       type="button"
                       onClick={() => setSearchQuery('')}
                       aria-label="清空输入"
-                      className="text-neutral-400 hover:text-neutral-700 dark:hover:text-neutral-200 cursor-pointer shrink-0"
+                      className="min-w-[28px] min-h-[28px] -me-1 flex items-center justify-center rounded-full text-neutral-400 hover:text-neutral-700 dark:hover:text-neutral-200 hover:bg-black/[0.05] dark:hover:bg-white/[0.08] cursor-pointer shrink-0 transition-colors"
                     >
                       <X className="w-3.5 h-3.5" />
                     </button>

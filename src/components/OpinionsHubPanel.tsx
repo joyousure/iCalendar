@@ -1551,7 +1551,7 @@ export const OpinionsHubPanel: React.FC<OpinionsHubPanelProps> = ({
                 )}
               </div>
 
-              <div className="flex items-center gap-0.5 p-0.5 bg-[#F2F2F7] dark:bg-[#2C2C2E] rounded-lg shrink-0">
+              <div className="flex items-center gap-0.5 p-1 rounded-full bg-black/[0.055] dark:bg-white/[0.08] border border-black/[0.05] dark:border-white/[0.09] shrink-0">
                 {(
                   [
                     { id: 'all', label: '全部' },
@@ -1566,10 +1566,10 @@ export const OpinionsHubPanel: React.FC<OpinionsHubPanelProps> = ({
                     key={item.id}
                     type="button"
                     onClick={() => setTierFilter(item.id)}
-                    className={`px-2 py-1 text-[11px] font-medium rounded-md transition-colors whitespace-nowrap shrink-0 tabular-nums cursor-pointer ${
+                    className={`px-2 py-1 text-[11px] rounded-full transition-all whitespace-nowrap shrink-0 tabular-nums cursor-pointer ${
                       tierFilter === item.id
-                        ? 'bg-white dark:bg-[#1C1C1E] text-stone-950 dark:text-white shadow-2xs font-semibold'
-                        : 'text-stone-600 dark:text-stone-400 hover:text-stone-900 dark:hover:text-stone-100'
+                        ? 'bg-white dark:bg-[#3A3A3C] text-[#1D1D1F] dark:text-white font-semibold shadow-[0_1px_4px_rgba(0,0,0,0.08),0_0_0_0.5px_rgba(0,0,0,0.04)] dark:shadow-[0_1px_4px_rgba(0,0,0,0.35),inset_0_1px_0_rgba(255,255,255,0.12)]'
+                        : 'text-[#6E6E73] dark:text-[#98989D] hover:text-[#1D1D1F] dark:hover:text-white font-medium'
                     }`}
                   >
                     {item.label}
@@ -1577,7 +1577,7 @@ export const OpinionsHubPanel: React.FC<OpinionsHubPanelProps> = ({
                 ))}
               </div>
 
-              <div className="flex items-center gap-0.5 p-0.5 bg-[#F2F2F7] dark:bg-[#2C2C2E] rounded-lg shrink-0">
+              <div className="flex items-center gap-0.5 p-1 rounded-full bg-black/[0.055] dark:bg-white/[0.08] border border-black/[0.05] dark:border-white/[0.09] shrink-0">
                 {(
                   (allArticles.some((a) => a.publishedAt.startsWith('2025'))
                     ? ['all', '2026', '2025']
@@ -1587,10 +1587,10 @@ export const OpinionsHubPanel: React.FC<OpinionsHubPanelProps> = ({
                     key={yr}
                     type="button"
                     onClick={() => setYearFilter(yr)}
-                    className={`px-2 py-1 text-[11px] font-medium rounded-md whitespace-nowrap shrink-0 tabular-nums cursor-pointer ${
+                    className={`px-2 py-1 text-[11px] rounded-full transition-all whitespace-nowrap shrink-0 tabular-nums cursor-pointer ${
                       yearFilter === yr
-                        ? 'bg-white dark:bg-[#1C1C1E] text-stone-950 dark:text-white shadow-2xs font-semibold'
-                        : 'text-stone-600 dark:text-stone-400 hover:text-stone-900 dark:hover:text-stone-100'
+                        ? 'bg-white dark:bg-[#3A3A3C] text-[#1D1D1F] dark:text-white font-semibold shadow-[0_1px_4px_rgba(0,0,0,0.08),0_0_0_0.5px_rgba(0,0,0,0.04)] dark:shadow-[0_1px_4px_rgba(0,0,0,0.35),inset_0_1px_0_rgba(255,255,255,0.12)]'
+                        : 'text-[#6E6E73] dark:text-[#98989D] hover:text-[#1D1D1F] dark:hover:text-white font-medium'
                     }`}
                   >
                     {yr === 'all' ? '不限年' : yr}

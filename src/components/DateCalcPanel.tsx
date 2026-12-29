@@ -868,7 +868,7 @@ export const DateCalcPanel: React.FC<DateCalcPanelProps> = ({
               </div>
 
               {/* Preset Days Pills */}
-              <div className="grid grid-cols-5 gap-1 p-[3px] rounded-[12px] bg-black/[0.05] dark:bg-white/[0.08] w-full">
+              <div className="grid grid-cols-5 gap-0.5 p-1 rounded-full bg-black/[0.055] dark:bg-white/[0.08] border border-black/[0.05] dark:border-white/[0.09] w-full">
                 {[7, 15, 30, 60, 100].map((d) => (
                   <button
                     key={d}
@@ -877,9 +877,9 @@ export const DateCalcPanel: React.FC<DateCalcPanelProps> = ({
                       setOffsetDays(d);
                       setOffsetDaysInput(String(d));
                     }}
-                    className={`text-[11px] sm:text-xs px-1 py-1.5 [@media(max-height:580px)]:py-1 rounded-[9px] cursor-pointer font-mono tabular-nums text-center truncate min-w-0 transition-all ${
+                    className={`text-[11px] sm:text-xs px-1 py-1.5 [@media(max-height:580px)]:py-1 rounded-full cursor-pointer font-mono tabular-nums text-center truncate min-w-0 transition-all ${
                       offsetDays === d
-                        ? 'bg-white dark:bg-[#3A3A3C] text-[#1D1D1F] dark:text-white shadow-sm font-semibold'
+                        ? 'bg-white dark:bg-[#3A3A3C] text-[#1D1D1F] dark:text-white font-semibold shadow-[0_1px_4px_rgba(0,0,0,0.08),0_0_0_0.5px_rgba(0,0,0,0.04)] dark:shadow-[0_1px_4px_rgba(0,0,0,0.35),inset_0_1px_0_rgba(255,255,255,0.12)]'
                         : 'text-[#6E6E73] dark:text-[#98989D] hover:text-[#1D1D1F] dark:hover:text-white font-medium'
                     }`}
                   >
@@ -891,14 +891,14 @@ export const DateCalcPanel: React.FC<DateCalcPanelProps> = ({
 
               {/* Direction Switcher & Workdays Toggle */}
               <div className="flex flex-col [@media(max-height:580px)]:flex-row [@media(max-height:580px)]:items-center gap-1.5">
-                <div className="grid grid-cols-2 gap-1 p-0.5 rounded-full bg-[#F2F2F7] dark:bg-[#2C2C2E] border border-black/[0.04] dark:border-white/[0.09] flex-1">
+                <div className="grid grid-cols-2 gap-0.5 p-1 rounded-full bg-black/[0.055] dark:bg-white/[0.08] border border-black/[0.05] dark:border-white/[0.09] flex-1">
                   <button
                     type="button"
                     onClick={() => setOffsetDirection('forward')}
                     className={`px-2 py-1 rounded-full text-[11px] sm:text-xs text-center truncate min-w-0 cursor-pointer transition-all ${
                       offsetDirection === 'forward'
-                        ? 'bg-white text-neutral-950 dark:bg-[#3A3A3C] dark:text-white shadow-[0_1px_4px_rgba(0,0,0,0.08),0_0_0_0.5px_rgba(0,0,0,0.04)] dark:shadow-[0_1px_4px_rgba(0,0,0,0.35),inset_0_1px_0_rgba(255,255,255,0.12)] font-bold'
-                        : 'text-neutral-600 dark:text-neutral-400 hover:text-neutral-900 dark:hover:text-neutral-100 font-semibold'
+                        ? 'bg-white dark:bg-[#3A3A3C] text-[#1D1D1F] dark:text-white font-semibold shadow-[0_1px_4px_rgba(0,0,0,0.08),0_0_0_0.5px_rgba(0,0,0,0.04)] dark:shadow-[0_1px_4px_rgba(0,0,0,0.35),inset_0_1px_0_rgba(255,255,255,0.12)]'
+                        : 'text-[#6E6E73] dark:text-[#98989D] hover:text-[#1D1D1F] dark:hover:text-white font-medium'
                     }`}
                   >
                     {copy.offsetForwardBtn}
@@ -908,8 +908,8 @@ export const DateCalcPanel: React.FC<DateCalcPanelProps> = ({
                     onClick={() => setOffsetDirection('backward')}
                     className={`px-2 py-1 rounded-full text-[11px] sm:text-xs text-center truncate min-w-0 cursor-pointer transition-all ${
                       offsetDirection === 'backward'
-                        ? 'bg-white text-neutral-950 dark:bg-[#3A3A3C] dark:text-white shadow-[0_1px_4px_rgba(0,0,0,0.08),0_0_0_0.5px_rgba(0,0,0,0.04)] dark:shadow-[0_1px_4px_rgba(0,0,0,0.35),inset_0_1px_0_rgba(255,255,255,0.12)] font-bold'
-                        : 'text-neutral-600 dark:text-neutral-400 hover:text-neutral-900 dark:hover:text-neutral-100 font-semibold'
+                        ? 'bg-white dark:bg-[#3A3A3C] text-[#1D1D1F] dark:text-white font-semibold shadow-[0_1px_4px_rgba(0,0,0,0.08),0_0_0_0.5px_rgba(0,0,0,0.04)] dark:shadow-[0_1px_4px_rgba(0,0,0,0.35),inset_0_1px_0_rgba(255,255,255,0.12)]'
+                        : 'text-[#6E6E73] dark:text-[#98989D] hover:text-[#1D1D1F] dark:hover:text-white font-medium'
                     }`}
                   >
                     {copy.offsetBackwardBtn}
@@ -1064,14 +1064,14 @@ export const DateCalcPanel: React.FC<DateCalcPanelProps> = ({
 
               {/* Dual-Calendar Birthday Reminder Card */}
               <div className="pt-1.5 border-t border-black/[0.06] dark:border-white/[0.09] space-y-2">
-                <div className="grid grid-cols-2 gap-1 p-1 rounded-full bg-[#F2F2F7] dark:bg-[#2C2C2E] border border-black/[0.04] dark:border-white/[0.09]">
+                <div className="grid grid-cols-2 gap-0.5 p-1 rounded-full bg-black/[0.055] dark:bg-white/[0.08] border border-black/[0.05] dark:border-white/[0.09]">
                   <button
                     type="button"
                     onClick={() => setReminderCalendarType('solar')}
                     className={`py-1 px-2 rounded-full text-xs transition-all cursor-pointer truncate ${
                       reminderCalendarType === 'solar'
-                        ? 'bg-white text-neutral-950 dark:bg-[#3A3A3C] dark:text-white shadow-[0_1px_4px_rgba(0,0,0,0.08),0_0_0_0.5px_rgba(0,0,0,0.04)] dark:shadow-[0_1px_4px_rgba(0,0,0,0.35),inset_0_1px_0_rgba(255,255,255,0.12)] font-bold'
-                        : 'text-neutral-600 dark:text-neutral-400 hover:text-neutral-900 dark:hover:text-neutral-100 font-semibold'
+                        ? 'bg-white dark:bg-[#3A3A3C] text-[#1D1D1F] dark:text-white font-semibold shadow-[0_1px_4px_rgba(0,0,0,0.08),0_0_0_0.5px_rgba(0,0,0,0.04)] dark:shadow-[0_1px_4px_rgba(0,0,0,0.35),inset_0_1px_0_rgba(255,255,255,0.12)]'
+                        : 'text-[#6E6E73] dark:text-[#98989D] hover:text-[#1D1D1F] dark:hover:text-white font-medium'
                     }`}
                   >
                     {copy.solarBdayOption}
@@ -1081,8 +1081,8 @@ export const DateCalcPanel: React.FC<DateCalcPanelProps> = ({
                     onClick={() => setReminderCalendarType('lunar')}
                     className={`py-1 px-2 rounded-full text-xs transition-all cursor-pointer truncate ${
                       reminderCalendarType === 'lunar'
-                        ? 'bg-white text-neutral-950 dark:bg-[#3A3A3C] dark:text-white shadow-[0_1px_4px_rgba(0,0,0,0.08),0_0_0_0.5px_rgba(0,0,0,0.04)] dark:shadow-[0_1px_4px_rgba(0,0,0,0.35),inset_0_1px_0_rgba(255,255,255,0.12)] font-bold'
-                        : 'text-neutral-600 dark:text-neutral-400 hover:text-neutral-900 dark:hover:text-neutral-100 font-semibold'
+                        ? 'bg-white dark:bg-[#3A3A3C] text-[#1D1D1F] dark:text-white font-semibold shadow-[0_1px_4px_rgba(0,0,0,0.08),0_0_0_0.5px_rgba(0,0,0,0.04)] dark:shadow-[0_1px_4px_rgba(0,0,0,0.35),inset_0_1px_0_rgba(255,255,255,0.12)]'
+                        : 'text-[#6E6E73] dark:text-[#98989D] hover:text-[#1D1D1F] dark:hover:text-white font-medium'
                     }`}
                   >
                     {copy.lunarBdayOption}

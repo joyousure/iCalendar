@@ -335,14 +335,14 @@ export const TickTickStatsPanel: React.FC<TickTickStatsPanelProps> = ({
             <h3 className="text-sm font-extrabold text-neutral-900 dark:text-neutral-100">
               {tt.summaryTitle}
             </h3>
-            <div className="inline-flex rounded-[12px] bg-black/[0.05] dark:bg-white/[0.08] p-[3px]">
+            <div className="inline-flex gap-0.5 p-1 rounded-full bg-black/[0.055] dark:bg-white/[0.08] border border-black/[0.05] dark:border-white/[0.09]">
               <button
                 type="button"
                 onClick={() => handleSwitchPeriod('daily')}
-                className={`px-3 py-1 rounded-[9px] text-xs font-semibold cursor-pointer transition-all ${
+                className={`px-3 py-1 rounded-full text-xs cursor-pointer transition-all whitespace-nowrap shrink-0 ${
                   summaryPeriod === 'daily'
-                    ? 'bg-white dark:bg-[#3A3A3C] text-[#1D1D1F] dark:text-white shadow-[0_1px_4px_rgba(0,0,0,0.08)]'
-                    : 'text-[#6E6E73] dark:text-[#98989D]'
+                    ? 'bg-white dark:bg-[#3A3A3C] text-[#1D1D1F] dark:text-white font-semibold shadow-[0_1px_4px_rgba(0,0,0,0.08),0_0_0_0.5px_rgba(0,0,0,0.04)] dark:shadow-[0_1px_4px_rgba(0,0,0,0.35),inset_0_1px_0_rgba(255,255,255,0.12)]'
+                    : 'text-[#6E6E73] dark:text-[#98989D] hover:text-[#1D1D1F] dark:hover:text-white font-medium'
                 }`}
               >
                 {isZh ? '每日总结' : 'Daily'}
@@ -350,10 +350,10 @@ export const TickTickStatsPanel: React.FC<TickTickStatsPanelProps> = ({
               <button
                 type="button"
                 onClick={() => handleSwitchPeriod('weekly')}
-                className={`px-3 py-1 rounded-[9px] text-xs font-semibold cursor-pointer transition-all ${
+                className={`px-3 py-1 rounded-full text-xs cursor-pointer transition-all whitespace-nowrap shrink-0 ${
                   summaryPeriod === 'weekly'
-                    ? 'bg-white dark:bg-[#3A3A3C] text-[#1D1D1F] dark:text-white shadow-[0_1px_4px_rgba(0,0,0,0.08)]'
-                    : 'text-[#6E6E73] dark:text-[#98989D]'
+                    ? 'bg-white dark:bg-[#3A3A3C] text-[#1D1D1F] dark:text-white font-semibold shadow-[0_1px_4px_rgba(0,0,0,0.08),0_0_0_0.5px_rgba(0,0,0,0.04)] dark:shadow-[0_1px_4px_rgba(0,0,0,0.35),inset_0_1px_0_rgba(255,255,255,0.12)]'
+                    : 'text-[#6E6E73] dark:text-[#98989D] hover:text-[#1D1D1F] dark:hover:text-white font-medium'
                 }`}
               >
                 {isZh ? '每周复盘' : 'Weekly'}

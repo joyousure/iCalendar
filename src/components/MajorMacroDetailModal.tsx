@@ -297,7 +297,7 @@ export const MajorMacroDetailModal: React.FC<MajorMacroDetailModalProps> = ({
         role="dialog"
         aria-modal="true"
         aria-label={`${group.title} ${row.name}`}
-        className="econ-modal-cq my-auto w-full max-w-3xl [@media(max-height:560px)]:max-w-5xl max-h-[calc(100dvh-2.4rem-env(safe-area-inset-top)-env(safe-area-inset-bottom))] sm:max-h-[min(860px,calc(100dvh-3.2rem-env(safe-area-inset-top)-env(safe-area-inset-bottom)))] [@media(max-height:560px)]:max-h-[calc(100dvh-1.3rem-env(safe-area-inset-top)-env(safe-area-inset-bottom))] flex flex-col overflow-hidden rounded-2xl bg-[#F2F2F7]/95 dark:bg-[#1C1C1E]/95 [.amoled-mode_&]:bg-black backdrop-blur-2xl backdrop-saturate-180 border border-black/[0.06] dark:border-white/[0.09] shadow-2xl p-2.5 sm:p-4 pb-[max(1rem,env(safe-area-inset-bottom))] sm:pb-[max(1rem,env(safe-area-inset-bottom))] [@media(max-height:560px)]:p-2.5 gap-1.5 sm:gap-2 animate-modal-sheet"
+        className="econ-modal-cq my-auto w-full max-w-3xl landscape:max-w-[96vw] [@media(max-height:560px)]:max-w-5xl max-h-[calc(100dvh-2.4rem-env(safe-area-inset-top)-env(safe-area-inset-bottom))] landscape:h-[calc(100dvh-1rem-env(safe-area-inset-top)-env(safe-area-inset-bottom))] landscape:max-h-[calc(100dvh-1rem-env(safe-area-inset-top)-env(safe-area-inset-bottom))] sm:max-h-[min(860px,calc(100dvh-3.2rem-env(safe-area-inset-top)-env(safe-area-inset-bottom)))] flex flex-col overflow-hidden rounded-2xl bg-[#F2F2F7]/95 dark:bg-[#1C1C1E]/95 [.amoled-mode_&]:bg-black backdrop-blur-2xl backdrop-saturate-180 border border-black/[0.06] dark:border-white/[0.09] shadow-2xl p-2.5 sm:p-4 landscape:p-2.5 pb-[max(1rem,env(safe-area-inset-bottom))] sm:pb-[max(1rem,env(safe-area-inset-bottom))] landscape:pb-2.5 gap-1.5 sm:gap-2 landscape:gap-1.5 animate-modal-sheet"
       >
         {/* Top Bar: Indicator Title + Scope Switcher + X Close Button */}
         <div className="shrink-0 flex flex-wrap items-center justify-between gap-x-2 gap-y-1.5">
@@ -449,10 +449,10 @@ export const MajorMacroDetailModal: React.FC<MajorMacroDetailModalProps> = ({
           )}
         </div>
 
-        <div className="flex-1 min-h-0 flex flex-col gap-1.5 overflow-y-auto overscroll-contain landscape:grid landscape:grid-cols-12 landscape:min-h-0 landscape:gap-4 landscape:items-start landscape:overflow-hidden pb-[calc(env(safe-area-inset-bottom)+24px)]">
+        <div className="flex-1 min-h-0 flex flex-col gap-1.5 overflow-y-auto overscroll-contain landscape:grid landscape:grid-cols-12 landscape:min-h-0 landscape:gap-2.5 landscape:items-stretch landscape:overflow-hidden pb-[calc(env(safe-area-inset-bottom)+24px)] landscape:pb-0">
           {/* Main Dynamic Chart Area + Auto-Computed Callout Box (标注框) */}
           <div className="flex-1 min-h-0 landscape:col-span-6 landscape:h-full rounded-2xl bg-white dark:bg-[#2C2C2E] [.amoled-mode_&]:bg-[#1C1C1E] border border-black/[0.06] dark:border-white/[0.09] p-2 sm:p-3 flex flex-col justify-between overflow-y-auto landscape:overflow-hidden overscroll-contain">
-          <div className="econ-chart-cq flex-1 min-h-[160px] flex items-center justify-center">
+          <div className="econ-chart-cq flex-1 min-h-[160px] flex items-center justify-center landscape:min-h-0">
             {publishedPts.length === 0 ? (
               <div className="text-xs font-medium text-neutral-500 dark:text-neutral-400 py-8">
                 {isZh ? '所选时段暂无已公布统计数据' : 'No published data in selected window'}
@@ -697,7 +697,7 @@ export const MajorMacroDetailModal: React.FC<MajorMacroDetailModalProps> = ({
         </div>
 
           {/* Bottom Auto-Computed Key Stats + Same-Sector Peer Comparison */}
-          <div className="shrink-0 landscape:col-span-6 landscape:min-h-0 min-h-0 flex flex-col gap-1.5 landscape:justify-start landscape:gap-2.5 landscape:overflow-y-auto landscape:max-h-full landscape:pb-12">
+          <div className="shrink-0 landscape:col-span-6 landscape:min-h-0 min-h-0 flex flex-col gap-1.5 landscape:justify-start landscape:gap-2.5 landscape:overflow-y-auto landscape:max-h-full landscape:pb-1">
           <div className="grid grid-cols-2 sm:grid-cols-4 gap-1.5 text-[10.5px] sm:text-xs">
             <div className="rounded-xl bg-white dark:bg-[#2C2C2E] [.amoled-mode_&]:bg-[#1C1C1E] border border-black/[0.06] dark:border-white/[0.09] px-2 py-1.5">
               <div className="text-[10px] text-neutral-500 dark:text-neutral-400 truncate">

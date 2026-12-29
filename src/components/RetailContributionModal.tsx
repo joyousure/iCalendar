@@ -553,9 +553,9 @@ export const RetailContributionModal: React.FC<RetailContributionModalProps> = (
           </div>
         </div>
 
-        <div className="contents landscape:grid landscape:grid-cols-12 landscape:flex-1 landscape:min-h-0 landscape:gap-4 landscape:items-start">
+        <div className="contents landscape:grid landscape:grid-cols-12 landscape:flex-1 landscape:min-h-0 landscape:gap-2.5 landscape:items-stretch">
         {/* Subtitle Metadata Block */}
-        <div className="shrink-0 landscape:col-span-6 landscape:order-2 landscape:min-h-0 landscape:max-h-full landscape:overflow-y-auto landscape:rounded-2xl landscape:bg-white dark:landscape:bg-[#2C2C2E] [.amoled-mode_&]:landscape:bg-[#1C1C1E] landscape:border landscape:border-black/[0.06] dark:landscape:border-white/[0.08] landscape:p-3 landscape:pb-12 space-y-0.5 landscape:space-y-2 text-[10px] sm:text-[11px] [@media(max-height:560px)]:text-[9.5px] leading-snug">
+        <div className="shrink-0 landscape:col-span-6 landscape:order-2 landscape:min-h-0 landscape:max-h-full landscape:overflow-y-auto landscape:rounded-2xl landscape:bg-white dark:landscape:bg-[#2C2C2E] [.amoled-mode_&]:landscape:bg-[#1C1C1E] landscape:border landscape:border-black/[0.06] dark:landscape:border-white/[0.08] landscape:p-3 landscape:pb-1 space-y-0.5 landscape:space-y-2 text-[10px] sm:text-[11px] [@media(max-height:560px)]:text-[9.5px] leading-snug">
           <p className="font-medium text-neutral-700 dark:text-neutral-200 tabular-nums">
             {sourceText}
           </p>
@@ -576,7 +576,7 @@ export const RetailContributionModal: React.FC<RetailContributionModalProps> = (
             </div>
           )}
 
-          <div className="econ-chart-cq flex-1 min-h-[160px] [@media(max-height:540px)]:min-h-[140px] flex items-center justify-center overflow-hidden">
+          <div className="econ-chart-cq flex-1 min-h-[160px] [@media(max-height:540px)]:min-h-[140px] flex items-center justify-center overflow-hidden landscape:min-h-0">
             {waterfallBars.length === 0 ? (
               <p className="text-xs sm:text-sm text-neutral-500 dark:text-neutral-400 text-center px-4">
                 {isTw

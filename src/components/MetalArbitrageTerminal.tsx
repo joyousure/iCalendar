@@ -1712,7 +1712,7 @@ export const MetalArbitrageTerminal: React.FC<MetalArbitrageTerminalProps> = ({
 
           <div className="flex flex-wrap items-center gap-1 shrink-0">
             {/* 完税贸易 / 保税交割切换 */}
-            <div className={`inline-flex p-0.5 rounded-full ${d ? 'bg-white/[0.08]' : 'bg-black/[0.05]'}`}>
+            <div className={`inline-flex gap-0.5 p-1 rounded-full ${d ? 'bg-white/[0.08] border border-white/[0.09]' : 'bg-black/[0.055] border border-black/[0.05]'}`}>
               {(
                 [
                   { id: 'DUTY_PAID', label: '完税贸易' },
@@ -1725,12 +1725,14 @@ export const MetalArbitrageTerminal: React.FC<MetalArbitrageTerminalProps> = ({
                   onClick={() =>
                     setState((prev) => ({ ...prev, tradeMode: tm.id }))
                   }
-                  className={`px-2.5 py-1 rounded-full text-[10.5px] transition-all cursor-pointer whitespace-nowrap ${
+                  className={`px-2.5 py-1 rounded-full text-[10.5px] transition-all cursor-pointer whitespace-nowrap shrink-0 ${
                     state.tradeMode === tm.id
                       ? d
-                        ? 'bg-[#3A3A3C] text-white font-semibold shadow-sm'
-                        : 'bg-white text-[#1D1D1F] font-semibold shadow-sm'
-                      : `${theme.textMuted} font-medium`
+                        ? 'bg-[#3A3A3C] text-white font-semibold shadow-[0_1px_4px_rgba(0,0,0,0.35),inset_0_1px_0_rgba(255,255,255,0.12)]'
+                        : 'bg-white text-[#1D1D1F] font-semibold shadow-[0_1px_4px_rgba(0,0,0,0.08),0_0_0_0.5px_rgba(0,0,0,0.04)]'
+                      : d
+                        ? 'text-[#98989D] hover:text-white font-medium'
+                        : 'text-[#6E6E73] hover:text-[#1D1D1F] font-medium'
                   }`}
                 >
                   {tm.label}
@@ -2017,7 +2019,7 @@ export const MetalArbitrageTerminal: React.FC<MetalArbitrageTerminalProps> = ({
                     <div className={`text-[10px] font-bold mb-1 ${theme.textMuted}`}>
                       进口关税税制
                     </div>
-                    <div className={`grid grid-cols-2 p-0.5 rounded-full ${d ? 'bg-white/[0.08]' : 'bg-black/[0.05]'}`}>
+                    <div className={`grid grid-cols-2 gap-0.5 p-1 rounded-full ${d ? 'bg-white/[0.08] border border-white/[0.09]' : 'bg-black/[0.055] border border-black/[0.05]'}`}>
                       {(['FTA', 'MFN'] as TaxRegime[]).map((regime) => (
                         <button
                           key={regime}
@@ -2025,12 +2027,14 @@ export const MetalArbitrageTerminal: React.FC<MetalArbitrageTerminalProps> = ({
                           onClick={() =>
                             setState((prev) => ({ ...prev, taxRegime: regime }))
                           }
-                          className={`py-1.5 rounded-full text-[11px] cursor-pointer transition-all whitespace-nowrap ${
+                          className={`py-1.5 rounded-full text-[11px] cursor-pointer transition-all whitespace-nowrap shrink-0 ${
                             state.taxRegime === regime
                               ? d
-                                ? 'bg-[#3A3A3C] text-white font-semibold shadow-sm'
-                                : 'bg-white text-[#1D1D1F] font-semibold shadow-sm'
-                              : `${theme.textMuted} font-medium`
+                                ? 'bg-[#3A3A3C] text-white font-semibold shadow-[0_1px_4px_rgba(0,0,0,0.35),inset_0_1px_0_rgba(255,255,255,0.12)]'
+                                : 'bg-white text-[#1D1D1F] font-semibold shadow-[0_1px_4px_rgba(0,0,0,0.08),0_0_0_0.5px_rgba(0,0,0,0.04)]'
+                              : d
+                                ? 'text-[#98989D] hover:text-white font-medium'
+                                : 'text-[#6E6E73] hover:text-[#1D1D1F] font-medium'
                           }`}
                         >
                           {regime === 'FTA' ? 'FTA 零关税' : 'MFN 最惠国'}
@@ -2043,7 +2047,7 @@ export const MetalArbitrageTerminal: React.FC<MetalArbitrageTerminalProps> = ({
                     <div className={`text-[10px] font-bold mb-1 ${theme.textMuted}`}>
                       国际定价主锚 / 次锚
                     </div>
-                    <div className={`grid grid-cols-2 p-0.5 rounded-full ${d ? 'bg-white/[0.08]' : 'bg-black/[0.05]'}`}>
+                    <div className={`grid grid-cols-2 gap-0.5 p-1 rounded-full ${d ? 'bg-white/[0.08] border border-white/[0.09]' : 'bg-black/[0.055] border border-black/[0.05]'}`}>
                       {(
                         [
                           { id: 'PRIMARY', label: '伦敦主锚 (调期)' },
@@ -2056,12 +2060,14 @@ export const MetalArbitrageTerminal: React.FC<MetalArbitrageTerminalProps> = ({
                           onClick={() =>
                             setState((prev) => ({ ...prev, globalAnchor: a.id }))
                           }
-                          className={`py-1.5 rounded-full text-[10.5px] truncate px-2 cursor-pointer transition-all whitespace-nowrap ${
+                          className={`py-1.5 rounded-full text-[10.5px] truncate px-2 cursor-pointer transition-all whitespace-nowrap shrink-0 ${
                             state.globalAnchor === a.id
                               ? d
-                                ? 'bg-[#3A3A3C] text-white font-semibold shadow-sm'
-                                : 'bg-white text-[#1D1D1F] font-semibold shadow-sm'
-                              : `${theme.textMuted} font-medium`
+                                ? 'bg-[#3A3A3C] text-white font-semibold shadow-[0_1px_4px_rgba(0,0,0,0.35),inset_0_1px_0_rgba(255,255,255,0.12)]'
+                                : 'bg-white text-[#1D1D1F] font-semibold shadow-[0_1px_4px_rgba(0,0,0,0.08),0_0_0_0.5px_rgba(0,0,0,0.04)]'
+                              : d
+                                ? 'text-[#98989D] hover:text-white font-medium'
+                                : 'text-[#6E6E73] hover:text-[#1D1D1F] font-medium'
                           }`}
                         >
                           {a.label}

@@ -1304,17 +1304,17 @@ export const ExploreLearningView: React.FC<ExploreLearningViewProps> = ({
 
                 <div className="flex flex-wrap items-center gap-1.5">
                   {selectedSubject === 'math' && (
-                    <div className="inline-flex rounded-lg bg-black/[0.06] dark:bg-white/[0.08] p-0.5">
+                    <div className="inline-flex gap-0.5 p-1 rounded-full bg-black/[0.055] dark:bg-white/[0.08] border border-black/[0.05] dark:border-white/[0.09]">
                       <button
                         type="button"
                         onClick={() => {
                           setMathEdition('renjiao');
                           setHujiaoVolumeKeyFilter('all');
                         }}
-                        className={`px-2.5 py-1 rounded-md text-[11px] font-bold cursor-pointer transition-all ${
+                        className={`px-2.5 py-1 rounded-full text-[11px] cursor-pointer transition-all whitespace-nowrap shrink-0 ${
                           mathEdition === 'renjiao'
-                            ? 'bg-white text-neutral-950 dark:bg-[#3A3A3C] dark:text-white shadow-[0_1px_4px_rgba(0,0,0,0.08),0_0_0_0.5px_rgba(0,0,0,0.04)] dark:shadow-[0_1px_4px_rgba(0,0,0,0.35),inset_0_1px_0_rgba(255,255,255,0.12)]'
-                            : 'text-neutral-600 dark:text-neutral-400 hover:text-neutral-900 dark:hover:text-neutral-200'
+                            ? 'bg-white dark:bg-[#3A3A3C] text-[#1D1D1F] dark:text-white font-semibold shadow-[0_1px_4px_rgba(0,0,0,0.08),0_0_0_0.5px_rgba(0,0,0,0.04)] dark:shadow-[0_1px_4px_rgba(0,0,0,0.35),inset_0_1px_0_rgba(255,255,255,0.12)]'
+                            : 'text-[#6E6E73] dark:text-[#98989D] hover:text-[#1D1D1F] dark:hover:text-white font-medium'
                         }`}
                       >
                         人教版
@@ -1326,10 +1326,10 @@ export const ExploreLearningView: React.FC<ExploreLearningViewProps> = ({
                           setGradeFilter('all');
                           setStageFilter('all');
                         }}
-                        className={`px-2.5 py-1 rounded-md text-[11px] font-bold cursor-pointer transition-all ${
+                        className={`px-2.5 py-1 rounded-full text-[11px] cursor-pointer transition-all whitespace-nowrap shrink-0 ${
                           mathEdition === 'hujiao'
-                            ? 'bg-white text-neutral-950 dark:bg-[#3A3A3C] dark:text-white shadow-[0_1px_4px_rgba(0,0,0,0.08),0_0_0_0.5px_rgba(0,0,0,0.04)] dark:shadow-[0_1px_4px_rgba(0,0,0,0.35),inset_0_1px_0_rgba(255,255,255,0.12)]'
-                            : 'text-neutral-600 dark:text-neutral-400 hover:text-neutral-900 dark:hover:text-neutral-200'
+                            ? 'bg-white dark:bg-[#3A3A3C] text-[#1D1D1F] dark:text-white font-semibold shadow-[0_1px_4px_rgba(0,0,0,0.08),0_0_0_0.5px_rgba(0,0,0,0.04)] dark:shadow-[0_1px_4px_rgba(0,0,0,0.35),inset_0_1px_0_rgba(255,255,255,0.12)]'
+                            : 'text-[#6E6E73] dark:text-[#98989D] hover:text-[#1D1D1F] dark:hover:text-white font-medium'
                         }`}
                       >
                         沪教版(小学数学)
@@ -1490,14 +1490,14 @@ export const ExploreLearningView: React.FC<ExploreLearningViewProps> = ({
                   )}
                 </div>
 
-                <div className="flex lg:hidden rounded-lg bg-black/[0.06] dark:bg-white/[0.08] p-0.5 shrink-0">
+                <div className="flex lg:hidden gap-0.5 p-1 rounded-full bg-black/[0.055] dark:bg-white/[0.08] border border-black/[0.05] dark:border-white/[0.09] shrink-0">
                   <button
                     type="button"
                     onClick={() => setMobilePane('outline')}
-                    className={`px-2.5 py-1.5 rounded-md text-xs font-bold cursor-pointer transition-all ${
+                    className={`px-2.5 py-1 rounded-full text-xs cursor-pointer transition-all whitespace-nowrap shrink-0 ${
                       mobilePane === 'outline'
-                        ? 'bg-white text-neutral-950 dark:bg-[#3A3A3C] dark:text-white shadow-[0_1px_4px_rgba(0,0,0,0.08),0_0_0_0.5px_rgba(0,0,0,0.04)] dark:shadow-[0_1px_4px_rgba(0,0,0,0.35),inset_0_1px_0_rgba(255,255,255,0.12)]'
-                        : 'text-neutral-600 dark:text-neutral-400'
+                        ? 'bg-white dark:bg-[#3A3A3C] text-[#1D1D1F] dark:text-white font-semibold shadow-[0_1px_4px_rgba(0,0,0,0.08),0_0_0_0.5px_rgba(0,0,0,0.04)] dark:shadow-[0_1px_4px_rgba(0,0,0,0.35),inset_0_1px_0_rgba(255,255,255,0.12)]'
+                        : 'text-[#6E6E73] dark:text-[#98989D] hover:text-[#1D1D1F] dark:hover:text-white font-medium'
                     }`}
                   >
                     目录
@@ -1505,10 +1505,10 @@ export const ExploreLearningView: React.FC<ExploreLearningViewProps> = ({
                   <button
                     type="button"
                     onClick={() => setMobilePane('stage')}
-                    className={`px-2.5 py-1.5 rounded-md text-xs font-bold cursor-pointer transition-all ${
+                    className={`px-2.5 py-1 rounded-full text-xs cursor-pointer transition-all whitespace-nowrap shrink-0 ${
                       mobilePane === 'stage'
-                        ? 'bg-white text-neutral-950 dark:bg-[#3A3A3C] dark:text-white shadow-[0_1px_4px_rgba(0,0,0,0.08),0_0_0_0.5px_rgba(0,0,0,0.04)] dark:shadow-[0_1px_4px_rgba(0,0,0,0.35),inset_0_1px_0_rgba(255,255,255,0.12)]'
-                        : 'text-neutral-600 dark:text-neutral-400'
+                        ? 'bg-white dark:bg-[#3A3A3C] text-[#1D1D1F] dark:text-white font-semibold shadow-[0_1px_4px_rgba(0,0,0,0.08),0_0_0_0.5px_rgba(0,0,0,0.04)] dark:shadow-[0_1px_4px_rgba(0,0,0,0.35),inset_0_1px_0_rgba(255,255,255,0.12)]'
+                        : 'text-[#6E6E73] dark:text-[#98989D] hover:text-[#1D1D1F] dark:hover:text-white font-medium'
                     }`}
                   >
                     研习台

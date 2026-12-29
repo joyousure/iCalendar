@@ -199,7 +199,7 @@ export const PrivateWageGrowthModal: React.FC<PrivateWageGrowthModalProps> = ({
       dir={isRtl ? 'rtl' : 'ltr'}
     >
       <div
-        className="w-full max-w-[840px] max-h-[93vh] sm:max-h-[90vh] flex flex-col gap-2 [@media(max-height:540px)]:gap-1.5 rounded-[24px] sm:rounded-[28px] bg-[#F5F5F7]/95 dark:bg-[#1C1C1E]/95 [.amoled-mode_&]:bg-[#09090B]/96 backdrop-blur-2xl border border-black/[0.08] dark:border-white/[0.1] shadow-[0_24px_60px_rgba(0,0,0,0.28)] p-3 sm:p-4 [@media(max-height:540px)]:p-2.5 overflow-y-auto overscroll-contain"
+        className="w-full max-w-[840px] landscape:max-w-[96vw] max-h-[93vh] sm:max-h-[90vh] landscape:h-[calc(100dvh-1rem-env(safe-area-inset-top)-env(safe-area-inset-bottom))] landscape:max-h-[calc(100dvh-1rem-env(safe-area-inset-top)-env(safe-area-inset-bottom))] landscape:min-h-0 flex flex-col gap-2 landscape:gap-1.5 [@media(max-height:540px)]:gap-1.5 rounded-[24px] sm:rounded-[28px] bg-[#F5F5F7]/95 dark:bg-[#1C1C1E]/95 [.amoled-mode_&]:bg-[#09090B]/96 backdrop-blur-2xl border border-black/[0.08] dark:border-white/[0.1] shadow-[0_24px_60px_rgba(0,0,0,0.28)] p-3 sm:p-4 landscape:p-2.5 [@media(max-height:540px)]:p-2.5 overflow-y-auto landscape:overflow-hidden overscroll-contain"
         onClick={(e) => e.stopPropagation()}
       >
         {/* Header */}
@@ -252,8 +252,8 @@ export const PrivateWageGrowthModal: React.FC<PrivateWageGrowthModalProps> = ({
           })}
         </div>
 
-        <div className="contents landscape:grid landscape:grid-cols-12 landscape:min-h-0 landscape:gap-4 landscape:items-start">
-        <div className="contents landscape:flex landscape:flex-col landscape:gap-2 landscape:col-span-6 landscape:order-2 landscape:min-h-0 landscape:overflow-y-auto landscape:pb-12">
+        <div className="contents landscape:grid landscape:grid-cols-12 landscape:min-h-0 landscape:gap-2.5 landscape:items-stretch landscape:flex-1">
+        <div className="contents landscape:flex landscape:flex-col landscape:gap-2 landscape:col-span-6 landscape:order-2 landscape:min-h-0 landscape:overflow-y-auto landscape:pb-1 landscape:max-h-full">
         {/* Dynamic KPI Strip (follows dragged industry bar) */}
         <div className="shrink-0 grid grid-cols-4 landscape:grid-cols-2 gap-1.5 [@media(max-height:540px)]:gap-1 tabular-nums">
           <div className="rounded-xl bg-white/85 dark:bg-white/[0.05] border border-black/[0.05] dark:border-white/[0.07] px-2 py-1.5">
@@ -323,7 +323,7 @@ export const PrivateWageGrowthModal: React.FC<PrivateWageGrowthModalProps> = ({
         </div>
 
         {/* Interactive Column Bar Chart Card */}
-        <div className="rounded-2xl bg-white/90 dark:bg-white/[0.04] border border-black/[0.05] dark:border-white/[0.07] p-2.5 sm:p-3.5 landscape:col-span-6 landscape:order-1 landscape:min-h-0">
+        <div className="rounded-2xl bg-white/90 dark:bg-white/[0.04] border border-black/[0.05] dark:border-white/[0.07] p-2.5 sm:p-3.5 landscape:col-span-6 landscape:order-1 landscape:min-h-0 landscape:h-full landscape:flex landscape:flex-col landscape:overflow-hidden">
           {/* Dynamic scrubbing readout bar */}
           <div className="flex flex-wrap items-center justify-between gap-2 text-[11px] sm:text-xs tabular-nums mb-1.5">
             <span className="font-bold text-neutral-900 dark:text-neutral-50 truncate">
@@ -473,7 +473,7 @@ export const PrivateWageGrowthModal: React.FC<PrivateWageGrowthModalProps> = ({
         </div>
 
         {/* Footer Note */}
-        <div className="shrink-0 text-[10px] text-neutral-500 dark:text-neutral-400 px-1 flex flex-wrap items-center justify-between gap-1 landscape:col-span-6 landscape:order-2 landscape:pb-12">
+        <div className="shrink-0 text-[10px] text-neutral-500 dark:text-neutral-400 px-1 flex flex-wrap items-center justify-between gap-1 landscape:col-span-6 landscape:order-2 landscape:pb-1">
           <span>
             {isTw
               ? currentYearData.noteTw || '來源：國家統計局《城鎮單位就業人員年平均工資情況》（表5）'

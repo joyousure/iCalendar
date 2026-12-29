@@ -314,7 +314,7 @@ export const OnlineRetailCategoriesModal: React.FC<OnlineRetailCategoriesModalPr
         </div>
 
         {/* Main White Content Card (Full-Viewport Adaptive, zero vertical overflow) */}
-        <div className="flex-1 min-h-0 rounded-2xl bg-white dark:bg-[#2C2C2E] [.amoled-mode_&]:bg-[#1C1C1E] border border-black/[0.06] dark:border-white/[0.09] p-2 sm:p-2.5 [@media(max-height:540px)]:p-1.5 flex flex-col gap-1.5 [@media(max-height:540px)]:gap-1 landscape:grid landscape:grid-cols-12 landscape:min-h-0 landscape:gap-4 landscape:items-start overflow-hidden landscape:overflow-y-auto">
+        <div className="flex-1 min-h-0 rounded-2xl bg-white dark:bg-[#2C2C2E] [.amoled-mode_&]:bg-[#1C1C1E] border border-black/[0.06] dark:border-white/[0.09] p-2 sm:p-2.5 [@media(max-height:540px)]:p-1.5 flex flex-col gap-1.5 [@media(max-height:540px)]:gap-1 landscape:grid landscape:grid-cols-12 landscape:min-h-0 landscape:gap-2.5 landscape:items-stretch overflow-hidden landscape:overflow-hidden">
           <div className="contents landscape:flex landscape:flex-col landscape:gap-1.5 landscape:col-span-6 landscape:min-h-0 landscape:h-full">
           {/* 4-View Segmented Switcher */}
           <div className="shrink-0 grid grid-cols-4 gap-0.5 p-1 rounded-full bg-black/[0.055] dark:bg-white/[0.08] border border-black/[0.05] dark:border-white/[0.09]">
@@ -664,7 +664,7 @@ export const OnlineRetailCategoriesModal: React.FC<OnlineRetailCategoriesModalPr
           </div>
           </div>
 
-          <div className="contents landscape:flex landscape:flex-col landscape:justify-start landscape:gap-2 landscape:col-span-6 landscape:min-h-0 landscape:max-h-full landscape:overflow-y-auto landscape:pb-12">
+          <div className="contents landscape:flex landscape:flex-col landscape:justify-start landscape:gap-2 landscape:col-span-6 landscape:min-h-0 landscape:max-h-full landscape:overflow-y-auto landscape:pb-1">
           {/* Compact Reference Table for 3Y & 5Y Same-Month Views */}
           {isBarMode && (
             <div className="shrink-0 overflow-x-auto rounded-xl border border-black/[0.06] dark:border-white/[0.09]">

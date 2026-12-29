@@ -371,14 +371,14 @@ export const TaskInspectorModal: React.FC<TaskInspectorModalProps> = ({
             </button>
 
             {/* Task vs Note Switch (Pro) */}
-            <div className="inline-flex rounded-xl border border-neutral-200/80 dark:border-white/10 bg-neutral-100/70 dark:bg-white/5 p-0.5 shrink-0">
+            <div className="inline-flex gap-0.5 p-1 rounded-full bg-black/[0.055] dark:bg-white/[0.08] border border-black/[0.05] dark:border-white/[0.09] shrink-0">
               <button
                 type="button"
                 onClick={() => setKind('task')}
-                className={`px-2.5 py-1 rounded-lg text-xs font-semibold flex items-center gap-1 transition-colors cursor-pointer whitespace-nowrap ${
+                className={`px-2.5 py-1 rounded-full text-xs flex items-center gap-1 transition-all cursor-pointer whitespace-nowrap shrink-0 ${
                   kind === 'task'
-                    ? 'bg-white dark:bg-neutral-800 text-neutral-900 dark:text-neutral-100 shadow-xs'
-                    : 'text-neutral-500 dark:text-neutral-400'
+                    ? 'bg-white dark:bg-[#3A3A3C] text-[#1D1D1F] dark:text-white font-semibold shadow-[0_1px_4px_rgba(0,0,0,0.08),0_0_0_0.5px_rgba(0,0,0,0.04)] dark:shadow-[0_1px_4px_rgba(0,0,0,0.35),inset_0_1px_0_rgba(255,255,255,0.12)]'
+                    : 'text-[#6E6E73] dark:text-[#98989D] hover:text-[#1D1D1F] dark:hover:text-white font-medium'
                 }`}
               >
                 <CheckSquare className="w-3.5 h-3.5" />
@@ -387,10 +387,10 @@ export const TaskInspectorModal: React.FC<TaskInspectorModalProps> = ({
               <button
                 type="button"
                 onClick={() => setKind('note')}
-                className={`px-2.5 py-1 rounded-lg text-xs font-semibold flex items-center gap-1 transition-colors cursor-pointer whitespace-nowrap ${
+                className={`px-2.5 py-1 rounded-full text-xs flex items-center gap-1 transition-all cursor-pointer whitespace-nowrap shrink-0 ${
                   kind === 'note'
-                    ? 'bg-white dark:bg-neutral-800 text-purple-600 dark:text-purple-400 shadow-xs'
-                    : 'text-neutral-500 dark:text-neutral-400'
+                    ? 'bg-white dark:bg-[#3A3A3C] text-[#1D1D1F] dark:text-white font-semibold shadow-[0_1px_4px_rgba(0,0,0,0.08),0_0_0_0.5px_rgba(0,0,0,0.04)] dark:shadow-[0_1px_4px_rgba(0,0,0,0.35),inset_0_1px_0_rgba(255,255,255,0.12)]'
+                    : 'text-[#6E6E73] dark:text-[#98989D] hover:text-[#1D1D1F] dark:hover:text-white font-medium'
                 }`}
               >
                 <FileText className="w-3.5 h-3.5" />
@@ -889,14 +889,14 @@ export const TaskInspectorModal: React.FC<TaskInspectorModalProps> = ({
                     </span>
                   </label>
 
-                  <div className="inline-flex rounded-xl border border-neutral-200/80 dark:border-white/10 p-0.5 bg-neutral-100/60 dark:bg-white/5">
+                  <div className="inline-flex gap-0.5 p-1 rounded-full bg-black/[0.055] dark:bg-white/[0.08] border border-black/[0.05] dark:border-white/[0.09]">
                     <button
                       type="button"
                       onClick={() => setCustomRule((prev) => ({ ...prev, repeatBy: 'due' }))}
-                      className={`px-2 py-1 rounded-lg text-[11px] font-semibold cursor-pointer ${
+                      className={`px-2.5 py-1 rounded-full text-[11px] transition-all cursor-pointer whitespace-nowrap shrink-0 ${
                         customRule.repeatBy !== 'completion'
-                          ? 'bg-white dark:bg-neutral-800 text-neutral-900 dark:text-white'
-                          : 'text-neutral-500'
+                          ? 'bg-white dark:bg-[#3A3A3C] text-[#1D1D1F] dark:text-white font-semibold shadow-[0_1px_4px_rgba(0,0,0,0.08),0_0_0_0.5px_rgba(0,0,0,0.04)] dark:shadow-[0_1px_4px_rgba(0,0,0,0.35),inset_0_1px_0_rgba(255,255,255,0.12)]'
+                          : 'text-[#6E6E73] dark:text-[#98989D] hover:text-[#1D1D1F] dark:hover:text-white font-medium'
                       }`}
                     >
                       {tt.repeatByDue}
@@ -904,10 +904,10 @@ export const TaskInspectorModal: React.FC<TaskInspectorModalProps> = ({
                     <button
                       type="button"
                       onClick={() => setCustomRule((prev) => ({ ...prev, repeatBy: 'completion' }))}
-                      className={`px-2 py-1 rounded-lg text-[11px] font-semibold cursor-pointer ${
+                      className={`px-2.5 py-1 rounded-full text-[11px] transition-all cursor-pointer whitespace-nowrap shrink-0 ${
                         customRule.repeatBy === 'completion'
-                          ? 'bg-white dark:bg-neutral-800 text-orange-600 dark:text-orange-400'
-                          : 'text-neutral-500'
+                          ? 'bg-white dark:bg-[#3A3A3C] text-[#1D1D1F] dark:text-white font-semibold shadow-[0_1px_4px_rgba(0,0,0,0.08),0_0_0_0.5px_rgba(0,0,0,0.04)] dark:shadow-[0_1px_4px_rgba(0,0,0,0.35),inset_0_1px_0_rgba(255,255,255,0.12)]'
+                          : 'text-[#6E6E73] dark:text-[#98989D] hover:text-[#1D1D1F] dark:hover:text-white font-medium'
                       }`}
                     >
                       {tt.repeatByCompletion}

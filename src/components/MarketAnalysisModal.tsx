@@ -507,7 +507,7 @@ export const MarketAnalysisModal: React.FC<MarketAnalysisModalProps> = ({
 
           {/* Timeframe Selector Row (single horizontal row on all viewports) */}
           <div className="w-full">
-            <div className="mask-fade-x flex items-center justify-between gap-0.5 p-0.5 sm:p-1 rounded-full bg-white/80 dark:bg-[#1C1C1E] border border-black/[0.06] dark:border-white/[0.09] w-full overflow-x-auto no-scrollbar">
+            <div className="mask-fade-x flex items-center justify-between gap-0.5 p-1 rounded-full bg-black/[0.055] dark:bg-white/[0.08] border border-black/[0.05] dark:border-white/[0.09] w-full overflow-x-auto no-scrollbar">
               {TIMEFRAMES.map((tf) => {
                 const isActive = timeframe === tf;
                 return (
@@ -518,10 +518,10 @@ export const MarketAnalysisModal: React.FC<MarketAnalysisModalProps> = ({
                       setTimeframe(tf);
                       setHoverIdx(null);
                     }}
-                    className={`flex-1 min-w-fit px-1 sm:px-1.5 py-1 rounded-full text-[11px] font-semibold whitespace-nowrap text-center transition-all cursor-pointer ${
+                    className={`flex-1 min-w-fit px-1.5 py-1 rounded-full text-[11px] whitespace-nowrap shrink-0 text-center transition-all cursor-pointer ${
                       isActive
-                        ? 'bg-[#F2F2F7] dark:bg-[#3A3A3C] text-neutral-950 dark:text-white font-bold shadow-sm'
-                        : 'text-neutral-600 dark:text-neutral-300 hover:text-neutral-900 dark:hover:text-white'
+                        ? 'bg-white dark:bg-[#3A3A3C] text-[#1D1D1F] dark:text-white font-semibold shadow-[0_1px_4px_rgba(0,0,0,0.08),0_0_0_0.5px_rgba(0,0,0,0.04)] dark:shadow-[0_1px_4px_rgba(0,0,0,0.35),inset_0_1px_0_rgba(255,255,255,0.12)]'
+                        : 'text-[#6E6E73] dark:text-[#98989D] hover:text-[#1D1D1F] dark:hover:text-white font-medium'
                     }`}
                   >
                     {tfLabels[tf]}

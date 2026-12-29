@@ -900,7 +900,7 @@ export const PmiPanoramaModal: React.FC<PmiPanoramaModalProps> = ({
         dir={isRtl ? 'rtl' : 'ltr'}
       >
         <div
-          className="w-full max-w-[1040px] max-h-[95vh] sm:max-h-[93vh] flex flex-col gap-2 [@media(max-height:540px)]:gap-1.5 rounded-[22px] sm:rounded-[28px] bg-[#F5F5F7]/95 dark:bg-[#1C1C1E]/95 [.amoled-mode_&]:bg-[#09090B]/96 backdrop-blur-2xl border border-black/[0.08] dark:border-white/[0.1] shadow-[0_24px_60px_rgba(0,0,0,0.28)] p-2.5 sm:p-4 [@media(max-height:540px)]:p-2 overflow-y-auto overscroll-contain"
+          className="w-full max-w-[1040px] landscape:max-w-[96vw] max-h-[95vh] sm:max-h-[93vh] landscape:h-[calc(100dvh-1rem-env(safe-area-inset-top)-env(safe-area-inset-bottom))] landscape:max-h-[calc(100dvh-1rem-env(safe-area-inset-top)-env(safe-area-inset-bottom))] landscape:min-h-0 flex flex-col gap-2 landscape:gap-1.5 [@media(max-height:540px)]:gap-1.5 rounded-[22px] sm:rounded-[28px] bg-[#F5F5F7]/95 dark:bg-[#1C1C1E]/95 [.amoled-mode_&]:bg-[#09090B]/96 backdrop-blur-2xl border border-black/[0.08] dark:border-white/[0.1] shadow-[0_24px_60px_rgba(0,0,0,0.28)] p-2.5 sm:p-4 landscape:p-2.5 [@media(max-height:540px)]:p-2 overflow-y-auto landscape:overflow-hidden overscroll-contain"
           onClick={(e) => e.stopPropagation()}
         >
           {/* Header */}
@@ -989,8 +989,8 @@ export const PmiPanoramaModal: React.FC<PmiPanoramaModalProps> = ({
           </div>
 
           {/* Landscape 6:6 Split Body (exact portrait stack preserved via contents/order) */}
-          <div className="flex flex-col gap-2 landscape:grid landscape:grid-cols-12 landscape:min-h-0 landscape:gap-4 landscape:items-start">
-            <div className="contents landscape:flex landscape:flex-col landscape:justify-start landscape:gap-3 landscape:col-span-6 landscape:min-h-0 landscape:order-2 landscape:pb-12">
+          <div className="flex flex-col gap-2 landscape:grid landscape:grid-cols-12 landscape:min-h-0 landscape:gap-2.5 landscape:items-stretch">
+            <div className="contents landscape:flex landscape:flex-col landscape:justify-start landscape:gap-3 landscape:col-span-6 landscape:min-h-0 landscape:order-2 landscape:pb-1">
               {/* Dynamic KPI Strip */}
               <div className="shrink-0 order-1 grid grid-cols-4 landscape:grid-cols-2 gap-1.5 [@media(max-height:540px)]:gap-1 tabular-nums">
             <div className="rounded-xl bg-white/85 dark:bg-white/[0.05] border border-black/[0.05] dark:border-white/[0.07] px-2 py-1.5">
@@ -1083,7 +1083,7 @@ export const PmiPanoramaModal: React.FC<PmiPanoramaModalProps> = ({
             </div>
 
             {/* Four-Quadrant Panorama Scatter Chart Card */}
-            <div className="order-2 landscape:order-1 landscape:col-span-6 rounded-2xl bg-white/90 dark:bg-white/[0.04] border border-black/[0.05] dark:border-white/[0.07] p-2 sm:p-3">
+            <div className="order-2 landscape:order-1 landscape:col-span-6 landscape:min-h-0 landscape:h-full landscape:flex landscape:flex-col landscape:overflow-hidden rounded-2xl bg-white/90 dark:bg-white/[0.04] border border-black/[0.05] dark:border-white/[0.07] p-2 sm:p-3">
             {/* Compact legend + zoom / fullscreen toolbar */}
             <div className="flex flex-wrap items-center justify-between gap-2 text-[10.5px] sm:text-[11px] mb-1.5 px-0.5">
               <div className="flex flex-wrap items-center gap-x-2.5 gap-y-0.5 font-medium text-neutral-600 dark:text-neutral-300">

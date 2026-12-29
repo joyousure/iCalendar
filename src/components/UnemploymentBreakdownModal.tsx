@@ -282,7 +282,7 @@ export const UnemploymentBreakdownModal: React.FC<UnemploymentBreakdownModalProp
           </div>
 
           {/* Chart + Table Container (stacked portrait / side-by-side landscape) */}
-          <div className="flex-1 min-h-0 flex flex-col landscape:grid landscape:grid-cols-12 landscape:min-h-0 landscape:gap-4 landscape:items-start [@media(max-height:540px)]:grid [@media(max-height:540px)]:grid-cols-12 gap-1.5 [@media(max-height:540px)]:gap-2 overflow-hidden">
+          <div className="flex-1 min-h-0 flex flex-col landscape:grid landscape:grid-cols-12 landscape:min-h-0 landscape:gap-2.5 landscape:items-stretch [@media(max-height:540px)]:grid [@media(max-height:540px)]:grid-cols-12 gap-1.5 [@media(max-height:540px)]:gap-2 overflow-hidden">
           {/* Chart SVG Area */}
           <div
             className="flex-1 min-h-0 landscape:col-span-6 landscape:h-full [@media(max-height:540px)]:col-span-6 flex items-center justify-center overflow-hidden"
@@ -519,7 +519,7 @@ export const UnemploymentBreakdownModal: React.FC<UnemploymentBreakdownModalProp
           </div>
 
           {/* Compact Reference Table */}
-          <div className="shrink-0 landscape:col-span-6 landscape:min-h-0 landscape:max-h-full landscape:overflow-y-auto landscape:pb-12 [@media(max-height:540px)]:col-span-6 [@media(max-height:540px)]:min-h-0 [@media(max-height:540px)]:flex [@media(max-height:540px)]:items-start overflow-x-auto [@media(max-height:540px)]:overflow-y-auto rounded-xl border border-black/[0.06] dark:border-white/[0.09]">
+          <div className="shrink-0 landscape:col-span-6 landscape:min-h-0 landscape:max-h-full landscape:overflow-y-auto landscape:pb-1 [@media(max-height:540px)]:col-span-6 [@media(max-height:540px)]:min-h-0 [@media(max-height:540px)]:flex [@media(max-height:540px)]:items-start overflow-x-auto [@media(max-height:540px)]:overflow-y-auto rounded-xl border border-black/[0.06] dark:border-white/[0.09]">
             <table className="w-full text-[9.5px] sm:text-[10.5px] [@media(max-height:540px)]:text-[8.8px] font-mono tabular-nums border-collapse">
               <thead>
                 <tr className="bg-black/[0.03] dark:bg-white/[0.06] text-neutral-600 dark:text-neutral-300 font-sans">

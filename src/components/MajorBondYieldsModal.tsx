@@ -398,7 +398,7 @@ export const MajorBondYieldsModal: React.FC<MajorBondYieldsModalProps> = ({
         </div>
 
         {/* Horizontal Bar Chart Panel */}
-        <div className="flex-1 min-h-0 rounded-2xl bg-white dark:bg-[#2C2C2E] [.amoled-mode_&]:bg-[#1C1C1E] border border-black/[0.06] dark:border-white/[0.09] p-2 sm:p-3 [@media(max-height:560px)]:p-1.5 flex flex-col justify-between gap-1.5 landscape:grid landscape:grid-cols-12 landscape:min-h-0 landscape:gap-4 landscape:items-start overflow-y-auto landscape:overflow-hidden overscroll-contain relative">
+        <div className="flex-1 min-h-0 rounded-2xl bg-white dark:bg-[#2C2C2E] [.amoled-mode_&]:bg-[#1C1C1E] border border-black/[0.06] dark:border-white/[0.09] p-2 sm:p-3 [@media(max-height:560px)]:p-1.5 flex flex-col justify-between gap-1.5 landscape:grid landscape:grid-cols-12 landscape:min-h-0 landscape:gap-2.5 landscape:items-stretch overflow-y-auto landscape:overflow-hidden overscroll-contain relative">
           {isLoading && (
             <div className="absolute inset-0 z-10 flex items-center justify-center bg-white/40 dark:bg-black/40 backdrop-blur-[1px]">
               <div className="w-5 h-5 rounded-full border-2 border-rose-500 border-t-transparent animate-spin" />
@@ -582,7 +582,7 @@ export const MajorBondYieldsModal: React.FC<MajorBondYieldsModalProps> = ({
           </div>
 
           {/* Bottom Legend Strip / Landscape Side Panel */}
-          <div className="shrink-0 pt-1 border-t border-neutral-200/70 dark:border-neutral-700/60 [.amoled-mode_&]:border-white/10 landscape:col-span-6 landscape:min-h-0 landscape:max-h-full landscape:overflow-y-auto landscape:pt-0 landscape:pb-12 landscape:border-t-0 landscape:border-s landscape:border-neutral-200/70 dark:landscape:border-neutral-700/60 landscape:ps-4 flex flex-wrap landscape:flex-col landscape:items-start landscape:justify-start items-center justify-between gap-2 landscape:gap-3">
+          <div className="shrink-0 pt-1 border-t border-neutral-200/70 dark:border-neutral-700/60 [.amoled-mode_&]:border-white/10 landscape:col-span-6 landscape:min-h-0 landscape:max-h-full landscape:overflow-y-auto landscape:pt-0 landscape:pb-1 landscape:border-t-0 landscape:border-s landscape:border-neutral-200/70 dark:landscape:border-neutral-700/60 landscape:ps-4 flex flex-wrap landscape:flex-col landscape:items-stretch landscape:justify-start items-center justify-between gap-2 landscape:gap-3">
             {calloutLine1 && calloutOverlapsBars ? (
               <span className="px-2 py-0.5 rounded border border-rose-500/60 text-[10px] font-semibold text-rose-700 dark:text-rose-300 tabular-nums">
                 {calloutLine1} · {calloutLine2}
@@ -593,7 +593,7 @@ export const MajorBondYieldsModal: React.FC<MajorBondYieldsModalProps> = ({
               </span>
             )}
 
-            <div className="flex flex-wrap landscape:flex-col landscape:items-start items-center justify-end gap-x-3 gap-y-1 landscape:gap-y-2 text-[10px] sm:text-[11px] text-neutral-700 dark:text-neutral-200">
+            <div className="flex flex-wrap landscape:flex-col landscape:items-stretch items-center justify-end gap-x-3 gap-y-1 landscape:gap-y-2 text-[10px] sm:text-[11px] text-neutral-700 dark:text-neutral-200">
               <span className="inline-flex items-center gap-1">
                 <span
                   className="w-3 h-2.5 rounded-[2px] shrink-0"

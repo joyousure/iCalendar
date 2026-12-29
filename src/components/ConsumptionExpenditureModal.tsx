@@ -456,7 +456,7 @@ export const ConsumptionExpenditureModal: React.FC<ConsumptionExpenditureModalPr
         </div>
 
         {/* Chart Panel */}
-        <div className="flex-1 min-h-0 rounded-2xl bg-white dark:bg-[#2C2C2E] [.amoled-mode_&]:bg-[#1C1C1E] border border-black/[0.06] dark:border-white/[0.09] p-2 sm:p-3 [@media(max-height:560px)]:p-2 flex flex-col justify-between gap-1.5 landscape:grid landscape:grid-cols-12 landscape:min-h-0 landscape:gap-4 landscape:items-start overflow-y-auto landscape:overflow-hidden overscroll-contain">
+        <div className="flex-1 min-h-0 rounded-2xl bg-white dark:bg-[#2C2C2E] [.amoled-mode_&]:bg-[#1C1C1E] border border-black/[0.06] dark:border-white/[0.09] p-2 sm:p-3 [@media(max-height:560px)]:p-2 flex flex-col justify-between gap-1.5 landscape:grid landscape:grid-cols-12 landscape:min-h-0 landscape:gap-2.5 landscape:items-stretch overflow-y-auto landscape:overflow-hidden overscroll-contain">
           <div className="econ-chart-cq flex-1 min-h-[160px] [@media(max-height:540px)]:min-h-[140px] landscape:col-span-6 landscape:h-full landscape:min-h-0 flex items-center justify-center overflow-hidden">
             {publishedItems.length === 0 ? (
               <p className="text-xs sm:text-sm text-neutral-500 dark:text-neutral-400 text-center px-4">
@@ -618,7 +618,7 @@ export const ConsumptionExpenditureModal: React.FC<ConsumptionExpenditureModalPr
           </div>
 
           {/* Bottom Legend Strip / Landscape Side Panel */}
-          <div className="shrink-0 pt-1 border-t border-neutral-200/70 dark:border-neutral-700/60 [.amoled-mode_&]:border-white/10 landscape:col-span-6 landscape:min-h-0 landscape:overflow-y-auto landscape:max-h-full landscape:pt-0 landscape:pb-12 landscape:border-t-0 landscape:border-s landscape:border-neutral-200/70 dark:landscape:border-neutral-700/60 landscape:ps-4 flex flex-wrap landscape:flex-col landscape:items-start landscape:justify-start items-center justify-between gap-2 landscape:gap-3">
+          <div className="shrink-0 pt-1 border-t border-neutral-200/70 dark:border-neutral-700/60 [.amoled-mode_&]:border-white/10 landscape:col-span-6 landscape:min-h-0 landscape:overflow-y-auto landscape:max-h-full landscape:pt-0 landscape:pb-1 landscape:border-t-0 landscape:border-s landscape:border-neutral-200/70 dark:landscape:border-neutral-700/60 landscape:ps-4 flex flex-wrap landscape:flex-col landscape:items-stretch landscape:justify-start items-center justify-between gap-2 landscape:gap-3">
             {ratioVal && publishedItems.length > 0 && calloutOverlapsBars ? (
               <span className="px-2 py-0.5 rounded border border-sky-500/70 text-[10px] font-semibold text-sky-600 dark:text-sky-400 tabular-nums">
                 {isTw || isZh ? `${calloutLine1}${calloutLine2}` : `${calloutLine1}: ${calloutLine2}`}
@@ -629,7 +629,7 @@ export const ConsumptionExpenditureModal: React.FC<ConsumptionExpenditureModalPr
               </span>
             )}
 
-            <div className="flex flex-wrap landscape:flex-col landscape:items-start items-center justify-end gap-x-3.5 gap-y-1 landscape:gap-y-2 text-[10.5px] sm:text-[11px] text-neutral-700 dark:text-neutral-200">
+            <div className="flex flex-wrap landscape:flex-col landscape:items-stretch items-center justify-end gap-x-3.5 gap-y-1 landscape:gap-y-2 text-[10.5px] sm:text-[11px] text-neutral-700 dark:text-neutral-200">
               <span className="inline-flex items-center gap-1.5">
                 <span
                   className="w-3.5 h-2.5 rounded-[2px] shrink-0"

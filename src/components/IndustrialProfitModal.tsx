@@ -445,9 +445,9 @@ export const IndustrialProfitModal: React.FC<IndustrialProfitModalProps> = ({
         </div>
 
         {/* Body: single column portrait, 6:6 split landscape */}
-        <div className="flex-1 min-h-0 flex flex-col gap-2 overflow-y-auto overscroll-contain landscape:grid landscape:grid-cols-12 landscape:min-h-0 landscape:gap-4 landscape:items-start landscape:overflow-hidden pb-[calc(env(safe-area-inset-bottom)+24px)]">
+        <div className="flex-1 min-h-0 flex flex-col gap-2 overflow-y-auto overscroll-contain landscape:grid landscape:grid-cols-12 landscape:min-h-0 landscape:gap-2.5 landscape:items-stretch landscape:overflow-hidden pb-[calc(env(safe-area-inset-bottom)+24px)] landscape:pb-0">
           {/* KPI Strip (4 compact metrics — dynamically follows scrubbed month) */}
-          <div className="shrink-0 order-1 landscape:order-2 landscape:col-span-6 landscape:min-h-0 min-h-0 flex flex-col justify-start gap-2 landscape:overflow-y-auto landscape:max-h-full landscape:pb-12">
+          <div className="shrink-0 order-1 landscape:order-2 landscape:col-span-6 landscape:min-h-0 min-h-0 flex flex-col justify-start gap-2 landscape:overflow-y-auto landscape:max-h-full landscape:pb-1">
             <div className="grid grid-cols-4 landscape:grid-cols-2 gap-1.5 [@media(max-height:540px)]:gap-1 tabular-nums">
           {activeKey === 'overview' ? (
             <>

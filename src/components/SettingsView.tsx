@@ -891,17 +891,17 @@ export const SettingsView: React.FC<SettingsViewProps> = ({
                   <span className="text-[13px] font-bold text-neutral-900 dark:text-neutral-100 truncate min-w-0 flex-1">
                     {t.firstDayLabel}
                   </span>
-                  <div className="flex items-center p-0.5 rounded-full bg-black/[0.06] dark:bg-white/[0.08] text-xs shrink-0">
+                  <div className="flex items-center gap-0.5 p-1 rounded-full bg-black/[0.055] dark:bg-white/[0.08] border border-black/[0.05] dark:border-white/[0.09] text-xs shrink-0">
                     <button
                       type="button"
                       onClick={() => {
                         triggerHaptic('selection', hapticsEnabled);
                         onUpdateSettings({ ...settings, firstDayOfWeek: 0 });
                       }}
-                      className={`px-2.5 py-1 rounded-full transition-all cursor-pointer whitespace-nowrap ${
+                      className={`px-2.5 py-1 rounded-full transition-all cursor-pointer whitespace-nowrap shrink-0 ${
                         settings.firstDayOfWeek === 0
-                          ? 'bg-white text-neutral-950 dark:bg-[#3A3A3C] dark:text-white shadow-[0_1px_4px_rgba(0,0,0,0.08),0_0_0_0.5px_rgba(0,0,0,0.04)] dark:shadow-[0_1px_4px_rgba(0,0,0,0.35),inset_0_1px_0_rgba(255,255,255,0.12)] font-bold'
-                          : 'text-neutral-600 dark:text-neutral-400 hover:text-neutral-900 dark:hover:text-neutral-100 font-semibold'
+                          ? 'bg-white dark:bg-[#3A3A3C] text-[#1D1D1F] dark:text-white font-semibold shadow-[0_1px_4px_rgba(0,0,0,0.08),0_0_0_0.5px_rgba(0,0,0,0.04)] dark:shadow-[0_1px_4px_rgba(0,0,0,0.35),inset_0_1px_0_rgba(255,255,255,0.12)]'
+                          : 'text-[#6E6E73] dark:text-[#98989D] hover:text-[#1D1D1F] dark:hover:text-white font-medium'
                       }`}
                     >
                       {ui.sundayShort}
@@ -912,10 +912,10 @@ export const SettingsView: React.FC<SettingsViewProps> = ({
                         triggerHaptic('selection', hapticsEnabled);
                         onUpdateSettings({ ...settings, firstDayOfWeek: 1 });
                       }}
-                      className={`px-2.5 py-1 rounded-full transition-all cursor-pointer whitespace-nowrap ${
+                      className={`px-2.5 py-1 rounded-full transition-all cursor-pointer whitespace-nowrap shrink-0 ${
                         settings.firstDayOfWeek === 1
-                          ? 'bg-white text-neutral-950 dark:bg-[#3A3A3C] dark:text-white shadow-[0_1px_4px_rgba(0,0,0,0.08),0_0_0_0.5px_rgba(0,0,0,0.04)] dark:shadow-[0_1px_4px_rgba(0,0,0,0.35),inset_0_1px_0_rgba(255,255,255,0.12)] font-bold'
-                          : 'text-neutral-600 dark:text-neutral-400 hover:text-neutral-900 dark:hover:text-neutral-100 font-semibold'
+                          ? 'bg-white dark:bg-[#3A3A3C] text-[#1D1D1F] dark:text-white font-semibold shadow-[0_1px_4px_rgba(0,0,0,0.08),0_0_0_0.5px_rgba(0,0,0,0.04)] dark:shadow-[0_1px_4px_rgba(0,0,0,0.35),inset_0_1px_0_rgba(255,255,255,0.12)]'
+                          : 'text-[#6E6E73] dark:text-[#98989D] hover:text-[#1D1D1F] dark:hover:text-white font-medium'
                       }`}
                     >
                       {ui.mondayShort}
@@ -928,17 +928,17 @@ export const SettingsView: React.FC<SettingsViewProps> = ({
                   <span className="text-[13px] font-bold text-neutral-900 dark:text-neutral-100 truncate min-w-0 flex-1">
                     {t.timeFormatLabel}
                   </span>
-                  <div className="flex items-center p-0.5 rounded-full bg-black/[0.06] dark:bg-white/[0.08] text-xs font-mono shrink-0">
+                  <div className="flex items-center gap-0.5 p-1 rounded-full bg-black/[0.055] dark:bg-white/[0.08] border border-black/[0.05] dark:border-white/[0.09] text-xs font-mono shrink-0">
                     <button
                       type="button"
                       onClick={() => {
                         triggerHaptic('selection', hapticsEnabled);
                         onUpdateSettings({ ...settings, use24HourFormat: false });
                       }}
-                      className={`px-2.5 py-1 rounded-full transition-all cursor-pointer ${
+                      className={`px-2.5 py-1 rounded-full transition-all cursor-pointer whitespace-nowrap shrink-0 ${
                         !settings.use24HourFormat
-                          ? 'bg-white text-neutral-950 dark:bg-[#3A3A3C] dark:text-white shadow-[0_1px_4px_rgba(0,0,0,0.08),0_0_0_0.5px_rgba(0,0,0,0.04)] dark:shadow-[0_1px_4px_rgba(0,0,0,0.35),inset_0_1px_0_rgba(255,255,255,0.12)] font-bold'
-                          : 'text-neutral-600 dark:text-neutral-400 hover:text-neutral-900 dark:hover:text-neutral-100 font-semibold'
+                          ? 'bg-white dark:bg-[#3A3A3C] text-[#1D1D1F] dark:text-white font-semibold shadow-[0_1px_4px_rgba(0,0,0,0.08),0_0_0_0.5px_rgba(0,0,0,0.04)] dark:shadow-[0_1px_4px_rgba(0,0,0,0.35),inset_0_1px_0_rgba(255,255,255,0.12)]'
+                          : 'text-[#6E6E73] dark:text-[#98989D] hover:text-[#1D1D1F] dark:hover:text-white font-medium'
                       }`}
                     >
                       12h
@@ -949,10 +949,10 @@ export const SettingsView: React.FC<SettingsViewProps> = ({
                         triggerHaptic('selection', hapticsEnabled);
                         onUpdateSettings({ ...settings, use24HourFormat: true });
                       }}
-                      className={`px-2.5 py-1 rounded-full transition-all cursor-pointer ${
+                      className={`px-2.5 py-1 rounded-full transition-all cursor-pointer whitespace-nowrap shrink-0 ${
                         settings.use24HourFormat
-                          ? 'bg-white text-neutral-950 dark:bg-[#3A3A3C] dark:text-white shadow-[0_1px_4px_rgba(0,0,0,0.08),0_0_0_0.5px_rgba(0,0,0,0.04)] dark:shadow-[0_1px_4px_rgba(0,0,0,0.35),inset_0_1px_0_rgba(255,255,255,0.12)] font-bold'
-                          : 'text-neutral-600 dark:text-neutral-400 hover:text-neutral-900 dark:hover:text-neutral-100 font-semibold'
+                          ? 'bg-white dark:bg-[#3A3A3C] text-[#1D1D1F] dark:text-white font-semibold shadow-[0_1px_4px_rgba(0,0,0,0.08),0_0_0_0.5px_rgba(0,0,0,0.04)] dark:shadow-[0_1px_4px_rgba(0,0,0,0.35),inset_0_1px_0_rgba(255,255,255,0.12)]'
+                          : 'text-[#6E6E73] dark:text-[#98989D] hover:text-[#1D1D1F] dark:hover:text-white font-medium'
                       }`}
                     >
                       24h
@@ -1811,7 +1811,7 @@ export const SettingsView: React.FC<SettingsViewProps> = ({
             </div>
 
             {/* Time Range Options (Even multi-viewport frosted bar) */}
-            <div className="grid grid-cols-3 sm:grid-cols-5 gap-1 p-1 rounded-2xl sm:rounded-full bg-black/[0.06] dark:bg-white/[0.08] w-full">
+            <div className="grid grid-cols-3 sm:grid-cols-5 gap-0.5 p-1 rounded-full bg-black/[0.055] dark:bg-white/[0.08] border border-black/[0.05] dark:border-white/[0.09] w-full">
               {(
                 [
                   { id: '1y', label: ui.cleanupRange1y },
@@ -1830,8 +1830,8 @@ export const SettingsView: React.FC<SettingsViewProps> = ({
                   }}
                   className={`px-2 py-1 rounded-full text-[11px] text-center truncate transition-all cursor-pointer ${
                     cleanupRange === opt.id
-                      ? 'bg-white text-neutral-950 dark:bg-[#3A3A3C] dark:text-white shadow-[0_1px_4px_rgba(0,0,0,0.08),0_0_0_0.5px_rgba(0,0,0,0.04)] dark:shadow-[0_1px_4px_rgba(0,0,0,0.35),inset_0_1px_0_rgba(255,255,255,0.12)] font-bold'
-                      : 'text-neutral-600 dark:text-neutral-400 hover:text-neutral-900 dark:hover:text-neutral-100 font-semibold'
+                      ? 'bg-white dark:bg-[#3A3A3C] text-[#1D1D1F] dark:text-white font-semibold shadow-[0_1px_4px_rgba(0,0,0,0.08),0_0_0_0.5px_rgba(0,0,0,0.04)] dark:shadow-[0_1px_4px_rgba(0,0,0,0.35),inset_0_1px_0_rgba(255,255,255,0.12)]'
+                      : 'text-[#6E6E73] dark:text-[#98989D] hover:text-[#1D1D1F] dark:hover:text-white font-medium'
                   }`}
                 >
                   {opt.label}

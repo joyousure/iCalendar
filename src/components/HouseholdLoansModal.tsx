@@ -634,7 +634,7 @@ export const HouseholdLoansModal: React.FC<HouseholdLoansModalProps> = ({
           </div>
         </div>
 
-        <div className="contents landscape:grid landscape:grid-cols-12 landscape:flex-1 landscape:min-h-0 landscape:gap-4 landscape:items-start">
+        <div className="contents landscape:grid landscape:grid-cols-12 landscape:flex-1 landscape:min-h-0 landscape:gap-2.5 landscape:items-stretch">
         {/* PBOC Latest Monthly Release Strip (non-truncated, exact cumulative & single-month deltas) */}
         {pbocLive && typeof pbocLive.householdLoanAccumTrillion === 'number' && (() => {
           const isTw = language === 'zh-TW';
@@ -642,7 +642,7 @@ export const HouseholdLoansModal: React.FC<HouseholdLoansModalProps> = ({
           const unitYi = isTw ? '億' : isZh ? '亿' : '×100M';
           const monthWord = isTw ? '當月' : isZh ? '当月' : 'MoM ';
           return (
-          <div className="shrink-0 landscape:col-span-6 landscape:order-2 landscape:min-h-0 landscape:max-h-full landscape:overflow-y-auto landscape:pb-12 rounded-xl bg-white/85 dark:bg-[#2C2C2E]/85 [.amoled-mode_&]:bg-[#141416] border border-black/[0.06] dark:border-white/[0.09] px-2.5 py-1.5 [@media(max-height:560px)]:py-1 flex flex-wrap landscape:flex-col items-center landscape:items-start justify-between gap-x-3 gap-y-1 landscape:gap-y-2 text-[10.5px] sm:text-[11px] leading-snug">
+          <div className="shrink-0 landscape:col-span-6 landscape:order-2 landscape:min-h-0 landscape:max-h-full landscape:overflow-y-auto landscape:pb-1 rounded-xl bg-white/85 dark:bg-[#2C2C2E]/85 [.amoled-mode_&]:bg-[#141416] border border-black/[0.06] dark:border-white/[0.09] px-2.5 py-1.5 [@media(max-height:560px)]:py-1 flex flex-wrap landscape:flex-col items-center landscape:items-stretch justify-between gap-x-3 gap-y-1 landscape:gap-y-2 text-[10.5px] sm:text-[11px] leading-snug">
             <div className="flex flex-wrap items-center gap-x-2.5 gap-y-0.5 tabular-nums text-neutral-700 dark:text-neutral-200">
               <span className="font-bold text-neutral-900 dark:text-neutral-50">
                 {isTw

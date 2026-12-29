@@ -895,7 +895,7 @@ export const RatesPanel: React.FC<RatesPanelProps> = ({
               {/* Left Column: Big-4 Benchmark + Principal + Term + 4-Tier Rollover + YYYY-MM-DD Date */}
               <div className="md:col-span-5 [@media(orientation:landscape)_and_(min-width:560px)]:col-span-5 md:min-h-0 md:overflow-y-auto [@media(orientation:landscape)_and_(min-width:560px)]:min-h-0 [@media(orientation:landscape)_and_(min-width:560px)]:overflow-y-auto overscroll-contain p-3 sm:p-3.5 [@media(max-height:580px)]:p-2.5 rounded-2xl bg-white dark:bg-[#1C1C1E] border border-black/[0.06] dark:border-white/[0.09] flex flex-col gap-2.5 [@media(max-height:580px)]:gap-2 [&>*]:shrink-0 shadow-2xs">
                 {/* Big-4 Rate Switcher */}
-                <div className="grid grid-cols-5 gap-0.5 p-[3px] rounded-[12px] bg-black/[0.05] dark:bg-white/[0.08]">
+                <div className="grid grid-cols-5 gap-0.5 p-1 rounded-full bg-black/[0.055] dark:bg-white/[0.08] border border-black/[0.05] dark:border-white/[0.09]">
                   {(
                     [
                       { id: 'consensus' as const, short: isChinese ? '均价' : 'Avg', full: isChinese ? '四大行均价' : 'Big-4 Avg' },
@@ -926,9 +926,9 @@ export const RatesPanel: React.FC<RatesPanelProps> = ({
                             setDepositCustomRateInput(nextRate.toFixed(2));
                           }
                         }}
-                        className={`min-h-[30px] px-1 py-1 rounded-[9px] text-[11px] whitespace-nowrap text-center truncate transition-all cursor-pointer min-w-0 ${
+                        className={`min-h-[30px] px-1 py-1 rounded-full text-[11px] whitespace-nowrap text-center truncate transition-all cursor-pointer min-w-0 ${
                           isBankActive
-                            ? 'bg-white dark:bg-[#3A3A3C] text-[#1D1D1F] dark:text-white shadow-sm font-semibold'
+                            ? 'bg-white dark:bg-[#3A3A3C] text-[#1D1D1F] dark:text-white font-semibold shadow-[0_1px_4px_rgba(0,0,0,0.08),0_0_0_0.5px_rgba(0,0,0,0.04)] dark:shadow-[0_1px_4px_rgba(0,0,0,0.35),inset_0_1px_0_rgba(255,255,255,0.12)]'
                             : 'text-[#6E6E73] dark:text-[#98989D] hover:text-[#1D1D1F] dark:hover:text-white font-medium'
                         }`}
                       >
@@ -1250,14 +1250,14 @@ export const RatesPanel: React.FC<RatesPanelProps> = ({
                     {isWithdrawalSimOpen && (
                       <div className="p-3 pt-2.5 border-t border-black/[0.06] dark:border-white/[0.09] space-y-2.5">
                         {/* iOS Segmented Controller: 提前支取模拟 | 逾期支取模拟 */}
-                        <div className="grid grid-cols-2 gap-1 p-1 rounded-full bg-[#F2F2F7] dark:bg-[#2C2C2E] border border-black/[0.05] dark:border-white/[0.09]">
+                        <div className="grid grid-cols-2 gap-0.5 p-1 rounded-full bg-black/[0.055] dark:bg-white/[0.08] border border-black/[0.05] dark:border-white/[0.09]">
                           <button
                             type="button"
                             onClick={() => setWithdrawalSimMode('early')}
-                            className={`min-h-[34px] px-2.5 py-1 rounded-full text-xs transition-all cursor-pointer ${
+                            className={`min-h-[32px] px-2.5 py-1 rounded-full text-xs transition-all cursor-pointer whitespace-nowrap ${
                               withdrawalSimMode === 'early'
-                                ? 'bg-white text-neutral-950 dark:bg-[#3A3A3C] dark:text-white shadow-[0_1px_4px_rgba(0,0,0,0.08),0_0_0_0.5px_rgba(0,0,0,0.04)] dark:shadow-[0_1px_4px_rgba(0,0,0,0.35),inset_0_1px_0_rgba(255,255,255,0.12)] font-bold'
-                                : 'text-neutral-600 dark:text-neutral-400 hover:text-neutral-900 dark:hover:text-neutral-100 font-semibold'
+                                ? 'bg-white dark:bg-[#3A3A3C] text-[#1D1D1F] dark:text-white font-semibold shadow-[0_1px_4px_rgba(0,0,0,0.08),0_0_0_0.5px_rgba(0,0,0,0.04)] dark:shadow-[0_1px_4px_rgba(0,0,0,0.35),inset_0_1px_0_rgba(255,255,255,0.12)]'
+                                : 'text-[#6E6E73] dark:text-[#98989D] hover:text-[#1D1D1F] dark:hover:text-white font-medium'
                             }`}
                           >
                             {isChinese ? '提前支取模拟' : 'Early Withdrawal'}
@@ -1265,10 +1265,10 @@ export const RatesPanel: React.FC<RatesPanelProps> = ({
                           <button
                             type="button"
                             onClick={() => setWithdrawalSimMode('overdue')}
-                            className={`min-h-[34px] px-2.5 py-1 rounded-full text-xs transition-all cursor-pointer ${
+                            className={`min-h-[32px] px-2.5 py-1 rounded-full text-xs transition-all cursor-pointer whitespace-nowrap ${
                               withdrawalSimMode === 'overdue'
-                                ? 'bg-white text-neutral-950 dark:bg-[#3A3A3C] dark:text-white shadow-[0_1px_4px_rgba(0,0,0,0.08),0_0_0_0.5px_rgba(0,0,0,0.04)] dark:shadow-[0_1px_4px_rgba(0,0,0,0.35),inset_0_1px_0_rgba(255,255,255,0.12)] font-bold'
-                                : 'text-neutral-600 dark:text-neutral-400 hover:text-neutral-900 dark:hover:text-neutral-100 font-semibold'
+                                ? 'bg-white dark:bg-[#3A3A3C] text-[#1D1D1F] dark:text-white font-semibold shadow-[0_1px_4px_rgba(0,0,0,0.08),0_0_0_0.5px_rgba(0,0,0,0.04)] dark:shadow-[0_1px_4px_rgba(0,0,0,0.35),inset_0_1px_0_rgba(255,255,255,0.12)]'
+                                : 'text-[#6E6E73] dark:text-[#98989D] hover:text-[#1D1D1F] dark:hover:text-white font-medium'
                             }`}
                           >
                             {isChinese ? '逾期支取模拟' : 'Overdue'}
@@ -1633,7 +1633,7 @@ export const RatesPanel: React.FC<RatesPanelProps> = ({
               {/* Left Column: Portfolio, Inputs, LPR Anchors, Repayment Method */}
               <div className="md:col-span-5 [@media(orientation:landscape)_and_(min-width:560px)]:col-span-5 md:min-h-0 md:overflow-y-auto [@media(orientation:landscape)_and_(min-width:560px)]:min-h-0 [@media(orientation:landscape)_and_(min-width:560px)]:overflow-y-auto overscroll-contain p-2.5 sm:p-3.5 [@media(max-height:580px)]:p-2 rounded-2xl bg-white dark:bg-[#1C1C1E] border border-black/[0.06] dark:border-white/[0.09] flex flex-col gap-1.5 sm:gap-2.5 [@media(max-height:580px)]:gap-1.5 [&>*]:shrink-0 shadow-2xs">
                 {/* 3-Column Portfolio Switcher */}
-                <div className="grid grid-cols-3 gap-0.5 p-[3px] rounded-[12px] bg-black/[0.05] dark:bg-white/[0.08]">
+                <div className="grid grid-cols-3 gap-0.5 p-1 rounded-full bg-black/[0.055] dark:bg-white/[0.08] border border-black/[0.05] dark:border-white/[0.09]">
                   {[
                     { id: 'commercial' as LoanPortfolioType, label: ratesPro.portfolioCommercial },
                     { id: 'provident' as LoanPortfolioType, label: ratesPro.portfolioProvident },
@@ -1643,9 +1643,9 @@ export const RatesPanel: React.FC<RatesPanelProps> = ({
                       key={pt.id}
                       type="button"
                       onClick={() => setLoanPortfolioType(pt.id)}
-                      className={`min-h-[28px] sm:min-h-[32px] [@media(max-height:580px)]:min-h-[26px] flex items-center justify-center py-0.5 px-2 rounded-[9px] text-xs transition-all cursor-pointer min-w-0 ${
+                      className={`min-h-[28px] sm:min-h-[32px] [@media(max-height:580px)]:min-h-[26px] flex items-center justify-center py-0.5 px-2 rounded-full text-xs transition-all cursor-pointer min-w-0 ${
                         loanPortfolioType === pt.id
-                          ? 'bg-white dark:bg-[#3A3A3C] text-[#1D1D1F] dark:text-white shadow-sm font-semibold'
+                          ? 'bg-white dark:bg-[#3A3A3C] text-[#1D1D1F] dark:text-white font-semibold shadow-[0_1px_4px_rgba(0,0,0,0.08),0_0_0_0.5px_rgba(0,0,0,0.04)] dark:shadow-[0_1px_4px_rgba(0,0,0,0.35),inset_0_1px_0_rgba(255,255,255,0.12)]'
                           : 'text-[#6E6E73] dark:text-[#98989D] hover:text-[#1D1D1F] dark:hover:text-white font-medium'
                       }`}
                     >
@@ -1747,7 +1747,7 @@ export const RatesPanel: React.FC<RatesPanelProps> = ({
 
                   {/* Quick LPR Anchor Chips for Commercial & Combined Loans */}
                   {loanPortfolioType !== 'provident' && (
-                    <div className="inline-flex flex-wrap items-center gap-0.5 p-[3px] rounded-[12px] bg-black/[0.05] dark:bg-white/[0.08] max-w-full">
+                    <div className="inline-flex flex-wrap items-center gap-0.5 p-1 rounded-full bg-black/[0.055] dark:bg-white/[0.08] border border-black/[0.05] dark:border-white/[0.09] max-w-full">
                       <button
                         type="button"
                         onClick={() => {
@@ -1755,9 +1755,9 @@ export const RatesPanel: React.FC<RatesPanelProps> = ({
                           setLoanRatePct(3.5);
                           setLoanRateInput('3.50');
                         }}
-                        className={`min-h-[26px] px-2.5 py-0.5 rounded-[9px] text-[10.5px] sm:text-[11px] font-mono tabular-nums cursor-pointer transition-all ${
+                        className={`min-h-[26px] px-2.5 py-0.5 rounded-full text-[10.5px] sm:text-[11px] font-mono tabular-nums cursor-pointer transition-all whitespace-nowrap shrink-0 ${
                           Math.abs(loanRatePct - 3.5) < 0.005
-                            ? 'bg-white dark:bg-[#3A3A3C] text-[#1D1D1F] dark:text-white shadow-sm font-semibold'
+                            ? 'bg-white dark:bg-[#3A3A3C] text-[#1D1D1F] dark:text-white font-semibold shadow-[0_1px_4px_rgba(0,0,0,0.08),0_0_0_0.5px_rgba(0,0,0,0.04)] dark:shadow-[0_1px_4px_rgba(0,0,0,0.35),inset_0_1px_0_rgba(255,255,255,0.12)]'
                             : 'text-[#6E6E73] dark:text-[#98989D] hover:text-[#1D1D1F] dark:hover:text-white font-medium'
                         }`}
                       >
@@ -1770,9 +1770,9 @@ export const RatesPanel: React.FC<RatesPanelProps> = ({
                           setLoanRatePct(3.15);
                           setLoanRateInput('3.15');
                         }}
-                        className={`min-h-[26px] px-2.5 py-0.5 rounded-[9px] text-[10.5px] sm:text-[11px] font-mono tabular-nums cursor-pointer transition-all ${
+                        className={`min-h-[26px] px-2.5 py-0.5 rounded-full text-[10.5px] sm:text-[11px] font-mono tabular-nums cursor-pointer transition-all whitespace-nowrap shrink-0 ${
                           Math.abs(loanRatePct - 3.15) < 0.005
-                            ? 'bg-white dark:bg-[#3A3A3C] text-[#1D1D1F] dark:text-white shadow-sm font-semibold'
+                            ? 'bg-white dark:bg-[#3A3A3C] text-[#1D1D1F] dark:text-white font-semibold shadow-[0_1px_4px_rgba(0,0,0,0.08),0_0_0_0.5px_rgba(0,0,0,0.04)] dark:shadow-[0_1px_4px_rgba(0,0,0,0.35),inset_0_1px_0_rgba(255,255,255,0.12)]'
                             : 'text-[#6E6E73] dark:text-[#98989D] hover:text-[#1D1D1F] dark:hover:text-white font-medium'
                         }`}
                       >
@@ -1787,9 +1787,9 @@ export const RatesPanel: React.FC<RatesPanelProps> = ({
                             setLoanRatePct(auto);
                             setLoanRateInput(auto.toFixed(2));
                           }}
-                          className={`min-h-[26px] px-2.5 py-0.5 rounded-[9px] text-[10.5px] sm:text-[11px] font-mono tabular-nums cursor-pointer transition-all ${
+                          className={`min-h-[26px] px-2.5 py-0.5 rounded-full text-[10.5px] sm:text-[11px] font-mono tabular-nums cursor-pointer transition-all whitespace-nowrap shrink-0 ${
                             Math.abs(loanRatePct - (loanYears > 5 ? benchmarkRates.lpr5Y : benchmarkRates.lpr1Y)) < 0.005
-                              ? 'bg-white dark:bg-[#3A3A3C] text-[#1D1D1F] dark:text-white shadow-sm font-semibold'
+                              ? 'bg-white dark:bg-[#3A3A3C] text-[#1D1D1F] dark:text-white font-semibold shadow-[0_1px_4px_rgba(0,0,0,0.08),0_0_0_0.5px_rgba(0,0,0,0.04)] dark:shadow-[0_1px_4px_rgba(0,0,0,0.35),inset_0_1px_0_rgba(255,255,255,0.12)]'
                               : 'text-[#6E6E73] dark:text-[#98989D] hover:text-[#1D1D1F] dark:hover:text-white font-medium'
                           }`}
                         >
@@ -1872,7 +1872,7 @@ export const RatesPanel: React.FC<RatesPanelProps> = ({
 
                 {/* Repayment Method Switcher */}
                 <div className="pt-1 border-t border-black/[0.06] dark:border-white/[0.09] space-y-1.5 sm:space-y-2">
-                  <div className="grid grid-cols-3 gap-0.5 p-[3px] rounded-[12px] bg-black/[0.05] dark:bg-white/[0.08]">
+                  <div className="grid grid-cols-3 gap-0.5 p-1 rounded-full bg-black/[0.055] dark:bg-white/[0.08] border border-black/[0.05] dark:border-white/[0.09]">
                     {[
                       { id: 'equal_pi' as LoanMethod, label: ui.toolRatesEqualPi },
                       { id: 'equal_p' as LoanMethod, label: ui.toolRatesEqualP },
@@ -1882,9 +1882,9 @@ export const RatesPanel: React.FC<RatesPanelProps> = ({
                         key={m.id}
                         type="button"
                         onClick={() => setLoanMethod(m.id)}
-                        className={`min-h-[30px] sm:min-h-[34px] flex items-center justify-center py-0.5 px-2 rounded-[9px] text-xs transition-all cursor-pointer min-w-0 ${
+                        className={`min-h-[30px] sm:min-h-[34px] flex items-center justify-center py-0.5 px-2 rounded-full text-xs transition-all cursor-pointer min-w-0 ${
                           loanMethod === m.id
-                            ? 'bg-white dark:bg-[#3A3A3C] text-[#1D1D1F] dark:text-white shadow-sm font-semibold'
+                            ? 'bg-white dark:bg-[#3A3A3C] text-[#1D1D1F] dark:text-white font-semibold shadow-[0_1px_4px_rgba(0,0,0,0.08),0_0_0_0.5px_rgba(0,0,0,0.04)] dark:shadow-[0_1px_4px_rgba(0,0,0,0.35),inset_0_1px_0_rgba(255,255,255,0.12)]'
                             : 'text-[#6E6E73] dark:text-[#98989D] hover:text-[#1D1D1F] dark:hover:text-white font-medium'
                         }`}
                       >

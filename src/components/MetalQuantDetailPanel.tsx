@@ -534,7 +534,7 @@ export const MetalQuantDetailPanel: React.FC<MetalQuantDetailPanelProps> = ({
 
       {/* 2. 四维工作台分段切换 */}
       <div
-        className={`grid grid-cols-4 gap-1 p-[3px] rounded-full ${darkMode ? 'bg-white/[0.08]' : 'bg-black/[0.05]'}`}
+        className={`grid grid-cols-4 gap-0.5 p-1 rounded-full ${darkMode ? 'bg-white/[0.08] border border-white/[0.09]' : 'bg-black/[0.055] border border-black/[0.05]'}`}
         role="tablist"
         aria-label="四维机构预测工作台视图"
       >
@@ -547,12 +547,14 @@ export const MetalQuantDetailPanel: React.FC<MetalQuantDetailPanelProps> = ({
               role="tab"
               aria-selected={active}
               onClick={() => setActiveTab(tab.id)}
-              className={`py-1.5 rounded-full text-[11.5px] transition-all cursor-pointer ${
+              className={`py-1.5 rounded-full text-[11.5px] transition-all cursor-pointer whitespace-nowrap shrink-0 ${
                 active
                   ? darkMode
-                    ? 'bg-[#3A3A3C] text-white font-semibold shadow-sm'
-                    : 'bg-white text-[#1D1D1F] font-semibold shadow-sm'
-                  : `${theme.textMuted} font-medium hover:opacity-85`
+                    ? 'bg-[#3A3A3C] text-white font-semibold shadow-[0_1px_4px_rgba(0,0,0,0.35),inset_0_1px_0_rgba(255,255,255,0.12)]'
+                    : 'bg-white text-[#1D1D1F] font-semibold shadow-[0_1px_4px_rgba(0,0,0,0.08),0_0_0_0.5px_rgba(0,0,0,0.04)]'
+                  : darkMode
+                    ? 'text-[#98989D] hover:text-white font-medium'
+                    : 'text-[#6E6E73] hover:text-[#1D1D1F] font-medium'
               }`}
             >
               {tab.label}
@@ -578,7 +580,7 @@ export const MetalQuantDetailPanel: React.FC<MetalQuantDetailPanelProps> = ({
               <div className="flex items-center gap-1.5">
                 {/* 期限切换 */}
                 <div
-                  className={`flex rounded-full p-[2px] ${darkMode ? 'bg-white/[0.08]' : 'bg-black/[0.05]'}`}
+                  className={`flex gap-0.5 p-1 rounded-full ${darkMode ? 'bg-white/[0.08] border border-white/[0.09]' : 'bg-black/[0.055] border border-black/[0.05]'}`}
                 >
                   {([30, 60, 90] as ForecastHorizonDays[]).map((h) => (
                     <button
@@ -588,12 +590,14 @@ export const MetalQuantDetailPanel: React.FC<MetalQuantDetailPanelProps> = ({
                         setHorizonDays(h);
                         setHoverIdx(null);
                       }}
-                      className={`px-2 py-0.5 rounded-full text-[10px] transition-all cursor-pointer ${
+                      className={`px-2 py-0.5 rounded-full text-[10px] transition-all cursor-pointer whitespace-nowrap shrink-0 ${
                         horizonDays === h
                           ? darkMode
-                            ? 'bg-[#3A3A3C] text-white font-semibold shadow-sm'
-                            : 'bg-white text-[#1D1D1F] font-semibold shadow-sm'
-                          : `${theme.textMuted} font-medium`
+                            ? 'bg-[#3A3A3C] text-white font-semibold shadow-[0_1px_4px_rgba(0,0,0,0.35),inset_0_1px_0_rgba(255,255,255,0.12)]'
+                            : 'bg-white text-[#1D1D1F] font-semibold shadow-[0_1px_4px_rgba(0,0,0,0.08),0_0_0_0.5px_rgba(0,0,0,0.04)]'
+                          : darkMode
+                            ? 'text-[#98989D] hover:text-white font-medium'
+                            : 'text-[#6E6E73] hover:text-[#1D1D1F] font-medium'
                       }`}
                     >
                       {h}D
@@ -603,7 +607,7 @@ export const MetalQuantDetailPanel: React.FC<MetalQuantDetailPanelProps> = ({
 
                 {/* 指标切换 */}
                 <div
-                  className={`flex rounded-lg border p-0.5 ${theme.surface}`}
+                  className={`flex gap-0.5 p-1 rounded-full ${darkMode ? 'bg-white/[0.08] border border-white/[0.09]' : 'bg-black/[0.055] border border-black/[0.05]'}`}
                 >
                   {(
                     [
@@ -615,10 +619,14 @@ export const MetalQuantDetailPanel: React.FC<MetalQuantDetailPanelProps> = ({
                       key={m.k}
                       type="button"
                       onClick={() => setConeMode(m.k)}
-                      className={`px-1.5 py-0.5 rounded-md text-[10px] font-extrabold cursor-pointer ${
+                      className={`px-2 py-0.5 rounded-full text-[10px] transition-all cursor-pointer whitespace-nowrap shrink-0 ${
                         coneMode === m.k
-                          ? 'bg-sky-500 text-white'
-                          : theme.textMuted
+                          ? darkMode
+                            ? 'bg-[#3A3A3C] text-white font-semibold shadow-[0_1px_4px_rgba(0,0,0,0.35),inset_0_1px_0_rgba(255,255,255,0.12)]'
+                            : 'bg-white text-[#1D1D1F] font-semibold shadow-[0_1px_4px_rgba(0,0,0,0.08),0_0_0_0.5px_rgba(0,0,0,0.04)]'
+                          : darkMode
+                            ? 'text-[#98989D] hover:text-white font-medium'
+                            : 'text-[#6E6E73] hover:text-[#1D1D1F] font-medium'
                       }`}
                     >
                       {m.label}

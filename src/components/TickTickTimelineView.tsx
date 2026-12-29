@@ -517,14 +517,14 @@ export const TickTickTimelineView: React.FC<TickTickTimelineViewProps> = ({
       {/* Timeline Controls */}
       <div className="rounded-3xl bg-white dark:bg-[#1C1C1E] [.amoled-mode_&]:bg-neutral-950 border border-black/[0.06] dark:border-white/[0.09] p-3 sm:p-4 flex flex-wrap items-center justify-between gap-2.5">
         <div className="flex items-center gap-2 flex-wrap">
-          <div className="inline-flex rounded-xl border border-neutral-200/80 dark:border-white/10 p-0.5 bg-neutral-100/80 dark:bg-white/5">
+          <div className="inline-flex gap-0.5 p-1 rounded-full bg-black/[0.055] dark:bg-white/[0.08] border border-black/[0.05] dark:border-white/[0.09]">
             <button
               type="button"
               onClick={() => setTimelineLayout('hourly')}
-              className={`px-2.5 py-1 rounded-lg text-xs font-semibold transition-colors cursor-pointer ${
+              className={`px-2.5 py-1 rounded-full text-xs transition-all cursor-pointer whitespace-nowrap shrink-0 ${
                 timelineLayout === 'hourly'
-                  ? 'bg-white dark:bg-neutral-800 text-orange-600 dark:text-orange-400 shadow-xs'
-                  : 'text-neutral-500 hover:text-neutral-900 dark:hover:text-white'
+                  ? 'bg-white dark:bg-[#3A3A3C] text-[#1D1D1F] dark:text-white font-semibold shadow-[0_1px_4px_rgba(0,0,0,0.08),0_0_0_0.5px_rgba(0,0,0,0.04)] dark:shadow-[0_1px_4px_rgba(0,0,0,0.35),inset_0_1px_0_rgba(255,255,255,0.12)]'
+                  : 'text-[#6E6E73] dark:text-[#98989D] hover:text-[#1D1D1F] dark:hover:text-white font-medium'
               }`}
             >
               {isZh ? '24h 日程轴' : '00–23h'}
@@ -532,10 +532,10 @@ export const TickTickTimelineView: React.FC<TickTickTimelineViewProps> = ({
             <button
               type="button"
               onClick={() => setTimelineLayout('week')}
-              className={`px-2.5 py-1 rounded-lg text-xs font-semibold transition-colors cursor-pointer ${
+              className={`px-2.5 py-1 rounded-full text-xs transition-all cursor-pointer whitespace-nowrap shrink-0 ${
                 timelineLayout === 'week'
-                  ? 'bg-white dark:bg-neutral-800 text-orange-600 dark:text-orange-400 shadow-xs'
-                  : 'text-neutral-500 hover:text-neutral-900 dark:hover:text-white'
+                  ? 'bg-white dark:bg-[#3A3A3C] text-[#1D1D1F] dark:text-white font-semibold shadow-[0_1px_4px_rgba(0,0,0,0.08),0_0_0_0.5px_rgba(0,0,0,0.04)] dark:shadow-[0_1px_4px_rgba(0,0,0,0.35),inset_0_1px_0_rgba(255,255,255,0.12)]'
+                  : 'text-[#6E6E73] dark:text-[#98989D] hover:text-[#1D1D1F] dark:hover:text-white font-medium'
               }`}
             >
               {isZh ? '7日概览' : '7-Day'}

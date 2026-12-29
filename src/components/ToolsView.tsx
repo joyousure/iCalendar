@@ -1811,7 +1811,7 @@ export const ToolsView: React.FC<ToolsViewProps> = ({
 
             {/* Regional Filter Row for Stocks */}
             {marketCategoryTab === 'index' && (
-              <div className="h-8 grid grid-cols-4 gap-0.5 p-0.5 rounded-full bg-black/[0.05] dark:bg-white/[0.08] border border-black/[0.05] dark:border-white/[0.09] w-full shrink-0">
+              <div className="grid grid-cols-4 gap-0.5 p-1 rounded-full bg-black/[0.055] dark:bg-white/[0.08] border border-black/[0.05] dark:border-white/[0.09] w-full shrink-0">
                 {(
                   [
                     { id: 'cn', label: ui.marketRegionCn },
@@ -1826,10 +1826,10 @@ export const ToolsView: React.FC<ToolsViewProps> = ({
                       key={reg.id}
                       type="button"
                       onClick={() => setMarketRegionTab(reg.id)}
-                      className={`h-full px-1 sm:px-3 rounded-full text-xs transition-all flex items-center justify-center truncate cursor-pointer min-w-0 ${
+                      className={`py-1 px-1 sm:px-3 rounded-full text-xs transition-all flex items-center justify-center truncate cursor-pointer min-w-0 ${
                         isActive
-                          ? 'bg-white text-[#1D1D1F] dark:bg-[#3A3A3C] dark:text-white shadow-[0_1px_3px_rgba(0,0,0,0.08)] font-semibold'
-                          : 'bg-transparent text-[#6E6E73] dark:text-[#98989D] hover:text-[#1D1D1F] dark:hover:text-white font-medium'
+                          ? 'bg-white dark:bg-[#3A3A3C] text-[#1D1D1F] dark:text-white font-semibold shadow-[0_1px_4px_rgba(0,0,0,0.08),0_0_0_0.5px_rgba(0,0,0,0.04)] dark:shadow-[0_1px_4px_rgba(0,0,0,0.35),inset_0_1px_0_rgba(255,255,255,0.12)]'
+                          : 'text-[#6E6E73] dark:text-[#98989D] hover:text-[#1D1D1F] dark:hover:text-white font-medium'
                       }`}
                     >
                       {reg.label}
@@ -2399,7 +2399,7 @@ export const ToolsView: React.FC<ToolsViewProps> = ({
 
                     {/* One-Handed Quick Amount Row + Adaptive Precision Quote */}
                     <div className="flex flex-wrap items-center justify-between gap-1.5">
-                      <div className="inline-flex items-center p-[3px] rounded-full bg-black/[0.05] dark:bg-white/[0.08] gap-0.5">
+                      <div className="inline-flex items-center gap-0.5 p-1 rounded-full bg-black/[0.055] dark:bg-white/[0.08] border border-black/[0.05] dark:border-white/[0.09]">
                         {[100, 1000, 5000, 10000].map((amt) => {
                           const activeMatch =
                             forexActiveSide === 'base' && displayBaseStr === String(amt);
@@ -2408,9 +2408,9 @@ export const ToolsView: React.FC<ToolsViewProps> = ({
                               key={amt}
                               type="button"
                               onClick={() => handleApplyQuickForexAmount(amt)}
-                              className={`px-2.5 py-1 rounded-full text-[10.5px] font-mono tabular-nums transition-all cursor-pointer ${
+                              className={`px-2.5 py-1 rounded-full text-[10.5px] font-mono tabular-nums transition-all cursor-pointer whitespace-nowrap shrink-0 ${
                                 activeMatch
-                                  ? 'bg-white dark:bg-[#3A3A3C] text-[#1D1D1F] dark:text-white shadow-sm font-semibold'
+                                  ? 'bg-white dark:bg-[#3A3A3C] text-[#1D1D1F] dark:text-white font-semibold shadow-[0_1px_4px_rgba(0,0,0,0.08),0_0_0_0.5px_rgba(0,0,0,0.04)] dark:shadow-[0_1px_4px_rgba(0,0,0,0.35),inset_0_1px_0_rgba(255,255,255,0.12)]'
                                   : 'text-[#6E6E73] dark:text-[#98989D] hover:text-[#1D1D1F] dark:hover:text-white font-medium'
                               }`}
                             >
@@ -2551,16 +2551,16 @@ export const ToolsView: React.FC<ToolsViewProps> = ({
                       </div>
 
                       <div className="flex items-center gap-1.5 shrink-0">
-                        <div className="grid grid-cols-4 gap-0.5 p-0.5 rounded-full bg-[#F2F2F7] dark:bg-[#2C2C2E] border border-black/[0.06] dark:border-white/[0.09]">
+                        <div className="grid grid-cols-4 gap-0.5 p-1 rounded-full bg-black/[0.055] dark:bg-white/[0.08] border border-black/[0.05] dark:border-white/[0.09]">
                           {(['7D', '1M', '3M', '1Y'] as ForexPairTimeframe[]).map((tf) => (
                             <button
                               key={tf}
                               type="button"
                               onClick={() => setForexPairTimeframe(tf)}
-                              className={`px-2 py-0.5 rounded-full text-[10px] font-semibold cursor-pointer transition-colors ${
+                              className={`px-2 py-0.5 rounded-full text-[10px] cursor-pointer transition-all whitespace-nowrap shrink-0 ${
                                 forexPairTimeframe === tf
-                                  ? 'bg-white text-neutral-950 dark:bg-[#3A3A3C] dark:text-white shadow-[0_1px_4px_rgba(0,0,0,0.08),0_0_0_0.5px_rgba(0,0,0,0.04)] dark:shadow-[0_1px_4px_rgba(0,0,0,0.35),inset_0_1px_0_rgba(255,255,255,0.12)] font-bold'
-                                  : 'text-neutral-600 dark:text-neutral-400 hover:text-neutral-900 dark:hover:text-white'
+                                  ? 'bg-white dark:bg-[#3A3A3C] text-[#1D1D1F] dark:text-white font-semibold shadow-[0_1px_4px_rgba(0,0,0,0.08),0_0_0_0.5px_rgba(0,0,0,0.04)] dark:shadow-[0_1px_4px_rgba(0,0,0,0.35),inset_0_1px_0_rgba(255,255,255,0.12)]'
+                                  : 'text-[#6E6E73] dark:text-[#98989D] hover:text-[#1D1D1F] dark:hover:text-white font-medium'
                               }`}
                             >
                               {forexPro.tfLabels[tf]}

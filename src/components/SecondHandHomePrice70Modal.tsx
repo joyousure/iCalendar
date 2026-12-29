@@ -340,8 +340,8 @@ export const SecondHandHomePrice70Modal: React.FC<SecondHandHomePrice70ModalProp
           </div>
         </div>
 
-        <div className="contents landscape:grid landscape:grid-cols-12 landscape:flex-1 landscape:min-h-0 landscape:gap-4 landscape:items-start">
-        <div className="contents landscape:flex landscape:flex-col landscape:gap-2 landscape:col-span-6 landscape:order-2 landscape:min-h-0 landscape:max-h-full landscape:overflow-y-auto landscape:pb-12">
+        <div className="contents landscape:grid landscape:grid-cols-12 landscape:flex-1 landscape:min-h-0 landscape:gap-2.5 landscape:items-stretch">
+        <div className="contents landscape:flex landscape:flex-col landscape:gap-2 landscape:col-span-6 landscape:order-2 landscape:min-h-0 landscape:max-h-full landscape:overflow-y-auto landscape:pb-1">
         {/* Compact Single-Row 3-Card KPI Strip (consistent across drill-down modals) */}
         <div className="shrink-0 grid grid-cols-3 landscape:grid-cols-1 gap-1 sm:gap-1.5 text-center landscape:text-left">
           <div className={`min-w-0 rounded-xl border px-1.5 sm:px-2 py-1 [@media(max-height:540px)]:py-0.5 ${marketPalette.up.softCardClass}`}>

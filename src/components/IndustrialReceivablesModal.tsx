@@ -363,7 +363,7 @@ export const IndustrialReceivablesModal: React.FC<IndustrialReceivablesModalProp
         </div>
 
         {/* Main White Chart Card */}
-        <div className="flex-1 min-h-0 rounded-2xl bg-white dark:bg-[#2C2C2E] [.amoled-mode_&]:bg-[#1C1C1E] border border-black/[0.06] dark:border-white/[0.09] p-2 sm:p-3 pb-[max(0.75rem,env(safe-area-inset-bottom))] flex flex-col gap-1.5 landscape:grid landscape:grid-cols-12 landscape:min-h-0 landscape:gap-4 landscape:items-start overflow-y-auto overscroll-contain relative">
+        <div className="flex-1 min-h-0 rounded-2xl bg-white dark:bg-[#2C2C2E] [.amoled-mode_&]:bg-[#1C1C1E] border border-black/[0.06] dark:border-white/[0.09] p-2 sm:p-3 pb-[max(0.75rem,env(safe-area-inset-bottom))] flex flex-col gap-1.5 landscape:grid landscape:grid-cols-12 landscape:min-h-0 landscape:gap-2.5 landscape:items-stretch overflow-y-auto overscroll-contain relative landscape:overflow-hidden">
           {isLoading && (
             <div className="absolute top-2 end-2 z-10 w-4 h-4 rounded-full border-2 border-blue-500 border-t-transparent animate-spin" />
           )}
@@ -422,7 +422,7 @@ export const IndustrialReceivablesModal: React.FC<IndustrialReceivablesModalProp
 
           {/* Dual-Axis Combo SVG Chart */}
           <div
-            className="econ-chart-cq flex-1 min-h-[190px] [@media(max-height:540px)]:min-h-[145px] flex items-center justify-center overflow-hidden"
+            className="econ-chart-cq flex-1 min-h-[190px] [@media(max-height:540px)]:min-h-[145px] flex items-center justify-center overflow-hidden landscape:min-h-0"
             onMouseLeave={() => setHoveredYear(null)}
           >
             <svg
@@ -711,7 +711,7 @@ export const IndustrialReceivablesModal: React.FC<IndustrialReceivablesModalProp
 
           </div>
 
-          <div className="contents landscape:flex landscape:flex-col landscape:justify-start landscape:gap-2 landscape:col-span-6 landscape:min-h-0 landscape:max-h-full landscape:overflow-y-auto landscape:pb-12">
+          <div className="contents landscape:flex landscape:flex-col landscape:justify-start landscape:gap-2 landscape:col-span-6 landscape:min-h-0 landscape:max-h-full landscape:overflow-y-auto landscape:pb-1">
           {/* Compact Scrollable Data Table */}
           <div className="shrink-0 overflow-x-auto rounded-xl border border-black/[0.06] dark:border-white/[0.09]">
             <table className="w-full min-w-[460px] text-[10.5px] sm:text-[11px] font-mono tabular-nums border-collapse">

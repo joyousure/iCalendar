@@ -241,7 +241,7 @@ export const PrivateInvShareModal: React.FC<PrivateInvShareModalProps> = ({
         </div>
 
         {/* Full-Viewport Adaptive White Chart Card (zero vertical scroll) */}
-        <div className="flex-1 min-h-0 rounded-2xl bg-white dark:bg-[#2C2C2E] [.amoled-mode_&]:bg-[#1C1C1E] border border-black/[0.06] dark:border-white/[0.09] p-2 sm:p-2.5 [@media(max-height:540px)]:p-1.5 flex flex-col gap-1 landscape:grid landscape:grid-cols-12 landscape:min-h-0 landscape:gap-4 landscape:items-start overflow-hidden landscape:overflow-y-auto relative">
+        <div className="flex-1 min-h-0 rounded-2xl bg-white dark:bg-[#2C2C2E] [.amoled-mode_&]:bg-[#1C1C1E] border border-black/[0.06] dark:border-white/[0.09] p-2 sm:p-2.5 [@media(max-height:540px)]:p-1.5 flex flex-col gap-1 landscape:grid landscape:grid-cols-12 landscape:min-h-0 landscape:gap-2.5 landscape:items-stretch overflow-hidden landscape:overflow-hidden relative">
           {isLoading && (
             <div className="absolute top-2 end-2 z-10 w-3.5 h-3.5 rounded-full border-2 border-blue-500 border-t-transparent animate-spin" />
           )}
@@ -483,7 +483,7 @@ export const PrivateInvShareModal: React.FC<PrivateInvShareModalProps> = ({
           </div>
           </div>
 
-          <div className="contents landscape:flex landscape:flex-col landscape:justify-start landscape:gap-2 landscape:col-span-6 landscape:min-h-0 landscape:max-h-full landscape:overflow-y-auto landscape:pb-12">
+          <div className="contents landscape:flex landscape:flex-col landscape:justify-start landscape:gap-2 landscape:col-span-6 landscape:min-h-0 landscape:max-h-full landscape:overflow-y-auto landscape:pb-1">
           {/* Compact Horizontal Data Table (single-screen fit, horizontal scroll only on very narrow portrait) */}
           <div className="shrink-0 overflow-x-auto rounded-xl border border-black/[0.06] dark:border-white/[0.09]">
             <table className="w-full min-w-[460px] text-[10px] sm:text-[10.5px] [@media(max-height:540px)]:text-[9.5px] font-mono tabular-nums border-collapse">

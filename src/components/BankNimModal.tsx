@@ -195,7 +195,7 @@ export const BankNimModal: React.FC<BankNimModalProps> = ({ open, language, onCl
         </div>
 
         {/* View Toggle */}
-        <div className="shrink-0 grid grid-cols-2 gap-1 p-[3px] rounded-[12px] bg-black/[0.05] dark:bg-white/[0.08]">
+        <div className="shrink-0 grid grid-cols-2 gap-0.5 p-1 rounded-full bg-black/[0.055] dark:bg-white/[0.08] border border-black/[0.05] dark:border-white/[0.09]">
           {(
             [
               { id: 'quarterly' as const, label: isTw ? '季度走勢（2016Q1–最新）' : isZh ? '季度走势（2016Q1–最新）' : 'Quarterly (2016Q1–Now)' },
@@ -208,10 +208,10 @@ export const BankNimModal: React.FC<BankNimModalProps> = ({ open, language, onCl
                 key={tab.id}
                 type="button"
                 onClick={() => setViewMode(tab.id)}
-                className={`py-1 sm:py-1.5 rounded-[9px] text-[11px] sm:text-xs font-semibold transition-all cursor-pointer truncate ${
+                className={`py-1 sm:py-1.5 rounded-full text-[11px] sm:text-xs transition-all cursor-pointer whitespace-nowrap truncate ${
                   active
-                    ? 'bg-white dark:bg-[#3A3A3C] text-[#1D1D1F] dark:text-white shadow-sm'
-                    : 'text-[#6E6E73] dark:text-[#98989D] hover:text-[#1D1D1F] dark:hover:text-white'
+                    ? 'bg-white dark:bg-[#3A3A3C] text-[#1D1D1F] dark:text-white font-semibold shadow-[0_1px_4px_rgba(0,0,0,0.08),0_0_0_0.5px_rgba(0,0,0,0.04)] dark:shadow-[0_1px_4px_rgba(0,0,0,0.35),inset_0_1px_0_rgba(255,255,255,0.12)]'
+                    : 'text-[#6E6E73] dark:text-[#98989D] hover:text-[#1D1D1F] dark:hover:text-white font-medium'
                 }`}
               >
                 {tab.label}

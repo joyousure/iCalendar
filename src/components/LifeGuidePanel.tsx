@@ -714,7 +714,7 @@ export const LifeGuidePanel: React.FC<LifeGuidePanelProps> = ({
 
       {/* Mode Switcher Bar (4 Modes) */}
       <div className="flex flex-wrap items-center justify-between gap-2 shrink-0">
-        <div className="flex items-center gap-1 p-1 bg-[#F2F2F7] dark:bg-[#2C2C2E] rounded-xl overflow-x-auto no-scrollbar mask-fade-x max-w-full">
+        <div className="flex items-center gap-0.5 p-1 rounded-full bg-black/[0.055] dark:bg-white/[0.08] border border-black/[0.05] dark:border-white/[0.09] overflow-x-auto no-scrollbar mask-fade-x max-w-full">
           {(
             [
               { id: 'explore', label: `高性价比检索 (${ratioCounts.total || 785})`, icon: Search },
@@ -733,10 +733,10 @@ export const LifeGuidePanel: React.FC<LifeGuidePanelProps> = ({
                   setMode(tab.id);
                   setMobilePane('list');
                 }}
-                className={`inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-medium rounded-lg transition-colors whitespace-nowrap shrink-0 tabular-nums cursor-pointer ${
+                className={`inline-flex items-center gap-1.5 px-3 py-1.5 text-xs rounded-full transition-all whitespace-nowrap shrink-0 tabular-nums cursor-pointer ${
                   active
-                    ? 'bg-white dark:bg-[#1C1C1E] text-stone-900 dark:text-stone-50 shadow-xs'
-                    : 'text-stone-600 dark:text-stone-400 hover:text-stone-900 dark:hover:text-stone-100'
+                    ? 'bg-white dark:bg-[#3A3A3C] text-[#1D1D1F] dark:text-white font-semibold shadow-[0_1px_4px_rgba(0,0,0,0.08),0_0_0_0.5px_rgba(0,0,0,0.04)] dark:shadow-[0_1px_4px_rgba(0,0,0,0.35),inset_0_1px_0_rgba(255,255,255,0.12)]'
+                    : 'text-[#6E6E73] dark:text-[#98989D] hover:text-[#1D1D1F] dark:hover:text-white font-medium'
                 }`}
               >
                 <Icon className="w-3.5 h-3.5 shrink-0" />
@@ -1665,7 +1665,7 @@ export const LifeGuidePanel: React.FC<LifeGuidePanelProps> = ({
 
                         <div className="py-3 flex items-center justify-between gap-4">
                           <span className="text-xs sm:text-sm text-stone-800 dark:text-stone-200">你的性别</span>
-                          <div className="inline-flex p-[3px] rounded-[12px] bg-black/[0.05] dark:bg-white/[0.08]">
+                          <div className="inline-flex gap-0.5 p-1 rounded-full bg-black/[0.055] dark:bg-white/[0.08] border border-black/[0.05] dark:border-white/[0.09]">
                             {(
                               [
                                 { v: 'm', label: '男' },
@@ -1676,10 +1676,10 @@ export const LifeGuidePanel: React.FC<LifeGuidePanelProps> = ({
                                 key={opt.v}
                                 type="button"
                                 onClick={() => setSelfcheckProfile((p) => ({ ...p, sex: opt.v }))}
-                                className={`px-3.5 py-1 rounded-[9px] text-xs cursor-pointer transition-all ${
+                                className={`px-3.5 py-1 rounded-full text-xs cursor-pointer transition-all whitespace-nowrap shrink-0 ${
                                   selfcheckProfile.sex === opt.v
-                                    ? 'bg-white dark:bg-[#3A3A3C] text-[#1D1D1F] dark:text-white font-semibold shadow-sm'
-                                    : 'text-stone-600 dark:text-stone-300 hover:text-stone-900 dark:hover:text-white'
+                                    ? 'bg-white dark:bg-[#3A3A3C] text-[#1D1D1F] dark:text-white font-semibold shadow-[0_1px_4px_rgba(0,0,0,0.08),0_0_0_0.5px_rgba(0,0,0,0.04)] dark:shadow-[0_1px_4px_rgba(0,0,0,0.35),inset_0_1px_0_rgba(255,255,255,0.12)]'
+                                    : 'text-[#6E6E73] dark:text-[#98989D] hover:text-[#1D1D1F] dark:hover:text-white font-medium'
                                 }`}
                               >
                                 {opt.label}
@@ -1692,7 +1692,7 @@ export const LifeGuidePanel: React.FC<LifeGuidePanelProps> = ({
                           <span className="text-xs sm:text-sm text-stone-800 dark:text-stone-200">
                             家里有 4 岁以下的孩子吗
                           </span>
-                          <div className="inline-flex p-[3px] rounded-[12px] bg-black/[0.05] dark:bg-white/[0.08]">
+                          <div className="inline-flex gap-0.5 p-1 rounded-full bg-black/[0.055] dark:bg-white/[0.08] border border-black/[0.05] dark:border-white/[0.09]">
                             {(
                               [
                                 { v: 'y', label: '有' },
@@ -1703,10 +1703,10 @@ export const LifeGuidePanel: React.FC<LifeGuidePanelProps> = ({
                                 key={opt.v}
                                 type="button"
                                 onClick={() => setSelfcheckProfile((p) => ({ ...p, kid: opt.v }))}
-                                className={`px-3.5 py-1 rounded-[9px] text-xs cursor-pointer transition-all ${
+                                className={`px-3.5 py-1 rounded-full text-xs cursor-pointer transition-all whitespace-nowrap shrink-0 ${
                                   selfcheckProfile.kid === opt.v
-                                    ? 'bg-white dark:bg-[#3A3A3C] text-[#1D1D1F] dark:text-white font-semibold shadow-sm'
-                                    : 'text-stone-600 dark:text-stone-300 hover:text-stone-900 dark:hover:text-white'
+                                    ? 'bg-white dark:bg-[#3A3A3C] text-[#1D1D1F] dark:text-white font-semibold shadow-[0_1px_4px_rgba(0,0,0,0.08),0_0_0_0.5px_rgba(0,0,0,0.04)] dark:shadow-[0_1px_4px_rgba(0,0,0,0.35),inset_0_1px_0_rgba(255,255,255,0.12)]'
+                                    : 'text-[#6E6E73] dark:text-[#98989D] hover:text-[#1D1D1F] dark:hover:text-white font-medium'
                                 }`}
                               >
                                 {opt.label}
@@ -1778,12 +1778,12 @@ export const LifeGuidePanel: React.FC<LifeGuidePanelProps> = ({
                                   </button>
                                 </div>
 
-                                <div className="inline-flex self-start sm:self-center p-[3px] rounded-[12px] bg-black/[0.05] dark:bg-white/[0.08] shrink-0">
+                                <div className="inline-flex self-start sm:self-center gap-0.5 p-1 rounded-full bg-black/[0.055] dark:bg-white/[0.08] border border-black/[0.05] dark:border-white/[0.09] shrink-0">
                                   {(
                                     [
-                                      { v: 'y', label: '做到了', activeCls: 'bg-emerald-500/15 text-emerald-700 dark:text-emerald-300' },
-                                      { v: 'n', label: '没做到', activeCls: 'bg-rose-500/15 text-rose-700 dark:text-rose-300' },
-                                      { v: 's', label: '跳过', activeCls: 'bg-white dark:bg-[#3A3A3C] text-stone-900 dark:text-white shadow-sm' },
+                                      { v: 'y', label: '做到了' },
+                                      { v: 'n', label: '没做到' },
+                                      { v: 's', label: '跳过' },
                                     ] as const
                                   ).map((btn) => (
                                     <button
@@ -1792,10 +1792,10 @@ export const LifeGuidePanel: React.FC<LifeGuidePanelProps> = ({
                                       onClick={() =>
                                         setSelfcheckAnswers((prev) => ({ ...prev, [qid]: btn.v }))
                                       }
-                                      className={`px-3 py-1 rounded-[9px] text-xs cursor-pointer transition-all ${
+                                      className={`px-3 py-1 rounded-full text-xs cursor-pointer transition-all whitespace-nowrap shrink-0 ${
                                         ans === btn.v
-                                          ? `${btn.activeCls} font-semibold`
-                                          : 'text-stone-600 dark:text-stone-300 hover:text-stone-900 dark:hover:text-white'
+                                          ? 'bg-white dark:bg-[#3A3A3C] text-[#1D1D1F] dark:text-white font-semibold shadow-[0_1px_4px_rgba(0,0,0,0.08),0_0_0_0.5px_rgba(0,0,0,0.04)] dark:shadow-[0_1px_4px_rgba(0,0,0,0.35),inset_0_1px_0_rgba(255,255,255,0.12)]'
+                                          : 'text-[#6E6E73] dark:text-[#98989D] hover:text-[#1D1D1F] dark:hover:text-white font-medium'
                                       }`}
                                     >
                                       {btn.label}
@@ -2113,7 +2113,7 @@ export const LifeGuidePanel: React.FC<LifeGuidePanelProps> = ({
           {mode === 'saved' && (
             <div className="flex-1 min-h-0 flex flex-col border border-black/[0.06] dark:border-white/[0.09] rounded-2xl bg-white dark:bg-[#1C1C1E] overflow-hidden">
               <div className="px-4 py-2.5 border-b border-black/[0.06] dark:border-white/10 flex flex-wrap items-center justify-between gap-2 shrink-0">
-                <div className="flex items-center gap-1 p-1 bg-[#F2F2F7] dark:bg-[#2C2C2E] rounded-lg">
+                <div className="flex items-center gap-0.5 p-1 rounded-full bg-black/[0.055] dark:bg-white/[0.08] border border-black/[0.05] dark:border-white/[0.09]">
                   {(
                     [
                       { id: 'todo', label: `我的待办 (${todoEntryIds.length})` },
@@ -2125,10 +2125,10 @@ export const LifeGuidePanel: React.FC<LifeGuidePanelProps> = ({
                       key={st.id}
                       type="button"
                       onClick={() => setSavedSubTab(st.id)}
-                      className={`px-3 py-1 text-xs font-medium rounded-md transition-colors tabular-nums cursor-pointer ${
+                      className={`px-3 py-1 text-xs rounded-full transition-all tabular-nums whitespace-nowrap shrink-0 cursor-pointer ${
                         savedSubTab === st.id
-                          ? 'bg-white dark:bg-[#1C1C1E] text-stone-900 dark:text-stone-50 shadow-xs'
-                          : 'text-stone-600 dark:text-stone-400 hover:text-stone-900 dark:hover:text-stone-100'
+                          ? 'bg-white dark:bg-[#3A3A3C] text-[#1D1D1F] dark:text-white font-semibold shadow-[0_1px_4px_rgba(0,0,0,0.08),0_0_0_0.5px_rgba(0,0,0,0.04)] dark:shadow-[0_1px_4px_rgba(0,0,0,0.35),inset_0_1px_0_rgba(255,255,255,0.12)]'
+                          : 'text-[#6E6E73] dark:text-[#98989D] hover:text-[#1D1D1F] dark:hover:text-white font-medium'
                       }`}
                     >
                       {st.label}

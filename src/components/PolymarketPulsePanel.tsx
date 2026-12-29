@@ -1411,14 +1411,14 @@ export const PolymarketPulsePanel: React.FC<PolymarketPulsePanelProps> = ({
 
           <div className="flex items-center gap-1.5 shrink-0">
             {/* Local Original / Translated Contrast Toggle */}
-            <div className="inline-flex items-center rounded-full bg-black/[0.05] dark:bg-white/[0.08] p-[3px] text-[10.5px]">
+            <div className="inline-flex items-center gap-0.5 p-1 rounded-full bg-black/[0.055] dark:bg-white/[0.08] border border-black/[0.05] dark:border-white/[0.09] text-[10.5px]">
               <button
                 type="button"
                 onClick={() => setDetailTextMode('original')}
-                className={`px-2.5 py-1 rounded-full transition-all cursor-pointer whitespace-nowrap ${
+                className={`px-2.5 py-1 rounded-full transition-all cursor-pointer whitespace-nowrap shrink-0 ${
                   effectiveDetailOriginal
-                    ? 'bg-white dark:bg-[#3A3A3C] text-[#1D1D1F] dark:text-white font-semibold shadow-sm'
-                    : 'text-[#6E6E73] dark:text-[#98989D] font-medium'
+                    ? 'bg-white dark:bg-[#3A3A3C] text-[#1D1D1F] dark:text-white font-semibold shadow-[0_1px_4px_rgba(0,0,0,0.08),0_0_0_0.5px_rgba(0,0,0,0.04)] dark:shadow-[0_1px_4px_rgba(0,0,0,0.35),inset_0_1px_0_rgba(255,255,255,0.12)]'
+                    : 'text-[#6E6E73] dark:text-[#98989D] hover:text-[#1D1D1F] dark:hover:text-white font-medium'
                 }`}
               >
                 {copy.enOriginalLabel}
@@ -1426,10 +1426,10 @@ export const PolymarketPulsePanel: React.FC<PolymarketPulsePanelProps> = ({
               <button
                 type="button"
                 onClick={() => setDetailTextMode('translated')}
-                className={`px-2.5 py-1 rounded-full transition-all cursor-pointer whitespace-nowrap ${
+                className={`px-2.5 py-1 rounded-full transition-all cursor-pointer whitespace-nowrap shrink-0 ${
                   !effectiveDetailOriginal
-                    ? 'bg-white dark:bg-[#3A3A3C] text-[#1D1D1F] dark:text-white font-semibold shadow-sm'
-                    : 'text-[#6E6E73] dark:text-[#98989D] font-medium'
+                    ? 'bg-white dark:bg-[#3A3A3C] text-[#1D1D1F] dark:text-white font-semibold shadow-[0_1px_4px_rgba(0,0,0,0.08),0_0_0_0.5px_rgba(0,0,0,0.04)] dark:shadow-[0_1px_4px_rgba(0,0,0,0.35),inset_0_1px_0_rgba(255,255,255,0.12)]'
+                    : 'text-[#6E6E73] dark:text-[#98989D] hover:text-[#1D1D1F] dark:hover:text-white font-medium'
                 }`}
               >
                 {copy.translatedLabel}
@@ -1493,16 +1493,16 @@ export const PolymarketPulsePanel: React.FC<PolymarketPulsePanelProps> = ({
                 </span>
               </div>
 
-              <div className="flex items-center gap-1 rounded-lg bg-[#E5E5EA]/75 dark:bg-[#2C2C2E] p-0.5 text-[10.5px] font-mono font-bold">
+              <div className="flex items-center gap-0.5 p-1 rounded-full bg-black/[0.055] dark:bg-white/[0.08] border border-black/[0.05] dark:border-white/[0.09] text-[10.5px] font-mono">
                 {(['24H', '7D', '30D'] as PolymarketCurveTimeframe[]).map((tf) => (
                   <button
                     key={tf}
                     type="button"
                     onClick={() => setCurveTimeframe(tf)}
-                    className={`px-2 py-0.5 rounded-md transition-colors cursor-pointer ${
+                    className={`px-2 py-0.5 rounded-full transition-all cursor-pointer whitespace-nowrap shrink-0 ${
                       curveTimeframe === tf
-                        ? 'bg-white dark:bg-[#3A3A3C] text-neutral-900 dark:text-white shadow-2xs'
-                        : 'text-neutral-500 dark:text-neutral-400 hover:text-neutral-800 dark:hover:text-neutral-200'
+                        ? 'bg-white dark:bg-[#3A3A3C] text-[#1D1D1F] dark:text-white font-semibold shadow-[0_1px_4px_rgba(0,0,0,0.08),0_0_0_0.5px_rgba(0,0,0,0.04)] dark:shadow-[0_1px_4px_rgba(0,0,0,0.35),inset_0_1px_0_rgba(255,255,255,0.12)]'
+                        : 'text-[#6E6E73] dark:text-[#98989D] hover:text-[#1D1D1F] dark:hover:text-white font-medium'
                     }`}
                   >
                     {tf}
@@ -1928,14 +1928,14 @@ export const PolymarketPulsePanel: React.FC<PolymarketPulsePanelProps> = ({
         {/* Row 2 (32px height): Left Prob%/Odds + Right Independent Translate Switch + 简/繁/EN */}
         <div className="h-8 flex items-center justify-between gap-2 overflow-x-auto [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
           {/* Left: Probability % vs Decimal Odds */}
-          <div className="h-8 inline-flex items-center rounded-full bg-black/[0.05] dark:bg-white/[0.08] p-[3px] shrink-0">
+          <div className="inline-flex items-center gap-0.5 p-1 rounded-full bg-black/[0.055] dark:bg-white/[0.08] border border-black/[0.05] dark:border-white/[0.09] shrink-0">
             <button
               type="button"
               onClick={() => setDisplayUnit('prob')}
-              className={`h-6.5 px-2.5 rounded-full text-[11px] whitespace-nowrap transition-all cursor-pointer ${
+              className={`px-2.5 py-1 rounded-full text-[11px] whitespace-nowrap shrink-0 transition-all cursor-pointer ${
                 displayUnit === 'prob'
-                  ? 'bg-white dark:bg-[#3A3A3C] text-[#1D1D1F] dark:text-white shadow-sm font-semibold'
-                  : 'text-[#6E6E73] dark:text-[#98989D] font-medium'
+                  ? 'bg-white dark:bg-[#3A3A3C] text-[#1D1D1F] dark:text-white font-semibold shadow-[0_1px_4px_rgba(0,0,0,0.08),0_0_0_0.5px_rgba(0,0,0,0.04)] dark:shadow-[0_1px_4px_rgba(0,0,0,0.35),inset_0_1px_0_rgba(255,255,255,0.12)]'
+                  : 'text-[#6E6E73] dark:text-[#98989D] hover:text-[#1D1D1F] dark:hover:text-white font-medium'
               }`}
             >
               {copy.probUnitLabel}
@@ -1943,10 +1943,10 @@ export const PolymarketPulsePanel: React.FC<PolymarketPulsePanelProps> = ({
             <button
               type="button"
               onClick={() => setDisplayUnit('odds')}
-              className={`h-6.5 px-2.5 rounded-full text-[11px] whitespace-nowrap transition-all cursor-pointer ${
+              className={`px-2.5 py-1 rounded-full text-[11px] whitespace-nowrap shrink-0 transition-all cursor-pointer ${
                 displayUnit === 'odds'
-                  ? 'bg-white dark:bg-[#3A3A3C] text-[#1D1D1F] dark:text-white shadow-sm font-semibold'
-                  : 'text-[#6E6E73] dark:text-[#98989D] font-medium'
+                  ? 'bg-white dark:bg-[#3A3A3C] text-[#1D1D1F] dark:text-white font-semibold shadow-[0_1px_4px_rgba(0,0,0,0.08),0_0_0_0.5px_rgba(0,0,0,0.04)] dark:shadow-[0_1px_4px_rgba(0,0,0,0.35),inset_0_1px_0_rgba(255,255,255,0.12)]'
+                  : 'text-[#6E6E73] dark:text-[#98989D] hover:text-[#1D1D1F] dark:hover:text-white font-medium'
               }`}
             >
               {copy.oddsUnitLabel}
@@ -1977,7 +1977,7 @@ export const PolymarketPulsePanel: React.FC<PolymarketPulsePanelProps> = ({
               </span>
             </button>
 
-            <div className="h-8 inline-flex items-center rounded-full bg-black/[0.05] dark:bg-white/[0.08] p-[3px]">
+            <div className="inline-flex items-center gap-0.5 p-1 rounded-full bg-black/[0.055] dark:bg-white/[0.08] border border-black/[0.05] dark:border-white/[0.09] shrink-0">
               {(
                 [
                   { id: 'zh-CN', label: '简' },
@@ -1989,10 +1989,10 @@ export const PolymarketPulsePanel: React.FC<PolymarketPulsePanelProps> = ({
                   key={item.id}
                   type="button"
                   onClick={() => handleSelectLangMode(item.id)}
-                  className={`h-6.5 px-2.5 rounded-full text-[11px] transition-all cursor-pointer ${
+                  className={`px-2.5 py-1 rounded-full text-[11px] whitespace-nowrap shrink-0 transition-all cursor-pointer ${
                     localLangMode === item.id
-                      ? 'bg-white dark:bg-[#3A3A3C] text-[#1D1D1F] dark:text-white shadow-sm font-semibold'
-                      : 'text-[#6E6E73] dark:text-[#98989D] font-medium'
+                      ? 'bg-white dark:bg-[#3A3A3C] text-[#1D1D1F] dark:text-white font-semibold shadow-[0_1px_4px_rgba(0,0,0,0.08),0_0_0_0.5px_rgba(0,0,0,0.04)] dark:shadow-[0_1px_4px_rgba(0,0,0,0.35),inset_0_1px_0_rgba(255,255,255,0.12)]'
+                      : 'text-[#6E6E73] dark:text-[#98989D] hover:text-[#1D1D1F] dark:hover:text-white font-medium'
                   }`}
                 >
                   {item.label}

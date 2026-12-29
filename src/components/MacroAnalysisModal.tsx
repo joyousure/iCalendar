@@ -818,7 +818,7 @@ export const MacroAnalysisModal: React.FC<MacroAnalysisModalProps> = ({
         </div>
 
         {/* Main Compact Card Container (Single-Column Portrait / Container-Query Split Panel) */}
-        <div className="econ-split-panel flex-1 min-h-0 rounded-2xl bg-white dark:bg-[#2C2C2E] [.amoled-mode_&]:bg-[#1C1C1E] border border-black/[0.06] dark:border-white/[0.09] p-2 sm:p-3 lg:p-3.5 [@media(max-height:560px)]:p-2 flex flex-col justify-between gap-1.5 sm:gap-2 landscape:grid landscape:grid-cols-12 landscape:min-h-0 landscape:gap-4 landscape:items-start overflow-y-auto overscroll-contain">
+        <div className="econ-split-panel flex-1 min-h-0 rounded-2xl bg-white dark:bg-[#2C2C2E] [.amoled-mode_&]:bg-[#1C1C1E] border border-black/[0.06] dark:border-white/[0.09] p-2 sm:p-3 lg:p-3.5 [@media(max-height:560px)]:p-2 flex flex-col justify-between gap-1.5 sm:gap-2 landscape:grid landscape:grid-cols-12 landscape:min-h-0 landscape:gap-2.5 landscape:items-stretch overflow-y-auto overscroll-contain landscape:overflow-hidden">
           {/* Left Pane: Hero Readout + Timeframe Switcher + Chart */}
           <div className="econ-split-main min-w-0 flex-1 min-h-0 flex flex-col justify-between gap-1.5 landscape:col-span-6 landscape:h-full">
             {/* Hero Value + Period Delta + Release Date */}
@@ -917,7 +917,7 @@ export const MacroAnalysisModal: React.FC<MacroAnalysisModalProps> = ({
             </div>
 
             {/* Interactive SVG Area Chart */}
-            <div className="econ-chart-cq relative w-full flex-1 min-h-[116px] sm:min-h-[144px] [@media(max-height:560px)]:min-h-[96px] flex items-center justify-center overflow-hidden">
+            <div className="econ-chart-cq relative w-full flex-1 min-h-[116px] sm:min-h-[144px] [@media(max-height:560px)]:min-h-[96px] flex items-center justify-center overflow-hidden landscape:min-h-0">
               {isLoading && points.length === 0 ? (
                 <div className="w-full h-28 sm:h-36 [@media(max-height:560px)]:h-24 flex flex-col items-center justify-center gap-1.5 text-xs text-neutral-400">
                   <RefreshCw className="w-4 h-4 animate-spin text-blue-500" />
@@ -1130,7 +1130,7 @@ export const MacroAnalysisModal: React.FC<MacroAnalysisModalProps> = ({
           </div>
 
           {/* Right Pane: Key Stats Grid + Macro Interpretation + Drill-Down Comparison */}
-          <div className="econ-split-side min-w-0 shrink-0 flex flex-col justify-between gap-1.5 landscape:col-span-6 landscape:min-h-0 landscape:overflow-y-auto landscape:pb-12 landscape:border-s landscape:border-neutral-200/80 dark:landscape:border-neutral-700/70 [.amoled-mode_&]:landscape:border-white/12 landscape:ps-3">
+          <div className="econ-split-side min-w-0 shrink-0 flex flex-col justify-between gap-1.5 landscape:col-span-6 landscape:min-h-0 landscape:overflow-y-auto landscape:pb-1 landscape:border-s landscape:border-neutral-200/80 dark:landscape:border-neutral-700/70 [.amoled-mode_&]:landscape:border-white/12 landscape:ps-3 landscape:max-h-full">
             {/* Bottom / Right 2-Column Key Stats Grid */}
             <div className="pt-1.5 border-t border-neutral-200/90 dark:border-neutral-700/70 [.amoled-mode_&]:border-white/10 landscape:pt-0 landscape:border-t-0 grid grid-cols-2 gap-x-2.5 sm:gap-x-4 gap-y-0.5 text-[10px] sm:text-xs">
               <div className="space-y-1 min-w-0">

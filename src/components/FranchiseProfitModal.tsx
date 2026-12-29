@@ -383,7 +383,7 @@ export const FranchiseProfitModal: React.FC<FranchiseProfitModalProps> = ({
         </div>
 
         {/* Main White Content Card (Full Single-Screen Adaptive) */}
-        <div className="flex-1 min-h-0 rounded-2xl bg-white dark:bg-[#2C2C2E] [.amoled-mode_&]:bg-[#1C1C1E] border border-black/[0.06] dark:border-white/[0.09] p-2 sm:p-3 [@media(max-height:540px)]:p-1.5 flex flex-col gap-1.5 [@media(max-height:540px)]:gap-1 landscape:grid landscape:grid-cols-12 landscape:min-h-0 landscape:gap-4 landscape:items-start overflow-hidden landscape:overflow-y-auto">
+        <div className="flex-1 min-h-0 rounded-2xl bg-white dark:bg-[#2C2C2E] [.amoled-mode_&]:bg-[#1C1C1E] border border-black/[0.06] dark:border-white/[0.09] p-2 sm:p-3 [@media(max-height:540px)]:p-1.5 flex flex-col gap-1.5 [@media(max-height:540px)]:gap-1 landscape:grid landscape:grid-cols-12 landscape:min-h-0 landscape:gap-2.5 landscape:items-stretch overflow-hidden landscape:overflow-hidden">
           <div className="contents landscape:flex landscape:flex-col landscape:gap-1.5 landscape:col-span-6 landscape:min-h-0 landscape:h-full">
           {/* Interactive Scenario Controls (Monthly Sales Tier + Gross Margin Toggle) */}
           <div className="shrink-0 flex flex-wrap items-center justify-between gap-1.5">
@@ -629,7 +629,7 @@ export const FranchiseProfitModal: React.FC<FranchiseProfitModalProps> = ({
           </div>
           </div>
 
-          <div className="contents landscape:flex landscape:flex-col landscape:justify-start landscape:gap-2 landscape:col-span-6 landscape:min-h-0 landscape:max-h-full landscape:overflow-y-auto landscape:pb-12">
+          <div className="contents landscape:flex landscape:flex-col landscape:justify-start landscape:gap-2 landscape:col-span-6 landscape:min-h-0 landscape:max-h-full landscape:overflow-y-auto landscape:pb-1">
           {/* Lower Chart: Horizontal Payback Period Bars */}
           <div className="shrink-0 rounded-xl bg-black/[0.025] dark:bg-white/[0.04] border border-black/[0.05] dark:border-white/[0.09] px-2.5 sm:px-3 py-2 [@media(max-height:540px)]:py-1.5 flex flex-col gap-1.5 [@media(max-height:540px)]:gap-1">
             <div className="flex flex-wrap items-center justify-between gap-x-2 gap-y-0.5">
