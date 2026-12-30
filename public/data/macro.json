@@ -1,6 +1,6 @@
 {
   "ok": true,
-  "syncedAt": 1798637084124,
+  "syncedAt": 1798671953147,
   "sourcesUsed": [
     "WSJ Markets",
     "WSJ Economy",
@@ -8,8 +8,8 @@
     "Federal Reserve",
     "Google Business",
     "CNBC Economy",
-    "第一财经 Yicai",
-    "Eastmoney/NBS"
+    "Eastmoney/NBS",
+    "第一财经 Yicai"
   ],
   "series": {
     "ind_va": [
@@ -1436,6 +1436,11 @@
     },
     {
       "media": "Federal Reserve",
+      "title": "Minutes of the Federal Open Market Committee, December 8-9, 2026",
+      "pubDate": "2026-12-30"
+    },
+    {
+      "media": "Federal Reserve",
       "title": "Agencies release annual asset-size thresholds under Community Reinvestment Act regulations",
       "pubDate": "2026-12-30"
     },
@@ -1450,28 +1455,23 @@
       "pubDate": "2026-12-30"
     },
     {
-      "media": "Federal Reserve",
-      "title": "Federal Reserve Board issues enforcement action with former employee of Heritage State Bank",
+      "media": "Google Business",
+      "title": "Stock Market Today: Nasdaq Edges Up Ahead of Fed Minutes - WSJ",
       "pubDate": "2026-12-30"
     },
     {
       "media": "Google Business",
-      "title": "Gucci faces backlash after executives say customers were ‘ripped off’ and milked ‘like cows’ - AP News",
+      "title": "Meta AI chief Alexandr Wang’s provocative remarks set off an online firestorm - Business Insider",
       "pubDate": "2026-12-30"
     },
     {
       "media": "Google Business",
-      "title": "Google's Gemini AI code stolen by unknown hacker on Christmas - DW.com",
+      "title": "Kering CEO apologizes for saying Gucci’s biggest spenders were milked ‘like cows’ - ABC News - Breaking News, Latest News and Videos",
       "pubDate": "2026-12-30"
     },
     {
       "media": "Google Business",
-      "title": "Treasury yields edge higher ahead of Fed minutes, as traders weigh a January hike - CNBC",
-      "pubDate": "2026-12-30"
-    },
-    {
-      "media": "Google Business",
-      "title": "Musk, Altman among AI bosses to face US Congress as Democrats seek regulation - Reuters",
+      "title": "Musk says he cut off Anthropic at SpaceX, Tesla over 'tainted data' dispute - Reuters",
       "pubDate": "2026-12-30"
     },
     {
@@ -1496,18 +1496,33 @@
     },
     {
       "media": "第一财经 Yicai",
-      "title": "美股盘前丨股指期货齐涨 市场静待美联储会议纪要",
-      "pubDate": "2026-12-30"
+      "title": "联合国秘书长古特雷斯告别纽约联合国总部",
+      "pubDate": "2026-12-31"
     },
     {
       "media": "第一财经 Yicai",
-      "title": "阎云翔：发现青年 | 第一财经年度人文面孔",
-      "pubDate": "2026-12-30"
+      "title": "年末重点城市楼市暖意浓 房企冲刺成交“翘尾”窗口",
+      "pubDate": "2026-12-31"
     },
     {
       "media": "第一财经 Yicai",
-      "title": "中国经济“十五五”开局：政策有为、动能向新、投资于人",
-      "pubDate": "2026-12-30"
+      "title": "年内公募基金分红超1900亿元",
+      "pubDate": "2026-12-31"
+    },
+    {
+      "media": "第一财经 Yicai",
+      "title": "网络安全担忧 推动加拿大圣诞期间现金增量创纪录",
+      "pubDate": "2026-12-31"
+    },
+    {
+      "media": "第一财经 Yicai",
+      "title": "美国加州遭遇强风暴 超十万用户断电 多趟航班延误",
+      "pubDate": "2026-12-31"
+    },
+    {
+      "media": "第一财经 Yicai",
+      "title": "全国铁路今日启动元旦假期运输",
+      "pubDate": "2026-12-31"
     }
   ]
 }
