@@ -76,22 +76,23 @@ import {
   syncTasksToTodosIdb,
 } from './utils/offlineDb';
 import { normalizeCountdownList } from './utils/countdownEngine';
+import { retryDynamicImport } from './utils/lazyWithRetry';
 
 // Lazy-Loaded Non-First-Screen Views & Modals
-const WeekView = lazy(() => import('./components/WeekView').then((m) => ({ default: m.WeekView })));
-const DayView = lazy(() => import('./components/DayView').then((m) => ({ default: m.DayView })));
-const DateScheduleModal = lazy(() => import('./components/DateScheduleModal').then((m) => ({ default: m.DateScheduleModal })));
-const EventDetailModal = lazy(() => import('./components/EventDetailModal').then((m) => ({ default: m.EventDetailModal })));
-const SearchModal = lazy(() => import('./components/SearchModal').then((m) => ({ default: m.SearchModal })));
-const SettingsModal = lazy(() => import('./components/SettingsModal').then((m) => ({ default: m.SettingsModal })));
-const PrivacyBadgeModal = lazy(() => import('./components/PrivacyBadgeModal').then((m) => ({ default: m.PrivacyBadgeModal })));
-const VoiceModal = lazy(() => import('./components/VoiceModal').then((m) => ({ default: m.VoiceModal })));
-const AgendaView = lazy(() => import('./components/AgendaView').then((m) => ({ default: m.AgendaView })));
-const YearView = lazy(() => import('./components/YearView').then((m) => ({ default: m.YearView })));
-const ToolsView = lazy(() => import('./components/ToolsView').then((m) => ({ default: m.ToolsView })));
-const SettingsView = lazy(() => import('./components/SettingsView').then((m) => ({ default: m.SettingsView })));
-const WorldClockModal = lazy(() => import('./components/WorldClockModal').then((m) => ({ default: m.WorldClockModal })));
-const WeatherModal = lazy(() => import('./components/WeatherModal').then((m) => ({ default: m.WeatherModal })));
+const WeekView = lazy(() => retryDynamicImport(() => import('./components/WeekView').then((m) => ({ default: m.WeekView }))));
+const DayView = lazy(() => retryDynamicImport(() => import('./components/DayView').then((m) => ({ default: m.DayView }))));
+const DateScheduleModal = lazy(() => retryDynamicImport(() => import('./components/DateScheduleModal').then((m) => ({ default: m.DateScheduleModal }))));
+const EventDetailModal = lazy(() => retryDynamicImport(() => import('./components/EventDetailModal').then((m) => ({ default: m.EventDetailModal }))));
+const SearchModal = lazy(() => retryDynamicImport(() => import('./components/SearchModal').then((m) => ({ default: m.SearchModal }))));
+const SettingsModal = lazy(() => retryDynamicImport(() => import('./components/SettingsModal').then((m) => ({ default: m.SettingsModal }))));
+const PrivacyBadgeModal = lazy(() => retryDynamicImport(() => import('./components/PrivacyBadgeModal').then((m) => ({ default: m.PrivacyBadgeModal }))));
+const VoiceModal = lazy(() => retryDynamicImport(() => import('./components/VoiceModal').then((m) => ({ default: m.VoiceModal }))));
+const AgendaView = lazy(() => retryDynamicImport(() => import('./components/AgendaView').then((m) => ({ default: m.AgendaView }))));
+const YearView = lazy(() => retryDynamicImport(() => import('./components/YearView').then((m) => ({ default: m.YearView }))));
+const ToolsView = lazy(() => retryDynamicImport(() => import('./components/ToolsView').then((m) => ({ default: m.ToolsView }))));
+const SettingsView = lazy(() => retryDynamicImport(() => import('./components/SettingsView').then((m) => ({ default: m.SettingsView }))));
+const WorldClockModal = lazy(() => retryDynamicImport(() => import('./components/WorldClockModal').then((m) => ({ default: m.WorldClockModal }))));
+const WeatherModal = lazy(() => retryDynamicImport(() => import('./components/WeatherModal').then((m) => ({ default: m.WeatherModal }))));
 
 export function App() {
   // Core state

@@ -1,4 +1,4 @@
-import React, { useState, useEffect, useRef, useMemo, useCallback, lazy, Suspense } from 'react';
+import React, { useState, useEffect, useRef, useMemo, useCallback, Suspense } from 'react';
 import { AppSettings, CalendarEvent } from '../types/calendar';
 import { CountdownItem } from '../types/countdown';
 import { getExtraLabels, isChineseLocale, isRtlLanguage } from '../utils/i18n';
@@ -41,46 +41,7 @@ import {
   resolvePolymarketLangMode,
 } from '../utils/polymarketService';
 import type { EnergySubCategory } from '../utils/energyMarketService';
-
-const TRANSIENT_IMPORT_ERROR_RE =
-  /Failed to fetch dynamically imported module|Importing a module script failed|Loading chunk|NetworkError|Load failed/i;
-
-const LAZY_RELOAD_GUARD_KEY = 'ical_lazy_import_reload_ts';
-
-function lazyWithRetry<T extends React.ComponentType<any>>(
-  factory: () => Promise<{ default: T }>,
-  retries = 2
-): React.LazyExoticComponent<T> {
-  return lazy(async () => {
-    let lastError: unknown;
-    for (let attempt = 0; attempt <= retries; attempt += 1) {
-      try {
-        return await factory();
-      } catch (err) {
-        lastError = err;
-        const msg = err instanceof Error ? err.message : String(err || '');
-        const isTransient = TRANSIENT_IMPORT_ERROR_RE.test(msg);
-        if (!isTransient) {
-          throw err;
-        }
-        if (attempt < retries) {
-          await new Promise((resolve) => setTimeout(resolve, attempt === 0 ? 250 : 650));
-        }
-      }
-    }
-    try {
-      const last = Number(sessionStorage.getItem(LAZY_RELOAD_GUARD_KEY) || '0');
-      if (Date.now() - last > 15_000) {
-        sessionStorage.setItem(LAZY_RELOAD_GUARD_KEY, String(Date.now()));
-        window.location.reload();
-        return new Promise<{ default: T }>(() => {});
-      }
-    } catch {
-      // fall through to ModuleErrorBoundary when storage is unavailable
-    }
-    throw lastError;
-  });
-}
+import { lazyWithRetry } from '../utils/lazyWithRetry';
 
 const MarketAnalysisModal = lazyWithRetry(() =>
   import('./MarketAnalysisModal').then((m) => ({ default: m.MarketAnalysisModal }))
