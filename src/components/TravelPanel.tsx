@@ -17,7 +17,6 @@ import {
   AlertTriangle,
   Sparkles,
   Clock,
-  Bookmark,
   Trash2,
   History,
 } from 'lucide-react';
@@ -1320,12 +1319,6 @@ const TravelPanelInner: React.FC<TravelPanelProps & { travelDataMod: TravelDataM
     setIsCustomModalOpen(true);
   };
 
-  const openSavedRoutesModal = () => {
-    blurActiveKeyboard();
-    setIsCustomModalOpen(false);
-    setIsSavedRoutesModalOpen(true);
-  };
-
   // Add Unified Intercity Trip (+ optional linked Hub Transfer) to openAppDB `events` + React state
   const handleAddIntercityToCalendar = async (
     item: UnifiedIntercityItem,
@@ -1710,7 +1703,7 @@ const TravelPanelInner: React.FC<TravelPanelProps & { travelDataMod: TravelDataM
       {topTab === 'intercity' ? (
         <>
           {/* Query Card: Row 1 [Origin ⇄ Dest] (flex-1 min-w-0), Row 2 [Full-Width Date Picker] */}
-          <div className="p-2.5 landscape:p-2 rounded-2xl bg-white dark:bg-[#1C1C1E] border border-black/[0.06] dark:border-white/[0.09] shadow-xs space-y-1.5">
+          <div className="p-2.5 landscape:p-2 rounded-[20px] bg-white/92 dark:bg-[#1C1C1E]/92 [.amoled-mode_&]:bg-[#1C1C1E] backdrop-blur-xl border border-black/[0.055] dark:border-white/[0.09] shadow-[0_2px_12px_rgba(0,0,0,0.03)] dark:shadow-[0_2px_14px_rgba(0,0,0,0.3)] space-y-1.5">
             <div className="flex items-center gap-1.5">
               <div className="relative flex-1 min-w-0">
                 <input
@@ -1723,7 +1716,7 @@ const TravelPanelInner: React.FC<TravelPanelProps & { travelDataMod: TravelDataM
                   onBlur={() => setFocusedEndpoint(null)}
                   onKeyDown={handleKeyDownEnterBlur}
                   placeholder={isTw ? '出發站/車次/航班' : isZh ? '出发站/车次/航班' : 'Origin / Code'}
-                  className="w-full min-h-[38px] px-2.5 pr-7 py-1.5 rounded-xl bg-[#F2F2F7] dark:bg-[#2C2C2E] border border-black/[0.06] dark:border-white/[0.09] text-base sm:text-[12.5px] font-semibold text-neutral-900 dark:text-neutral-100 placeholder:text-neutral-400 focus:outline-none focus:ring-2 focus:ring-sky-500/35"
+                  className="w-full min-h-[38px] landscape:min-h-[34px] px-2.5 pr-7 py-1.5 rounded-xl bg-black/[0.045] dark:bg-white/[0.07] border border-black/[0.04] dark:border-white/[0.08] text-base sm:text-[12.5px] font-semibold text-[#1D1D1F] dark:text-[#F5F5F7] placeholder:text-[#8E8E93] focus:outline-none focus:bg-white dark:focus:bg-[#2C2C2E] focus:border-[#007AFF]/45 focus:ring-2 focus:ring-[#007AFF]/20 transition-all"
                 />
                 {originInput && (
                   <button
@@ -1745,7 +1738,7 @@ const TravelPanelInner: React.FC<TravelPanelProps & { travelDataMod: TravelDataM
                 type="button"
                 onClick={handleSwapEndpoints}
                 aria-label={isZh ? '互换起终点' : 'Swap'}
-                className="w-9 h-9 rounded-xl bg-[#F2F2F7] dark:bg-[#2C2C2E] border border-black/[0.06] dark:border-white/[0.09] text-sky-600 dark:text-sky-400 hover:bg-sky-50 dark:hover:bg-sky-900/20 flex items-center justify-center transition-colors active:scale-95 cursor-pointer shrink-0"
+                className="w-8 h-8 rounded-full bg-black/[0.05] dark:bg-white/[0.08] hover:bg-[#007AFF]/12 text-[#007AFF] dark:text-[#64D2FF] flex items-center justify-center transition-all active:scale-95 cursor-pointer shrink-0"
               >
                 <ArrowRightLeft
                   className={`w-3.5 h-3.5 transition-transform duration-300 ease-out ${
@@ -1765,7 +1758,7 @@ const TravelPanelInner: React.FC<TravelPanelProps & { travelDataMod: TravelDataM
                   onBlur={() => setFocusedEndpoint(null)}
                   onKeyDown={handleKeyDownEnterBlur}
                   placeholder={isTw ? '到達站/機場/代碼' : isZh ? '到达站/机场/代码' : 'Dest / Code'}
-                  className="w-full min-h-[38px] px-2.5 pr-7 py-1.5 rounded-xl bg-[#F2F2F7] dark:bg-[#2C2C2E] border border-black/[0.06] dark:border-white/[0.09] text-base sm:text-[12.5px] font-semibold text-neutral-900 dark:text-neutral-100 placeholder:text-neutral-400 focus:outline-none focus:ring-2 focus:ring-sky-500/35"
+                  className="w-full min-h-[38px] landscape:min-h-[34px] px-2.5 pr-7 py-1.5 rounded-xl bg-black/[0.045] dark:bg-white/[0.07] border border-black/[0.04] dark:border-white/[0.08] text-base sm:text-[12.5px] font-semibold text-[#1D1D1F] dark:text-[#F5F5F7] placeholder:text-[#8E8E93] focus:outline-none focus:bg-white dark:focus:bg-[#2C2C2E] focus:border-[#007AFF]/45 focus:ring-2 focus:ring-[#007AFF]/20 transition-all"
                 />
                 {destInput && (
                   <button
@@ -1826,13 +1819,13 @@ const TravelPanelInner: React.FC<TravelPanelProps & { travelDataMod: TravelDataM
                   setTravelDate(nextDate);
                 }}
                 aria-label={isZh ? '出行日期' : 'Travel date'}
-                className="w-full min-h-[38px] px-2.5 py-1.5 rounded-xl bg-[#F2F2F7] dark:bg-[#2C2C2E] border border-black/[0.06] dark:border-white/[0.09] text-base sm:text-[12px] font-bold font-mono tabular-nums text-neutral-800 dark:text-neutral-200 focus:outline-none focus:ring-2 focus:ring-sky-500/35"
+                className="w-full min-h-[38px] landscape:min-h-[34px] px-2.5 py-1.5 rounded-xl bg-black/[0.045] dark:bg-white/[0.07] border border-black/[0.04] dark:border-white/[0.08] text-base sm:text-[12px] font-bold font-mono tabular-nums text-[#1D1D1F] dark:text-[#F5F5F7] focus:outline-none focus:bg-white dark:focus:bg-[#2C2C2E] focus:border-[#007AFF]/45 focus:ring-2 focus:ring-[#007AFF]/20 transition-all"
               />
               {travelDate !== safeLocalToday && (
                 <button
                   type="button"
                   onClick={() => setTravelDate(safeLocalToday)}
-                  className="min-h-[38px] px-3 rounded-full bg-black/[0.05] dark:bg-white/[0.08] border border-transparent text-[11px] font-semibold text-[#007AFF] dark:text-[#0A84FF] whitespace-nowrap shrink-0 cursor-pointer active:scale-95 transition-colors"
+                  className="min-h-[38px] landscape:min-h-[34px] px-3 rounded-full bg-black/[0.05] dark:bg-white/[0.08] border border-transparent text-[11px] font-semibold text-[#007AFF] dark:text-[#64D2FF] whitespace-nowrap shrink-0 cursor-pointer active:scale-95 transition-colors"
                 >
                   {isZh ? '今天' : 'Today'}
                 </button>
@@ -1848,9 +1841,9 @@ const TravelPanelInner: React.FC<TravelPanelProps & { travelDataMod: TravelDataM
             ))}
           </datalist>
 
-          {/* Filter Row 1 (Primary Position): Core Transport Modes + Compact Sort Pills (iOS Rounded-Full Grooves) */}
-          <div className="flex flex-wrap items-center justify-between gap-1.5">
-            <div className="inline-flex items-center gap-0.5 p-1 rounded-full bg-black/[0.055] dark:bg-white/[0.08] border border-black/[0.05] dark:border-white/[0.09] shrink-0">
+          {/* Filter Row 1 (Primary Position): Full-Width Symmetrical Mode & Sort Frosted Pill Tracks */}
+          <div className="flex flex-col gap-1.5">
+            <div className="grid grid-cols-3 gap-0.5 p-1 rounded-full bg-black/[0.055] dark:bg-white/[0.08] border border-black/[0.05] dark:border-white/[0.09] w-full">
               {(
                 [
                   { id: 'all', label: isZh ? '全部' : 'All' },
@@ -1862,7 +1855,7 @@ const TravelPanelInner: React.FC<TravelPanelProps & { travelDataMod: TravelDataM
                   key={cat.id}
                   type="button"
                   onClick={() => setCategoryFilter(cat.id)}
-                  className={`px-2.5 py-1 rounded-full text-[11.5px] whitespace-nowrap shrink-0 transition-all cursor-pointer ${
+                  className={`py-1 rounded-full text-[11.5px] whitespace-nowrap truncate transition-all cursor-pointer ${
                     categoryFilter === cat.id
                       ? 'bg-white dark:bg-[#3A3A3C] text-[#1D1D1F] dark:text-white font-semibold shadow-[0_1px_4px_rgba(0,0,0,0.08),0_0_0_0.5px_rgba(0,0,0,0.04)] dark:shadow-[0_1px_4px_rgba(0,0,0,0.35),inset_0_1px_0_rgba(255,255,255,0.12)]'
                       : 'text-[#6E6E73] dark:text-[#98989D] hover:text-[#1D1D1F] dark:hover:text-white font-medium'
@@ -1873,10 +1866,10 @@ const TravelPanelInner: React.FC<TravelPanelProps & { travelDataMod: TravelDataM
               ))}
             </div>
 
-            <div className="inline-flex items-center gap-0.5 p-1 rounded-full bg-black/[0.055] dark:bg-white/[0.08] border border-black/[0.05] dark:border-white/[0.09] shrink-0">
+            <div className="grid grid-cols-4 gap-0.5 p-1 rounded-full bg-black/[0.055] dark:bg-white/[0.08] border border-black/[0.05] dark:border-white/[0.09] w-full">
               {(
                 [
-                  { id: 'default', label: isTw ? '全部' : isZh ? '全部' : 'All' },
+                  { id: 'default', label: isTw ? '綜合' : isZh ? '综合' : 'Default' },
                   { id: 'earliest', label: isZh ? '最早' : 'Earliest' },
                   { id: 'fastest', label: isTw ? '耗時短' : isZh ? '耗时短' : 'Fastest' },
                   { id: 'cheapest', label: isTw ? '低價' : isZh ? '低价' : 'Lowest' },
@@ -1886,7 +1879,7 @@ const TravelPanelInner: React.FC<TravelPanelProps & { travelDataMod: TravelDataM
                   key={s.id}
                   type="button"
                   onClick={() => setSortOption(s.id)}
-                  className={`px-2.5 py-1 rounded-full text-[11px] whitespace-nowrap shrink-0 transition-all cursor-pointer ${
+                  className={`py-1 rounded-full text-[11px] whitespace-nowrap truncate transition-all cursor-pointer ${
                     sortOption === s.id
                       ? 'bg-white dark:bg-[#3A3A3C] text-[#1D1D1F] dark:text-white font-semibold shadow-[0_1px_4px_rgba(0,0,0,0.08),0_0_0_0.5px_rgba(0,0,0,0.04)] dark:shadow-[0_1px_4px_rgba(0,0,0,0.35),inset_0_1px_0_rgba(255,255,255,0.12)]'
                       : 'text-[#6E6E73] dark:text-[#98989D] hover:text-[#1D1D1F] dark:hover:text-white font-medium'
@@ -1974,7 +1967,7 @@ const TravelPanelInner: React.FC<TravelPanelProps & { travelDataMod: TravelDataM
       ) : (
         /* Hub Transit Controls */
         <>
-          <div className="p-2.5 rounded-2xl bg-white dark:bg-[#1C1C1E] border border-black/[0.06] dark:border-white/[0.09] shadow-xs space-y-1.5">
+          <div className="p-2.5 landscape:p-2 rounded-[20px] bg-white/92 dark:bg-[#1C1C1E]/92 [.amoled-mode_&]:bg-[#1C1C1E] backdrop-blur-xl border border-black/[0.055] dark:border-white/[0.09] shadow-[0_2px_12px_rgba(0,0,0,0.03)] dark:shadow-[0_2px_14px_rgba(0,0,0,0.3)] space-y-1.5">
             <div className="relative w-full">
               <Search className="w-3.5 h-3.5 text-neutral-400 absolute left-2.5 top-1/2 -translate-y-1/2 pointer-events-none" />
               <input
@@ -1989,7 +1982,7 @@ const TravelPanelInner: React.FC<TravelPanelProps & { travelDataMod: TravelDataM
                     ? '搜索城市/机场/高铁站 (如 PKX / 虹桥 / 东京)'
                     : 'Filter city or hub'
                 }
-                className="w-full min-h-[38px] pl-8 pr-7 py-1.5 rounded-xl bg-black/[0.04] dark:bg-white/[0.07] border border-transparent text-base sm:text-[12.5px] font-semibold text-neutral-900 dark:text-neutral-100 placeholder:text-neutral-400 focus:outline-none focus:bg-white dark:focus:bg-[#2C2C2E] focus:border-[#007AFF]/40 focus:ring-4 focus:ring-[#007AFF]/12"
+                className="w-full min-h-[38px] landscape:min-h-[34px] pl-8 pr-7 py-1.5 rounded-xl bg-black/[0.045] dark:bg-white/[0.07] border border-black/[0.04] dark:border-white/[0.08] text-base sm:text-[12.5px] font-semibold text-[#1D1D1F] dark:text-[#F5F5F7] placeholder:text-[#8E8E93] focus:outline-none focus:bg-white dark:focus:bg-[#2C2C2E] focus:border-[#007AFF]/45 focus:ring-2 focus:ring-[#007AFF]/20 transition-all"
               />
               {transitQuery && (
                 <button
@@ -2008,7 +2001,7 @@ const TravelPanelInner: React.FC<TravelPanelProps & { travelDataMod: TravelDataM
               value={travelDate}
               onChange={(e) => setTravelDate(sanitizeValidYmdDate(e.target.value, safeLocalToday))}
               aria-label={isZh ? '出行日期' : 'Travel date'}
-              className="w-full min-h-[38px] px-2.5 py-1.5 rounded-xl bg-[#F2F2F7] dark:bg-[#2C2C2E] border border-black/[0.06] dark:border-white/[0.09] text-base sm:text-[12px] font-bold font-mono tabular-nums text-neutral-800 dark:text-neutral-200"
+              className="w-full min-h-[38px] landscape:min-h-[34px] px-2.5 py-1.5 rounded-xl bg-black/[0.045] dark:bg-white/[0.07] border border-black/[0.04] dark:border-white/[0.08] text-base sm:text-[12px] font-bold font-mono tabular-nums text-[#1D1D1F] dark:text-[#F5F5F7] focus:outline-none focus:bg-white dark:focus:bg-[#2C2C2E] focus:border-[#007AFF]/45 focus:ring-2 focus:ring-[#007AFF]/20 transition-all"
             />
           </div>
 
@@ -2285,7 +2278,7 @@ const TravelPanelInner: React.FC<TravelPanelProps & { travelDataMod: TravelDataM
         {/* Sticky Header */}
         <div className="shrink-0 flex items-center justify-between gap-2 px-4 sm:px-5 py-3.5 border-b border-black/[0.06] dark:border-white/[0.09]">
           <div className="flex items-center gap-2 min-w-0">
-            <Bookmark className="w-4 h-4 text-amber-500 shrink-0" />
+            <Star className="w-4 h-4 text-[#007AFF] dark:text-[#0A84FF] fill-current shrink-0" />
             <h3 className="text-sm font-black text-neutral-900 dark:text-neutral-100 truncate">
               {isTw ? '收藏路線與班次' : isZh ? '收藏路线与班次' : 'Saved Routes & Schedules'}
             </h3>
@@ -2429,66 +2422,30 @@ const TravelPanelInner: React.FC<TravelPanelProps & { travelDataMod: TravelDataM
   ) : null;
 
   return (
-    <div className="relative h-full max-h-[100dvh] flex flex-col max-w-7xl mx-auto w-full min-h-0 overflow-hidden">
-      {/* Row 1: Unified Single-Line Header + Dual-Tab Switcher + Actions */}
-      <div className="min-h-[44px] flex items-center justify-between gap-2 pb-2 border-b border-black/[0.06] dark:border-white/[0.09] shrink-0">
+    <div className="relative flex-1 h-full min-h-0 flex flex-col w-full overflow-hidden gap-1.5 pb-[max(0.25rem,env(safe-area-inset-bottom))]">
+      {/* Row 1: Unified Minimal Single-Line Header (matches RatesPanel & Forex aesthetics) */}
+      <div className="min-h-[38px] [@media(max-height:580px)]:min-h-[34px] flex items-center justify-between gap-2 pb-1.5 border-b border-black/[0.06] dark:border-white/[0.09] shrink-0">
         <div className="flex items-center gap-2 min-w-0">
-          <div className="w-7 h-7 rounded-xl bg-sky-500/12 text-sky-600 dark:text-sky-400 flex items-center justify-center shrink-0">
-            <Train className="w-4 h-4" />
-          </div>
-          <div className="min-w-0">
-            <div className="flex items-center gap-2 flex-nowrap min-w-0">
-              <h2 className="text-base sm:text-lg font-extrabold tracking-tight text-neutral-950 dark:text-neutral-50 truncate shrink-0">
-                {isTw ? '交通出行' : isZh ? '交通出行' : 'Transit'}
-              </h2>
-              <span className={`inline-flex items-center gap-1 text-[10.5px] font-semibold tabular-nums truncate ${syncStatusUi.textClass}`}>
-                <span className={`w-1.5 h-1.5 rounded-full shrink-0 ${syncStatusUi.dotClass}`} />
-                <span className="truncate">{syncStatusUi.label}</span>
-              </span>
-            </div>
-          </div>
+          <h2 className="text-base sm:text-lg font-extrabold tracking-tight text-[#1D1D1F] dark:text-[#F5F5F7] flex items-center gap-2 truncate shrink-0">
+            <Train className="w-4 h-4 text-[#007AFF] dark:text-[#0A84FF] shrink-0" strokeWidth={1.75} />
+            <span className="truncate">{isTw ? '交通出行' : isZh ? '交通出行' : 'Transit'}</span>
+          </h2>
+          <span className={`inline-flex items-center gap-1 px-2 py-0.5 rounded-full bg-black/[0.04] dark:bg-white/[0.07] text-[10.5px] font-medium tabular-nums truncate ${syncStatusUi.textClass}`}>
+            <span className={`w-1.5 h-1.5 rounded-full shrink-0 ${syncStatusUi.dotClass}`} />
+            <span className="truncate">{syncStatusUi.label}</span>
+          </span>
         </div>
 
-        {/* Dual-Tab Segmented Control (>= sm) */}
-        <div className="hidden sm:flex items-center gap-0.5 p-1 rounded-full bg-black/[0.055] dark:bg-white/[0.08] border border-black/[0.05] dark:border-white/[0.09] shrink-0">
-          <button
-            type="button"
-            onClick={() => setTopTab('intercity')}
-            className={`px-3 py-1.5 rounded-full text-xs whitespace-nowrap shrink-0 transition-all cursor-pointer ${
-              topTab === 'intercity'
-                ? 'bg-white dark:bg-[#3A3A3C] text-[#1D1D1F] dark:text-white font-semibold shadow-[0_1px_4px_rgba(0,0,0,0.08),0_0_0_0.5px_rgba(0,0,0,0.04)] dark:shadow-[0_1px_4px_rgba(0,0,0,0.35),inset_0_1px_0_rgba(255,255,255,0.12)]'
-                : 'text-[#6E6E73] dark:text-[#98989D] hover:text-[#1D1D1F] dark:hover:text-white font-medium'
-            }`}
-          >
-            {isTw ? '城際班次' : isZh ? '城际班次' : 'Intercity'}
-          </button>
-          <button
-            type="button"
-            onClick={() => setTopTab('transit')}
-            className={`px-3 py-1.5 rounded-full text-xs whitespace-nowrap shrink-0 tabular-nums transition-all cursor-pointer ${
-              topTab === 'transit'
-                ? 'bg-white dark:bg-[#3A3A3C] text-[#1D1D1F] dark:text-white font-semibold shadow-[0_1px_4px_rgba(0,0,0,0.08),0_0_0_0.5px_rgba(0,0,0,0.04)] dark:shadow-[0_1px_4px_rgba(0,0,0,0.35),inset_0_1px_0_rgba(255,255,255,0.12)]'
-                : 'text-[#6E6E73] dark:text-[#98989D] hover:text-[#1D1D1F] dark:hover:text-white font-medium'
-            }`}
-          >
-            {isTw
-              ? `樞紐接駁 (${hubRoutes.length})`
-              : isZh
-              ? `枢纽接驳 (${hubRoutes.length})`
-              : `Transfers (${hubRoutes.length})`}
-          </button>
-        </div>
-
-        {/* Right Actions: Add Custom Trip, Route Star, Saved Modal, Refresh, Close X */}
+        {/* Right Actions: Add Custom Trip, Route Star (save/view saved), Refresh, Close X */}
         <div className="flex items-center gap-1.5 shrink-0">
           <button
             type="button"
             onClick={() => openCustomTripModal({ prefillCurrent: Boolean(originInput.trim() || destInput.trim()) })}
             aria-label={isTw ? '自填 / 簡訊識別行程' : isZh ? '自填 / 短信识别行程' : 'Custom Itinerary'}
             title={isTw ? '自填 / 簡訊識別行程' : isZh ? '自填 / 短信识别行程' : 'Custom Itinerary'}
-            className="w-8 h-8 rounded-full bg-black/[0.05] dark:bg-white/[0.08] hover:bg-black/[0.09] dark:hover:bg-white/[0.14] text-[#007AFF] dark:text-[#0A84FF] flex items-center justify-center transition-colors cursor-pointer active:scale-95"
+            className="w-8 h-8 rounded-full bg-black/[0.05] dark:bg-white/[0.08] hover:bg-black/[0.09] dark:hover:bg-white/[0.14] text-[#007AFF] dark:text-[#64D2FF] flex items-center justify-center transition-all cursor-pointer active:scale-95 shrink-0"
           >
-            <Plus className="w-4 h-4" />
+            <Plus className="w-4 h-4" strokeWidth={1.85} />
           </button>
 
           <button
@@ -2508,36 +2465,18 @@ const TravelPanelInner: React.FC<TravelPanelProps & { travelDataMod: TravelDataM
                 : 'Saved routes'
             }
             aria-label={isZh ? '路线收藏星标' : 'Route star'}
-            className={`w-8 h-8 rounded-full border flex items-center justify-center transition-colors cursor-pointer ${
+            className={`w-8 h-8 rounded-full flex items-center justify-center transition-all cursor-pointer active:scale-95 shrink-0 ${
               isCurrentRouteSaved || (activeRoutePairId === null && showFavsOnly)
-                ? 'bg-[#007AFF]/12 border-[#007AFF]/25 text-[#007AFF] dark:text-[#0A84FF]'
-                : 'bg-black/[0.05] dark:bg-white/[0.08] border-transparent text-neutral-500 dark:text-neutral-400'
+                ? 'bg-[#007AFF]/14 text-[#007AFF] dark:text-[#64D2FF]'
+                : 'bg-black/[0.05] dark:bg-white/[0.08] hover:bg-black/[0.09] dark:hover:bg-white/[0.14] text-[#6E6E73] dark:text-[#AEAEB2]'
             }`}
           >
             <Star
               className={`w-3.5 h-3.5 ${
                 isCurrentRouteSaved || (activeRoutePairId === null && showFavsOnly) ? 'fill-current' : ''
               }`}
+              strokeWidth={1.85}
             />
-          </button>
-
-          <button
-            type="button"
-            onClick={openSavedRoutesModal}
-            aria-label={isZh ? '收藏路线列表' : 'Saved routes list'}
-            title={isZh ? '收藏路线' : 'Saved Routes'}
-            className={`relative w-8 h-8 rounded-full border flex items-center justify-center transition-colors cursor-pointer ${
-              showFavsOnly
-                ? 'bg-[#007AFF]/12 border-[#007AFF]/25 text-[#007AFF] dark:text-[#0A84FF]'
-                : 'bg-black/[0.05] dark:bg-white/[0.08] border-transparent text-neutral-500 dark:text-neutral-400'
-            }`}
-          >
-            <Bookmark className="w-3.5 h-3.5" />
-            {savedRoutes.length + favIds.length > 0 && (
-              <span className="absolute -top-1 -right-1 min-w-[16px] h-4 px-1 rounded-full bg-[#007AFF] dark:bg-[#0A84FF] text-white text-[9px] font-bold tabular-nums flex items-center justify-center leading-none">
-                {savedRoutes.length + favIds.length}
-              </span>
-            )}
           </button>
 
           <button
@@ -2551,9 +2490,9 @@ const TravelPanelInner: React.FC<TravelPanelProps & { travelDataMod: TravelDataM
             }}
             disabled={isQuerySyncing}
             aria-label={isZh ? '刷新班次' : 'Refresh'}
-            className="w-8 h-8 rounded-full bg-black/[0.05] dark:bg-white/[0.08] border border-transparent text-neutral-600 dark:text-neutral-300 flex items-center justify-center transition-colors cursor-pointer disabled:opacity-50"
+            className="w-8 h-8 rounded-full bg-black/[0.05] dark:bg-white/[0.08] hover:bg-black/[0.09] dark:hover:bg-white/[0.14] text-[#007AFF] dark:text-[#64D2FF] flex items-center justify-center transition-all cursor-pointer active:scale-95 disabled:opacity-50 shrink-0"
           >
-            <RefreshCw className={`w-3.5 h-3.5 ${isQuerySyncing ? 'animate-spin text-[#007AFF]' : ''}`} />
+            <RefreshCw className={`w-3.5 h-3.5 ${isQuerySyncing ? 'animate-spin' : ''}`} strokeWidth={1.85} />
           </button>
 
           <CircleCloseButton
@@ -2565,67 +2504,78 @@ const TravelPanelInner: React.FC<TravelPanelProps & { travelDataMod: TravelDataM
         </div>
       </div>
 
-      {/* Ultra-narrow mobile dual-tab switcher (< 640px) */}
-      <div className="sm:hidden flex items-center gap-0.5 p-1 mt-1.5 rounded-full bg-black/[0.055] dark:bg-white/[0.08] border border-black/[0.05] dark:border-white/[0.09] shrink-0">
-        <button
-          type="button"
-          onClick={() => setTopTab('intercity')}
-          className={`flex-1 py-1.5 rounded-full text-xs whitespace-nowrap transition-all cursor-pointer ${
-            topTab === 'intercity'
-              ? 'bg-white dark:bg-[#3A3A3C] text-[#1D1D1F] dark:text-white font-semibold shadow-[0_1px_4px_rgba(0,0,0,0.08),0_0_0_0.5px_rgba(0,0,0,0.04)] dark:shadow-[0_1px_4px_rgba(0,0,0,0.35),inset_0_1px_0_rgba(255,255,255,0.12)]'
-              : 'text-[#6E6E73] dark:text-[#98989D] hover:text-[#1D1D1F] dark:hover:text-white font-medium'
-          }`}
-        >
-          {isTw ? '城際班次 (高鐵 + 航班)' : isZh ? '城际班次 (高铁 + 航班)' : 'Intercity'}
-        </button>
-        <button
-          type="button"
-          onClick={() => setTopTab('transit')}
-          className={`flex-1 py-1.5 rounded-full text-xs whitespace-nowrap tabular-nums transition-all cursor-pointer ${
-            topTab === 'transit'
-              ? 'bg-white dark:bg-[#3A3A3C] text-[#1D1D1F] dark:text-white font-semibold shadow-[0_1px_4px_rgba(0,0,0,0.08),0_0_0_0.5px_rgba(0,0,0,0.04)] dark:shadow-[0_1px_4px_rgba(0,0,0,0.35),inset_0_1px_0_rgba(255,255,255,0.12)]'
-              : 'text-[#6E6E73] dark:text-[#98989D] hover:text-[#1D1D1F] dark:hover:text-white font-medium'
-          }`}
-        >
-          {isTw
-            ? `樞紐接駁 (${hubRoutes.length})`
-            : isZh
-            ? `枢纽接驳 (${hubRoutes.length})`
-            : `Transfers (${hubRoutes.length})`}
-        </button>
-      </div>
-
-      {/* Main Content Area: Single column on mobile portrait (never mis-triggered by keyboard!), Split Panel on (orientation: landscape && width >= 560) or >= md (768px) */}
-      <div className="flex-1 min-h-0 mt-2.5 flex flex-col [@media(orientation:landscape)_and_(min-width:560px)]:grid [@media(orientation:landscape)_and_(min-width:560px)]:grid-cols-[296px_minmax(0,1fr)] [@media(orientation:landscape)_and_(min-width:560px)]:grid-rows-[minmax(0,1fr)] md:grid md:grid-cols-[310px_minmax(0,1fr)] md:grid-rows-[minmax(0,1fr)] lg:grid-cols-[320px_minmax(0,1fr)] gap-3 overflow-hidden">
-        {/* Left/Top Control Pane */}
-        <div className="shrink-0 min-h-0 flex flex-col gap-2 [@media(orientation:landscape)_and_(min-width:560px)]:h-full [@media(orientation:landscape)_and_(min-width:560px)]:overflow-y-auto [@media(orientation:landscape)_and_(min-width:560px)]:overscroll-contain [@media(orientation:landscape)_and_(min-width:560px)]:pb-4 md:h-full md:overflow-y-auto md:overscroll-contain md:pb-6">
-          {renderControlsBlock()}
-
-          {/* Split-Screen Info Card (Tablet / Landscape / Desktop only) */}
-          <div className="relative z-0 w-full hidden [@media(orientation:landscape)_and_(min-width:560px)]:block md:block shrink-0 p-2.5 rounded-2xl bg-white dark:bg-[#1C1C1E] border border-black/[0.06] dark:border-white/[0.09] shadow-xs space-y-1">
-            <div className="flex items-center justify-between text-[11px] font-bold text-neutral-700 dark:text-neutral-200">
-              <span>{topTab === 'intercity' ? (isZh ? '当前匹配班次' : 'Matches') : (isZh ? '枢纽接驳方案' : 'Hub Transfers')}</span>
-              <span className="font-mono tabular-nums text-[#007AFF] dark:text-[#0A84FF]">
-                {topTab === 'intercity' ? unifiedItems.length : `${filteredTransitList.length} / ${hubRoutes.length}`}
+      {/* Unified Full-Width Container (aligned with RatesPanel max-w-6xl) */}
+      <div className="max-w-6xl mx-auto w-full flex-1 min-h-0 flex flex-col gap-2 [@media(orientation:landscape)_and_(max-height:460px)]:gap-1.5 overflow-hidden">
+        {/* Row 2: Single Unified Frosted-Glass Dual-Tab Segmented Switcher (symmetrical across ALL orientations & screen sizes) */}
+        <div className="shrink-0 w-full">
+          <div className="h-9 [@media(orientation:landscape)_and_(max-height:460px)]:h-8 grid grid-cols-2 gap-0.5 p-1 rounded-full bg-black/[0.055] dark:bg-white/[0.08] border border-black/[0.05] dark:border-white/[0.09] backdrop-blur-xl shadow-[inset_0_0.5px_1px_rgba(0,0,0,0.06)] dark:shadow-[inset_0_1px_1px_rgba(255,255,255,0.05)] w-full">
+            <button
+              type="button"
+              onClick={() => setTopTab('intercity')}
+              className={`h-full flex items-center justify-center gap-1.5 px-3 rounded-full text-xs sm:text-[13px] whitespace-nowrap transition-all cursor-pointer min-w-0 ${
+                topTab === 'intercity'
+                  ? 'bg-white dark:bg-[#3A3A3C] text-[#1D1D1F] dark:text-white font-semibold shadow-[0_1px_4px_rgba(0,0,0,0.10),0_0_0_0.5px_rgba(0,0,0,0.04)] dark:shadow-[0_1px_6px_rgba(0,0,0,0.45),inset_0_1px_0_rgba(255,255,255,0.14)]'
+                  : 'text-[#6E6E73] dark:text-[#98989D] hover:text-[#1D1D1F] dark:hover:text-white font-medium'
+              }`}
+            >
+              <Train className="w-3.5 h-3.5 shrink-0" strokeWidth={1.75} />
+              <span className="truncate">{isTw ? '城際班次' : isZh ? '城际班次' : 'Intercity'}</span>
+            </button>
+            <button
+              type="button"
+              onClick={() => setTopTab('transit')}
+              className={`h-full flex items-center justify-center gap-1.5 px-3 rounded-full text-xs sm:text-[13px] whitespace-nowrap tabular-nums transition-all cursor-pointer min-w-0 ${
+                topTab === 'transit'
+                  ? 'bg-white dark:bg-[#3A3A3C] text-[#1D1D1F] dark:text-white font-semibold shadow-[0_1px_4px_rgba(0,0,0,0.10),0_0_0_0.5px_rgba(0,0,0,0.04)] dark:shadow-[0_1px_6px_rgba(0,0,0,0.45),inset_0_1px_0_rgba(255,255,255,0.14)]'
+                  : 'text-[#6E6E73] dark:text-[#98989D] hover:text-[#1D1D1F] dark:hover:text-white font-medium'
+              }`}
+            >
+              <Bus className="w-3.5 h-3.5 shrink-0" strokeWidth={1.75} />
+              <span className="truncate">{isTw ? '樞紐接駁' : isZh ? '枢纽接驳' : 'Transfers'}</span>
+              <span
+                className={`px-1.5 py-0 rounded-full text-[10px] font-mono font-semibold leading-tight shrink-0 ${
+                  topTab === 'transit'
+                    ? 'bg-black/[0.06] dark:bg-white/[0.12] text-[#1D1D1F] dark:text-white'
+                    : 'bg-black/[0.045] dark:bg-white/[0.06] text-[#6E6E73] dark:text-[#98989D]'
+                }`}
+              >
+                {hubRoutes.length}
               </span>
-            </div>
-            <p className="text-[11px] leading-relaxed text-neutral-500 dark:text-neutral-400">
-              {topTab === 'intercity'
-                ? isTw
-                  ? '展開任意班次「經停與接駁」可連動匹配目的地末公里軌道交通，並一鍵合併寫入主日曆。'
-                  : isZh
-                  ? '展开任意班次「经停与接驳」可自动匹配目的地末公里接驳方案，勾选后一键合并写入主日历。'
-                  : 'Expand any card to view matched destination hub transfers and add both to calendar.'
-                : travelPro.transitHintTitle}
-            </p>
+            </button>
           </div>
         </div>
 
-        {/* Right/Bottom Scrollable List Area (pb-[calc(7rem+env(safe-area-inset-bottom))] ensures last card clears BottomDock) */}
-        <div
-          ref={rightListScrollRef}
-          className="flex-1 min-h-0 h-full overflow-y-auto overscroll-contain pb-[calc(7rem+env(safe-area-inset-bottom))] pr-0.5 space-y-2.5"
-        >
+        {/* Main Content Area: Single column on mobile portrait, Split Panel on landscape (>=560px) or >= md (768px) */}
+        <div className="flex-1 min-h-0 flex flex-col [@media(orientation:landscape)_and_(min-width:560px)]:grid [@media(orientation:landscape)_and_(min-width:560px)]:grid-cols-[292px_minmax(0,1fr)] [@media(orientation:landscape)_and_(min-width:560px)]:grid-rows-[minmax(0,1fr)] md:grid md:grid-cols-[310px_minmax(0,1fr)] md:grid-rows-[minmax(0,1fr)] lg:grid-cols-[328px_minmax(0,1fr)] gap-2.5 lg:gap-3 overflow-hidden">
+          {/* Left/Top Control Pane */}
+          <div className="shrink-0 min-h-0 flex flex-col gap-2 [@media(orientation:landscape)_and_(min-width:560px)]:h-full [@media(orientation:landscape)_and_(min-width:560px)]:overflow-y-auto [@media(orientation:landscape)_and_(min-width:560px)]:overscroll-contain [@media(orientation:landscape)_and_(min-width:560px)]:pb-2 md:h-full md:overflow-y-auto md:overscroll-contain md:pb-2 pe-0.5">
+            {renderControlsBlock()}
+
+            {/* Split-Screen Info Card (Tablet / Landscape / Desktop only) */}
+            <div className="relative z-0 w-full hidden [@media(orientation:landscape)_and_(min-width:560px)]:block md:block shrink-0 p-2.5 rounded-[18px] bg-white/82 dark:bg-[#1C1C1E]/85 [.amoled-mode_&]:bg-[#1C1C1E] backdrop-blur-xl border border-black/[0.05] dark:border-white/[0.09] space-y-1">
+              <div className="flex items-center justify-between text-[11px] font-bold text-[#1D1D1F] dark:text-[#F5F5F7]">
+                <span>{topTab === 'intercity' ? (isZh ? '当前匹配班次' : 'Matches') : (isZh ? '枢纽接驳方案' : 'Hub Transfers')}</span>
+                <span className="font-mono tabular-nums text-[#007AFF] dark:text-[#64D2FF]">
+                  {topTab === 'intercity' ? unifiedItems.length : `${filteredTransitList.length} / ${hubRoutes.length}`}
+                </span>
+              </div>
+              <p className="text-[11px] leading-relaxed text-[#6E6E73] dark:text-[#98989D]">
+                {topTab === 'intercity'
+                  ? isTw
+                    ? '展開任意班次「經停與接駁」可連動匹配目的地末公里軌道交通，並一鍵合併寫入主日曆。'
+                    : isZh
+                    ? '展开任意班次「经停与接驳」可自动匹配目的地末公里接驳方案，勾选后一键合并写入主日历。'
+                    : 'Expand any card to view matched destination hub transfers and add both to calendar.'
+                  : travelPro.transitHintTitle}
+              </p>
+            </div>
+          </div>
+
+          {/* Right/Bottom Scrollable List Area */}
+          <div
+            ref={rightListScrollRef}
+            className="flex-1 min-h-0 h-full overflow-y-auto overscroll-contain pb-[calc(env(safe-area-inset-bottom)+1rem)] md:pb-2 [@media(orientation:landscape)_and_(max-height:560px)]:pb-2 pe-0.5 space-y-2.5"
+          >
           {topTab === 'intercity' ? (
             unifiedItems.length === 0 ? (
               <div className="p-6 rounded-2xl bg-white dark:bg-[#1C1C1E] border border-black/[0.06] dark:border-white/[0.09] shadow-xs text-center space-y-3">
@@ -2672,7 +2622,7 @@ const TravelPanelInner: React.FC<TravelPanelProps & { travelDataMod: TravelDataM
                 </div>
               </div>
             ) : (
-              <div className="grid grid-cols-1 lg:grid-cols-2 gap-4 items-start">
+              <div className="grid grid-cols-1 [@media(orientation:landscape)_and_(min-width:740px)]:grid-cols-2 lg:grid-cols-2 gap-3 items-start">
                 {unifiedItems.map((item) => {
                   const isFlight = item.kind === 'flight';
                   const cardKey = `${item.id}::${travelDate}`;
@@ -2734,16 +2684,16 @@ const TravelPanelInner: React.FC<TravelPanelProps & { travelDataMod: TravelDataM
                       ref={(el) => {
                         cardRefsMap.current[cardKey] = el;
                       }}
-                      className="rounded-2xl bg-white dark:bg-[#1C1C1E] border border-black/[0.06] dark:border-white/[0.09] p-3.5 flex flex-col gap-2.5 shadow-2xs ios-list-cv"
+                      className="rounded-[20px] bg-white/95 dark:bg-[#1C1C1E]/95 [.amoled-mode_&]:bg-[#1C1C1E] border border-black/[0.055] dark:border-white/[0.09] hover:border-black/[0.11] dark:hover:border-white/[0.16] p-3.5 flex flex-col gap-2.5 shadow-[0_2px_10px_rgba(0,0,0,0.025)] transition-colors ios-list-cv"
                     >
                       {/* Top Header Line: Mode Tag + Code + Meta + Price + Star */}
                       <div className="flex items-center justify-between gap-2">
                         <div className="flex items-center gap-1.5 min-w-0">
                           <span
-                            className={`inline-flex items-center gap-1 px-1.5 py-0.5 rounded-md text-[10px] font-bold shrink-0 ${
+                            className={`inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[10px] font-semibold shrink-0 ${
                               isFlight
-                                ? 'bg-indigo-500/12 text-indigo-700 dark:text-indigo-300'
-                                : 'bg-sky-500/12 text-sky-700 dark:text-sky-300'
+                                ? 'bg-[#5856D6]/12 text-[#5856D6] dark:text-[#9F9BFF]'
+                                : 'bg-[#007AFF]/12 text-[#007AFF] dark:text-[#64D2FF]'
                             }`}
                           >
                             {isFlight ? <Plane className="w-3 h-3" /> : <Train className="w-3 h-3" />}
@@ -3077,7 +3027,7 @@ const TravelPanelInner: React.FC<TravelPanelProps & { travelDataMod: TravelDataM
               {isZh ? '未找到匹配的枢纽接驳方案' : 'No matching transfers'}
             </div>
           ) : (
-            <div className="grid grid-cols-1 lg:grid-cols-2 gap-4 items-start">
+            <div className="grid grid-cols-1 [@media(orientation:landscape)_and_(min-width:740px)]:grid-cols-2 lg:grid-cols-2 gap-3 items-start">
               {filteredTransitList.map((tr) => {
                 const isSaved = favIds.includes(tr.id);
                 const trEventId = `evt-transit-${tr.id}-${travelDate}`;
@@ -3086,7 +3036,7 @@ const TravelPanelInner: React.FC<TravelPanelProps & { travelDataMod: TravelDataM
                 return (
                   <div
                     key={`${tr.id}::${travelDate}`}
-                    className="rounded-2xl bg-white dark:bg-[#1C1C1E] border border-black/[0.06] dark:border-white/[0.09] p-3.5 flex flex-col justify-between gap-2.5 shadow-2xs ios-list-cv"
+                    className="rounded-[20px] bg-white/95 dark:bg-[#1C1C1E]/95 [.amoled-mode_&]:bg-[#1C1C1E] border border-black/[0.055] dark:border-white/[0.09] hover:border-black/[0.11] dark:hover:border-white/[0.16] p-3.5 flex flex-col justify-between gap-2.5 shadow-[0_2px_10px_rgba(0,0,0,0.025)] transition-colors ios-list-cv"
                   >
                     <div className="space-y-1">
                       <div className="flex items-start justify-between gap-2">
@@ -3139,6 +3089,7 @@ const TravelPanelInner: React.FC<TravelPanelProps & { travelDataMod: TravelDataM
             </div>
           )}
         </div>
+      </div>
       </div>
 
       {/* Portal Modals mounted directly to document.body at z-[60] */}

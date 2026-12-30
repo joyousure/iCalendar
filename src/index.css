@@ -848,28 +848,26 @@ html.tv-mode textarea:focus-visible {
   }
 }
 
-/* Macro Panorama Curtain — compositor-only cinematic briefing animations */
+/* Macro Panorama Curtain — compositor-only cinematic briefing animations (zero blur to prevent WebView flashes/crashes) */
 @keyframes panoramaCurtainIn {
   0% {
     opacity: 0;
-    transform: scale(1.035);
-    filter: blur(8px);
+    transform: translate3d(0, 14px, 0) scale(1.014);
   }
   100% {
     opacity: 1;
-    transform: scale(1);
-    filter: blur(0);
+    transform: translate3d(0, 0, 0) scale(1);
   }
 }
 
 @keyframes panoramaCurtainOut {
   0% {
     opacity: 1;
-    transform: scale(1);
+    transform: translate3d(0, 0, 0) scale(1);
   }
   100% {
     opacity: 0;
-    transform: scale(0.985);
+    transform: translate3d(0, 8px, 0) scale(0.99);
   }
 }
 

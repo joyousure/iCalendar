@@ -27,7 +27,7 @@ import {
   fetchFourSourceForexDesk,
   loadOfflineForexDeskSnapshot,
 } from '../utils/forexDeskService';
-import { BACK_PRIORITY, triggerSystemBack, useSystemBackLayer } from '../utils/systemBack';
+import { BACK_PRIORITY, useSystemBackLayer } from '../utils/systemBack';
 import { CircleCloseButton } from './IosNavChrome';
 import {
   calcBossCashflowAndInvoiceGame,
@@ -385,14 +385,8 @@ export const TaxCustomsPanel: React.FC<TaxCustomsPanelProps> = ({
 
   // Back interception registration
   const handleBack = useCallback(() => {
-    if (onClose) {
-      onClose();
-      return;
-    }
-    triggerSystemBack('button');
+    onClose?.();
   }, [onClose]);
-
-  useSystemBackLayer(true, handleBack, BACK_PRIORITY.MODAL, 'tax-customs-panel', labels.title);
 
   // Navigation
   const [activeTab, setActiveTab] = useState<TaxPersonaTab>(resolvedInitialRole);
@@ -400,6 +394,20 @@ export const TaxCustomsPanel: React.FC<TaxCustomsPanelProps> = ({
   // Calendar compliance layer state
   const [syncYear, setSyncYear] = useState<number>(defaultYear);
   const [isLayerFilterOpen, setIsLayerFilterOpen] = useState(false);
+
+  useSystemBackLayer(
+    Boolean(onClose) && !isLayerFilterOpen,
+    handleBack,
+    BACK_PRIORITY.MODAL,
+    'tax-customs-panel',
+    labels.title
+  );
+  useSystemBackLayer(
+    isLayerFilterOpen,
+    () => setIsLayerFilterOpen(false),
+    BACK_PRIORITY.MODAL + 5,
+    'tax-layer-filter'
+  );
   const [selectedRoles, setSelectedRoles] = useState<ComplianceRole[]>(
     () => TAB_DEFAULT_ROLES[resolvedInitialRole]
   );

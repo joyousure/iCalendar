@@ -142,6 +142,10 @@ export function blurActiveElement(): void {
 
 let lastBackActionTs = 0;
 
+export function isBackThrottled(cooldownMs: number = 150): boolean {
+  return Date.now() - lastBackActionTs < cooldownMs;
+}
+
 export function consumeBackThrottle(cooldownMs: number = 150): boolean {
   const now = Date.now();
   if (now - lastBackActionTs < cooldownMs) {

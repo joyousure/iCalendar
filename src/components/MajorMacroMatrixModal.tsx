@@ -151,6 +151,14 @@ export const MajorMacroMatrixModal: React.FC<MajorMacroMatrixModalProps> = ({
   const hasAutoShownPanoramaRef = useRef(false);
   const lastTapRef = useRef<{ rowId: string; ts: number }>({ rowId: '', ts: 0 });
   const tableScrollRef = useRef<HTMLDivElement | null>(null);
+  const isMountedRef = useRef(true);
+
+  useEffect(() => {
+    isMountedRef.current = true;
+    return () => {
+      isMountedRef.current = false;
+    };
+  }, []);
 
   const dataset = useMemo<MajorMacroMatrixDataset>(
     () => buildMajorMacroMatrixForSpan(matrixSpan, idbRecords, liveTrailingDataset),
@@ -164,7 +172,7 @@ export const MajorMacroMatrixModal: React.FC<MajorMacroMatrixModalProps> = ({
         MACRO_BASELINE_2016_2026.series
       );
       const records = await loadAllMacroIndicatorsIdb();
-      if (records && Object.keys(records).length > 0) {
+      if (isMountedRef.current && records && Object.keys(records).length > 0) {
         setIdbRecords(records);
       }
     } catch {}
@@ -172,20 +180,36 @@ export const MajorMacroMatrixModal: React.FC<MajorMacroMatrixModalProps> = ({
 
   const syncMatrix = useCallback(
     async (forceRefresh: boolean = false) => {
-      setIsSyncing(true);
+      if (isMountedRef.current) setIsSyncing(true);
       try {
         const updated = await fetchLiveMajorMacroMatrix(forceRefresh);
-        setLiveTrailingDataset(updated);
+        if (isMountedRef.current) setLiveTrailingDataset(updated);
         const records = await loadAllMacroIndicatorsIdb();
-        if (records && Object.keys(records).length > 0) {
+        if (isMountedRef.current && records && Object.keys(records).length > 0) {
           setIdbRecords(records);
         }
+      } catch {
       } finally {
-        setIsSyncing(false);
+        if (isMountedRef.current) setIsSyncing(false);
       }
     },
     []
   );
+
+  const handleOpenPanorama = useCallback(() => {
+    hasAutoShownPanoramaRef.current = true;
+    setPanoramaOpen(true);
+  }, []);
+
+  const handleClosePanorama = useCallback(() => {
+    hasAutoShownPanoramaRef.current = true;
+    setPanoramaOpen(false);
+  }, []);
+
+  const handleRefreshPanorama = useCallback(() => {
+    void syncMatrix(true);
+    onRefreshMacro?.();
+  }, [syncMatrix, onRefreshMacro]);
 
   useEffect(() => {
     if (!open) {
@@ -223,7 +247,7 @@ export const MajorMacroMatrixModal: React.FC<MajorMacroMatrixModalProps> = ({
     const onAppSync = () => {
       setLiveTrailingDataset(loadCachedMajorMacroMatrix());
       void loadAllMacroIndicatorsIdb().then((records) => {
-        if (records && Object.keys(records).length > 0) {
+        if (isMountedRef.current && records && Object.keys(records).length > 0) {
           setIdbRecords(records);
         }
       });
@@ -287,15 +311,19 @@ export const MajorMacroMatrixModal: React.FC<MajorMacroMatrixModalProps> = ({
       panoramaOpen
   );
 
-  // Dwell 3 seconds on "主要宏观经济指标" to unveil the cinematic macro panorama briefing
+  // Dwell 3 seconds on "主要宏观经济指标" to unveil the macro panorama briefing (armed once per open)
   useEffect(() => {
     if (!open || hasInnerModalOpen || hasAutoShownPanoramaRef.current) return;
     let dwellTimer: number | null = null;
     const armTimer = () => {
       if (dwellTimer !== null) window.clearTimeout(dwellTimer);
-      if (document.visibilityState !== 'visible') return;
+      if (document.visibilityState !== 'visible' || !isMountedRef.current) return;
       dwellTimer = window.setTimeout(() => {
-        if (!hasAutoShownPanoramaRef.current && document.visibilityState === 'visible') {
+        if (
+          isMountedRef.current &&
+          !hasAutoShownPanoramaRef.current &&
+          document.visibilityState === 'visible'
+        ) {
           hasAutoShownPanoramaRef.current = true;
           setPanoramaOpen(true);
         }
@@ -421,10 +449,7 @@ export const MajorMacroMatrixModal: React.FC<MajorMacroMatrixModalProps> = ({
         <div className="flex items-center gap-1 shrink-0">
           <button
             type="button"
-            onClick={() => {
-              hasAutoShownPanoramaRef.current = true;
-              setPanoramaOpen(true);
-            }}
+            onClick={handleOpenPanorama}
             title={isZh ? '宏观经济全景研判' : 'Macro Panorama Briefing'}
             aria-label={isZh ? '宏观经济全景研判' : 'Macro Panorama Briefing'}
             className="w-8 h-8 [@media(max-height:600px)]:w-7 [@media(max-height:600px)]:h-7 rounded-full flex items-center justify-center text-[#007AFF] bg-[#007AFF]/[0.06] hover:bg-[#007AFF]/12 active:scale-[0.98] transition-all cursor-pointer"
@@ -836,12 +861,13 @@ export const MajorMacroMatrixModal: React.FC<MajorMacroMatrixModalProps> = ({
         onClose={() => setMatrixComparisonMode(null)}
       />
 
-      {/* 3-Second Dwell Cinematic Macro Panorama Curtain */}
+      {/* 3-Second Dwell Macro Panorama Curtain (stable callback prevents reset/remount flashes) */}
       <MacroPanoramaCurtain
         open={panoramaOpen}
         dataset={dataset}
         language={language}
-        onClose={() => setPanoramaOpen(false)}
+        onRefreshMacro={handleRefreshPanorama}
+        onClose={handleClosePanorama}
       />
     </>
   );

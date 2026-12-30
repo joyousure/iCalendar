@@ -608,7 +608,6 @@ export async function fetchFourSourceForexDesk(
   };
 
   const activeLabels: string[] = [];
-  if (hasSina) activeLabels.push('新浪FX');
   if (hasCfets) activeLabels.push('CFETS');
   if (hasBoc) activeLabels.push('中行牌价');
   if (hasErApi) activeLabels.push('ER-API');
@@ -646,8 +645,15 @@ export async function loadOfflineForexDeskSnapshot(): Promise<UnifiedForexDeskPa
   ) {
     return null;
   }
+  const cleanedSourceName = (snap.sourceName || '')
+    .replace(/新浪\s*FX\s*[·・,、/|]*\s*/gi, '')
+    .replace(/新浪\s*[·・,、/|]*\s*/g, '')
+    .replace(/\bSina(?:\s*FX)?\s*[·・,、/|]*\s*/gi, '')
+    .replace(/^[·・,、/|\s]+|[·・,、/|\s]+$/g, '')
+    .trim();
   return {
     ...snap,
+    sourceName: cleanedSourceName || 'ExchangeRate-API (国际银行间中间价)',
     isLive: false,
     deskMeta: {
       ...snap.deskMeta,

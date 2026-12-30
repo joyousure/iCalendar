@@ -28,6 +28,20 @@ if (typeof window !== 'undefined') {
       event.preventDefault();
     }
   });
+
+  window.addEventListener('vite:preloadError', (event) => {
+    const key = 'ical_vite_preload_reload_ts';
+    try {
+      const last = Number(sessionStorage.getItem(key) || '0');
+      if (Date.now() - last > 15_000) {
+        sessionStorage.setItem(key, String(Date.now()));
+        event.preventDefault();
+        window.location.reload();
+      }
+    } catch {
+      // ignore storage errors in restricted iframes
+    }
+  });
 }
 
 initSystemBack();

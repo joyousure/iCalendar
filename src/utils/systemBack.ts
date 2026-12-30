@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useId, useRef, useSyncExternalStore } from 'react';
 import { triggerHaptic } from './haptics';
-import { consumeBackThrottle } from './portalLayer';
+import { consumeBackThrottle, isBackThrottled } from './portalLayer';
 
 export interface SystemBackLayer {
   id: string;
@@ -56,11 +56,8 @@ const layers = new Map<string, SystemBackLayer>();
 const stackListeners = new Set<() => void>();
 const swipeListeners = new Set<(state: EdgeSwipeVisualState) => void>();
 
-let suppressPopCount = 0;
-let suppressResetTimer: number | null = null;
 let postPopResyncTimer: number | null = null;
 let lastMouseBackTs = 0;
-let lastUnifiedBackAt = 0;
 let lastRootBackAt = 0;
 let keepSentinelArmed = true;
 
@@ -246,7 +243,6 @@ export function triggerSystemBack(source: SystemBackTriggerSource = 'button'): b
     if (!isAtHomeTab) {
       if (!consumeBackThrottle(150)) return true;
       lastRootBackAt = 0;
-      lastUnifiedBackAt = Date.now();
       if (source !== 'button') {
         triggerHaptic('selection', hostOptions.hapticsEnabled);
       }
@@ -259,7 +255,6 @@ export function triggerSystemBack(source: SystemBackTriggerSource = 'button'): b
   }
   if (!consumeBackThrottle(150)) return true;
 
-  lastUnifiedBackAt = Date.now();
   layers.delete(top.id);
   notifyStackListeners();
 
@@ -282,8 +277,7 @@ export function triggerSystemBack(source: SystemBackTriggerSource = 'button'): b
 }
 
 function handleRootOrLayerBack(source: SystemBackTriggerSource | 'native'): boolean {
-  const now = Date.now();
-  if (now - lastUnifiedBackAt < 150) {
+  if (isBackThrottled(150)) {
     return true;
   }
 
@@ -296,8 +290,8 @@ function handleRootOrLayerBack(source: SystemBackTriggerSource | 'native'): bool
 
   // ② 无弹窗且不在【日历】主 Tab 时，派发 app:navigate-home 切回【日历】主视图
   if (!isAtHomeTab) {
+    if (!consumeBackThrottle(150)) return true;
     lastRootBackAt = 0;
-    lastUnifiedBackAt = now;
     if (source !== 'button') {
       triggerHaptic('selection', hostOptions.hapticsEnabled);
     }
@@ -308,8 +302,9 @@ function handleRootOrLayerBack(source: SystemBackTriggerSource | 'native'): bool
     return true;
   }
 
-  // ③ 仅在主日历页且无弹窗时提示“2秒内再按一次退出应用”（2秒内再按退出）
-  lastUnifiedBackAt = now;
+  // ③ 仅在主日历页且无弹窗时提示“2秒内再按一次退出应用”
+  if (!consumeBackThrottle(150)) return true;
+  const now = Date.now();
   if (lastRootBackAt > 0 && now - lastRootBackAt < 2000) {
     lastRootBackAt = 0;
     return false;
@@ -391,20 +386,7 @@ export function initSystemBack(): void {
   hostInitialized = true;
 
   const handlePopState = () => {
-    if (suppressPopCount > 0) {
-      suppressPopCount -= 1;
-      if (suppressResetTimer !== null) {
-        window.clearTimeout(suppressResetTimer);
-        suppressResetTimer = null;
-      }
-      keepSentinelArmed = true;
-      armSentinel();
-      schedulePostPopResync();
-      return;
-    }
-
-    const now = Date.now();
-    if (now - lastUnifiedBackAt < 150) {
+    if (isBackThrottled(150)) {
       keepSentinelArmed = true;
       armSentinel();
       schedulePostPopResync();
@@ -413,9 +395,6 @@ export function initSystemBack(): void {
 
     const intercepted = handleRootOrLayerBack('popstate');
     if (intercepted) {
-      keepSentinelArmed = true;
-      armSentinel();
-      schedulePostPopResync();
       return;
     }
 
@@ -484,7 +463,7 @@ export function initSystemBack(): void {
       !e.shiftKey &&
       (hostOptions.isRtl ? e.key === 'ArrowRight' : e.key === 'ArrowLeft');
     if (isAltBack && !isEditable) {
-      if (canSystemBack()) {
+      if (canSystemBack() || !isAtHomeTab) {
         e.preventDefault();
         e.stopPropagation();
         triggerSystemBack('keyboard');
@@ -676,9 +655,14 @@ export function useSystemBackLayer(
   const handlerRef = useRef(onBack);
   handlerRef.current = onBack;
 
+  const isRegisteredRef = useRef(false);
+
   useEffect(() => {
     if (!active) {
-      unregisterSystemBackLayer(layerId);
+      if (isRegisteredRef.current) {
+        isRegisteredRef.current = false;
+        unregisterSystemBackLayer(layerId);
+      }
       return;
     }
 
@@ -688,13 +672,20 @@ export function useSystemBackLayer(
       label,
       handler: () => handlerRef.current(),
     });
-
-    return () => {
-      unregisterSystemBackLayer(layerId);
-    };
+    isRegisteredRef.current = true;
   }, [active, layerId, priority, label]);
 
+  useEffect(() => {
+    return () => {
+      if (isRegisteredRef.current) {
+        isRegisteredRef.current = false;
+        unregisterSystemBackLayer(layerId);
+      }
+    };
+  }, [layerId]);
+
   return useCallback(() => {
+    isRegisteredRef.current = false;
     unregisterSystemBackLayer(layerId);
   }, [layerId]);
 }
@@ -707,13 +698,12 @@ export function useSystemBackHost(options: {
   isRtl: boolean;
   isAtHome?: boolean;
 }): void {
-  hostOptions = {
-    hapticsEnabled: options.hapticsEnabled,
-    isRtl: options.isRtl,
-  };
-  if (typeof options.isAtHome === 'boolean') {
-    isAtHomeTab = options.isAtHome;
-  }
+  useEffect(() => {
+    hostOptions = {
+      hapticsEnabled: options.hapticsEnabled,
+      isRtl: options.isRtl,
+    };
+  }, [options.hapticsEnabled, options.isRtl]);
 
   useEffect(() => {
     if (typeof options.isAtHome === 'boolean') {

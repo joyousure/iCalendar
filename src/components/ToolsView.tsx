@@ -42,51 +42,91 @@ import {
 } from '../utils/polymarketService';
 import type { EnergySubCategory } from '../utils/energyMarketService';
 
-const MarketAnalysisModal = lazy(() =>
+const TRANSIENT_IMPORT_ERROR_RE =
+  /Failed to fetch dynamically imported module|Importing a module script failed|Loading chunk|NetworkError|Load failed/i;
+
+const LAZY_RELOAD_GUARD_KEY = 'ical_lazy_import_reload_ts';
+
+function lazyWithRetry<T extends React.ComponentType<any>>(
+  factory: () => Promise<{ default: T }>,
+  retries = 2
+): React.LazyExoticComponent<T> {
+  return lazy(async () => {
+    let lastError: unknown;
+    for (let attempt = 0; attempt <= retries; attempt += 1) {
+      try {
+        return await factory();
+      } catch (err) {
+        lastError = err;
+        const msg = err instanceof Error ? err.message : String(err || '');
+        const isTransient = TRANSIENT_IMPORT_ERROR_RE.test(msg);
+        if (!isTransient) {
+          throw err;
+        }
+        if (attempt < retries) {
+          await new Promise((resolve) => setTimeout(resolve, attempt === 0 ? 250 : 650));
+        }
+      }
+    }
+    try {
+      const last = Number(sessionStorage.getItem(LAZY_RELOAD_GUARD_KEY) || '0');
+      if (Date.now() - last > 15_000) {
+        sessionStorage.setItem(LAZY_RELOAD_GUARD_KEY, String(Date.now()));
+        window.location.reload();
+        return new Promise<{ default: T }>(() => {});
+      }
+    } catch {
+      // fall through to ModuleErrorBoundary when storage is unavailable
+    }
+    throw lastError;
+  });
+}
+
+const MarketAnalysisModal = lazyWithRetry(() =>
   import('./MarketAnalysisModal').then((m) => ({ default: m.MarketAnalysisModal }))
 );
-const MajorMacroMatrixModal = lazy(() =>
+const MajorMacroMatrixModal = lazyWithRetry(() =>
   import('./MajorMacroMatrixModal').then((m) => ({ default: m.MajorMacroMatrixModal }))
 );
-const OpinionsHubPanel = lazy(() =>
+const OpinionsHubPanel = lazyWithRetry(() =>
   import('./OpinionsHubPanel').then((m) => ({ default: m.OpinionsHubPanel }))
 );
-const LifeGuidePanel = lazy(() =>
+const LifeGuidePanel = lazyWithRetry(() =>
   import('./LifeGuidePanel').then((m) => ({ default: m.LifeGuidePanel }))
 );
-const MetalArbitrageTerminal = lazy(() =>
+const MetalArbitrageTerminal = lazyWithRetry(() =>
   import('./MetalArbitrageTerminal').then((m) => ({ default: m.MetalArbitrageTerminal }))
 );
 import type { MetalCode } from './MetalArbitrageTerminal';
-const EnergyMarketPanel = lazy(() =>
+const EnergyMarketPanel = lazyWithRetry(() =>
   import('./EnergyMarketPanel').then((m) => ({ default: m.EnergyMarketPanel }))
 );
-const PolymarketPulsePanel = lazy(() =>
+const PolymarketPulsePanel = lazyWithRetry(() =>
   import('./PolymarketPulsePanel').then((m) => ({ default: m.PolymarketPulsePanel }))
 );
-const TravelPanel = lazy(() =>
+const TravelPanel = lazyWithRetry(() =>
   import('./TravelPanel').then((m) => ({ default: m.TravelPanel }))
 );
-const RatesPanel = lazy(() =>
+const RatesPanel = lazyWithRetry(() =>
   import('./RatesPanel').then((m) => ({ default: m.RatesPanel }))
 );
-const SpeedTestPanel = lazy(() =>
+const SpeedTestPanel = lazyWithRetry(() =>
   import('./SpeedTestPanel').then((m) => ({ default: m.SpeedTestPanel }))
 );
-const DateCalcPanel = lazy(() =>
+const DateCalcPanel = lazyWithRetry(() =>
   import('./DateCalcPanel').then((m) => ({ default: m.DateCalcPanel }))
 );
-const ExploreLearningView = lazy(() =>
+const ExploreLearningView = lazyWithRetry(() =>
   import('./ExploreLearningView').then((m) => ({ default: m.ExploreLearningView }))
 );
-const LawsModal = lazy(() =>
+const LawsModal = lazyWithRetry(() =>
   import('./LawsModal').then((m) => ({ default: m.LawsModal }))
 );
 import type { LawsInitialTarget } from './LawsModal';
-const CountdownView = lazy(() =>
+const CountdownView = lazyWithRetry(() =>
   import('./CountdownView').then((m) => ({ default: m.CountdownView }))
 );
-const TaxCustomsPanel = lazy(() =>
+const TaxCustomsPanel = lazyWithRetry(() =>
   import('./TaxCustomsPanel').then((m) => ({ default: m.TaxCustomsPanel }))
 );
 import type { TaxPersonaTab } from './TaxCustomsPanel';
@@ -1031,7 +1071,7 @@ export const ToolsView: React.FC<ToolsViewProps> = ({
         lowLabel: '区间最低',
         baseBadge: '基准',
         targetBadge: '目标',
-        disclaimer: '融合新浪在岸/离岸、CFETS中间价、中行现汇牌价及交叉盘参考，实际结售汇以银行牌价为准',
+        disclaimer: '融合在岸/离岸、CFETS中间价、中行现汇牌价及交叉盘参考，实际结售汇以银行牌价为准',
         marketOpen: '交易中',
         marketClosed: '周末休市 · 周五收盘',
         offlineBadge: '离线快照',
@@ -1078,7 +1118,7 @@ export const ToolsView: React.FC<ToolsViewProps> = ({
         lowLabel: '區間最低',
         baseBadge: '基準',
         targetBadge: '目標',
-        disclaimer: '融合新浪在岸/離岸、CFETS中間價、中行現匯牌價及交叉盤參考，實際交易以銀行牌價為準',
+        disclaimer: '融合在岸/離岸、CFETS中間價、中行現匯牌價及交叉盤參考，實際交易以銀行牌價為準',
         marketOpen: '交易中',
         marketClosed: '週末休市 · 週五收盤',
         offlineBadge: '離線快照',
@@ -1219,7 +1259,7 @@ export const ToolsView: React.FC<ToolsViewProps> = ({
         lowLabel: 'Low',
         baseBadge: 'Base',
         targetBadge: 'Target',
-        disclaimer: 'Multi-source FX desk reference (Sina/CFETS/BOC/Cross); check bank execution quotes',
+        disclaimer: 'Multi-source FX desk reference (CFETS/BOC/Cross); check bank execution quotes',
         marketOpen: 'Trading',
         marketClosed: 'Weekend Closed · Fri Close',
         offlineBadge: 'Offline Snapshot',
@@ -1494,7 +1534,7 @@ export const ToolsView: React.FC<ToolsViewProps> = ({
           {
             id: 'tax_customs' as ToolSubTab,
             label: isChinese ? '财税关务' : 'Tax & Customs',
-            desc: isChinese ? '个税退税 · 跨境合规' : 'Tax & cross-border',
+            desc: isChinese ? '依法缴税跨境合规' : 'Tax & cross-border',
           },
           {
             id: 'laws' as ToolSubTab,
@@ -1687,6 +1727,7 @@ export const ToolsView: React.FC<ToolsViewProps> = ({
               : activeTab === 'travel' ||
                 activeTab === 'countdowns' ||
                 activeTab === 'rates' ||
+                activeTab === 'forex' ||
                 activeTab === 'calc' ||
                 activeTab === 'tax_customs' ||
                 isSpeedtestDetail ||
@@ -2056,7 +2097,14 @@ export const ToolsView: React.FC<ToolsViewProps> = ({
         {/* ================= TAB 4: 💱 实时汇率 (Apple HIG 双精度双向换算 + iOS Inset Grouped 三栏汇差条 + Apple Stocks 趋势图) ================= */}
         {activeTab === 'forex' && (() => {
           const providerCode = forexSnapshot.providerCode || (forexSnapshot.isLive ? 'er_api' : 'cache');
-          const providerDisplay = forexSnapshot.sourceName || forexPro.providers[providerCode];
+          const rawProviderDisplay = forexSnapshot.sourceName || forexPro.providers[providerCode];
+          const providerDisplay =
+            rawProviderDisplay
+              .replace(/新浪\s*FX\s*[·・,、/|]*\s*/gi, '')
+              .replace(/新浪\s*[·・,、/|]*\s*/g, '')
+              .replace(/\bSina(?:\s*FX)?\s*[·・,、/|]*\s*/gi, '')
+              .replace(/^[·・,、/|\s]+|[·・,、/|\s]+$/g, '')
+              .trim() || forexPro.providers[providerCode];
           const unitRateDirect = forexDirectUnitRate;
           const unitRateInverse = getUnitExchangeRate(forexTargetCurrency, forexBaseCurrency);
 
@@ -2186,44 +2234,53 @@ export const ToolsView: React.FC<ToolsViewProps> = ({
               : '--';
 
           return (
-            <div className="max-w-6xl mx-auto w-full h-full flex flex-col overflow-hidden gap-1.5">
-              {/* Unified Header Bar */}
-              <div className="min-h-[44px] flex items-center justify-between gap-2 border-b border-black/[0.06] dark:border-white/[0.09] pb-2 [@media(max-height:580px)]:pb-1.5 shrink-0">
-                <div className="flex-1 min-w-0 space-y-0.5">
-                  <div className="flex items-center gap-2 min-w-0">
-                    <h2 className="text-base sm:text-lg font-extrabold tracking-tight text-neutral-950 dark:text-neutral-50 flex items-center gap-1.5 truncate">
-                      <ArrowRightLeft className="w-4 h-4 text-[var(--ios-accent)] shrink-0" strokeWidth={1.75} />
-                      <span className="truncate">{ui.toolTabForex}</span>
-                    </h2>
-                    <button
-                      type="button"
-                      onClick={handleRefreshForex}
-                      disabled={isForexRefreshing}
-                      title={ui.toolRefreshLive}
-                      aria-label={ui.toolRefreshLive}
-                      className="relative w-8 h-8 rounded-full bg-[var(--ios-accent)]/12 hover:bg-[var(--ios-accent)]/20 text-[var(--ios-accent)] border border-[var(--ios-accent)]/20 flex items-center justify-center active:scale-95 transition-all cursor-pointer shrink-0"
-                    >
-                      {isForexRefreshing && (
-                        <span
-                          aria-hidden="true"
-                          className="pointer-events-none absolute -inset-1 rounded-full border border-[var(--ios-accent)]/55 animate-sync-halo"
-                        />
-                      )}
-                      <RefreshCw className={`w-3.5 h-3.5 ${isForexRefreshing ? 'animate-spin' : ''}`} strokeWidth={1.75} />
-                    </button>
-                    <span
-                      className={`hidden sm:inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[10px] font-bold border truncate max-w-[230px] ${
-                        forexSnapshot.isLive
-                          ? 'bg-emerald-500/10 text-emerald-700 dark:text-emerald-300 border-emerald-500/25'
-                          : 'bg-neutral-500/10 text-neutral-600 dark:text-neutral-300 border-neutral-500/20'
-                      }`}
-                      title={`${forexPro.sourcePrefix}: ${providerDisplay}`}
-                    >
-                      <span className={`w-1.5 h-1.5 rounded-full shrink-0 ${forexSnapshot.isLive ? 'bg-emerald-500' : 'bg-amber-500'}`} />
-                      <span className="truncate">{forexPro.sourcePrefix}：{providerDisplay}</span>
-                    </span>
-                  </div>
-                  <div className="text-[10px] font-mono tabular-nums text-neutral-500 dark:text-neutral-400 flex flex-wrap items-center gap-x-2 gap-y-0.5 ps-5.5">
+            <div className="flex-1 h-full min-h-0 flex flex-col overflow-hidden gap-1.5 pb-[max(0.25rem,env(safe-area-inset-bottom))]">
+              {/* Top Header — unified with RatesPanel (存贷测算) */}
+              <div className="min-h-[38px] [@media(max-height:580px)]:min-h-[34px] flex items-center justify-between gap-2 border-b border-black/[0.06] dark:border-white/[0.09] pb-1.5 shrink-0">
+                <div className="flex items-center gap-2 min-w-0">
+                  <h2 className="text-base sm:text-lg font-extrabold tracking-tight text-[#1D1D1F] dark:text-[#F5F5F7] flex items-center gap-2 truncate">
+                    <ArrowRightLeft className="w-4 h-4 text-[#007AFF] dark:text-[#0A84FF] shrink-0" strokeWidth={1.75} />
+                    <span className="truncate">{ui.toolTabForex}</span>
+                  </h2>
+                  <button
+                    type="button"
+                    onClick={handleRefreshForex}
+                    disabled={isForexRefreshing}
+                    title={ui.toolRefreshLive}
+                    aria-label={ui.toolRefreshLive}
+                    className="relative w-8 h-8 rounded-full bg-black/[0.05] hover:bg-black/[0.08] dark:bg-white/[0.08] dark:hover:bg-white/[0.12] text-[#007AFF] dark:text-[#64D2FF] flex items-center justify-center active:scale-95 transition-all cursor-pointer shrink-0"
+                  >
+                    {isForexRefreshing && (
+                      <span
+                        aria-hidden="true"
+                        className="pointer-events-none absolute -inset-1 rounded-full border border-[#007AFF]/50 animate-sync-halo"
+                      />
+                    )}
+                    <RefreshCw className={`w-3.5 h-3.5 ${isForexRefreshing ? 'animate-spin' : ''}`} strokeWidth={1.75} />
+                  </button>
+                  <span
+                    className={`hidden sm:inline-flex landscape:hidden items-center gap-1 px-2 py-0.5 rounded-full text-[10px] font-bold border truncate max-w-[230px] ${
+                      forexSnapshot.isLive
+                        ? 'bg-emerald-500/10 text-emerald-700 dark:text-emerald-300 border-emerald-500/25'
+                        : 'bg-neutral-500/10 text-neutral-600 dark:text-neutral-300 border-neutral-500/20'
+                    }`}
+                    title={`${forexPro.sourcePrefix}: ${providerDisplay}`}
+                  >
+                    <span className={`w-1.5 h-1.5 rounded-full shrink-0 ${forexSnapshot.isLive ? 'bg-emerald-500' : 'bg-amber-500'}`} />
+                    <span className="truncate">{forexPro.sourcePrefix}：{providerDisplay}</span>
+                  </span>
+                </div>
+
+                <div className="flex items-center gap-2 shrink-0">
+                  {toolCloseBtn}
+                </div>
+              </div>
+
+              {/* Main Single-Viewport Content — aligned with RatesPanel max-w-6xl container */}
+              <div className="flex-1 min-h-0 flex flex-col overflow-hidden">
+                <div className="max-w-6xl mx-auto w-full flex-1 min-h-0 flex flex-col gap-1.5 overflow-hidden">
+                  {/* Compact Quote Date & Market Status Meta Row */}
+                  <div className="shrink-0 text-[10px] font-mono tabular-nums text-neutral-500 dark:text-neutral-400 flex flex-wrap items-center gap-x-2 gap-y-0.5 px-0.5">
                     <span>
                       {forexPro.quoteDateLabel}：{forexSnapshot.rateDate || toDateString(new Date())}
                       {forexSnapshot.updatedAt ? ` · ${forexSnapshot.updatedAt}` : ''}
@@ -2246,17 +2303,11 @@ export const ToolsView: React.FC<ToolsViewProps> = ({
                       </span>
                     )}
                   </div>
-                </div>
 
-                <div className="flex items-center gap-2 shrink-0">
-                  {toolCloseBtn}
-                </div>
-              </div>
-
-              {/* Responsive 2-Column Trading Desk Split (>=768px & Landscape Short Viewports) */}
-              <div className="flex-1 min-h-0 flex flex-col md:grid md:grid-cols-12 md:grid-rows-[minmax(0,1fr)] [@media(max-height:560px)]:grid [@media(max-height:560px)]:grid-cols-12 [@media(max-height:560px)]:grid-rows-[minmax(0,1fr)] gap-2.5 py-0.5 overflow-y-auto md:overflow-hidden [@media(max-height:560px)]:overflow-hidden pb-6 md:pb-1 [@media(max-height:560px)]:pb-1">
-                {/* Left Column: Bidirectional Converter + iOS Inset Grouped Strip + Trend Chart */}
-                <div className="shrink-0 md:shrink [@media(max-height:560px)]:shrink md:col-span-6 [@media(max-height:560px)]:col-span-6 flex flex-col gap-2 md:min-h-0 [@media(max-height:560px)]:min-h-0 md:h-full [@media(max-height:560px)]:h-full md:overflow-y-auto [@media(max-height:560px)]:overflow-y-auto md:pb-6 [@media(max-height:560px)]:pb-6 pe-0.5">
+                  {/* Responsive 2-Column Trading Desk Split (>=768px & Landscape Short Viewports) */}
+                  <div className="flex-1 min-h-0 flex flex-col md:grid md:grid-cols-12 md:grid-rows-[minmax(0,1fr)] [@media(max-height:560px)]:grid [@media(max-height:560px)]:grid-cols-12 [@media(max-height:560px)]:grid-rows-[minmax(0,1fr)] gap-2.5 overflow-y-auto md:overflow-hidden [@media(max-height:560px)]:overflow-hidden pb-1 overscroll-contain">
+                    {/* Left Column: Bidirectional Converter + iOS Inset Grouped Strip + Trend Chart */}
+                    <div className="shrink-0 md:shrink [@media(max-height:560px)]:shrink md:col-span-6 [@media(max-height:560px)]:col-span-6 flex flex-col gap-2 md:min-h-0 [@media(max-height:560px)]:min-h-0 md:h-full [@media(max-height:560px)]:h-full md:overflow-y-auto [@media(max-height:560px)]:overflow-y-auto md:pb-1 [@media(max-height:560px)]:pb-1 pe-0.5 overscroll-contain">
                   {/* Bidirectional Dual-Currency Converter Card */}
                   <div className="rounded-2xl bg-white dark:bg-[#1C1C1E] [.amoled-mode_&]:bg-[#1C1C1E] border border-black/[0.06] dark:border-white/[0.09] p-2.5 space-y-2 shadow-2xs shrink-0">
                     <div className="grid grid-cols-[minmax(0,1fr)_auto_minmax(0,1fr)] items-center gap-1 sm:gap-1.5">
@@ -2715,7 +2766,7 @@ export const ToolsView: React.FC<ToolsViewProps> = ({
                 </div>
 
                 {/* Right Column: Clean 2-Column Multi-Currency Grid (Tap-to-Target + Anti-Self-Exchange Swap) + Attribution */}
-                <div className="shrink-0 md:shrink [@media(max-height:560px)]:shrink md:col-span-6 [@media(max-height:560px)]:col-span-6 flex flex-col gap-2 md:min-h-0 [@media(max-height:560px)]:min-h-0 md:h-full [@media(max-height:560px)]:h-full md:overflow-y-auto [@media(max-height:560px)]:overflow-y-auto md:pb-6 [@media(max-height:560px)]:pb-6 pe-0.5">
+                <div className="shrink-0 md:shrink [@media(max-height:560px)]:shrink md:col-span-6 [@media(max-height:560px)]:col-span-6 flex flex-col gap-2 md:min-h-0 [@media(max-height:560px)]:min-h-0 md:h-full [@media(max-height:560px)]:h-full md:overflow-y-auto [@media(max-height:560px)]:overflow-y-auto md:pb-1 [@media(max-height:560px)]:pb-1 pe-0.5 overscroll-contain">
                   <div className="grid grid-cols-2 gap-1.5">
                     {Object.keys(currencyMatrix).map((code) => {
                       const item = currencyMatrix[code];
@@ -2780,23 +2831,25 @@ export const ToolsView: React.FC<ToolsViewProps> = ({
                 </div>
               </div>
 
-              {/* Standalone Full-Width Authoritative Attribution Footer */}
-              <div className="w-full shrink-0 flex items-center justify-between gap-2 text-[11px] text-[#86868B] pt-3 mt-2 border-t border-black/[0.05] dark:border-white/[0.09] px-1 pb-[calc(env(safe-area-inset-bottom)+4px)]">
-                <span className="truncate leading-relaxed">
-                  {forexPro.sourcePrefix}：{providerDisplay} · {forexPro.disclaimer}
-                </span>
-                <span
-                  className={`inline-flex items-center gap-1.5 px-2 py-0.5 rounded-full font-mono tabular-nums text-[10px] font-semibold shrink-0 ${
-                    isOfflineSnapshot
-                      ? 'bg-black/[0.05] dark:bg-white/[0.08] text-[#6E6E73] dark:text-[#98989D]'
-                      : 'bg-emerald-500/10 text-emerald-600 dark:text-emerald-400'
-                  }`}
-                >
-                  {!isOfflineSnapshot && (
-                    <span className="w-1.5 h-1.5 rounded-full bg-emerald-500 animate-pulse shrink-0" aria-hidden="true" />
-                  )}
-                  <span>{isOfflineSnapshot ? 'OFFLINE' : 'LIVE'}</span>
-                </span>
+                  {/* Pinned Authoritative Footer — unified with RatesPanel (存贷测算) */}
+                  <div className="shrink-0 text-[10px] text-neutral-400 flex items-center justify-between gap-2 px-1">
+                    <span className="truncate">
+                      {forexPro.sourcePrefix}：{providerDisplay} · {forexPro.disclaimer}
+                    </span>
+                    <span
+                      className={`inline-flex items-center gap-1 px-1.5 py-0.5 rounded-full font-mono tabular-nums text-[9.5px] font-semibold shrink-0 ${
+                        isOfflineSnapshot
+                          ? 'bg-black/[0.05] dark:bg-white/[0.08] text-[#6E6E73] dark:text-[#98989D]'
+                          : 'bg-emerald-500/10 text-emerald-600 dark:text-emerald-400'
+                      }`}
+                    >
+                      {!isOfflineSnapshot && (
+                        <span className="w-1.5 h-1.5 rounded-full bg-emerald-500 animate-pulse shrink-0" aria-hidden="true" />
+                      )}
+                      <span>{isOfflineSnapshot ? 'OFFLINE' : 'LIVE'}</span>
+                    </span>
+                  </div>
+                </div>
               </div>
             </div>
           );

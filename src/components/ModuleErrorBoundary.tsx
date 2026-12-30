@@ -34,10 +34,28 @@ export class ModuleErrorBoundary extends Component<
     }
   }
 
+  private isDynamicImportError(): boolean {
+    return /Failed to fetch dynamically imported module|Importing a module script failed|Loading chunk/i.test(
+      this.state.errorMessage
+    );
+  }
+
+  private handleReload = () => {
+    if (this.isDynamicImportError() && typeof window !== 'undefined') {
+      window.location.reload();
+      return;
+    }
+    this.setState({ hasError: false, errorMessage: '' });
+  };
+
   private handleResetModule = () => {
     try {
       this.props.onResetCache?.();
     } catch {}
+    if (this.isDynamicImportError() && typeof window !== 'undefined') {
+      window.location.reload();
+      return;
+    }
     this.setState({ hasError: false, errorMessage: '' });
   };
 
@@ -45,6 +63,8 @@ export class ModuleErrorBoundary extends Component<
     if (!this.state.hasError) {
       return this.props.children;
     }
+
+    const isChunkLoadErr = this.isDynamicImportError();
 
     return (
       <div className="flex-1 flex items-center justify-center p-6 bg-[#F2F2F7] dark:bg-black min-h-[260px]">
@@ -54,16 +74,20 @@ export class ModuleErrorBoundary extends Component<
           </div>
           <div className="space-y-1">
             <h3 className="text-[15px] font-bold text-neutral-950 dark:text-white">
-              {this.props.moduleName} 渲染异常
+              {isChunkLoadErr
+                ? `${this.props.moduleName} 加载中断`
+                : `${this.props.moduleName} 渲染异常`}
             </h3>
             <p className="text-xs text-neutral-500 dark:text-neutral-400 break-words leading-relaxed">
-              该模块发生局部异常，其余应用功能不受影响。
+              {isChunkLoadErr
+                ? '模块资源请求临时中断，请点击重新加载以刷新页面恢复。'
+                : '该模块发生局部异常，其余应用功能不受影响。'}
             </p>
           </div>
           <div className="flex items-center justify-center gap-2 pt-1">
             <button
               type="button"
-              onClick={() => this.setState({ hasError: false, errorMessage: '' })}
+              onClick={this.handleReload}
               className="px-4 py-2 rounded-full bg-black/[0.05] dark:bg-white/[0.08] text-xs font-semibold text-neutral-900 dark:text-white cursor-pointer active:scale-[0.98] transition-transform"
             >
               重新加载

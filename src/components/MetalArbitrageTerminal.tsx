@@ -1282,17 +1282,6 @@ export const MetalArbitrageTerminal: React.FC<MetalArbitrageTerminalProps> = ({
     'metal-4d-drawer'
   );
 
-  useEffect(() => {
-    if (!showMobileSheet) return;
-    const onKeyDown = (e: KeyboardEvent) => {
-      if (e.key === 'Escape') {
-        closeDrawer();
-      }
-    };
-    window.addEventListener('keydown', onKeyDown);
-    return () => window.removeEventListener('keydown', onKeyDown);
-  }, [showMobileSheet, closeDrawer]);
-
   const applyLiveQuotes = useCallback(
     (quotes: ParsedLiveMetalQuotes, baseSnapshot?: TerminalPersistedState) => {
       setState((prev) => {
