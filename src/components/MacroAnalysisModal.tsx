@@ -753,7 +753,7 @@ export const MacroAnalysisModal: React.FC<MacroAnalysisModalProps> = ({
 
   const modalContent = (
     <div
-      className={`fixed inset-0 ${zIndexClass || (isNested ? 'z-[60]' : 'z-50')} flex items-center justify-center overflow-y-auto px-2.5 sm:px-5 pt-[max(1.15rem,calc(env(safe-area-inset-top)+0.6rem))] pb-[max(1.15rem,calc(env(safe-area-inset-bottom)+0.6rem))] sm:pt-[max(1.5rem,calc(env(safe-area-inset-top)+0.75rem))] sm:pb-[max(1.5rem,calc(env(safe-area-inset-bottom)+0.75rem))] [@media(max-height:560px)]:py-2.5 [@media(max-height:560px)]:px-3 bg-black/55 backdrop-blur-md select-none animate-modal-backdrop`}
+      className={`fixed inset-0 ${zIndexClass || (isNested ? 'z-[60]' : 'z-50')} flex items-center justify-center overflow-y-auto landscape:overflow-hidden px-2.5 sm:px-5 pt-[max(1.15rem,calc(env(safe-area-inset-top)+0.6rem))] pb-[max(1.15rem,calc(env(safe-area-inset-bottom)+0.6rem))] sm:pt-[max(1.5rem,calc(env(safe-area-inset-top)+0.75rem))] sm:pb-[max(1.5rem,calc(env(safe-area-inset-bottom)+0.75rem))] [@media(max-height:560px)]:py-2.5 [@media(max-height:560px)]:px-3 landscape:pt-[max(0.45rem,calc(env(safe-area-inset-top)+0.2rem))] landscape:pb-[max(0.45rem,calc(env(safe-area-inset-bottom)+0.2rem))] landscape:pl-[max(0.6rem,calc(env(safe-area-inset-left)+0.25rem))] landscape:pr-[max(0.6rem,calc(env(safe-area-inset-right)+0.25rem))] bg-black/55 backdrop-blur-md select-none animate-modal-backdrop`}
       onClick={(e) => {
         if (e.target === e.currentTarget) handleClose();
       }}
@@ -763,10 +763,10 @@ export const MacroAnalysisModal: React.FC<MacroAnalysisModalProps> = ({
         role="dialog"
         aria-modal="true"
         aria-label={activeIndicator.officialName}
-        className="econ-modal-cq my-auto w-full max-w-xl sm:max-w-2xl lg:max-w-4xl xl:max-w-5xl [@media(max-height:560px)]:max-w-5xl max-h-[calc(100dvh-2.4rem-env(safe-area-inset-top)-env(safe-area-inset-bottom))] sm:max-h-[min(860px,calc(100dvh-3.2rem-env(safe-area-inset-top)-env(safe-area-inset-bottom)))] [@media(max-height:560px)]:max-h-[calc(100dvh-1.3rem-env(safe-area-inset-top)-env(safe-area-inset-bottom))] flex flex-col overflow-hidden rounded-2xl bg-[#F2F2F7]/95 dark:bg-[#1C1C1E]/95 [.amoled-mode_&]:bg-black backdrop-blur-2xl backdrop-saturate-180 border border-black/[0.06] dark:border-white/[0.09] shadow-2xl p-2.5 sm:p-3.5 lg:p-4 [@media(max-height:560px)]:p-2 gap-1.5 sm:gap-2 [@media(max-height:560px)]:gap-1.5 animate-modal-sheet"
+        className="econ-modal-cq my-auto landscape:my-0 w-full max-w-xl sm:max-w-2xl lg:max-w-4xl xl:max-w-5xl landscape:max-w-[min(96vw,1240px)] max-h-[calc(100dvh-2.4rem-env(safe-area-inset-top)-env(safe-area-inset-bottom))] sm:max-h-[min(860px,calc(100dvh-3.2rem-env(safe-area-inset-top)-env(safe-area-inset-bottom)))] landscape:h-full landscape:max-h-[min(820px,100%)] landscape:min-h-0 flex flex-col overflow-hidden rounded-2xl bg-[#F2F2F7]/95 dark:bg-[#1C1C1E]/95 [.amoled-mode_&]:bg-black backdrop-blur-2xl backdrop-saturate-180 border border-black/[0.06] dark:border-white/[0.09] shadow-2xl p-2.5 sm:p-3.5 lg:p-4 landscape:p-2.5 lg:landscape:p-3.5 gap-1.5 sm:gap-2 landscape:gap-1.5 lg:landscape:gap-2 animate-modal-sheet"
       >
         {/* Top Title Header */}
-        <div className="shrink-0 flex items-center justify-between gap-2 pb-1.5 border-b border-black/[0.08] dark:border-white/[0.1]">
+        <div className="shrink-0 flex items-center justify-between gap-2 pb-1.5 landscape:pb-1 border-b border-black/[0.08] dark:border-white/[0.1]">
           <div className="min-w-0">
             <h2 className="econ-modal-title [@media(max-height:560px)]:text-sm font-bold tracking-tight text-neutral-900 dark:text-neutral-50 leading-tight truncate">
               {activeIndicator.officialName}
@@ -818,9 +818,9 @@ export const MacroAnalysisModal: React.FC<MacroAnalysisModalProps> = ({
         </div>
 
         {/* Main Compact Card Container (Single-Column Portrait / Container-Query Split Panel) */}
-        <div className="econ-split-panel flex-1 min-h-0 rounded-2xl bg-white dark:bg-[#2C2C2E] [.amoled-mode_&]:bg-[#1C1C1E] border border-black/[0.06] dark:border-white/[0.09] p-2 sm:p-3 lg:p-3.5 [@media(max-height:560px)]:p-2 flex flex-col justify-between gap-1.5 sm:gap-2 landscape:grid landscape:grid-cols-12 landscape:min-h-0 landscape:gap-2.5 landscape:items-stretch overflow-y-auto overscroll-contain landscape:overflow-hidden">
+        <div className="econ-split-panel flex-1 min-h-0 rounded-2xl bg-white dark:bg-[#2C2C2E] [.amoled-mode_&]:bg-[#1C1C1E] border border-black/[0.06] dark:border-white/[0.09] p-2 sm:p-3 lg:p-3.5 landscape:p-2 lg:landscape:p-3.5 flex flex-col justify-between gap-1.5 sm:gap-2 landscape:grid landscape:grid-cols-12 landscape:min-h-0 landscape:gap-2.5 lg:landscape:gap-3.5 landscape:items-stretch overflow-y-auto overscroll-contain landscape:overflow-hidden">
           {/* Left Pane: Hero Readout + Timeframe Switcher + Chart */}
-          <div className="econ-split-main min-w-0 flex-1 min-h-0 flex flex-col justify-between gap-1.5 landscape:col-span-6 landscape:h-full">
+          <div className="econ-split-main min-w-0 flex-1 min-h-0 flex flex-col justify-between gap-1.5 landscape:col-span-6 lg:landscape:col-span-7 landscape:h-full landscape:overflow-hidden">
             {/* Hero Value + Period Delta + Release Date */}
             <div className="space-y-1">
               <div className="flex flex-wrap items-baseline gap-x-2 gap-y-0.5">
@@ -1130,7 +1130,7 @@ export const MacroAnalysisModal: React.FC<MacroAnalysisModalProps> = ({
           </div>
 
           {/* Right Pane: Key Stats Grid + Macro Interpretation + Drill-Down Comparison */}
-          <div className="econ-split-side min-w-0 shrink-0 flex flex-col justify-between gap-1.5 landscape:col-span-6 landscape:min-h-0 landscape:overflow-y-auto landscape:pb-1 landscape:border-s landscape:border-neutral-200/80 dark:landscape:border-neutral-700/70 [.amoled-mode_&]:landscape:border-white/12 landscape:ps-3 landscape:max-h-full">
+          <div className="econ-split-side min-w-0 shrink-0 flex flex-col justify-between landscape:justify-start gap-1.5 lg:landscape:gap-2.5 landscape:col-span-6 lg:landscape:col-span-5 landscape:h-full landscape:min-h-0 landscape:overflow-y-auto landscape:overscroll-contain landscape:pb-1 landscape:border-s landscape:border-neutral-200/80 dark:landscape:border-neutral-700/70 [.amoled-mode_&]:landscape:border-white/12 landscape:ps-3 landscape:max-h-full">
             {/* Bottom / Right 2-Column Key Stats Grid */}
             <div className="pt-1.5 border-t border-neutral-200/90 dark:border-neutral-700/70 [.amoled-mode_&]:border-white/10 landscape:pt-0 landscape:border-t-0 grid grid-cols-2 gap-x-2.5 sm:gap-x-4 gap-y-0.5 text-[10px] sm:text-xs">
               <div className="space-y-1 min-w-0">
@@ -1640,14 +1640,14 @@ export const MacroAnalysisModal: React.FC<MacroAnalysisModalProps> = ({
               onMouseLeave={() => setIsCapsulePaused(false)}
               onTouchStart={() => setIsCapsulePaused(true)}
               onTouchEnd={() => setIsCapsulePaused(false)}
-              className="shrink-0 rounded-[22px] bg-white/88 dark:bg-[#1C1C1E]/88 backdrop-blur-2xl border border-black/[0.06] dark:border-white/[0.10] shadow-[0_8px_30px_rgba(0,0,0,0.07)] overflow-hidden flex items-stretch"
+              className="shrink-0 rounded-[22px] landscape:rounded-2xl bg-white/88 dark:bg-[#1C1C1E]/88 backdrop-blur-2xl border border-black/[0.06] dark:border-white/[0.10] shadow-[0_8px_30px_rgba(0,0,0,0.07)] overflow-hidden flex items-stretch"
             >
               <div
                 aria-hidden="true"
                 className="w-[3.5px] shrink-0"
                 style={{ backgroundColor: railColor }}
               />
-              <div className="flex-1 min-w-0 px-2.5 sm:px-3 py-2 flex flex-col sm:flex-row sm:items-center gap-2">
+              <div className="flex-1 min-w-0 px-2.5 sm:px-3 py-2 landscape:py-1 flex flex-col sm:flex-row landscape:flex-row sm:items-center landscape:items-center gap-2 landscape:gap-2">
                 {/* Minimal Segmented Capsule Switcher */}
                 <div className="shrink-0 inline-flex self-start sm:self-auto items-center p-[2px] rounded-full bg-black/[0.05] dark:bg-white/[0.08]">
                   <button
@@ -1751,15 +1751,15 @@ export const MacroAnalysisModal: React.FC<MacroAnalysisModalProps> = ({
 
         {/* Same-Category Sibling Hyperlinks Footer for Seamless In-Modal Switching */}
         {siblingPeers && siblingPeers.length > 0 && onSelectSibling && (
-          <div className="shrink-0 flex flex-wrap items-center justify-between gap-x-3 gap-y-1 px-1 pt-0.5 text-[11px] sm:text-xs">
-            <span className="text-neutral-500 dark:text-neutral-400 font-medium shrink-0">
+          <div className="shrink-0 flex flex-wrap landscape:flex-nowrap items-center justify-between gap-x-3 gap-y-1 px-1 pt-0.5 landscape:pt-0 text-[11px] sm:text-xs landscape:overflow-x-auto landscape:no-scrollbar">
+            <span className="text-neutral-500 dark:text-neutral-400 font-medium shrink-0 whitespace-nowrap">
               {language === 'zh-TW'
                 ? '同分類指標'
                 : isZh
                 ? '同分类指标'
                 : 'Same Category'}
             </span>
-            <div className="flex flex-wrap items-center justify-end gap-x-3 gap-y-1 min-w-0">
+            <div className="flex flex-wrap landscape:flex-nowrap items-center justify-end gap-x-3 gap-y-1 min-w-0">
               {siblingPeers.map((peer) => (
                 <button
                   key={peer.rowId}

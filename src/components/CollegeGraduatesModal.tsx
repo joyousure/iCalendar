@@ -218,12 +218,12 @@ export const CollegeGraduatesModal: React.FC<CollegeGraduatesModalProps> = ({
 
   return createPortal(
     <div
-      className="fixed inset-0 z-[70] flex items-center justify-center p-2 sm:p-4 bg-black/45 dark:bg-black/65 backdrop-blur-md animate-fade-in"
+      className="fixed inset-0 z-[70] flex items-center justify-center p-2 sm:p-4 landscape:overflow-hidden landscape:pt-[max(0.45rem,calc(env(safe-area-inset-top)+0.2rem))] landscape:pb-[max(0.45rem,calc(env(safe-area-inset-bottom)+0.2rem))] landscape:pl-[max(0.6rem,calc(env(safe-area-inset-left)+0.25rem))] landscape:pr-[max(0.6rem,calc(env(safe-area-inset-right)+0.25rem))] bg-black/45 dark:bg-black/65 backdrop-blur-md animate-fade-in"
       onClick={handleClose}
       dir={isRtl ? 'rtl' : 'ltr'}
     >
       <div
-        className="w-full max-w-[820px] landscape:max-w-[96vw] max-h-[93vh] sm:max-h-[90vh] landscape:h-[calc(100dvh-1rem-env(safe-area-inset-top)-env(safe-area-inset-bottom))] landscape:max-h-[calc(100dvh-1rem-env(safe-area-inset-top)-env(safe-area-inset-bottom))] landscape:min-h-0 flex flex-col gap-2 landscape:gap-1.5 [@media(max-height:540px)]:gap-1.5 rounded-[24px] sm:rounded-[28px] bg-[#F5F5F7]/95 dark:bg-[#1C1C1E]/95 [.amoled-mode_&]:bg-[#09090B]/96 backdrop-blur-2xl border border-black/[0.08] dark:border-white/[0.1] shadow-[0_24px_60px_rgba(0,0,0,0.28)] p-3 sm:p-4 landscape:p-2.5 [@media(max-height:540px)]:p-2.5 overflow-y-auto landscape:overflow-hidden overscroll-contain"
+        className="w-full max-w-[820px] landscape:my-0 landscape:max-w-[min(96vw,1240px)] max-h-[93vh] sm:max-h-[90vh] landscape:h-full landscape:max-h-[min(820px,100%)] landscape:min-h-0 flex flex-col gap-2 landscape:gap-1.5 lg:landscape:gap-2 rounded-[24px] sm:rounded-[28px] bg-[#F5F5F7]/95 dark:bg-[#1C1C1E]/95 [.amoled-mode_&]:bg-[#09090B]/96 backdrop-blur-2xl border border-black/[0.08] dark:border-white/[0.1] shadow-[0_24px_60px_rgba(0,0,0,0.28)] p-3 sm:p-4 landscape:p-2.5 lg:landscape:p-3.5 overflow-y-auto landscape:overflow-hidden overscroll-contain"
         onClick={(e) => e.stopPropagation()}
       >
         {/* Header */}
@@ -303,9 +303,9 @@ export const CollegeGraduatesModal: React.FC<CollegeGraduatesModalProps> = ({
           </div>
         </div>
 
-        <div className="contents landscape:grid landscape:grid-cols-12 landscape:min-h-0 landscape:gap-2.5 landscape:items-stretch landscape:flex-1">
+        <div className="contents landscape:flex-1 landscape:grid landscape:grid-cols-12 landscape:min-h-0 landscape:gap-2.5 lg:landscape:gap-3.5 landscape:items-stretch landscape:overflow-hidden">
         {/* Interactive Chart Card */}
-        <div className="rounded-2xl bg-white/90 dark:bg-white/[0.04] border border-black/[0.05] dark:border-white/[0.07] p-2.5 sm:p-3.5 landscape:col-span-6 landscape:min-h-0 landscape:h-full landscape:flex landscape:flex-col landscape:overflow-hidden">
+        <div className="rounded-2xl bg-white/90 dark:bg-white/[0.04] border border-black/[0.05] dark:border-white/[0.07] p-2.5 sm:p-3.5 landscape:col-span-7 landscape:min-h-0 landscape:h-full landscape:flex landscape:flex-col landscape:overflow-hidden">
           {/* Dynamic scrubbing readout + legend */}
           <div className="flex flex-wrap items-center justify-between gap-2 text-[11px] sm:text-xs tabular-nums mb-1.5">
             <div className="flex items-center gap-2 font-bold">
@@ -339,7 +339,7 @@ export const CollegeGraduatesModal: React.FC<CollegeGraduatesModalProps> = ({
             ref={svgRef}
             viewBox={`0 0 ${W} ${H}`}
             preserveAspectRatio="xMidYMid meet"
-            className="w-full h-[200px] sm:h-[235px] [@media(max-height:540px)]:h-[145px] touch-none select-none overflow-visible cursor-crosshair"
+            className="w-full h-[200px] sm:h-[235px] landscape:flex-1 landscape:min-h-0 landscape:h-full landscape:max-h-full touch-none select-none overflow-visible cursor-crosshair"
             onPointerDown={handleSvgPointerDown}
             onPointerMove={handleSvgPointerMove}
             onPointerUp={handleSvgPointerUp}
@@ -507,7 +507,7 @@ export const CollegeGraduatesModal: React.FC<CollegeGraduatesModalProps> = ({
           </svg>
         </div>
 
-        <div className="contents landscape:flex landscape:flex-col landscape:gap-2 landscape:col-span-6 landscape:min-h-0 landscape:overflow-y-auto landscape:pb-1 landscape:max-h-full">
+        <div className="contents landscape:flex landscape:flex-col landscape:gap-2 landscape:col-span-5 landscape:h-full landscape:min-h-0 landscape:max-h-full landscape:overflow-y-auto landscape:overscroll-contain landscape:pb-1">
         {/* Four Cycle Phase Cards (Climbing / Plateau / Retreat / Decline) */}
         <div className="shrink-0 grid grid-cols-1 sm:grid-cols-2 gap-1.5 [@media(max-height:540px)]:gap-1">
           {GRADUATE_PHASES.map((ph) => {

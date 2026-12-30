@@ -592,7 +592,7 @@ export const HouseholdLoansModal: React.FC<HouseholdLoansModalProps> = ({
 
   const modalContent = (
     <div
-      className={`fixed inset-0 ${zIndexClass || 'z-50'} flex items-center justify-center overflow-hidden px-2 sm:px-5 pt-[max(0.75rem,calc(env(safe-area-inset-top)+0.4rem))] pb-[max(0.75rem,calc(env(safe-area-inset-bottom)+0.4rem))] sm:pt-[max(1.25rem,calc(env(safe-area-inset-top)+0.65rem))] sm:pb-[max(1.25rem,calc(env(safe-area-inset-bottom)+0.65rem))] [@media(max-height:560px)]:pt-[max(0.45rem,env(safe-area-inset-top))] [@media(max-height:560px)]:pb-[max(0.45rem,env(safe-area-inset-bottom))] [@media(max-height:560px)]:px-2.5 bg-black/55 backdrop-blur-md select-none animate-modal-backdrop`}
+      className={`fixed inset-0 ${zIndexClass || 'z-50'} flex items-center justify-center overflow-hidden px-2 sm:px-5 pt-[max(0.75rem,calc(env(safe-area-inset-top)+0.4rem))] pb-[max(0.75rem,calc(env(safe-area-inset-bottom)+0.4rem))] sm:pt-[max(1.25rem,calc(env(safe-area-inset-top)+0.65rem))] sm:pb-[max(1.25rem,calc(env(safe-area-inset-bottom)+0.65rem))] [@media(max-height:560px)]:pt-[max(0.45rem,env(safe-area-inset-top))] [@media(max-height:560px)]:pb-[max(0.45rem,env(safe-area-inset-bottom))] [@media(max-height:560px)]:px-2.5 landscape:pt-[max(0.45rem,calc(env(safe-area-inset-top)+0.2rem))] landscape:pb-[max(0.45rem,calc(env(safe-area-inset-bottom)+0.2rem))] landscape:pl-[max(0.6rem,calc(env(safe-area-inset-left)+0.25rem))] landscape:pr-[max(0.6rem,calc(env(safe-area-inset-right)+0.25rem))] bg-black/55 backdrop-blur-md select-none animate-modal-backdrop`}
       onClick={(e) => {
         if (e.target === e.currentTarget) handleClose();
       }}
@@ -602,7 +602,7 @@ export const HouseholdLoansModal: React.FC<HouseholdLoansModalProps> = ({
         role="dialog"
         aria-modal="true"
         aria-label={copy.title}
-        className="econ-modal-cq my-auto w-full max-w-3xl lg:max-w-5xl xl:max-w-6xl [@media(max-height:560px)]:max-w-6xl h-[calc(100dvh-1.6rem-env(safe-area-inset-top)-env(safe-area-inset-bottom))] sm:h-[min(840px,calc(100dvh-2.6rem-env(safe-area-inset-top)-env(safe-area-inset-bottom)))] [@media(max-height:560px)]:h-[calc(100dvh-0.9rem-env(safe-area-inset-top)-env(safe-area-inset-bottom))] flex flex-col overflow-hidden rounded-2xl bg-[#F2F2F7]/95 dark:bg-[#1C1C1E]/95 [.amoled-mode_&]:bg-black backdrop-blur-2xl backdrop-saturate-180 border border-black/[0.06] dark:border-white/[0.09] shadow-2xl p-2 sm:p-3.5 pb-[max(1rem,env(safe-area-inset-bottom))] sm:pb-[max(1rem,env(safe-area-inset-bottom))] [@media(max-height:560px)]:p-2 gap-1.5 sm:gap-2 [@media(max-height:560px)]:gap-1 animate-modal-sheet"
+        className="econ-modal-cq my-auto landscape:my-0 w-full max-w-3xl lg:max-w-5xl xl:max-w-6xl landscape:max-w-[min(96vw,1240px)] h-[calc(100dvh-1.6rem-env(safe-area-inset-top)-env(safe-area-inset-bottom))] sm:h-[min(840px,calc(100dvh-2.6rem-env(safe-area-inset-top)-env(safe-area-inset-bottom)))] landscape:h-full landscape:max-h-[min(820px,100%)] landscape:min-h-0 flex flex-col overflow-hidden rounded-2xl bg-[#F2F2F7]/95 dark:bg-[#1C1C1E]/95 [.amoled-mode_&]:bg-black backdrop-blur-2xl backdrop-saturate-180 border border-black/[0.06] dark:border-white/[0.09] shadow-2xl p-2 sm:p-3.5 landscape:p-2.5 lg:landscape:p-3.5 pb-[max(1rem,env(safe-area-inset-bottom))] sm:pb-[max(1rem,env(safe-area-inset-bottom))] landscape:pb-2.5 lg:landscape:pb-3.5 gap-1.5 sm:gap-2 landscape:gap-1.5 lg:landscape:gap-2 animate-modal-sheet"
       >
         {/* Header */}
         <div className="flex items-center justify-between gap-2 shrink-0">
@@ -634,7 +634,7 @@ export const HouseholdLoansModal: React.FC<HouseholdLoansModalProps> = ({
           </div>
         </div>
 
-        <div className="contents landscape:grid landscape:grid-cols-12 landscape:flex-1 landscape:min-h-0 landscape:gap-2.5 landscape:items-stretch">
+        <div className="contents landscape:grid landscape:grid-cols-12 landscape:flex-1 landscape:min-h-0 landscape:gap-2.5 lg:landscape:gap-3 landscape:items-stretch landscape:overflow-hidden">
         {/* PBOC Latest Monthly Release Strip (non-truncated, exact cumulative & single-month deltas) */}
         {pbocLive && typeof pbocLive.householdLoanAccumTrillion === 'number' && (() => {
           const isTw = language === 'zh-TW';
@@ -642,7 +642,7 @@ export const HouseholdLoansModal: React.FC<HouseholdLoansModalProps> = ({
           const unitYi = isTw ? '億' : isZh ? '亿' : '×100M';
           const monthWord = isTw ? '當月' : isZh ? '当月' : 'MoM ';
           return (
-          <div className="shrink-0 landscape:col-span-6 landscape:order-2 landscape:min-h-0 landscape:max-h-full landscape:overflow-y-auto landscape:pb-1 rounded-xl bg-white/85 dark:bg-[#2C2C2E]/85 [.amoled-mode_&]:bg-[#141416] border border-black/[0.06] dark:border-white/[0.09] px-2.5 py-1.5 [@media(max-height:560px)]:py-1 flex flex-wrap landscape:flex-col items-center landscape:items-stretch justify-between gap-x-3 gap-y-1 landscape:gap-y-2 text-[10.5px] sm:text-[11px] leading-snug">
+          <div className="shrink-0 landscape:col-span-5 lg:landscape:col-span-4 landscape:order-2 landscape:h-full landscape:min-h-0 landscape:max-h-full landscape:overflow-y-auto landscape:overscroll-contain landscape:p-2.5 rounded-xl bg-white/85 dark:bg-[#2C2C2E]/85 [.amoled-mode_&]:bg-[#141416] border border-black/[0.06] dark:border-white/[0.09] px-2.5 py-1.5 flex flex-wrap landscape:flex-col items-center landscape:items-stretch justify-between landscape:justify-start gap-x-3 gap-y-1 landscape:gap-y-2 text-[10.5px] sm:text-[11px] leading-snug">
             <div className="flex flex-wrap items-center gap-x-2.5 gap-y-0.5 tabular-nums text-neutral-700 dark:text-neutral-200">
               <span className="font-bold text-neutral-900 dark:text-neutral-50">
                 {isTw
@@ -721,9 +721,9 @@ export const HouseholdLoansModal: React.FC<HouseholdLoansModalProps> = ({
 
         {/* 4 Sub-Indicator Cards: strictly 2x2 田字格 adaptive layout across portrait, landscape, tablet & desktop */}
         <div
-          className={`econ-loans-grid flex-1 min-h-0 overflow-hidden gap-1.5 sm:gap-2.5 [@media(max-height:560px)]:gap-1.5 landscape:order-1 landscape:h-full ${
+          className={`econ-loans-grid flex-1 min-h-0 overflow-hidden gap-1.5 sm:gap-2.5 landscape:gap-2 lg:landscape:gap-2.5 landscape:order-1 landscape:h-full ${
             pbocLive && typeof pbocLive.householdLoanAccumTrillion === 'number'
-              ? 'landscape:col-span-6'
+              ? 'landscape:col-span-7 lg:landscape:col-span-8'
               : 'landscape:col-span-12'
           }`}
         >

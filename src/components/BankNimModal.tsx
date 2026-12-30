@@ -169,12 +169,12 @@ export const BankNimModal: React.FC<BankNimModalProps> = ({ open, language, onCl
 
   return createPortal(
     <div
-      className="fixed inset-0 z-[70] flex items-center justify-center p-2 sm:p-4 bg-black/45 dark:bg-black/65 backdrop-blur-md animate-fade-in"
+      className="fixed inset-0 z-[70] flex items-center justify-center p-2 sm:p-4 landscape:overflow-hidden landscape:pt-[max(0.45rem,calc(env(safe-area-inset-top)+0.2rem))] landscape:pb-[max(0.45rem,calc(env(safe-area-inset-bottom)+0.2rem))] landscape:pl-[max(0.6rem,calc(env(safe-area-inset-left)+0.25rem))] landscape:pr-[max(0.6rem,calc(env(safe-area-inset-right)+0.25rem))] bg-black/45 dark:bg-black/65 backdrop-blur-md animate-fade-in"
       onClick={handleClose}
       dir={isRtl ? 'rtl' : 'ltr'}
     >
       <div
-        className="w-full max-w-[780px] landscape:max-w-[94vw] max-h-[94dvh] sm:max-h-[88vh] landscape:h-[min(100dvh,560px)] landscape:max-h-[100dvh] landscape:min-h-0 flex flex-col gap-1.5 sm:gap-2 [@media(max-height:540px)]:gap-1 rounded-[22px] sm:rounded-[28px] bg-[#F5F5F7]/95 dark:bg-[#1C1C1E]/95 [.amoled-mode_&]:bg-[#09090B]/96 backdrop-blur-2xl border border-black/[0.08] dark:border-white/[0.1] shadow-[0_24px_60px_rgba(0,0,0,0.28)] p-3 sm:p-3.5 landscape:p-3 [@media(max-height:540px)]:p-2 overflow-y-auto landscape:overflow-hidden landscape:focus-within:overflow-y-auto overscroll-contain"
+        className="w-full max-w-[780px] landscape:my-0 landscape:max-w-[min(96vw,1240px)] max-h-[94dvh] sm:max-h-[88vh] landscape:h-full landscape:max-h-[min(820px,100%)] landscape:min-h-0 flex flex-col gap-1.5 sm:gap-2 landscape:gap-1.5 lg:landscape:gap-2 rounded-[22px] sm:rounded-[28px] bg-[#F5F5F7]/95 dark:bg-[#1C1C1E]/95 [.amoled-mode_&]:bg-[#09090B]/96 backdrop-blur-2xl border border-black/[0.08] dark:border-white/[0.1] shadow-[0_24px_60px_rgba(0,0,0,0.28)] p-3 sm:p-3.5 landscape:p-2.5 lg:landscape:p-3.5 overflow-y-auto landscape:overflow-hidden overscroll-contain"
         onClick={(e) => e.stopPropagation()}
       >
         {/* Header */}
@@ -221,8 +221,8 @@ export const BankNimModal: React.FC<BankNimModalProps> = ({ open, language, onCl
         </div>
 
         {/* Body Grid: Stacked on portrait, 7:5 dual-column on landscape */}
-        <div className="flex flex-col gap-1.5 sm:gap-2 landscape:grid landscape:grid-cols-12 landscape:gap-3 landscape:items-center landscape:flex-1 landscape:min-h-0">
-        <div className="flex flex-col gap-1.5 sm:gap-2 landscape:col-span-7 landscape:min-h-0">
+        <div className="flex flex-col gap-1.5 sm:gap-2 landscape:flex-1 landscape:min-h-0 landscape:grid landscape:grid-cols-12 landscape:gap-2.5 lg:landscape:gap-3.5 landscape:items-stretch landscape:overflow-hidden">
+        <div className="flex flex-col gap-1.5 sm:gap-2 landscape:col-span-7 landscape:h-full landscape:min-h-0 landscape:flex landscape:flex-col landscape:overflow-hidden">
         {/* KPI Strip */}
         <div className="shrink-0 grid grid-cols-4 gap-1.5 [@media(max-height:540px)]:gap-1 tabular-nums">
           <div className="rounded-xl bg-white/85 dark:bg-white/[0.05] border border-black/[0.05] dark:border-white/[0.07] px-2 py-1.5">
@@ -276,7 +276,7 @@ export const BankNimModal: React.FC<BankNimModalProps> = ({ open, language, onCl
         </div>
 
         {/* Chart Card */}
-        <div className="rounded-2xl bg-white/90 dark:bg-white/[0.04] border border-black/[0.05] dark:border-white/[0.07] p-2.5 sm:p-3.5">
+        <div className="rounded-2xl bg-white/90 dark:bg-white/[0.04] border border-black/[0.05] dark:border-white/[0.07] p-2.5 sm:p-3.5 landscape:flex-1 landscape:min-h-0 landscape:flex landscape:flex-col landscape:overflow-hidden">
           {/* Interactive focused readout */}
           <div className="flex flex-wrap items-center justify-between gap-2 text-[11px] sm:text-xs tabular-nums mb-1">
             <span className="font-bold text-neutral-900 dark:text-neutral-50">
@@ -300,7 +300,7 @@ export const BankNimModal: React.FC<BankNimModalProps> = ({ open, language, onCl
           <svg
             ref={svgRef}
             viewBox={`0 0 ${W} ${H}`}
-            className="w-full h-[155px] sm:h-[212px] landscape:h-[168px] [@media(orientation:landscape)_and_(max-height:460px)]:h-[132px] touch-none select-none overflow-visible"
+            className="w-full h-[155px] sm:h-[212px] landscape:flex-1 landscape:min-h-0 landscape:h-full landscape:max-h-full touch-none select-none overflow-visible"
             onPointerMove={(e) => updatePointerIdx(e.clientX)}
             onPointerDown={(e) => updatePointerIdx(e.clientX)}
             onPointerLeave={() => setActiveIdx(null)}
@@ -437,7 +437,7 @@ export const BankNimModal: React.FC<BankNimModalProps> = ({ open, language, onCl
         </div>
 
         {/* Right 5 Cols on landscape: Bank-Type Breakdown Strip + Source Note */}
-        <div className="flex flex-col gap-1.5 sm:gap-2 landscape:col-span-5 landscape:min-h-0">
+        <div className="flex flex-col gap-1.5 sm:gap-2 landscape:col-span-5 landscape:h-full landscape:min-h-0 landscape:max-h-full landscape:overflow-y-auto landscape:overscroll-contain landscape:pb-1">
         {/* Bank-Type Breakdown Strip (2026Q3 NFRA) */}
         <div className="shrink-0 rounded-2xl bg-white/85 dark:bg-white/[0.04] border border-black/[0.05] dark:border-white/[0.07] p-2.5">
           <div className="flex items-center justify-between gap-2 mb-1.5">

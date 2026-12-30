@@ -287,7 +287,7 @@ export const MajorMacroDetailModal: React.FC<MajorMacroDetailModalProps> = ({
 
   const modalContent = (
     <div
-      className="fixed inset-0 z-[70] flex items-center justify-center overflow-y-auto px-2.5 sm:px-5 pt-[max(1.15rem,calc(env(safe-area-inset-top)+0.6rem))] pb-[max(1.15rem,calc(env(safe-area-inset-bottom)+0.6rem))] sm:pt-[max(1.5rem,calc(env(safe-area-inset-top)+0.75rem))] sm:pb-[max(1.5rem,calc(env(safe-area-inset-bottom)+0.75rem))] [@media(max-height:560px)]:py-2.5 [@media(max-height:560px)]:px-3 bg-black/60 backdrop-blur-md select-none animate-modal-backdrop"
+      className="fixed inset-0 z-[70] flex items-center justify-center overflow-y-auto landscape:overflow-hidden px-2.5 sm:px-5 pt-[max(1.15rem,calc(env(safe-area-inset-top)+0.6rem))] pb-[max(1.15rem,calc(env(safe-area-inset-bottom)+0.6rem))] sm:pt-[max(1.5rem,calc(env(safe-area-inset-top)+0.75rem))] sm:pb-[max(1.5rem,calc(env(safe-area-inset-bottom)+0.75rem))] [@media(max-height:560px)]:py-2.5 [@media(max-height:560px)]:px-3 landscape:pt-[max(0.45rem,calc(env(safe-area-inset-top)+0.2rem))] landscape:pb-[max(0.45rem,calc(env(safe-area-inset-bottom)+0.2rem))] landscape:pl-[max(0.6rem,calc(env(safe-area-inset-left)+0.25rem))] landscape:pr-[max(0.6rem,calc(env(safe-area-inset-right)+0.25rem))] bg-black/60 backdrop-blur-md select-none animate-modal-backdrop"
       onClick={(e) => {
         if (e.target === e.currentTarget) handleCloseAll();
       }}
@@ -297,10 +297,10 @@ export const MajorMacroDetailModal: React.FC<MajorMacroDetailModalProps> = ({
         role="dialog"
         aria-modal="true"
         aria-label={`${group.title} ${row.name}`}
-        className="econ-modal-cq my-auto w-full max-w-3xl landscape:max-w-[96vw] [@media(max-height:560px)]:max-w-5xl max-h-[calc(100dvh-2.4rem-env(safe-area-inset-top)-env(safe-area-inset-bottom))] landscape:h-[calc(100dvh-1rem-env(safe-area-inset-top)-env(safe-area-inset-bottom))] landscape:max-h-[calc(100dvh-1rem-env(safe-area-inset-top)-env(safe-area-inset-bottom))] sm:max-h-[min(860px,calc(100dvh-3.2rem-env(safe-area-inset-top)-env(safe-area-inset-bottom)))] flex flex-col overflow-hidden rounded-2xl bg-[#F2F2F7]/95 dark:bg-[#1C1C1E]/95 [.amoled-mode_&]:bg-black backdrop-blur-2xl backdrop-saturate-180 border border-black/[0.06] dark:border-white/[0.09] shadow-2xl p-2.5 sm:p-4 landscape:p-2.5 pb-[max(1rem,env(safe-area-inset-bottom))] sm:pb-[max(1rem,env(safe-area-inset-bottom))] landscape:pb-2.5 gap-1.5 sm:gap-2 landscape:gap-1.5 animate-modal-sheet"
+        className="econ-modal-cq my-auto landscape:my-0 w-full max-w-3xl landscape:max-w-[min(96vw,1240px)] max-h-[calc(100dvh-2.4rem-env(safe-area-inset-top)-env(safe-area-inset-bottom))] sm:max-h-[min(860px,calc(100dvh-3.2rem-env(safe-area-inset-top)-env(safe-area-inset-bottom)))] landscape:h-full landscape:max-h-[min(820px,100%)] landscape:min-h-0 flex flex-col overflow-hidden rounded-2xl bg-[#F2F2F7]/95 dark:bg-[#1C1C1E]/95 [.amoled-mode_&]:bg-black backdrop-blur-2xl backdrop-saturate-180 border border-black/[0.06] dark:border-white/[0.09] shadow-2xl p-2.5 sm:p-4 landscape:p-2.5 lg:landscape:p-3.5 pb-[max(1rem,env(safe-area-inset-bottom))] sm:pb-[max(1rem,env(safe-area-inset-bottom))] landscape:pb-2.5 lg:landscape:pb-3.5 gap-1.5 sm:gap-2 landscape:gap-1.5 lg:landscape:gap-2 animate-modal-sheet"
       >
         {/* Top Bar: Indicator Title + Scope Switcher + X Close Button */}
-        <div className="shrink-0 flex flex-wrap items-center justify-between gap-x-2 gap-y-1.5">
+        <div className="shrink-0 flex flex-wrap landscape:flex-nowrap items-center justify-between gap-x-2 gap-y-1.5">
           <div className="min-w-0 flex items-center gap-1.5 sm:gap-2">
 
             <span
@@ -351,8 +351,8 @@ export const MajorMacroDetailModal: React.FC<MajorMacroDetailModalProps> = ({
         </div>
 
         {/* Top Month Selector Band (Year + 12 Months) */}
-        <div className="shrink-0 flex flex-col gap-1 rounded-xl bg-white dark:bg-[#2C2C2E] [.amoled-mode_&]:bg-[#1C1C1E] border border-black/[0.06] dark:border-white/[0.09] px-2 py-1.5">
-          <div className="flex items-center gap-1 overflow-x-auto no-scrollbar mask-fade-x">
+        <div className="shrink-0 flex flex-col landscape:flex-row landscape:items-center gap-1 landscape:gap-2.5 rounded-xl bg-white dark:bg-[#2C2C2E] [.amoled-mode_&]:bg-[#1C1C1E] border border-black/[0.06] dark:border-white/[0.09] px-2 py-1.5 landscape:py-1">
+          <div className="flex items-center gap-1 overflow-x-auto no-scrollbar mask-fade-x landscape:shrink-0 landscape:max-w-[44%]">
             <span className="text-[10px] font-semibold text-neutral-500 dark:text-neutral-400 shrink-0 me-1">
               {isZh ? '年份' : 'Year'}
             </span>
@@ -375,7 +375,7 @@ export const MajorMacroDetailModal: React.FC<MajorMacroDetailModalProps> = ({
             })}
           </div>
 
-          <div className="flex items-center gap-1 overflow-x-auto no-scrollbar mask-fade-x">
+          <div className="flex items-center gap-1 overflow-x-auto no-scrollbar mask-fade-x landscape:flex-1 landscape:min-w-0 landscape:border-s landscape:border-black/[0.06] dark:landscape:border-white/[0.08] landscape:ps-2">
             <span className="text-[10px] font-semibold text-neutral-500 dark:text-neutral-400 shrink-0 me-1">
               {isZh ? '月份' : 'Month'}
             </span>
@@ -416,7 +416,7 @@ export const MajorMacroDetailModal: React.FC<MajorMacroDetailModalProps> = ({
 
         {/* Dynamic Source, Published Filter Notice & Disclaimer */}
         <div className="shrink-0 flex flex-col gap-1 px-0.5">
-          <div className="flex flex-wrap items-center justify-between gap-x-3 gap-y-0.5 text-[10.5px] sm:text-[11px] text-neutral-500 dark:text-neutral-400">
+          <div className="flex flex-wrap landscape:flex-nowrap items-center justify-between gap-x-3 gap-y-0.5 text-[10.5px] sm:text-[11px] text-neutral-500 dark:text-neutral-400">
             <div className="flex flex-wrap items-center gap-x-1.5 gap-y-0.5 min-w-0">
               <span className="truncate">
                 {isZh
@@ -449,9 +449,9 @@ export const MajorMacroDetailModal: React.FC<MajorMacroDetailModalProps> = ({
           )}
         </div>
 
-        <div className="flex-1 min-h-0 flex flex-col gap-1.5 overflow-y-auto overscroll-contain landscape:grid landscape:grid-cols-12 landscape:min-h-0 landscape:gap-2.5 landscape:items-stretch landscape:overflow-hidden pb-[calc(env(safe-area-inset-bottom)+24px)] landscape:pb-0">
+        <div className="flex-1 min-h-0 flex flex-col gap-1.5 overflow-y-auto overscroll-contain landscape:grid landscape:grid-cols-12 landscape:min-h-0 landscape:gap-2.5 lg:landscape:gap-3.5 landscape:items-stretch landscape:overflow-hidden pb-[calc(env(safe-area-inset-bottom)+24px)] landscape:pb-0">
           {/* Main Dynamic Chart Area + Auto-Computed Callout Box (标注框) */}
-          <div className="flex-1 min-h-0 landscape:col-span-6 landscape:h-full rounded-2xl bg-white dark:bg-[#2C2C2E] [.amoled-mode_&]:bg-[#1C1C1E] border border-black/[0.06] dark:border-white/[0.09] p-2 sm:p-3 flex flex-col justify-between overflow-y-auto landscape:overflow-hidden overscroll-contain">
+          <div className="flex-1 min-h-0 landscape:col-span-7 landscape:h-full rounded-2xl bg-white dark:bg-[#2C2C2E] [.amoled-mode_&]:bg-[#1C1C1E] border border-black/[0.06] dark:border-white/[0.09] p-2 sm:p-3 landscape:p-2 lg:landscape:p-3 flex flex-col justify-between overflow-y-auto landscape:overflow-hidden overscroll-contain">
           <div className="econ-chart-cq flex-1 min-h-[160px] flex items-center justify-center landscape:min-h-0">
             {publishedPts.length === 0 ? (
               <div className="text-xs font-medium text-neutral-500 dark:text-neutral-400 py-8">
@@ -697,8 +697,8 @@ export const MajorMacroDetailModal: React.FC<MajorMacroDetailModalProps> = ({
         </div>
 
           {/* Bottom Auto-Computed Key Stats + Same-Sector Peer Comparison */}
-          <div className="shrink-0 landscape:col-span-6 landscape:min-h-0 min-h-0 flex flex-col gap-1.5 landscape:justify-start landscape:gap-2.5 landscape:overflow-y-auto landscape:max-h-full landscape:pb-1">
-          <div className="grid grid-cols-2 sm:grid-cols-4 gap-1.5 text-[10.5px] sm:text-xs">
+          <div className="shrink-0 landscape:col-span-5 landscape:h-full landscape:min-h-0 min-h-0 flex flex-col gap-1.5 landscape:justify-start landscape:gap-2 lg:landscape:gap-2.5 landscape:overflow-y-auto landscape:overscroll-contain landscape:max-h-full landscape:pb-1">
+          <div className="grid grid-cols-2 sm:grid-cols-4 landscape:grid-cols-2 gap-1.5 text-[10.5px] sm:text-xs">
             <div className="rounded-xl bg-white dark:bg-[#2C2C2E] [.amoled-mode_&]:bg-[#1C1C1E] border border-black/[0.06] dark:border-white/[0.09] px-2 py-1.5">
               <div className="text-[10px] text-neutral-500 dark:text-neutral-400 truncate">
                 {isZh ? '当期读数' : 'Reading'}
@@ -787,7 +787,7 @@ export const MajorMacroDetailModal: React.FC<MajorMacroDetailModalProps> = ({
             ];
 
             return (
-              <div className="flex items-center gap-1.5 overflow-x-auto no-scrollbar mask-fade-x text-[10px] sm:text-[10.5px]">
+              <div className="flex items-center gap-1.5 overflow-x-auto landscape:flex-wrap landscape:overflow-x-visible no-scrollbar mask-fade-x landscape:mask-none text-[10px] sm:text-[10.5px]">
                 <span className="text-[10px] font-semibold text-neutral-400 dark:text-neutral-500 shrink-0">
                   {isZh ? (group.rows.length > 1 ? '同板块直达' : '关联指标') : 'Related'}
                 </span>

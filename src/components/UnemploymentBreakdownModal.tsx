@@ -152,7 +152,7 @@ export const UnemploymentBreakdownModal: React.FC<UnemploymentBreakdownModalProp
 
   const modalContent = (
     <div
-      className="fixed inset-0 z-[70] flex items-center justify-center overflow-hidden px-2 sm:px-4 pt-[max(0.55rem,calc(env(safe-area-inset-top)+0.25rem))] pb-[max(0.55rem,calc(env(safe-area-inset-bottom)+0.25rem))] [@media(max-height:540px)]:px-2.5 [@media(max-height:540px)]:py-1.5 bg-black/55 backdrop-blur-md select-none animate-modal-backdrop"
+      className="fixed inset-0 z-[70] flex items-center justify-center overflow-hidden px-2 sm:px-4 pt-[max(0.55rem,calc(env(safe-area-inset-top)+0.25rem))] pb-[max(0.55rem,calc(env(safe-area-inset-bottom)+0.25rem))] landscape:overflow-hidden landscape:pt-[max(0.45rem,calc(env(safe-area-inset-top)+0.2rem))] landscape:pb-[max(0.45rem,calc(env(safe-area-inset-bottom)+0.2rem))] landscape:pl-[max(0.6rem,calc(env(safe-area-inset-left)+0.25rem))] landscape:pr-[max(0.6rem,calc(env(safe-area-inset-right)+0.25rem))] bg-black/55 backdrop-blur-md select-none animate-modal-backdrop"
       onClick={(e) => {
         if (e.target === e.currentTarget) handleClose();
       }}
@@ -162,7 +162,7 @@ export const UnemploymentBreakdownModal: React.FC<UnemploymentBreakdownModalProp
         role="dialog"
         aria-modal="true"
         aria-label={title}
-        className="econ-modal-cq w-full max-w-2xl lg:max-w-4xl xl:max-w-5xl [@media(max-height:540px)]:max-w-[min(100%,1024px)] h-[calc(100dvh-1.1rem-env(safe-area-inset-top)-env(safe-area-inset-bottom))] sm:h-[min(700px,calc(100dvh-2rem-env(safe-area-inset-top)-env(safe-area-inset-bottom)))] [@media(max-height:540px)]:h-[calc(100dvh-0.75rem-env(safe-area-inset-top)-env(safe-area-inset-bottom))] flex flex-col overflow-hidden rounded-2xl bg-[#F2F2F7]/95 dark:bg-[#1C1C1E]/95 [.amoled-mode_&]:bg-black backdrop-blur-2xl backdrop-saturate-180 border border-black/[0.06] dark:border-white/[0.09] shadow-2xl p-2 sm:p-3.5 [@media(max-height:540px)]:px-2.5 [@media(max-height:540px)]:py-1.5 gap-1.5 [@media(max-height:540px)]:gap-1 animate-modal-sheet"
+        className="econ-modal-cq w-full max-w-2xl lg:max-w-4xl xl:max-w-5xl landscape:my-0 landscape:max-w-[min(96vw,1240px)] h-[calc(100dvh-1.1rem-env(safe-area-inset-top)-env(safe-area-inset-bottom))] sm:h-[min(700px,calc(100dvh-2rem-env(safe-area-inset-top)-env(safe-area-inset-bottom)))] landscape:h-full landscape:max-h-[min(820px,100%)] landscape:min-h-0 flex flex-col overflow-hidden landscape:overflow-hidden rounded-2xl bg-[#F2F2F7]/95 dark:bg-[#1C1C1E]/95 [.amoled-mode_&]:bg-black backdrop-blur-2xl backdrop-saturate-180 border border-black/[0.06] dark:border-white/[0.09] shadow-2xl p-2 sm:p-3.5 landscape:p-2.5 lg:landscape:p-3.5 gap-1.5 landscape:gap-1.5 lg:landscape:gap-2 animate-modal-sheet"
       >
         {/* Header */}
         <div className="shrink-0 flex items-center justify-between gap-2 pb-1.5 [@media(max-height:540px)]:pb-1 border-b border-black/[0.08] dark:border-white/[0.1]">
@@ -282,10 +282,10 @@ export const UnemploymentBreakdownModal: React.FC<UnemploymentBreakdownModalProp
           </div>
 
           {/* Chart + Table Container (stacked portrait / side-by-side landscape) */}
-          <div className="flex-1 min-h-0 flex flex-col landscape:grid landscape:grid-cols-12 landscape:min-h-0 landscape:gap-2.5 landscape:items-stretch [@media(max-height:540px)]:grid [@media(max-height:540px)]:grid-cols-12 gap-1.5 [@media(max-height:540px)]:gap-2 overflow-hidden">
+          <div className="flex-1 min-h-0 flex flex-col landscape:flex-1 landscape:grid landscape:grid-cols-12 landscape:min-h-0 landscape:gap-2.5 lg:landscape:gap-3.5 landscape:items-stretch gap-1.5 overflow-hidden landscape:overflow-hidden">
           {/* Chart SVG Area */}
           <div
-            className="flex-1 min-h-0 landscape:col-span-6 landscape:h-full [@media(max-height:540px)]:col-span-6 flex items-center justify-center overflow-hidden"
+            className="flex-1 min-h-0 landscape:col-span-7 landscape:h-full landscape:min-h-0 landscape:flex landscape:flex-col flex items-center justify-center overflow-hidden landscape:overflow-hidden"
             onMouseLeave={() => setHoveredKey(null)}
           >
             <svg
@@ -519,7 +519,7 @@ export const UnemploymentBreakdownModal: React.FC<UnemploymentBreakdownModalProp
           </div>
 
           {/* Compact Reference Table */}
-          <div className="shrink-0 landscape:col-span-6 landscape:min-h-0 landscape:max-h-full landscape:overflow-y-auto landscape:pb-1 [@media(max-height:540px)]:col-span-6 [@media(max-height:540px)]:min-h-0 [@media(max-height:540px)]:flex [@media(max-height:540px)]:items-start overflow-x-auto [@media(max-height:540px)]:overflow-y-auto rounded-xl border border-black/[0.06] dark:border-white/[0.09]">
+          <div className="shrink-0 landscape:col-span-5 landscape:h-full landscape:min-h-0 landscape:max-h-full landscape:overflow-y-auto landscape:overscroll-contain landscape:pb-1 overflow-x-auto rounded-xl border border-black/[0.06] dark:border-white/[0.09]">
             <table className="w-full text-[9.5px] sm:text-[10.5px] [@media(max-height:540px)]:text-[8.8px] font-mono tabular-nums border-collapse">
               <thead>
                 <tr className="bg-black/[0.03] dark:bg-white/[0.06] text-neutral-600 dark:text-neutral-300 font-sans">
