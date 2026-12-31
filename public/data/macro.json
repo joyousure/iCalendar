@@ -1,15 +1,15 @@
 {
   "ok": true,
-  "syncedAt": 1798671953147,
+  "syncedAt": 1798690782467,
   "sourcesUsed": [
     "WSJ Markets",
     "WSJ Economy",
     "WSJ World",
     "Federal Reserve",
-    "Google Business",
     "CNBC Economy",
-    "Eastmoney/NBS",
-    "第一财经 Yicai"
+    "Google Business",
+    "第一财经 Yicai",
+    "Eastmoney/NBS"
   ],
   "series": {
     "ind_va": [
@@ -1094,10 +1094,6 @@
     ],
     "mfg_pmi": [
       {
-        "period": "2023-12",
-        "value": 49
-      },
-      {
         "period": "2024-01",
         "value": 49.2
       },
@@ -1236,6 +1232,10 @@
       {
         "period": "2026-11",
         "value": 49.4
+      },
+      {
+        "period": "2026-12",
+        "value": 49.5
       }
     ],
     "retail_sales": [
@@ -1437,42 +1437,27 @@
     {
       "media": "Federal Reserve",
       "title": "Minutes of the Federal Open Market Committee, December 8-9, 2026",
-      "pubDate": "2026-12-30"
+      "pubDate": "2026-12-31"
     },
     {
       "media": "Federal Reserve",
       "title": "Agencies release annual asset-size thresholds under Community Reinvestment Act regulations",
-      "pubDate": "2026-12-30"
+      "pubDate": "2026-12-31"
     },
     {
       "media": "Federal Reserve",
       "title": "Federal Reserve Board announces that its additional capital requirement for the largest and most complex banks will be maintained at 2026 levels through December 31, 2027, until its final rule revising the requirement takes effect",
-      "pubDate": "2026-12-30"
+      "pubDate": "2026-12-31"
     },
     {
       "media": "Federal Reserve",
       "title": "Federal Reserve Board invites comment on proposal to update more than 20 fixed-dollar thresholds across its banking regulations to reflect changes in the economy",
-      "pubDate": "2026-12-30"
+      "pubDate": "2026-12-31"
     },
     {
-      "media": "Google Business",
-      "title": "Stock Market Today: Nasdaq Edges Up Ahead of Fed Minutes - WSJ",
-      "pubDate": "2026-12-30"
-    },
-    {
-      "media": "Google Business",
-      "title": "Meta AI chief Alexandr Wang’s provocative remarks set off an online firestorm - Business Insider",
-      "pubDate": "2026-12-30"
-    },
-    {
-      "media": "Google Business",
-      "title": "Kering CEO apologizes for saying Gucci’s biggest spenders were milked ‘like cows’ - ABC News - Breaking News, Latest News and Videos",
-      "pubDate": "2026-12-30"
-    },
-    {
-      "media": "Google Business",
-      "title": "Musk says he cut off Anthropic at SpaceX, Tesla over 'tainted data' dispute - Reuters",
-      "pubDate": "2026-12-30"
+      "media": "CNBC Economy",
+      "title": "China's factory activity contracts for a third straight month",
+      "pubDate": "2026-12-31"
     },
     {
       "media": "CNBC Economy",
@@ -1490,38 +1475,43 @@
       "pubDate": "2026-12-28"
     },
     {
-      "media": "CNBC Economy",
-      "title": "China's record-low bond yields are stoking worries of a Japan-style stagnation",
-      "pubDate": "2026-12-22"
+      "media": "Google Business",
+      "title": "Federal Reserve meeting minutes point to more rate hikes - The Hill",
+      "pubDate": "2026-12-30"
+    },
+    {
+      "media": "Google Business",
+      "title": "Stocks drop as AI uncertainty mounts - Reuters",
+      "pubDate": "2026-12-31"
+    },
+    {
+      "media": "Google Business",
+      "title": "Woolworths announces $1bn in lost sales from cyber-attacks while David Jones pauses gift cards - The Guardian",
+      "pubDate": "2026-12-31"
+    },
+    {
+      "media": "Google Business",
+      "title": "Kering CEO Luca de Meo Apologizes Following Leaked Videos - Vogue",
+      "pubDate": "2026-12-30"
     },
     {
       "media": "第一财经 Yicai",
-      "title": "联合国秘书长古特雷斯告别纽约联合国总部",
+      "title": "制造业PMI连续2月回升，原材料价格加快下降",
       "pubDate": "2026-12-31"
     },
     {
       "media": "第一财经 Yicai",
-      "title": "年末重点城市楼市暖意浓 房企冲刺成交“翘尾”窗口",
+      "title": "巨震后金价向何方？华尔街分歧明显：鹰派看低至3200，乐观派剑指4900｜2027世界向何处",
       "pubDate": "2026-12-31"
     },
     {
       "media": "第一财经 Yicai",
-      "title": "年内公募基金分红超1900亿元",
+      "title": "直播丨利率换了锚 全球资产换了一轮牌 A股2027年跟谁走？",
       "pubDate": "2026-12-31"
     },
     {
       "media": "第一财经 Yicai",
-      "title": "网络安全担忧 推动加拿大圣诞期间现金增量创纪录",
-      "pubDate": "2026-12-31"
-    },
-    {
-      "media": "第一财经 Yicai",
-      "title": "美国加州遭遇强风暴 超十万用户断电 多趟航班延误",
-      "pubDate": "2026-12-31"
-    },
-    {
-      "media": "第一财经 Yicai",
-      "title": "全国铁路今日启动元旦假期运输",
+      "title": "美联储会议纪要公布国际金价震荡收跌｜工行连线",
       "pubDate": "2026-12-31"
     }
   ]
