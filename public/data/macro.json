@@ -1,15 +1,15 @@
 {
   "ok": true,
-  "syncedAt": 1798724424164,
+  "syncedAt": 1798757857418,
   "sourcesUsed": [
     "WSJ Markets",
     "WSJ Economy",
     "WSJ World",
     "Federal Reserve",
+    "Eastmoney/NBS",
     "Google Business",
     "CNBC Economy",
-    "第一财经 Yicai",
-    "Eastmoney/NBS"
+    "第一财经 Yicai"
   ],
   "series": {
     "ind_va": [
@@ -1456,22 +1456,22 @@
     },
     {
       "media": "Google Business",
-      "title": "World shares stay down after hawkish Fed minutes, oil drops - Reuters",
-      "pubDate": "2026-12-30"
-    },
-    {
-      "media": "Google Business",
-      "title": "Stock Market Today: Trump Drives Markets With Oil and Copper Jump - WSJ",
+      "title": "Stock market today: Dow, S&P 500, Nasdaq notch single-digit gains in 2026 despite late-year slump - Yahoo Finance",
       "pubDate": "2026-12-31"
     },
     {
       "media": "Google Business",
-      "title": "Federal Reserve meeting minutes point to more rate hikes - The Hill",
-      "pubDate": "2026-12-30"
+      "title": "'NYE day massacre': Bond market melts down, hitting bitcoin, as Trump approves copper tariffs, mulls Iran strikes - CoinDesk",
+      "pubDate": "2026-12-31"
     },
     {
       "media": "Google Business",
-      "title": "Asian financial firms sacrifice speed, efficiency as cyber threats mount - Reuters",
+      "title": "The US Benchmark Yield Is Set to End the Year at 25-Year Peak - Bloomberg",
+      "pubDate": "2026-12-31"
+    },
+    {
+      "media": "Google Business",
+      "title": "Exclusive | FAA Inks Deal for Stake in AI Technology Contractor - WSJ",
       "pubDate": "2026-12-31"
     },
     {
@@ -1496,23 +1496,33 @@
     },
     {
       "media": "第一财经 Yicai",
-      "title": "美国上周初请失业金人数18.8万人",
-      "pubDate": "2026-12-31"
+      "title": "特朗普宣布任命李·泽尔丁为美国常驻联合国代理代表",
+      "pubDate": "2027-01-01"
     },
     {
       "media": "第一财经 Yicai",
-      "title": "今日股市1231丨2026年您的投资收益如何？",
-      "pubDate": "2026-12-31"
+      "title": "美国俄亥俄州长将未来数据中心的销售税减免额度砍掉一半",
+      "pubDate": "2027-01-01"
     },
     {
       "media": "第一财经 Yicai",
-      "title": "今日股市1231丨2026年您的投资收益如何？",
-      "pubDate": "2026-12-31"
+      "title": "纳斯达克中国金龙指数收涨0.22%",
+      "pubDate": "2027-01-01"
     },
     {
       "media": "第一财经 Yicai",
-      "title": "外资展望2027：AI资本开支增速见顶回落，权益市场定价逻辑生变",
-      "pubDate": "2026-12-31"
+      "title": "伊朗称霍尔木兹海峡附近发生四起油轮爆炸事件",
+      "pubDate": "2027-01-01"
+    },
+    {
+      "media": "第一财经 Yicai",
+      "title": "古巴国家主席：可通过相互尊重的对话处理古美矛盾",
+      "pubDate": "2027-01-01"
+    },
+    {
+      "media": "第一财经 Yicai",
+      "title": "满怀信心充满自豪 当好排头兵先行者",
+      "pubDate": "2027-01-01"
     }
   ]
 }
