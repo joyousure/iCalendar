@@ -1,13 +1,13 @@
 {
   "ok": true,
-  "syncedAt": 1798690782467,
+  "syncedAt": 1798724424164,
   "sourcesUsed": [
     "WSJ Markets",
     "WSJ Economy",
     "WSJ World",
     "Federal Reserve",
-    "CNBC Economy",
     "Google Business",
+    "CNBC Economy",
     "第一财经 Yicai",
     "Eastmoney/NBS"
   ],
@@ -1035,7 +1035,7 @@
       },
       {
         "period": "2026-12",
-        "value": 1.24
+        "value": 1.26
       }
     ],
     "cn_1y_yield": [
@@ -1089,7 +1089,7 @@
       },
       {
         "period": "2026-12",
-        "value": 1.24
+        "value": 1.26
       }
     ],
     "mfg_pmi": [
@@ -1455,6 +1455,26 @@
       "pubDate": "2026-12-31"
     },
     {
+      "media": "Google Business",
+      "title": "World shares stay down after hawkish Fed minutes, oil drops - Reuters",
+      "pubDate": "2026-12-30"
+    },
+    {
+      "media": "Google Business",
+      "title": "Stock Market Today: Trump Drives Markets With Oil and Copper Jump - WSJ",
+      "pubDate": "2026-12-31"
+    },
+    {
+      "media": "Google Business",
+      "title": "Federal Reserve meeting minutes point to more rate hikes - The Hill",
+      "pubDate": "2026-12-30"
+    },
+    {
+      "media": "Google Business",
+      "title": "Asian financial firms sacrifice speed, efficiency as cyber threats mount - Reuters",
+      "pubDate": "2026-12-31"
+    },
+    {
       "media": "CNBC Economy",
       "title": "China's factory activity contracts for a third straight month",
       "pubDate": "2026-12-31"
@@ -1475,43 +1495,23 @@
       "pubDate": "2026-12-28"
     },
     {
-      "media": "Google Business",
-      "title": "Federal Reserve meeting minutes point to more rate hikes - The Hill",
-      "pubDate": "2026-12-30"
-    },
-    {
-      "media": "Google Business",
-      "title": "Stocks drop as AI uncertainty mounts - Reuters",
-      "pubDate": "2026-12-31"
-    },
-    {
-      "media": "Google Business",
-      "title": "Woolworths announces $1bn in lost sales from cyber-attacks while David Jones pauses gift cards - The Guardian",
-      "pubDate": "2026-12-31"
-    },
-    {
-      "media": "Google Business",
-      "title": "Kering CEO Luca de Meo Apologizes Following Leaked Videos - Vogue",
-      "pubDate": "2026-12-30"
-    },
-    {
       "media": "第一财经 Yicai",
-      "title": "制造业PMI连续2月回升，原材料价格加快下降",
+      "title": "美国上周初请失业金人数18.8万人",
       "pubDate": "2026-12-31"
     },
     {
       "media": "第一财经 Yicai",
-      "title": "巨震后金价向何方？华尔街分歧明显：鹰派看低至3200，乐观派剑指4900｜2027世界向何处",
+      "title": "今日股市1231丨2026年您的投资收益如何？",
       "pubDate": "2026-12-31"
     },
     {
       "media": "第一财经 Yicai",
-      "title": "直播丨利率换了锚 全球资产换了一轮牌 A股2027年跟谁走？",
+      "title": "今日股市1231丨2026年您的投资收益如何？",
       "pubDate": "2026-12-31"
     },
     {
       "media": "第一财经 Yicai",
-      "title": "美联储会议纪要公布国际金价震荡收跌｜工行连线",
+      "title": "外资展望2027：AI资本开支增速见顶回落，权益市场定价逻辑生变",
       "pubDate": "2026-12-31"
     }
   ]
