@@ -489,11 +489,11 @@ export const HouseholdMonthlyChangeModal: React.FC<HouseholdMonthlyChangeModalPr
         role="dialog"
         aria-modal="true"
         aria-label={title}
-        className="econ-modal-cq my-auto landscape:my-0 w-full max-w-2xl lg:max-w-4xl xl:max-w-5xl landscape:max-w-[min(96vw,1240px)] max-h-[calc(100dvh-2.4rem-env(safe-area-inset-top)-env(safe-area-inset-bottom))] sm:max-h-[min(860px,calc(100dvh-3.2rem-env(safe-area-inset-top)-env(safe-area-inset-bottom)))] landscape:h-full landscape:max-h-[min(820px,100%)] landscape:min-h-0 flex flex-col overflow-hidden rounded-2xl bg-[#F2F2F7]/95 dark:bg-[#1C1C1E]/95 [.amoled-mode_&]:bg-black backdrop-blur-2xl backdrop-saturate-180 border border-black/[0.06] dark:border-white/[0.09] shadow-2xl p-2.5 sm:p-4 landscape:p-2.5 lg:landscape:p-3.5 pb-[max(1rem,env(safe-area-inset-bottom))] sm:pb-[max(1rem,env(safe-area-inset-bottom))] landscape:pb-2.5 lg:landscape:pb-3.5 gap-1.5 sm:gap-2 landscape:gap-1.5 lg:landscape:gap-2 animate-modal-sheet"
+        className="econ-modal-cq my-auto landscape:my-0 w-full max-w-2xl lg:max-w-4xl xl:max-w-5xl landscape:max-w-[min(96vw,1240px)] h-auto max-h-[min(620px,calc(100dvh-2rem-env(safe-area-inset-top)-env(safe-area-inset-bottom)))] sm:max-h-[min(660px,calc(100dvh-2.6rem-env(safe-area-inset-top)-env(safe-area-inset-bottom)))] landscape:h-full landscape:max-h-[min(820px,100%)] landscape:min-h-0 flex flex-col overflow-hidden rounded-2xl bg-[#F2F2F7]/95 dark:bg-[#1C1C1E]/95 [.amoled-mode_&]:bg-black backdrop-blur-2xl backdrop-saturate-180 border border-black/[0.06] dark:border-white/[0.09] shadow-2xl p-2.5 sm:p-4 landscape:p-2.5 lg:landscape:p-3.5 pb-[max(0.85rem,env(safe-area-inset-bottom))] sm:pb-[max(0.9rem,env(safe-area-inset-bottom))] landscape:pb-2.5 lg:landscape:pb-3.5 gap-1.5 sm:gap-2 landscape:gap-1.5 lg:landscape:gap-2 animate-modal-sheet"
       >
-        {/* Top Title + Unit + Close */}
-        <div className="shrink-0 flex items-start justify-between gap-2">
-          <div className="min-w-0 flex flex-col gap-0.5">
+        {/* Top Title + Subtitle + Unit + Close */}
+        <div className="shrink-0 flex items-center justify-between gap-2 pb-1.5 border-b border-black/[0.08] dark:border-white/[0.1]">
+          <div className="min-w-0 flex-1 flex flex-col gap-0.5">
             <div className="flex items-center gap-2 flex-wrap">
               <h2 className="econ-modal-title [@media(max-height:560px)]:text-sm font-bold tracking-tight text-neutral-900 dark:text-neutral-50 leading-tight truncate">
                 {title}
@@ -515,14 +515,11 @@ export const HouseholdMonthlyChangeModal: React.FC<HouseholdMonthlyChangeModalPr
               )}
             </div>
             <p className="text-[10.5px] sm:text-[11px] font-medium text-neutral-500 dark:text-neutral-400 tabular-nums truncate">
-              {filterStatusLine}
+              {filterStatusLine} · {unitText}
             </p>
           </div>
 
-          <div className="flex items-center gap-1.5 shrink-0">
-            <span className="hidden sm:inline text-[11px] sm:text-xs font-medium text-neutral-500 dark:text-neutral-400 tabular-nums">
-              {unitText}
-            </span>
+          <div className="flex items-center gap-1 shrink-0">
             <button
               type="button"
               onClick={() => void handleSyncLive()}
@@ -543,8 +540,8 @@ export const HouseholdMonthlyChangeModal: React.FC<HouseholdMonthlyChangeModalPr
 
         <div className="contents landscape:grid landscape:grid-cols-12 landscape:flex-1 landscape:min-h-0 landscape:gap-2.5 lg:landscape:gap-3.5 landscape:items-stretch landscape:overflow-hidden">
         {/* Main Bar Chart Card */}
-        <div className="flex-1 min-h-0 landscape:col-span-7 lg:landscape:col-span-8 landscape:h-full landscape:max-h-full rounded-2xl bg-white dark:bg-[#2C2C2E] [.amoled-mode_&]:bg-[#1C1C1E] border border-black/[0.06] dark:border-white/[0.09] p-2 sm:p-3 landscape:p-2 lg:landscape:p-3 flex flex-col justify-between gap-1 overflow-y-auto landscape:overflow-hidden overscroll-contain">
-          <div className="econ-chart-cq flex-1 min-h-[160px] [@media(max-height:540px)]:min-h-[140px] flex items-center justify-center overflow-hidden landscape:min-h-0">
+        <div className="shrink-0 landscape:flex-1 landscape:min-h-0 landscape:col-span-7 lg:landscape:col-span-8 landscape:h-full landscape:max-h-full rounded-2xl bg-white dark:bg-[#2C2C2E] [.amoled-mode_&]:bg-[#1C1C1E] border border-black/[0.06] dark:border-white/[0.09] p-2 sm:p-3 landscape:p-2 lg:landscape:p-3 flex flex-col justify-between gap-1 overflow-y-auto landscape:overflow-hidden overscroll-contain">
+          <div className="econ-chart-cq aspect-[1.68/1] sm:aspect-[1.82/1] landscape:aspect-auto landscape:flex-1 min-h-0 flex items-center justify-center overflow-hidden">
             <svg
               viewBox={`0 0 ${VB_W} ${VB_H}`}
               preserveAspectRatio="xMidYMid meet"
@@ -736,8 +733,136 @@ export const HouseholdMonthlyChangeModal: React.FC<HouseholdMonthlyChangeModalPr
           </div>
         </div>
 
-        {/* Bottom Attribution & Live PBOC Maturity-Bucket Strip */}
-        <div className="shrink-0 landscape:col-span-5 lg:landscape:col-span-4 landscape:h-full landscape:min-h-0 landscape:max-h-full landscape:overflow-y-auto landscape:overscroll-contain landscape:rounded-2xl landscape:bg-white dark:landscape:bg-[#2C2C2E] [.amoled-mode_&]:landscape:bg-[#1C1C1E] landscape:border landscape:border-black/[0.06] dark:landscape:border-white/[0.08] landscape:p-2.5 lg:landscape:p-3 space-y-0.5 landscape:space-y-2 text-[10px] sm:text-[11px] leading-snug">
+        {/* Right Panel (landscape: 2x2 KPI grid + interactive year-by-year table + PBOC live release + source note; portrait: compact bottom strip) */}
+        <div className="shrink-0 landscape:col-span-5 lg:landscape:col-span-4 landscape:h-full landscape:min-h-0 landscape:max-h-full landscape:overflow-hidden landscape:flex landscape:flex-col landscape:justify-between landscape:gap-2 landscape:rounded-2xl landscape:bg-white dark:landscape:bg-[#2C2C2E] [.amoled-mode_&]:landscape:bg-[#1C1C1E] landscape:border landscape:border-black/[0.06] dark:landscape:border-white/[0.08] landscape:p-2.5 lg:landscape:p-3 space-y-0.5 landscape:space-y-0 text-[10px] sm:text-[11px] leading-snug">
+          {/* Landscape-only 2x2 KPI Summary Grid */}
+          {bars.length > 0 && (() => {
+            const latestBar = bars[latestIdx];
+            const prevBar = latestIdx > 0 ? bars[latestIdx - 1] : null;
+            const latestDelta = prevBar ? latestBar.value - prevBar.value : null;
+            const peakBar = filtered.peakBar;
+            const troughBar = filtered.troughBar;
+            const meanVal = filtered.meanValue;
+            const fmtS = (v: number) => `${v > 0 ? '+' : ''}${v}`;
+            return (
+              <div className="hidden landscape:grid shrink-0 grid-cols-2 gap-1.5 tabular-nums">
+                <div className="rounded-xl bg-black/[0.025] dark:bg-white/[0.04] border border-black/[0.05] dark:border-white/[0.07] px-2 py-1.5 min-w-0">
+                  <div className="text-[9.5px] text-neutral-500 dark:text-neutral-400 truncate">
+                    {isTw ? `最新 (${latestBar.year}年${series.monthNumber}月)` : isZh ? `最新 (${latestBar.year}年${series.monthNumber}月)` : `Latest (${latestBar.year})`}
+                  </div>
+                  <div className={`text-xs font-extrabold font-mono leading-tight mt-0.5 truncate ${latestBar.value < 0 ? palette.down.textClass : palette.up.textClass}`}>
+                    {fmtS(latestBar.value)}{isZh ? '亿' : ''}
+                  </div>
+                  {latestDelta !== null && (
+                    <div className="text-[9px] font-mono text-neutral-500 dark:text-neutral-400 truncate">
+                      {isZh ? `同比 ${fmtS(latestDelta)}亿` : `YoY ${fmtS(latestDelta)}`}
+                    </div>
+                  )}
+                </div>
+                <div className="rounded-xl bg-black/[0.025] dark:bg-white/[0.04] border border-black/[0.05] dark:border-white/[0.07] px-2 py-1.5 min-w-0">
+                  <div className="text-[9.5px] text-neutral-500 dark:text-neutral-400 truncate">
+                    {isTw ? '2016至今均值' : isZh ? '2016至今均值' : 'Avg Since 2016'}
+                  </div>
+                  <div className="text-xs font-extrabold font-mono text-neutral-900 dark:text-neutral-50 leading-tight mt-0.5 truncate">
+                    {meanVal !== null ? `${fmtS(meanVal)}${isZh ? '亿' : ''}` : '--'}
+                  </div>
+                  <div className="text-[9px] font-mono text-neutral-500 dark:text-neutral-400 truncate">
+                    {isZh ? `共 ${bars.length} 个已公布年份` : `${bars.length} published yrs`}
+                  </div>
+                </div>
+                <div className="rounded-xl bg-blue-500/[0.06] dark:bg-blue-500/[0.1] border border-blue-500/15 px-2 py-1.5 min-w-0">
+                  <div className="text-[9.5px] text-blue-700/80 dark:text-blue-300/80 truncate">
+                    {isTw ? '歷史峰值' : isZh ? '历史峰值' : 'Peak'}
+                  </div>
+                  <div className="text-xs font-extrabold font-mono text-blue-700 dark:text-blue-300 leading-tight mt-0.5 truncate">
+                    {peakBar ? `${fmtS(peakBar.value)}${isZh ? '亿' : ''}` : '--'}
+                  </div>
+                  <div className="text-[9px] font-mono text-blue-700/75 dark:text-blue-300/75 truncate">
+                    {peakBar ? `${peakBar.year}${isZh ? `年${series.monthNumber}月` : ''}` : '--'}
+                  </div>
+                </div>
+                <div className="rounded-xl bg-amber-500/[0.07] dark:bg-amber-500/[0.1] border border-amber-500/15 px-2 py-1.5 min-w-0">
+                  <div className="text-[9.5px] text-amber-700/85 dark:text-amber-300/85 truncate">
+                    {isTw ? '歷史低谷' : isZh ? '历史低谷' : 'Trough'}
+                  </div>
+                  <div className="text-xs font-extrabold font-mono text-amber-700 dark:text-amber-300 leading-tight mt-0.5 truncate">
+                    {troughBar ? `${fmtS(troughBar.value)}${isZh ? '亿' : ''}` : '--'}
+                  </div>
+                  <div className="text-[9px] font-mono text-amber-700/75 dark:text-amber-300/75 truncate">
+                    {troughBar ? `${troughBar.year}${isZh ? `年${series.monthNumber}月` : ''}` : '--'}
+                  </div>
+                </div>
+              </div>
+            );
+          })()}
+
+          {/* Landscape-only Interactive Year-by-Year Detail Table */}
+          {bars.length > 0 && (() => {
+            const maxAbs = Math.max(1, ...bars.map((b) => Math.abs(b.value)));
+            const rowsDesc = [...bars].reverse();
+            const fmtS = (v: number) => `${v > 0 ? '+' : ''}${v}`;
+            return (
+              <div className="hidden landscape:flex flex-col flex-1 min-h-0 rounded-xl border border-black/[0.06] dark:border-white/[0.08] overflow-hidden">
+                <div className="shrink-0 grid grid-cols-[54px_1fr_62px] gap-1 px-2 py-1 bg-black/[0.03] dark:bg-white/[0.05] text-[9.5px] font-semibold text-neutral-500 dark:text-neutral-400">
+                  <span>{isZh ? '年份' : 'Year'}</span>
+                  <span>{isZh ? `当月变动 (${isTw ? '億' : '亿'})` : 'Delta (100M)'}</span>
+                  <span className="text-end">{isZh ? '同比差' : 'YoY'}</span>
+                </div>
+                <div className="flex-1 min-h-0 overflow-y-auto overscroll-contain divide-y divide-black/[0.04] dark:divide-white/[0.06]">
+                  {rowsDesc.map((b) => {
+                    const origIdx = bars.findIndex((x) => x.year === b.year);
+                    const prev = origIdx > 0 ? bars[origIdx - 1] : null;
+                    const diff = prev ? b.value - prev.value : null;
+                    const role = getBarRole(b, origIdx);
+                    const barColor = resolveBarColor(role);
+                    const widthPct = Math.max(4, Math.round((Math.abs(b.value) / maxAbs) * 100));
+                    const isActive = hoveredYear === b.year;
+                    return (
+                      <button
+                        key={b.year}
+                        type="button"
+                        onMouseEnter={() => setHoveredYear(b.year)}
+                        onMouseLeave={() => setHoveredYear(null)}
+                        onClick={() => setHoveredYear((p) => (p === b.year ? null : b.year))}
+                        className={`w-full grid grid-cols-[54px_1fr_62px] items-center gap-1 px-2 py-1 text-[10px] font-mono tabular-nums transition-colors cursor-pointer ${
+                          isActive
+                            ? 'bg-sky-500/12 dark:bg-sky-500/20'
+                            : 'hover:bg-black/[0.03] dark:hover:bg-white/[0.04]'
+                        }`}
+                      >
+                        <span className={`text-start ${isActive ? 'font-bold text-neutral-950 dark:text-white' : 'text-neutral-700 dark:text-neutral-300'}`}>
+                          {b.year}
+                        </span>
+                        <div className="min-w-0 flex items-center gap-1.5">
+                          <span className="flex-1 h-1.5 rounded-full bg-black/[0.05] dark:bg-white/[0.08] overflow-hidden">
+                            <span
+                              className="block h-full rounded-full"
+                              style={{ width: `${widthPct}%`, backgroundColor: barColor }}
+                            />
+                          </span>
+                          <span className={`shrink-0 font-bold w-[42px] text-end ${b.value < 0 ? palette.down.textClass : 'text-neutral-800 dark:text-neutral-100'}`}>
+                            {fmtS(b.value)}
+                          </span>
+                        </div>
+                        <span className={`text-end text-[9.5px] ${
+                          diff === null
+                            ? 'text-neutral-400'
+                            : diff < 0
+                            ? palette.down.textClass
+                            : palette.up.textClass
+                        }`}>
+                          {diff === null ? '--' : fmtS(diff)}
+                        </span>
+                      </button>
+                    );
+                  })}
+                </div>
+              </div>
+            );
+          })()}
+
+          {/* Live PBOC Maturity-Bucket Release Card */}
+          <div className="shrink-0 space-y-1 landscape:rounded-xl landscape:bg-black/[0.025] dark:landscape:bg-white/[0.04] landscape:border landscape:border-black/[0.05] dark:landscape:border-white/[0.07] landscape:p-2">
           {pbocLive && (() => {
             const isShort = indicatorId.startsWith('hh_st_');
             const isMedLong = indicatorId.startsWith('hh_ml_');
@@ -762,7 +887,7 @@ export const HouseholdMonthlyChangeModal: React.FC<HouseholdMonthlyChangeModalPr
               ? isTw ? '中長期住戶貸款' : isZh ? '中长期住户贷款' : 'M/L household loans'
               : isTw ? '住戶貸款' : isZh ? '住户贷款' : 'Household loans';
             return (
-              <p className="font-semibold text-neutral-800 dark:text-neutral-100 tabular-nums">
+              <p className="font-semibold text-neutral-800 dark:text-neutral-100 tabular-nums text-[10px] leading-snug">
                 {isTw
                   ? `央行快報 ${pbocLive.year}年${pbocLive.month}月${pbocLive.publishDate ? `（${pbocLive.publishDate}）` : ''} · ${bucketLabel}：`
                   : isZh
@@ -785,22 +910,23 @@ export const HouseholdMonthlyChangeModal: React.FC<HouseholdMonthlyChangeModalPr
                 <span className="font-normal text-neutral-500 dark:text-neutral-400">
                   {pbocLive.periodKey === getHouseholdLoanLatestMeta().periodKey
                     ? isTw
-                      ? `（上圖已同步最新${series.monthNumber}月信貸收支表口徑）`
+                      ? `（已同步最新${series.monthNumber}月信貸收支表口徑）`
                       : isZh
-                      ? `（上图已同步最新${series.monthNumber}月信贷收支表口径）`
-                      : ` (bars synced to latest ${series.monthNumber}M credit sheet)`
+                      ? `（已同步最新${series.monthNumber}月信贷收支表口径）`
+                      : ` (synced to latest ${series.monthNumber}M credit sheet)`
                     : isTw
-                    ? `（快報未拆分消費/經營，上圖為最新已公布${series.monthNumber}月信貸收支表口徑）`
+                    ? `（快報未拆分消費/經營，圖表為最新${series.monthNumber}月信貸收支表口徑）`
                     : isZh
-                    ? `（快报未拆分消费/经营，上图为最新已公布${series.monthNumber}月信贷收支表口径）`
-                    : ` (headline omits consumer/business split; bars show latest ${series.monthNumber}M credit sheet)`}
+                    ? `（快报未拆分消费/经营，图表为最新${series.monthNumber}月信贷收支表口径）`
+                    : ` (headline omits split; chart shows latest ${series.monthNumber}M sheet)`}
                 </span>
               </p>
             );
           })()}
-          <p className="font-medium text-neutral-500 dark:text-neutral-400">
+          <p className="font-medium text-neutral-500 dark:text-neutral-400 text-[9.5px] sm:text-[10px]">
             {sourceNote}
           </p>
+          </div>
         </div>
         </div>
       </div>
