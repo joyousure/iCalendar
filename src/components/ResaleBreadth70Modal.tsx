@@ -305,7 +305,7 @@ export const ResaleBreadth70Modal: React.FC<ResaleBreadth70ModalProps> = ({
         role="dialog"
         aria-modal="true"
         aria-label={title}
-        className="econ-modal-cq w-full max-w-2xl lg:max-w-4xl xl:max-w-5xl landscape:max-w-[min(96vw,1240px)] h-[calc(100dvh-1.1rem-env(safe-area-inset-top)-env(safe-area-inset-bottom))] sm:h-[min(680px,calc(100dvh-2rem-env(safe-area-inset-top)-env(safe-area-inset-bottom)))] landscape:h-full landscape:max-h-[min(820px,100%)] landscape:min-h-0 flex flex-col overflow-hidden rounded-2xl bg-[#F2F2F7]/95 dark:bg-[#1C1C1E]/95 [.amoled-mode_&]:bg-black backdrop-blur-2xl backdrop-saturate-180 border border-black/[0.06] dark:border-white/[0.09] shadow-2xl p-2 sm:p-3.5 landscape:p-2.5 lg:landscape:p-3.5 gap-1.5 landscape:gap-1.5 lg:landscape:gap-2 animate-modal-sheet"
+        className="econ-modal-cq w-full max-w-2xl lg:max-w-4xl xl:max-w-5xl landscape:max-w-[min(96vw,1240px)] h-auto max-h-[calc(100dvh-1.2rem-env(safe-area-inset-top)-env(safe-area-inset-bottom))] sm:max-h-[min(680px,calc(100dvh-2rem-env(safe-area-inset-top)-env(safe-area-inset-bottom)))] landscape:h-full landscape:max-h-[min(820px,100%)] landscape:min-h-0 flex flex-col overflow-hidden rounded-2xl bg-[#F2F2F7]/95 dark:bg-[#1C1C1E]/95 [.amoled-mode_&]:bg-black backdrop-blur-2xl backdrop-saturate-180 border border-black/[0.06] dark:border-white/[0.09] shadow-2xl p-2 sm:p-3.5 landscape:p-2.5 lg:landscape:p-3.5 gap-1.5 landscape:gap-1.5 lg:landscape:gap-2 animate-modal-sheet"
       >
         {/* Header — unified frosted-glass modal chrome */}
         <div className="shrink-0 flex items-center justify-between gap-2 pb-1.5 [@media(max-height:540px)]:pb-1 border-b border-black/[0.08] dark:border-white/[0.1]">
@@ -404,7 +404,7 @@ export const ResaleBreadth70Modal: React.FC<ResaleBreadth70ModalProps> = ({
         </div>
 
         {/* Main White Content Card — Full-Viewport Single-Screen Diverging Bar Chart */}
-        <div className="flex-1 min-h-0 landscape:col-span-8 landscape:order-1 landscape:h-full rounded-2xl bg-white dark:bg-[#2C2C2E] [.amoled-mode_&]:bg-[#1C1C1E] border border-black/[0.06] dark:border-white/[0.09] p-2 sm:p-3 landscape:p-2 lg:landscape:p-3 flex flex-col gap-1.5 [@media(max-height:540px)]:gap-1 overflow-hidden relative">
+        <div className="flex-initial landscape:flex-1 min-h-0 landscape:col-span-8 landscape:order-1 landscape:h-full rounded-2xl bg-white dark:bg-[#2C2C2E] [.amoled-mode_&]:bg-[#1C1C1E] border border-black/[0.06] dark:border-white/[0.09] p-2 sm:p-3 landscape:p-2 lg:landscape:p-3 flex flex-col gap-1.5 [@media(max-height:540px)]:gap-1 overflow-y-auto overscroll-contain landscape:overflow-hidden relative">
           {/* Top bar: active month summary + reset button + legend */}
           <div className="shrink-0 flex flex-wrap items-center justify-between gap-x-2 gap-y-1 text-[10px] sm:text-[11px] [@media(max-height:540px)]:text-[9.5px] leading-tight">
             <div className="min-w-0 flex items-center gap-1.5 text-neutral-700 dark:text-neutral-200 font-medium tabular-nums truncate">
@@ -438,11 +438,11 @@ export const ResaleBreadth70Modal: React.FC<ResaleBreadth70ModalProps> = ({
 
           {/* Diverging Bar Chart Container */}
           <div
-            className="flex-1 min-h-0 flex items-center justify-center overflow-hidden"
+            className="shrink-0 landscape:flex-1 landscape:min-h-0 w-full flex items-center justify-center overflow-hidden"
             onMouseLeave={() => setActiveIdx(null)}
           >
             {count === 0 ? (
-              <div className="h-full w-full flex flex-col items-center justify-center gap-2.5 text-center px-4">
+              <div className="min-h-[160px] landscape:min-h-0 h-full w-full flex flex-col items-center justify-center gap-2.5 text-center px-4">
                 {isLoading ? (
                   <>
                     <RefreshCw className="w-5 h-5 animate-spin text-[var(--ios-accent)]" />
@@ -476,7 +476,7 @@ export const ResaleBreadth70Modal: React.FC<ResaleBreadth70ModalProps> = ({
                 ref={svgRef}
                 viewBox={`0 0 ${VB_W} ${VB_H}`}
                 preserveAspectRatio="xMidYMid meet"
-                className="w-full h-full max-h-full touch-none cursor-crosshair"
+                className="w-full h-auto max-h-[360px] landscape:h-full landscape:max-h-full touch-none cursor-crosshair"
                 onMouseMove={(e) => handlePointerAt(e.clientX)}
                 onClick={(e) => handlePointerAt(e.clientX)}
                 onTouchStart={(e) => {

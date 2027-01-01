@@ -394,7 +394,7 @@ export const IndustrialProfitModal: React.FC<IndustrialProfitModalProps> = ({
         role="dialog"
         aria-modal="true"
         aria-label={title}
-        className="econ-modal-cq w-full max-w-2xl lg:max-w-4xl xl:max-w-5xl landscape:max-w-[min(96vw,1240px)] h-[calc(100dvh-1.1rem-env(safe-area-inset-top)-env(safe-area-inset-bottom))] sm:h-[min(680px,calc(100dvh-2rem-env(safe-area-inset-top)-env(safe-area-inset-bottom)))] landscape:h-full landscape:max-h-[min(820px,100%)] landscape:min-h-0 flex flex-col overflow-hidden rounded-2xl bg-[#F2F2F7]/95 dark:bg-[#1C1C1E]/95 [.amoled-mode_&]:bg-black backdrop-blur-2xl backdrop-saturate-180 border border-black/[0.06] dark:border-white/[0.09] shadow-2xl p-2 sm:p-3.5 landscape:p-2.5 lg:landscape:p-3.5 gap-1.5 landscape:gap-1.5 lg:landscape:gap-2 animate-modal-sheet"
+        className="econ-modal-cq w-full max-w-2xl lg:max-w-4xl xl:max-w-5xl landscape:max-w-[min(96vw,1240px)] h-auto max-h-[calc(100dvh-1.2rem-env(safe-area-inset-top)-env(safe-area-inset-bottom))] sm:max-h-[min(680px,calc(100dvh-2rem-env(safe-area-inset-top)-env(safe-area-inset-bottom)))] landscape:h-full landscape:max-h-[min(820px,100%)] landscape:min-h-0 flex flex-col overflow-hidden rounded-2xl bg-[#F2F2F7]/95 dark:bg-[#1C1C1E]/95 [.amoled-mode_&]:bg-black backdrop-blur-2xl backdrop-saturate-180 border border-black/[0.06] dark:border-white/[0.09] shadow-2xl p-2 sm:p-3.5 landscape:p-2.5 lg:landscape:p-3.5 gap-1.5 landscape:gap-1.5 lg:landscape:gap-2 animate-modal-sheet"
       >
         {/* Header */}
         <div className="shrink-0 flex items-center justify-between gap-2 pb-1.5 [@media(max-height:540px)]:pb-1 border-b border-black/[0.08] dark:border-white/[0.1]">
@@ -445,7 +445,7 @@ export const IndustrialProfitModal: React.FC<IndustrialProfitModalProps> = ({
         </div>
 
         {/* Body: single column portrait, 7:5 split landscape */}
-        <div className="flex-1 min-h-0 flex flex-col gap-2 overflow-y-auto overscroll-contain landscape:grid landscape:grid-cols-12 landscape:min-h-0 landscape:gap-2.5 lg:landscape:gap-3.5 landscape:items-stretch landscape:overflow-hidden pb-[calc(env(safe-area-inset-bottom)+24px)] landscape:pb-0">
+        <div className="flex-initial landscape:flex-1 min-h-0 flex flex-col gap-2 overflow-y-auto overscroll-contain landscape:grid landscape:grid-cols-12 landscape:min-h-0 landscape:gap-2.5 lg:landscape:gap-3.5 landscape:items-stretch landscape:overflow-hidden pb-0 landscape:pb-0">
           {/* KPI Strip (4 compact metrics — dynamically follows scrubbed month) */}
           <div className="shrink-0 order-1 landscape:order-2 landscape:col-span-5 landscape:h-full landscape:min-h-0 min-h-0 flex flex-col justify-start gap-2 landscape:overflow-y-auto landscape:overscroll-contain landscape:max-h-full landscape:pb-1">
             <div className="grid grid-cols-4 landscape:grid-cols-2 gap-1.5 [@media(max-height:540px)]:gap-1 tabular-nums">
@@ -573,7 +573,7 @@ export const IndustrialProfitModal: React.FC<IndustrialProfitModalProps> = ({
           </div>
 
           {/* Chart Area */}
-          <div className="flex-1 min-h-0 order-2 landscape:order-1 landscape:col-span-7 landscape:h-full flex flex-col rounded-2xl bg-white/85 dark:bg-white/[0.04] border border-black/[0.05] dark:border-white/[0.07] p-2.5 sm:p-3.5 landscape:p-2 lg:landscape:p-3 overflow-hidden">
+          <div className="shrink-0 landscape:flex-1 landscape:min-h-0 order-2 landscape:order-1 landscape:col-span-7 landscape:h-full flex flex-col rounded-2xl bg-white/85 dark:bg-white/[0.04] border border-black/[0.05] dark:border-white/[0.07] p-2 sm:p-3 landscape:p-2 lg:landscape:p-3 overflow-hidden">
           {/* Interactive focused readout bar */}
           <div className="shrink-0 flex flex-wrap items-center justify-between gap-2 text-[11px] sm:text-xs tabular-nums mb-1">
             <span className="font-bold text-neutral-900 dark:text-neutral-50">
@@ -640,12 +640,12 @@ export const IndustrialProfitModal: React.FC<IndustrialProfitModalProps> = ({
             </div>
           </div>
 
-          <div className="flex-1 min-h-0 flex items-center justify-center overflow-hidden">
+          <div className="shrink-0 landscape:flex-1 landscape:min-h-0 w-full flex items-center justify-center overflow-hidden">
             <svg
               ref={svgRef}
               viewBox={`0 0 ${VB_W} ${VB_H}`}
               preserveAspectRatio="xMidYMid meet"
-              className="w-full h-full max-h-full touch-none select-none overflow-visible cursor-crosshair"
+              className="w-full h-auto max-h-[340px] landscape:h-full landscape:max-h-full touch-none select-none overflow-visible cursor-crosshair"
               onPointerDown={handleSvgPointerDown}
               onPointerMove={handleSvgPointerMove}
               onPointerUp={handleSvgPointerUp}

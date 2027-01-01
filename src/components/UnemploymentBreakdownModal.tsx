@@ -162,7 +162,7 @@ export const UnemploymentBreakdownModal: React.FC<UnemploymentBreakdownModalProp
         role="dialog"
         aria-modal="true"
         aria-label={title}
-        className="econ-modal-cq w-full max-w-2xl lg:max-w-4xl xl:max-w-5xl landscape:my-0 landscape:max-w-[min(96vw,1240px)] h-[calc(100dvh-1.1rem-env(safe-area-inset-top)-env(safe-area-inset-bottom))] sm:h-[min(700px,calc(100dvh-2rem-env(safe-area-inset-top)-env(safe-area-inset-bottom)))] landscape:h-full landscape:max-h-[min(820px,100%)] landscape:min-h-0 flex flex-col overflow-hidden landscape:overflow-hidden rounded-2xl bg-[#F2F2F7]/95 dark:bg-[#1C1C1E]/95 [.amoled-mode_&]:bg-black backdrop-blur-2xl backdrop-saturate-180 border border-black/[0.06] dark:border-white/[0.09] shadow-2xl p-2 sm:p-3.5 landscape:p-2.5 lg:landscape:p-3.5 gap-1.5 landscape:gap-1.5 lg:landscape:gap-2 animate-modal-sheet"
+        className="econ-modal-cq w-full max-w-2xl lg:max-w-4xl xl:max-w-5xl landscape:my-0 landscape:max-w-[min(96vw,1240px)] h-auto max-h-[calc(100dvh-1.2rem-env(safe-area-inset-top)-env(safe-area-inset-bottom))] sm:max-h-[min(700px,calc(100dvh-2rem-env(safe-area-inset-top)-env(safe-area-inset-bottom)))] landscape:h-full landscape:max-h-[min(820px,100%)] landscape:min-h-0 flex flex-col overflow-hidden landscape:overflow-hidden rounded-2xl bg-[#F2F2F7]/95 dark:bg-[#1C1C1E]/95 [.amoled-mode_&]:bg-black backdrop-blur-2xl backdrop-saturate-180 border border-black/[0.06] dark:border-white/[0.09] shadow-2xl p-2 sm:p-3.5 landscape:p-2.5 lg:landscape:p-3.5 gap-1.5 landscape:gap-1.5 lg:landscape:gap-2 animate-modal-sheet"
       >
         {/* Header */}
         <div className="shrink-0 flex items-center justify-between gap-2 pb-1.5 [@media(max-height:540px)]:pb-1 border-b border-black/[0.08] dark:border-white/[0.1]">
@@ -230,7 +230,7 @@ export const UnemploymentBreakdownModal: React.FC<UnemploymentBreakdownModalProp
         </div>
 
         {/* Main White Content Card */}
-        <div className="flex-1 min-h-0 rounded-2xl bg-white dark:bg-[#2C2C2E] [.amoled-mode_&]:bg-[#1C1C1E] border border-black/[0.06] dark:border-white/[0.09] p-2 sm:p-2.5 [@media(max-height:540px)]:p-1.5 flex flex-col gap-1.5 [@media(max-height:540px)]:gap-1 overflow-hidden">
+        <div className="flex-initial landscape:flex-1 min-h-0 rounded-2xl bg-white dark:bg-[#2C2C2E] [.amoled-mode_&]:bg-[#1C1C1E] border border-black/[0.06] dark:border-white/[0.09] p-2 sm:p-2.5 [@media(max-height:540px)]:p-1.5 flex flex-col gap-1.5 [@media(max-height:540px)]:gap-1 overflow-y-auto overscroll-contain landscape:overflow-hidden">
           {/* Controls row: Chart Mode + Month Switcher */}
           <div className="shrink-0 flex flex-wrap items-center justify-between gap-1.5">
             <div className="inline-flex items-center gap-0.5 p-0.5 rounded-lg bg-black/[0.04] dark:bg-white/[0.08]">
@@ -282,16 +282,16 @@ export const UnemploymentBreakdownModal: React.FC<UnemploymentBreakdownModalProp
           </div>
 
           {/* Chart + Table Container (stacked portrait / side-by-side landscape) */}
-          <div className="flex-1 min-h-0 flex flex-col landscape:flex-1 landscape:grid landscape:grid-cols-12 landscape:min-h-0 landscape:gap-2.5 lg:landscape:gap-3.5 landscape:items-stretch gap-1.5 overflow-hidden landscape:overflow-hidden">
+          <div className="shrink-0 landscape:flex-1 landscape:min-h-0 flex flex-col landscape:grid landscape:grid-cols-12 landscape:gap-2.5 lg:landscape:gap-3.5 landscape:items-stretch gap-1.5 overflow-hidden landscape:overflow-hidden">
           {/* Chart SVG Area */}
           <div
-            className="flex-1 min-h-0 landscape:col-span-7 landscape:h-full landscape:min-h-0 landscape:flex landscape:flex-col flex items-center justify-center overflow-hidden landscape:overflow-hidden"
+            className="shrink-0 landscape:flex-1 landscape:col-span-7 landscape:h-full landscape:min-h-0 landscape:flex landscape:flex-col w-full flex items-center justify-center overflow-hidden landscape:overflow-hidden"
             onMouseLeave={() => setHoveredKey(null)}
           >
             <svg
               viewBox={`0 0 ${VB_W} ${VB_H}`}
               preserveAspectRatio="xMidYMid meet"
-              className="w-full h-full max-h-full"
+              className="w-full h-auto max-h-[300px] landscape:h-full landscape:max-h-full"
             >
               {chartMode === 'delta' ? (
                 <>
