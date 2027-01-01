@@ -857,6 +857,32 @@ html.tv-mode textarea:focus-visible {
   .econ-modal-cq .econ-hero-val {
     font-size: clamp(1.2rem, 3.2cqi, 1.95rem);
   }
+  /* Guarantee safe-area clearance above the embedded macro matrix on real landscape devices */
+  div:has(> div > div > .econ-matrix-embedded) {
+    padding-top: max(0.5rem, calc(var(--safe-top, env(safe-area-inset-top)) + 0.25rem));
+    padding-inline-start: max(0.5rem, calc(env(safe-area-inset-left) + 0.25rem));
+    padding-inline-end: max(0.5rem, calc(env(safe-area-inset-right) + 0.25rem));
+    padding-bottom: max(0.15rem, env(safe-area-inset-bottom));
+    gap: 0.25rem;
+  }
+  div:has(> div > .econ-matrix-embedded) {
+    padding-bottom: 0;
+  }
+  .econ-matrix-cq {
+    --matrix-cell-py: clamp(0.5px, 0.16dvh, 2.5px);
+    --matrix-head-py: clamp(0.5px, 0.16dvh, 2.5px);
+    --matrix-spacing-y: 0.5px;
+  }
+  .econ-matrix-table,
+  .econ-matrix-cell {
+    line-height: 1.04;
+  }
+  .econ-matrix-head-cell {
+    line-height: 1.02;
+  }
+  .econ-matrix-group-cadence-single {
+    display: none;
+  }
 }
 
 /* Macro Panorama Curtain — compositor-only cinematic briefing animations (zero blur to prevent WebView flashes/crashes) */

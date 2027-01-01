@@ -396,14 +396,14 @@ export const MajorMacroMatrixModal: React.FC<MajorMacroMatrixModalProps> = ({
       aria-label={titleText}
       className={
         embedded
-          ? 'econ-modal-cq flex-1 h-full w-full min-h-0 flex flex-col overflow-hidden gap-1 [@media(min-height:820px)]:gap-1.5'
-          : 'econ-modal-cq my-auto w-full max-w-6xl 2xl:max-w-7xl h-[calc(100dvh-1.1rem-env(safe-area-inset-top)-env(safe-area-inset-bottom))] sm:h-[min(980px,calc(100dvh-1.5rem-env(safe-area-inset-top)-env(safe-area-inset-bottom)))] [@media(max-height:600px)]:h-[calc(100dvh-0.75rem-env(safe-area-inset-top)-env(safe-area-inset-bottom))] flex flex-col overflow-hidden rounded-2xl bg-[#F2F2F7]/95 dark:bg-[#1C1C1E]/95 [.amoled-mode_&]:bg-black backdrop-blur-2xl backdrop-saturate-180 border border-black/[0.06] dark:border-white/[0.09] shadow-2xl p-2 sm:p-2.5 lg:p-3 [@media(max-height:600px)]:p-1.5 gap-1 [@media(min-height:820px)]:gap-1.5 animate-modal-sheet'
+          ? 'econ-modal-cq econ-matrix-embedded flex-1 h-full w-full min-h-0 flex flex-col overflow-hidden gap-1 [@media(min-height:820px)]:gap-1.5 landscape:gap-0.5 [@media(orientation:landscape)_and_(min-height:820px)]:gap-1'
+          : 'econ-modal-cq my-auto landscape:my-0 w-full max-w-6xl 2xl:max-w-7xl landscape:max-w-[min(98vw,1380px)] h-[calc(100dvh-1.1rem-env(safe-area-inset-top)-env(safe-area-inset-bottom))] portrait:sm:h-[min(980px,calc(100dvh-1.5rem-env(safe-area-inset-top)-env(safe-area-inset-bottom)))] portrait:[@media(max-height:600px)]:h-[calc(100dvh-0.75rem-env(safe-area-inset-top)-env(safe-area-inset-bottom))] landscape:h-full landscape:max-h-[min(980px,100%)] flex flex-col overflow-hidden rounded-2xl bg-[#F2F2F7]/95 dark:bg-[#1C1C1E]/95 [.amoled-mode_&]:bg-black backdrop-blur-2xl backdrop-saturate-180 border border-black/[0.06] dark:border-white/[0.09] shadow-2xl p-2 portrait:sm:p-2.5 portrait:lg:p-3 portrait:[@media(max-height:600px)]:p-1.5 landscape:p-1.5 lg:landscape:p-2.5 gap-1 portrait:[@media(min-height:820px)]:gap-1.5 landscape:gap-0.5 [@media(orientation:landscape)_and_(min-height:820px)]:gap-1 animate-modal-sheet'
       }
     >
       {/* Top Compact Header Band */}
-      <div className="shrink-0 min-h-[36px] sm:min-h-[38px] flex items-start justify-between gap-1.5 sm:gap-2 pb-1 border-b border-black/[0.06] dark:border-white/[0.09]">
-        <div className="min-w-0 flex-1 space-y-0.5 [@media(orientation:portrait)_and_(max-height:680px)]:space-y-0">
-          <div className="flex items-center gap-x-1.5 sm:gap-x-2 min-w-0 overflow-hidden">
+      <div className="shrink-0 min-h-[36px] portrait:sm:min-h-[38px] landscape:min-h-0 flex items-start landscape:items-center justify-between gap-1.5 sm:gap-2 pb-1 landscape:pb-0.5 border-b border-black/[0.06] dark:border-white/[0.09]">
+        <div className="min-w-0 flex-1 space-y-0.5 [@media(orientation:portrait)_and_(max-height:680px)]:space-y-0 landscape:space-y-0">
+          <div className="flex items-center gap-x-1.5 sm:gap-x-2 landscape:gap-x-1.5 min-w-0 overflow-hidden">
             <h2 className="econ-modal-title font-extrabold tracking-tight text-neutral-900 dark:text-neutral-50 leading-none shrink-0">
               {titleText}
             </h2>
@@ -414,7 +414,7 @@ export const MajorMacroMatrixModal: React.FC<MajorMacroMatrixModalProps> = ({
                 setSelectedColIdx(null);
               }}
               aria-label={isZh ? '切换统计年份视图' : 'Select Matrix Year'}
-              className="text-base sm:text-xs font-semibold text-[var(--ios-accent)] bg-[var(--ios-accent-soft)] border border-[var(--ios-accent-ring)] rounded-lg px-2 py-0.5 shrink-0 cursor-pointer focus:outline-none focus:ring-1 focus:ring-[var(--ios-accent)]"
+              className="text-base sm:text-xs landscape:text-[10.5px] font-semibold text-[var(--ios-accent)] bg-[var(--ios-accent-soft)] border border-[var(--ios-accent-ring)] rounded-lg px-2 py-0.5 landscape:px-1.5 landscape:py-0 shrink-0 cursor-pointer focus:outline-none focus:ring-1 focus:ring-[var(--ios-accent)]"
             >
               {MACRO_MATRIX_SPANS.map((opt) => (
                 <option
@@ -426,11 +426,23 @@ export const MajorMacroMatrixModal: React.FC<MajorMacroMatrixModalProps> = ({
                 </option>
               ))}
             </select>
-            <span className="hidden sm:inline text-[10px] text-neutral-500 dark:text-neutral-400 truncate">
+            <span className="hidden sm:inline min-w-0 text-[10px] text-neutral-500 dark:text-neutral-400 truncate">
               {dataset.sourceLine}
               {dataset.syncedAt
                 ? ` · ${isZh ? '已同步' : 'Synced'} ${dataset.syncedAt}`
                 : ''}
+            </span>
+            <span className="hidden landscape:sm:inline shrink-0 text-[9.5px] lg:text-[10px] font-semibold text-neutral-600 dark:text-neutral-300 whitespace-nowrap leading-none">
+              <span className="hidden lg:inline">
+                {'· '}
+                {matrixSpan === 'trailing13m'
+                  ? '新高/新低=近一年(13个月)'
+                  : `新高/新低=${matrixSpan}年全周期`}
+              </span>
+              <span className="lg:hidden">
+                {'· '}
+                {matrixSpan === 'trailing13m' ? '新高/新低=近1年' : `新高/新低=${matrixSpan}年`}
+              </span>
             </span>
           </div>
 
@@ -439,20 +451,24 @@ export const MajorMacroMatrixModal: React.FC<MajorMacroMatrixModalProps> = ({
             {dataset.syncedAt
               ? ` · ${isZh ? '已同步' : 'Synced'} ${dataset.syncedAt}`
               : ''}
+            <span className="hidden landscape:inline font-semibold text-neutral-600 dark:text-neutral-300">
+              {' · '}
+              {matrixSpan === 'trailing13m' ? '新高/新低=近1年' : `新高/新低=${matrixSpan}年`}
+            </span>
           </div>
 
-          <div className="text-[10px] sm:text-xs [@media(max-height:680px)]:text-[9.5px] [@media(max-height:680px)]:truncate font-semibold text-neutral-700 dark:text-neutral-200 leading-tight break-words">
+          <div className="text-[10px] portrait:sm:text-xs portrait:[@media(max-height:680px)]:text-[9.5px] portrait:[@media(max-height:680px)]:truncate landscape:text-[9px] lg:landscape:text-[10.5px] landscape:truncate font-semibold text-neutral-700 dark:text-neutral-200 leading-tight break-words">
             {dataset.headlineNote}
           </div>
         </div>
 
-        <div className="flex items-center gap-1 shrink-0">
+        <div className="flex items-center gap-1 landscape:gap-0.5 shrink-0">
           <button
             type="button"
             onClick={handleOpenPanorama}
             title={isZh ? '宏观经济全景研判' : 'Macro Panorama Briefing'}
             aria-label={isZh ? '宏观经济全景研判' : 'Macro Panorama Briefing'}
-            className="w-8 h-8 [@media(max-height:600px)]:w-7 [@media(max-height:600px)]:h-7 rounded-full flex items-center justify-center text-[#007AFF] bg-[#007AFF]/[0.06] hover:bg-[#007AFF]/12 active:scale-[0.98] transition-all cursor-pointer"
+            className="w-8 h-8 portrait:[@media(max-height:600px)]:w-7 portrait:[@media(max-height:600px)]:h-7 landscape:w-7 landscape:h-7 rounded-full flex items-center justify-center text-[#007AFF] bg-[#007AFF]/[0.06] hover:bg-[#007AFF]/12 active:scale-[0.98] transition-all cursor-pointer"
           >
             <Compass className="w-3.5 h-3.5" strokeWidth={2} />
           </button>
@@ -462,7 +478,7 @@ export const MajorMacroMatrixModal: React.FC<MajorMacroMatrixModalProps> = ({
             disabled={isSyncing}
             title={isZh ? '实时同步最新官方数据' : 'Sync Live Macro Data'}
             aria-label={isZh ? '实时同步最新官方数据' : 'Sync Live Macro Data'}
-            className="w-8 h-8 [@media(max-height:600px)]:w-7 [@media(max-height:600px)]:h-7 rounded-full flex items-center justify-center text-[var(--ios-accent)] hover:bg-[var(--ios-accent-soft)] active:scale-[0.98] transition-all cursor-pointer"
+            className="w-8 h-8 portrait:[@media(max-height:600px)]:w-7 portrait:[@media(max-height:600px)]:h-7 landscape:w-7 landscape:h-7 rounded-full flex items-center justify-center text-[var(--ios-accent)] hover:bg-[var(--ios-accent-soft)] active:scale-[0.98] transition-all cursor-pointer"
           >
             <RefreshCw className={`w-3.5 h-3.5 ${isSyncing ? 'animate-spin' : ''}`} />
           </button>
@@ -470,11 +486,12 @@ export const MajorMacroMatrixModal: React.FC<MajorMacroMatrixModalProps> = ({
             onClick={handleClose}
             dataBack={!hasInnerModalOpen}
             ariaLabel="关闭"
+            className="landscape:min-w-[28px] landscape:min-h-[28px] landscape:w-7 landscape:h-7"
           />
         </div>
       </div>
 
-      <div className="flex-1 min-h-0 flex flex-col gap-1 [@media(min-height:820px)]:gap-1.5">
+      <div className="flex-1 min-h-0 flex flex-col gap-1 portrait:[@media(min-height:820px)]:gap-1.5 landscape:gap-0.5">
       {/* Height-Adaptive Single-Viewport Matrix Table */}
       <div
         ref={tableScrollRef}
@@ -687,11 +704,11 @@ export const MajorMacroMatrixModal: React.FC<MajorMacroMatrixModalProps> = ({
       </div>
 
       {/* Standalone Analytical Summary Card Below Matrix Table */}
-      <div className="shrink-0 space-y-0.5 [@media(min-height:820px)]:space-y-1">
-        <div className="rounded-xl sm:rounded-2xl bg-white dark:bg-[#1C1C1E] [.amoled-mode_&]:bg-[#1C1C1E] border border-black/[0.06] dark:border-white/[0.09] px-2.5 sm:px-3 py-1 [@media(min-height:820px)]:py-1.5 flex flex-wrap sm:flex-nowrap items-center justify-between gap-1.5 text-[10px] sm:text-[11.5px] [@media(max-height:620px)]:text-[9.5px] leading-tight shadow-2xs">
+      <div className="shrink-0 space-y-0.5 portrait:[@media(min-height:820px)]:space-y-1 landscape:space-y-0">
+        <div className="rounded-xl sm:rounded-2xl landscape:rounded-lg bg-white dark:bg-[#1C1C1E] [.amoled-mode_&]:bg-[#1C1C1E] border border-black/[0.06] dark:border-white/[0.09] px-2.5 sm:px-3 landscape:px-2 py-1 portrait:[@media(min-height:820px)]:py-1.5 landscape:py-0.5 flex flex-wrap sm:flex-nowrap items-center justify-between gap-1.5 landscape:gap-1 text-[10px] portrait:sm:text-[11.5px] portrait:[@media(max-height:620px)]:text-[9.5px] landscape:text-[9.5px] lg:landscape:text-[10.5px] leading-tight shadow-2xs">
           {selectedContext ? (
             <>
-              <div className="min-w-0 flex-1 flex flex-wrap items-center gap-x-2 gap-y-0.5 leading-snug">
+              <div className="min-w-0 flex-1 flex flex-wrap items-center gap-x-2 gap-y-0.5 leading-snug landscape:leading-tight">
                 <span
                   className="font-extrabold shrink-0"
                   style={{ color: selectedContext.group.accentHex }}
@@ -716,15 +733,15 @@ export const MajorMacroMatrixModal: React.FC<MajorMacroMatrixModalProps> = ({
                   {formatMatrixCell(selectedContext.evalData.low, selectedContext.row)} ·{' '}
                   {selectedContext.evalData.positionLabel}
                 </span>
-                <span className="text-neutral-800 dark:text-neutral-200 font-medium whitespace-normal leading-snug break-words">
+                <span className="text-neutral-800 dark:text-neutral-200 font-medium whitespace-normal leading-snug landscape:leading-tight [@media(orientation:landscape)_and_(max-height:520px)]:truncate break-words">
                   {selectedContext.evalData.commentary}
                 </span>
               </div>
-              <div className="flex items-center gap-1.5 shrink-0">
+              <div className="flex items-center gap-1.5 landscape:gap-1 shrink-0">
                 <button
                   type="button"
                   onClick={() => openDetailForRow(selectedContext.row.id)}
-                  className="px-2.5 py-1 rounded-full bg-[var(--ios-accent)] text-white text-[10.5px] font-bold inline-flex items-center gap-0.5 shrink-0 cursor-pointer active:scale-[0.98] transition-all"
+                  className="px-2.5 py-1 landscape:px-2 landscape:py-0.5 rounded-full bg-[var(--ios-accent)] text-white text-[10.5px] landscape:text-[9.5px] font-bold inline-flex items-center gap-0.5 shrink-0 cursor-pointer active:scale-[0.98] transition-all"
                 >
                   <span>{isZh ? '分析详情' : 'Analyze'}</span>
                   <ChevronRight className="w-3 h-3 shrink-0" strokeWidth={1.75} />
@@ -735,23 +752,23 @@ export const MajorMacroMatrixModal: React.FC<MajorMacroMatrixModalProps> = ({
                     setSelectedRowId(null);
                     setSelectedColIdx(null);
                   }}
-                  className="px-2.5 py-1 rounded-full bg-[#F2F2F7] dark:bg-[#2C2C2E] text-neutral-700 dark:text-neutral-200 text-[10.5px] font-semibold border border-black/[0.06] dark:border-white/[0.09] shrink-0 cursor-pointer active:scale-[0.98]"
+                  className="px-2.5 py-1 landscape:px-2 landscape:py-0.5 rounded-full bg-[#F2F2F7] dark:bg-[#2C2C2E] text-neutral-700 dark:text-neutral-200 text-[10.5px] landscape:text-[9.5px] font-semibold border border-black/[0.06] dark:border-white/[0.09] shrink-0 cursor-pointer active:scale-[0.98]"
                 >
                   {isZh ? '总评' : 'All'}
                 </button>
               </div>
             </>
           ) : (
-            <div className="min-w-0 flex-1 flex flex-col sm:flex-row sm:items-center justify-between gap-0.5 sm:gap-2 leading-snug">
-              <span className="text-neutral-800 dark:text-neutral-100 font-medium whitespace-normal break-words">
+            <div className="min-w-0 flex-1 flex flex-col sm:flex-row sm:items-center justify-between gap-0.5 sm:gap-2 leading-snug landscape:leading-tight">
+              <span className="text-neutral-800 dark:text-neutral-100 font-medium whitespace-normal [@media(orientation:landscape)_and_(max-height:520px)]:truncate break-words">
                 {dataset.regimeSummary}
               </span>
             </div>
           )}
         </div>
 
-        {/* Bottom Legend & Statistical Conventions — Single Compact Row */}
-        <div className="flex items-center justify-between flex-nowrap gap-x-1 sm:gap-x-2 gap-y-0.5 text-[8.5px] sm:text-[10px] leading-none pb-0.5 text-neutral-500 dark:text-neutral-400 whitespace-nowrap overflow-hidden">
+        {/* Bottom Legend & Statistical Conventions — Hidden in Landscape Mode */}
+        <div className="flex landscape:hidden items-center justify-between flex-nowrap gap-x-1 sm:gap-x-2 gap-y-0.5 text-[8.5px] sm:text-[10px] leading-none pb-0.5 text-neutral-500 dark:text-neutral-400 whitespace-nowrap overflow-hidden">
           <div className="flex items-center gap-0.5 sm:gap-1.5 min-w-0 flex-1 overflow-hidden">
             <span className="font-semibold text-sky-600 dark:text-sky-400 shrink-0">偏弱</span>
             <div className="flex items-center gap-[1px] sm:gap-[1.5px] shrink-0">
@@ -888,7 +905,7 @@ export const MajorMacroMatrixModal: React.FC<MajorMacroMatrixModalProps> = ({
 
   const standaloneModal = (
     <div
-      className="fixed inset-0 z-50 flex items-center justify-center overflow-hidden px-2 sm:px-3 pt-[max(0.6rem,calc(env(safe-area-inset-top)+0.25rem))] pb-[max(0.45rem,calc(env(safe-area-inset-bottom)+0.2rem))] sm:pt-[max(0.8rem,calc(env(safe-area-inset-top)+0.35rem))] sm:pb-[max(0.6rem,calc(env(safe-area-inset-bottom)+0.25rem))] [@media(max-height:560px)]:py-1.5 [@media(max-height:560px)]:px-2 bg-black/55 backdrop-blur-md select-none animate-modal-backdrop"
+      className="fixed inset-0 z-50 flex items-center justify-center overflow-hidden px-2 sm:px-3 pt-[max(0.6rem,calc(env(safe-area-inset-top)+0.25rem))] pb-[max(0.45rem,calc(env(safe-area-inset-bottom)+0.2rem))] portrait:sm:pt-[max(0.8rem,calc(env(safe-area-inset-top)+0.35rem))] portrait:sm:pb-[max(0.6rem,calc(env(safe-area-inset-bottom)+0.25rem))] portrait:[@media(max-height:560px)]:py-1.5 portrait:[@media(max-height:560px)]:px-2 landscape:pt-[max(0.5rem,calc(var(--safe-top,env(safe-area-inset-top))+0.25rem))] landscape:pb-[max(0.25rem,calc(env(safe-area-inset-bottom)+0.15rem))] landscape:pl-[max(0.5rem,calc(env(safe-area-inset-left)+0.25rem))] landscape:pr-[max(0.5rem,calc(env(safe-area-inset-right)+0.25rem))] bg-black/55 backdrop-blur-md select-none animate-modal-backdrop"
       onClick={(e) => {
         if (e.target === e.currentTarget) handleClose();
       }}
