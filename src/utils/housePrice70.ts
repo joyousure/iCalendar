@@ -64,17 +64,18 @@ export async function fetchHousePrice70Live(
     const res = await fetchWithTimeout(
       `/api/macro/house-price-70?${params.toString()}`,
       { cache: 'no-store' },
-      10000
+      15000
     );
     if (res.ok) {
       const data = (await res.json()) as HousePrice70Snapshot;
       if (data && data.ok && Array.isArray(data.items) && data.items.length > 0) {
-        saveCachedHousePrice70(kind, data);
-        return data;
+        const normalized: HousePrice70Snapshot = { ...data, kind };
+        saveCachedHousePrice70(kind, normalized);
+        return normalized;
       }
     }
   } catch {}
-  return cached;
+  return cached && (!cached.kind || cached.kind === kind) ? cached : null;
 }
 
 export function formatSignedPct(val: number, withPercentSign = false): string {

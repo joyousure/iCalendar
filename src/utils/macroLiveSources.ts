@@ -349,6 +349,8 @@ export async function fetchNbsLiveBundle(
     !forceRefresh &&
     cached &&
     cached.householdCreditSheet &&
+    cached.fai &&
+    cached.onlineRetail &&
     Date.now() - cached.syncedAt < 10 * 60 * 1000
   ) {
     return cached;
@@ -362,7 +364,7 @@ export async function fetchNbsLiveBundle(
       const url = forceRefresh
         ? `/api/macro/nbs-live-bundle?force=1&_t=${Date.now()}`
         : '/api/macro/nbs-live-bundle';
-      const res = await fetchWithTimeout(url, { cache: 'no-store' }, 9500);
+      const res = await fetchWithTimeout(url, { cache: 'no-store' }, 15000);
       if (res.ok) {
         const json = (await res.json()) as NbsLiveBundlePayload;
         if (json && json.ok) {

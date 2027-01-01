@@ -259,7 +259,7 @@ export async function fetchNbsExtrasLive(forceRefresh: boolean = false): Promise
   }
   try {
     const url = forceRefresh ? '/api/macro/nbs-extras?force=1' : '/api/macro/nbs-extras';
-    const res = await fetchWithTimeout(url, { cache: 'no-store' }, 8000);
+    const res = await fetchWithTimeout(url, { cache: 'no-store' }, 15000);
     if (res.ok) {
       const json = (await res.json()) as NbsExtrasData;
       if (json && json.ok) {

@@ -1,4 +1,4 @@
-import React, { useCallback, useEffect, useMemo, useState } from 'react';
+import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
 import { RefreshCw } from 'lucide-react';
 import { Language } from '../types/calendar';
@@ -212,29 +212,44 @@ export const SecondHandHomePrice70Modal: React.FC<SecondHandHomePrice70ModalProp
     [activeKind, onKindChange]
   );
 
+  const reqIdRef = useRef(0);
+
   const loadLive = useCallback(
     async (forceRefresh: boolean = false) => {
+      const seq = ++reqIdRef.current;
       setIsLoading(true);
       setFailed(false);
       try {
         const res = await fetchHousePrice70Live(forceRefresh, activeKind);
+        if (seq !== reqIdRef.current) return;
         if (res && res.items.length > 0) {
           setData(res);
+          setFailed(false);
         } else {
           setFailed(true);
         }
+      } catch {
+        if (seq === reqIdRef.current) {
+          setFailed(true);
+        }
       } finally {
-        setIsLoading(false);
+        if (seq === reqIdRef.current) {
+          setIsLoading(false);
+        }
       }
     },
     [activeKind]
   );
 
   useEffect(() => {
-    if (!open) return;
+    if (!open) {
+      reqIdRef.current++;
+      return;
+    }
     setActiveRank(null);
     const cached = loadCachedHousePrice70(activeKind);
     setData(cached);
+    setFailed(false);
     void loadLive(true);
 
     const onVisibility = () => {
@@ -243,7 +258,10 @@ export const SecondHandHomePrice70Modal: React.FC<SecondHandHomePrice70ModalProp
       }
     };
     document.addEventListener('visibilitychange', onVisibility);
-    return () => document.removeEventListener('visibilitychange', onVisibility);
+    return () => {
+      reqIdRef.current++;
+      document.removeEventListener('visibilitychange', onVisibility);
+    };
   }, [open, activeKind, loadLive]);
 
   const summary = useMemo(() => {

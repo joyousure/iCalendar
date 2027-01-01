@@ -61,7 +61,7 @@ export async function fetchResaleBreadth70Live(
     const url = forceRefresh
       ? '/api/macro/house-price-70-breadth?force=1'
       : '/api/macro/house-price-70-breadth';
-    const res = await fetchWithTimeout(url, { cache: 'no-store' }, 10000);
+    const res = await fetchWithTimeout(url, { cache: 'no-store' }, 15000);
     if (res.ok) {
       const data = (await res.json()) as ResaleBreadth70Snapshot;
       if (data && data.ok && Array.isArray(data.items) && data.items.length > 0) {
