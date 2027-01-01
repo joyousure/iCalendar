@@ -1,6 +1,6 @@
 {
   "ok": true,
-  "syncedAt": 1798778321476,
+  "syncedAt": 1798812664242,
   "sourcesUsed": [
     "WSJ Markets",
     "WSJ Economy",
@@ -8,8 +8,8 @@
     "Federal Reserve",
     "Google Business",
     "CNBC Economy",
-    "Eastmoney/NBS",
-    "第一财经 Yicai"
+    "第一财经 Yicai",
+    "Eastmoney/NBS"
   ],
   "series": {
     "ind_va": [
@@ -1456,23 +1456,23 @@
     },
     {
       "media": "Google Business",
+      "title": "China calls for strict controls on AI to curb 'extreme risks' in new draft law - ABC News - Breaking News, Latest News and Videos",
+      "pubDate": "2027-01-01"
+    },
+    {
+      "media": "Google Business",
+      "title": "OpenAI, Anthropic, Google, Meta and other AI companies will be regulated under New York's RAISE Act, which goes into effect Jan. 1 - CNBC",
+      "pubDate": "2027-01-01"
+    },
+    {
+      "media": "Google Business",
+      "title": "Prediction: Nvidia Stock Will Trade at This Price by the End of 2027 - Yahoo Finance",
+      "pubDate": "2026-12-31"
+    },
+    {
+      "media": "Google Business",
       "title": "The US Benchmark Yield Is Set to End the Year at 25-Year Peak - Bloomberg.com",
       "pubDate": "2026-12-31"
-    },
-    {
-      "media": "Google Business",
-      "title": "FAA strikes deal for ownership stake in air traffic AI company - Politico",
-      "pubDate": "2026-12-31"
-    },
-    {
-      "media": "Google Business",
-      "title": "US stocks stumble to end 2026, down for fourth straight day - Reuters",
-      "pubDate": "2027-01-01"
-    },
-    {
-      "media": "Google Business",
-      "title": "Norfolk Southern settles with Ohio and Pennsylvania over 2023 East Palestine train derailment - CNN",
-      "pubDate": "2027-01-01"
     },
     {
       "media": "CNBC Economy",
@@ -1496,32 +1496,32 @@
     },
     {
       "media": "第一财经 Yicai",
-      "title": "蔚来公司12月交付新车35581台",
+      "title": "长城汽车：2026年12月销售新车13.5万辆，同比增长8.56%",
       "pubDate": "2027-01-01"
     },
     {
       "media": "第一财经 Yicai",
-      "title": "严重冲击全球产供链稳定，美出口管制法案遭多国强烈反对",
+      "title": "特朗普回应是否向古巴派地面部队",
       "pubDate": "2027-01-01"
     },
     {
       "media": "第一财经 Yicai",
-      "title": "大宗商品2026年回顾：欧亚天然气登顶，黄金盛极而衰，厄尔尼诺吹起农产品",
+      "title": "周五重大事件汇总",
       "pubDate": "2027-01-01"
     },
     {
       "media": "第一财经 Yicai",
-      "title": "极氪：2026年交付新车超38万辆，同比增长70.4%",
+      "title": "2027元旦节票房1.85亿元",
       "pubDate": "2027-01-01"
     },
     {
       "media": "第一财经 Yicai",
-      "title": "铁路12306优化候补购票功能",
+      "title": "土耳其伊斯坦布尔举行大规模集会声援巴勒斯坦",
       "pubDate": "2027-01-01"
     },
     {
       "media": "第一财经 Yicai",
-      "title": "鸿蒙智行2026年全年交付47.6万台",
+      "title": "第四次全国农业普查现场登记正式启动",
       "pubDate": "2027-01-01"
     }
   ]
