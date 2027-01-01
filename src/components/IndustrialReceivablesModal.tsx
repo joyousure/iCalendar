@@ -294,8 +294,8 @@ export const IndustrialReceivablesModal: React.FC<IndustrialReceivablesModalProp
           </div>
         </div>
 
-        {/* Compact Single-Row KPI Summary Strip (3 cards, no 当前检视) */}
-        <div className="shrink-0 grid grid-cols-3 gap-1 sm:gap-1.5 text-center">
+        {/* Compact Single-Row KPI Summary Strip (portrait only; landscape lives inside right col-span-5 panel) */}
+        <div className="shrink-0 grid grid-cols-3 gap-1 sm:gap-1.5 text-center landscape:hidden">
           <div className="min-w-0 rounded-xl bg-blue-500/8 dark:bg-blue-500/12 border border-blue-500/20 px-1.5 sm:px-2 py-1 sm:py-1.5">
             <div className="text-[9.5px] sm:text-[10px] text-blue-700 dark:text-blue-300 truncate leading-tight">
               {isTw ? '應收帳款餘額' : isZh ? '应收账款余额' : 'Balance'}
@@ -712,6 +712,60 @@ export const IndustrialReceivablesModal: React.FC<IndustrialReceivablesModalProp
           </div>
 
           <div className="contents landscape:flex landscape:flex-col landscape:justify-start landscape:gap-2 landscape:col-span-5 landscape:h-full landscape:min-h-0 landscape:max-h-full landscape:overflow-y-auto landscape:overscroll-contain landscape:pb-1">
+          {/* Landscape-only 3-Card KPI Strip */}
+          <div className="hidden landscape:grid shrink-0 grid-cols-3 gap-1 text-center">
+            <div className="min-w-0 rounded-xl bg-blue-500/8 dark:bg-blue-500/12 border border-blue-500/20 px-1.5 py-1">
+              <div className="text-[9.5px] text-blue-700 dark:text-blue-300 truncate leading-tight">
+                {isTw ? '應收帳款餘額' : isZh ? '应收账款余额' : 'Balance'}
+              </div>
+              <div className="text-xs font-extrabold font-mono tabular-nums text-blue-700 dark:text-blue-300 leading-tight truncate mt-0.5">
+                {activePt.balanceTrillion.toFixed(2)}{isZh ? '万亿' : 'T'}
+              </div>
+              <div className="text-[9px] font-semibold font-mono tabular-nums text-blue-700/80 dark:text-blue-300/80 leading-none mt-0.5 truncate">
+                {fmtSigned(activePt.balanceYoYPct, '%')}
+              </div>
+            </div>
+            <div className="min-w-0 rounded-xl bg-rose-500/8 dark:bg-rose-500/12 border border-rose-500/20 px-1.5 py-1">
+              <div className="text-[9.5px] text-rose-700 dark:text-rose-300 truncate leading-tight">
+                {isTw ? '平均回收期' : isZh ? '平均回收期' : 'Avg Days'}
+              </div>
+              <div className="text-xs font-extrabold font-mono tabular-nums text-rose-700 dark:text-rose-300 leading-tight truncate mt-0.5">
+                {activePt.collectionDays.toFixed(1)}{isZh ? '天' : 'd'}
+              </div>
+              <div className="text-[9px] font-semibold font-mono tabular-nums text-rose-700/80 dark:text-rose-300/80 leading-none mt-0.5 truncate">
+                {fmtSigned(activePt.daysYoYDelta, isZh ? '天' : 'd')}
+              </div>
+            </div>
+            <div className="min-w-0 rounded-xl bg-black/[0.025] dark:bg-white/[0.04] border border-black/[0.06] dark:border-white/[0.09] px-1.5 py-1">
+              <div className="text-[9.5px] text-neutral-500 dark:text-neutral-400 truncate leading-tight">
+                {showActivePrivateDays
+                  ? isTw
+                    ? '私企 / 國企'
+                    : isZh
+                    ? '私企 / 国企'
+                    : 'Priv / SOE'
+                  : isTw
+                  ? `較${stats.first.year}淨增`
+                  : isZh
+                  ? `较${stats.first.year}净增`
+                  : `vs ${stats.first.year}`}
+              </div>
+              <div className="text-[10.5px] font-bold font-mono tabular-nums text-neutral-800 dark:text-neutral-200 leading-tight truncate mt-0.5">
+                {showActivePrivateDays
+                  ? `${activePt.privateDays!.toFixed(1)}${isZh ? '天' : 'd'}${
+                      typeof activePt.soeDays === 'number'
+                        ? `/${activePt.soeDays.toFixed(1)}${isZh ? '天' : 'd'}`
+                        : ''
+                    }`
+                  : `+${stats.balGain.toFixed(2)}${isZh ? '万亿' : 'T'}`}
+              </div>
+              {!showActivePrivateDays && (
+                <div className="text-[9px] font-semibold font-mono tabular-nums text-neutral-500 dark:text-neutral-400 leading-none mt-0.5 truncate">
+                  +{stats.balGainPct.toFixed(1)}%
+                </div>
+              )}
+            </div>
+          </div>
           {/* Compact Scrollable Data Table */}
           <div className="shrink-0 overflow-x-auto rounded-xl border border-black/[0.06] dark:border-white/[0.09]">
             <table className="w-full min-w-[460px] landscape:min-w-0 text-[10.5px] sm:text-[11px] landscape:text-[10px] font-mono tabular-nums border-collapse">

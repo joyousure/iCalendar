@@ -444,8 +444,8 @@ export const ConsumptionExpenditureModal: React.FC<ConsumptionExpenditureModalPr
           </div>
         </div>
 
-        {/* Subtitle Metadata Block */}
-        <div className="shrink-0 space-y-0.5 landscape:flex landscape:flex-wrap landscape:items-baseline landscape:gap-x-3 landscape:space-y-0 text-[10.5px] sm:text-xs landscape:text-[10px] leading-snug">
+        {/* Subtitle Metadata Block (portrait only; landscape lives inside right col-span-4 panel) */}
+        <div className="shrink-0 landscape:hidden space-y-0.5 text-[10.5px] sm:text-xs leading-snug">
           <p className="font-medium text-neutral-700 dark:text-neutral-200 tabular-nums truncate">
             {sourceText}
           </p>
@@ -618,7 +618,21 @@ export const ConsumptionExpenditureModal: React.FC<ConsumptionExpenditureModalPr
           </div>
 
           {/* Bottom Legend Strip / Landscape Side Panel */}
-          <div className="shrink-0 pt-1 border-t border-neutral-200/70 dark:border-neutral-700/60 [.amoled-mode_&]:border-white/10 landscape:col-span-4 landscape:h-full landscape:min-h-0 landscape:overflow-y-auto landscape:overscroll-contain landscape:max-h-full landscape:pt-0 landscape:pb-1 landscape:border-t-0 landscape:border-s landscape:border-neutral-200/70 dark:landscape:border-neutral-700/60 landscape:ps-3 flex flex-wrap landscape:flex-col landscape:items-stretch landscape:justify-start items-center justify-between gap-2 landscape:gap-3">
+          <div className="shrink-0 pt-1 border-t border-neutral-200/70 dark:border-neutral-700/60 [.amoled-mode_&]:border-white/10 landscape:col-span-4 landscape:h-full landscape:min-h-0 landscape:overflow-y-auto landscape:overscroll-contain landscape:max-h-full landscape:pt-0 landscape:pb-1 landscape:border-t-0 landscape:border-s landscape:border-neutral-200/70 dark:landscape:border-neutral-700/60 landscape:ps-3 flex flex-wrap landscape:flex-col landscape:items-stretch landscape:justify-start items-center justify-between gap-2 landscape:gap-2.5">
+            {/* Landscape-only metadata summary card */}
+            <div className="hidden landscape:flex flex-col gap-1.5 rounded-xl bg-black/[0.025] dark:bg-white/[0.04] border border-black/[0.05] dark:border-white/[0.07] p-2.5 text-[10.5px] leading-relaxed">
+              <p className="font-semibold text-neutral-800 dark:text-neutral-100 tabular-nums">
+                {sourceText}
+              </p>
+              <p className="text-neutral-600 dark:text-neutral-300 tabular-nums">
+                {unitSummaryLine}
+              </p>
+              {unpublishedNoticeLine && (
+                <p className="text-[10px] text-neutral-500 dark:text-neutral-400">
+                  {unpublishedNoticeLine}
+                </p>
+              )}
+            </div>
             {ratioVal && publishedItems.length > 0 && calloutOverlapsBars ? (
               <span className="px-2 py-0.5 rounded border border-sky-500/70 text-[10px] font-semibold text-sky-600 dark:text-sky-400 tabular-nums">
                 {isTw || isZh ? `${calloutLine1}${calloutLine2}` : `${calloutLine1}: ${calloutLine2}`}

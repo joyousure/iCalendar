@@ -189,8 +189,8 @@ export const UnemploymentBreakdownModal: React.FC<UnemploymentBreakdownModalProp
           </div>
         </div>
 
-        {/* Single-Row KPI Strip: 3 Core Age Groups (ex-students) */}
-        <div className="shrink-0 grid grid-cols-3 gap-1 sm:gap-1.5 text-center">
+        {/* Single-Row KPI Strip: 3 Core Age Groups (ex-students) — portrait only; landscape lives inside right col-span-5 panel */}
+        <div className="shrink-0 grid grid-cols-3 gap-1 sm:gap-1.5 text-center landscape:hidden">
           {[
             { item: age16, label: isTw ? '16–24歲' : isZh ? '16–24岁' : '16–24' },
             { item: age25, label: isTw ? '25–29歲' : isZh ? '25–29岁' : '25–29' },
@@ -518,8 +518,48 @@ export const UnemploymentBreakdownModal: React.FC<UnemploymentBreakdownModalProp
             </svg>
           </div>
 
-          {/* Compact Reference Table */}
-          <div className="shrink-0 landscape:col-span-5 landscape:h-full landscape:min-h-0 landscape:max-h-full landscape:overflow-y-auto landscape:overscroll-contain landscape:pb-1 overflow-x-auto rounded-xl border border-black/[0.06] dark:border-white/[0.09]">
+          {/* Compact Reference Table (landscape right col-span-5 rail also houses KPIs + footnote) */}
+          <div className="shrink-0 landscape:col-span-5 landscape:h-full landscape:min-h-0 landscape:max-h-full landscape:overflow-y-auto landscape:overscroll-contain landscape:pb-1 landscape:flex landscape:flex-col landscape:gap-2 overflow-x-auto rounded-xl border border-black/[0.06] dark:border-white/[0.09] landscape:border-0 landscape:rounded-none landscape:overflow-x-visible">
+            {/* Landscape-only 3-card KPI strip */}
+            <div className="hidden landscape:grid shrink-0 grid-cols-3 gap-1 text-center">
+              {[
+                { item: age16, label: isTw ? '16–24歲' : isZh ? '16–24岁' : '16–24' },
+                { item: age25, label: isTw ? '25–29歲' : isZh ? '25–29岁' : '25–29' },
+                { item: age30, label: isTw ? '30–59歲' : isZh ? '30–59岁' : '30–59' },
+              ].map(({ item, label }, idx) => (
+                <div
+                  key={label}
+                  className={`min-w-0 rounded-xl px-1.5 py-1 border ${
+                    idx === 0
+                      ? 'bg-rose-500/8 dark:bg-rose-500/12 border-rose-500/20'
+                      : 'bg-black/[0.025] dark:bg-white/[0.04] border-black/[0.06] dark:border-white/[0.09]'
+                  }`}
+                >
+                  <div className="text-[9.5px] text-neutral-500 dark:text-neutral-400 font-semibold truncate leading-tight">
+                    {label}
+                  </div>
+                  <div className="flex flex-wrap items-baseline justify-center gap-x-1 mt-0.5 font-mono tabular-nums leading-tight">
+                    <span className="text-xs font-extrabold text-neutral-900 dark:text-neutral-50">
+                      {item ? `${item.current.toFixed(1)}%` : '--'}
+                    </span>
+                    {item && (
+                      <span
+                        className={`text-[9px] font-bold ${
+                          item.yoyDiffPt > 0
+                            ? palette.up.textClass
+                            : item.yoyDiffPt < 0
+                            ? palette.down.textClass
+                            : palette.flatTextClass
+                        }`}
+                      >
+                        {formatSignedPp(item.yoyDiffPt)}pp
+                      </span>
+                    )}
+                  </div>
+                </div>
+              ))}
+            </div>
+            <div className="overflow-x-auto landscape:rounded-xl landscape:border landscape:border-black/[0.06] dark:landscape:border-white/[0.09]">
             <table className="w-full text-[9.5px] sm:text-[10.5px] [@media(max-height:540px)]:text-[8.8px] font-mono tabular-nums border-collapse">
               <thead>
                 <tr className="bg-black/[0.03] dark:bg-white/[0.06] text-neutral-600 dark:text-neutral-300 font-sans">
@@ -574,10 +614,18 @@ export const UnemploymentBreakdownModal: React.FC<UnemploymentBreakdownModalProp
                 })}
               </tbody>
             </table>
+            </div>
+            <p className="hidden landscape:block shrink-0 text-[9.5px] text-neutral-500 dark:text-neutral-400 leading-relaxed px-0.5">
+              {isTw
+                ? `註：分年齡段為不含在校生口徑；配色隨系統區域自動切換（${palette.schemeLabel}）；進入頁面自動聯網更新。`
+                : isZh
+                ? `注：分年龄段为不含在校生口径；配色随系统区域自动切换（${palette.schemeLabel}）；进入页面自动联网更新。`
+                : `Note: Age cohorts exclude enrolled students; color follows OS region (${palette.schemeLabel}); auto-synced live.`}
+            </p>
           </div>
           </div>
 
-          <p className="shrink-0 text-[9px] sm:text-[9.5px] text-neutral-500 dark:text-neutral-400 leading-snug truncate landscape:whitespace-normal">
+          <p className="shrink-0 landscape:hidden text-[9px] sm:text-[9.5px] text-neutral-500 dark:text-neutral-400 leading-snug truncate">
             {isTw
               ? `註：分年齡段為不含在校生口徑；配色隨系統區域自動切換（${palette.schemeLabel}）；進入頁面自動聯網更新。`
               : isZh

@@ -331,8 +331,8 @@ export const FranchiseProfitModal: React.FC<FranchiseProfitModalProps> = ({
           </div>
         </div>
 
-        {/* Single-Row Compact 3-Card KPI Strip */}
-        <div className="shrink-0 grid grid-cols-3 gap-1 sm:gap-1.5 text-center">
+        {/* Single-Row Compact 3-Card KPI Strip (portrait only; landscape lives inside right col-span-5 panel) */}
+        <div className="shrink-0 grid grid-cols-3 gap-1 sm:gap-1.5 text-center landscape:hidden">
           <div className="min-w-0 rounded-xl bg-rose-500/8 dark:bg-rose-500/12 border border-rose-500/20 px-1.5 sm:px-2 py-1 [@media(max-height:540px)]:py-0.5">
             <div className="text-[9.5px] sm:text-[10px] text-rose-700 dark:text-rose-300 font-semibold truncate leading-tight">
               {isTw ? '月淨利' : isZh ? '月净利' : 'Monthly Net'}
@@ -630,6 +630,54 @@ export const FranchiseProfitModal: React.FC<FranchiseProfitModalProps> = ({
           </div>
 
           <div className="contents landscape:flex landscape:flex-col landscape:justify-start landscape:gap-2 landscape:col-span-5 landscape:h-full landscape:min-h-0 landscape:max-h-full landscape:overflow-y-auto landscape:overscroll-contain landscape:pb-1">
+          {/* Landscape-only 3-Card KPI Strip */}
+          <div className="hidden landscape:grid shrink-0 grid-cols-3 gap-1 text-center">
+            <div className="min-w-0 rounded-xl bg-rose-500/8 dark:bg-rose-500/12 border border-rose-500/20 px-1.5 py-1">
+              <div className="text-[9.5px] text-rose-700 dark:text-rose-300 font-semibold truncate leading-tight">
+                {isTw ? '月淨利' : isZh ? '月净利' : 'Monthly Net'}
+              </div>
+              <div className="text-xs font-extrabold font-mono tabular-nums text-rose-700 dark:text-rose-300 leading-tight truncate mt-0.5">
+                {isBaseline
+                  ? isZh
+                    ? '约2万'
+                    : '~20k'
+                  : isZh
+                  ? `${displayNet.toFixed(1)}万`
+                  : `${displayNet.toFixed(1)}w`}
+              </div>
+              <div className="text-[8.5px] text-rose-600/85 dark:text-rose-300/80 font-mono tabular-nums truncate mt-0.5">
+                {isZh ? `净利率${displayNetMargin.toFixed(1)}%` : `${displayNetMargin.toFixed(1)}%`}
+              </div>
+            </div>
+            <div className="min-w-0 rounded-xl bg-sky-500/8 dark:bg-sky-500/12 border border-sky-500/20 px-1.5 py-1">
+              <div className="text-[9.5px] text-sky-700 dark:text-sky-300 font-semibold truncate leading-tight">
+                {isZh ? '毛利率' : 'Gross Margin'}
+              </div>
+              <div className="text-xs font-extrabold font-mono tabular-nums text-sky-700 dark:text-sky-300 leading-tight truncate mt-0.5">
+                {activeMarginPct.toFixed(1)}%
+              </div>
+              <div className="text-[8.5px] text-sky-600/85 dark:text-sky-300/80 font-mono tabular-nums truncate mt-0.5">
+                {marginMode === 'current'
+                  ? isZh
+                    ? `此前${PREV_GROSS_MARGIN.toFixed(1)}%`
+                    : `Prev ${PREV_GROSS_MARGIN.toFixed(1)}%`
+                  : isZh
+                  ? `最新${BASE_GROSS_MARGIN.toFixed(1)}%`
+                  : `New ${BASE_GROSS_MARGIN.toFixed(1)}%`}
+              </div>
+            </div>
+            <div className="min-w-0 rounded-xl bg-black/[0.025] dark:bg-white/[0.04] border border-black/[0.06] dark:border-white/[0.09] px-1.5 py-1">
+              <div className="text-[9.5px] text-neutral-500 dark:text-neutral-400 font-semibold truncate leading-tight">
+                {isTw ? '含貨回本' : isZh ? '含货回本' : 'Payback'}
+              </div>
+              <div className="text-xs font-extrabold font-mono tabular-nums text-neutral-900 dark:text-neutral-100 leading-tight truncate mt-0.5">
+                {displayInclStockLabel}
+              </div>
+              <div className="text-[8.5px] text-neutral-500 dark:text-neutral-400 font-mono tabular-nums truncate mt-0.5">
+                {isTw ? `不含貨${displayExStockLabel}` : isZh ? `不含货${displayExStockLabel}` : `Ex ${displayExStockLabel}`}
+              </div>
+            </div>
+          </div>
           {/* Lower Chart: Horizontal Payback Period Bars */}
           <div className="shrink-0 rounded-xl bg-black/[0.025] dark:bg-white/[0.04] border border-black/[0.05] dark:border-white/[0.09] px-2.5 sm:px-3 py-2 [@media(max-height:540px)]:py-1.5 flex flex-col gap-1.5 [@media(max-height:540px)]:gap-1">
             <div className="flex flex-wrap items-center justify-between gap-x-2 gap-y-0.5">

@@ -277,8 +277,8 @@ export const OnlineRetailCategoriesModal: React.FC<OnlineRetailCategoriesModalPr
           </div>
         </div>
 
-        {/* Compact Single-Row 3-Card KPI Strip (吃 / 穿 / 用) */}
-        <div className="shrink-0 grid grid-cols-3 gap-1 sm:gap-1.5 text-center">
+        {/* Compact Single-Row 3-Card KPI Strip (吃 / 穿 / 用) — portrait only; landscape lives inside right col-span-5 panel */}
+        <div className="shrink-0 grid grid-cols-3 gap-1 sm:gap-1.5 text-center landscape:hidden">
           <div className="min-w-0 rounded-xl bg-emerald-500/8 dark:bg-emerald-500/12 border border-emerald-500/20 px-1.5 sm:px-2 py-1 [@media(max-height:540px)]:py-0.5">
             <div className="text-[9.5px] sm:text-[10px] text-emerald-700 dark:text-emerald-300 font-semibold truncate leading-tight">
               {foodLabel}
@@ -665,6 +665,39 @@ export const OnlineRetailCategoriesModal: React.FC<OnlineRetailCategoriesModalPr
           </div>
 
           <div className="contents landscape:flex landscape:flex-col landscape:justify-start landscape:gap-2 landscape:col-span-5 landscape:h-full landscape:min-h-0 landscape:max-h-full landscape:overflow-y-auto landscape:overscroll-contain landscape:pb-1">
+          {/* Landscape-only 3-Card KPI Strip */}
+          <div className="hidden landscape:grid shrink-0 grid-cols-3 gap-1 text-center">
+            <div className="min-w-0 rounded-xl bg-emerald-500/8 dark:bg-emerald-500/12 border border-emerald-500/20 px-1.5 py-1">
+              <div className="text-[9.5px] text-emerald-700 dark:text-emerald-300 font-semibold truncate leading-tight">
+                {foodLabel}
+              </div>
+              <div className="text-xs font-extrabold font-mono tabular-nums text-emerald-700 dark:text-emerald-300 leading-tight truncate mt-0.5">
+                {formatSignedPct(activePt.foodYoY)}
+              </div>
+            </div>
+            <div className="min-w-0 rounded-xl bg-indigo-500/8 dark:bg-indigo-500/12 border border-indigo-500/20 px-1.5 py-1">
+              <div className="text-[9.5px] text-indigo-700 dark:text-indigo-300 font-semibold truncate leading-tight">
+                {clothingLabel}
+              </div>
+              <div className="text-xs font-extrabold font-mono tabular-nums text-indigo-700 dark:text-indigo-300 leading-tight truncate mt-0.5">
+                {formatSignedPct(activePt.clothingYoY)}
+              </div>
+            </div>
+            <div className="min-w-0 rounded-xl bg-amber-500/8 dark:bg-amber-500/12 border border-amber-500/20 px-1.5 py-1">
+              <div className="text-[9.5px] text-amber-700 dark:text-amber-300 font-semibold truncate leading-tight">
+                {dailyLabel}
+              </div>
+              <div
+                className={`text-xs font-extrabold font-mono tabular-nums leading-tight truncate mt-0.5 ${
+                  activePt.dailyYoY < 0
+                    ? palette.down.textClass
+                    : 'text-amber-700 dark:text-amber-300'
+                }`}
+              >
+                {formatSignedPct(activePt.dailyYoY)}
+              </div>
+            </div>
+          </div>
           {/* Compact Reference Table for 3Y & 5Y Same-Month Views */}
           {isBarMode && (
             <div className="shrink-0 overflow-x-auto rounded-xl border border-black/[0.06] dark:border-white/[0.09]">

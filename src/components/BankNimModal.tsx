@@ -226,8 +226,8 @@ export const BankNimModal: React.FC<BankNimModalProps> = ({ open, language, onCl
         {/* Body Grid: Stacked on portrait, 7:5 dual-column on landscape */}
         <div className="flex flex-col gap-1.5 sm:gap-2 landscape:flex-1 landscape:min-h-0 landscape:grid landscape:grid-cols-12 landscape:gap-2.5 lg:landscape:gap-3.5 landscape:items-stretch landscape:overflow-hidden">
         <div className="flex flex-col gap-1.5 sm:gap-2 landscape:col-span-7 landscape:h-full landscape:min-h-0 landscape:flex landscape:flex-col landscape:overflow-hidden">
-        {/* KPI Strip */}
-        <div className="shrink-0 grid grid-cols-4 gap-1.5 [@media(max-height:540px)]:gap-1 tabular-nums">
+        {/* KPI Strip (portrait: above chart; landscape: moved into right col-span-5 panel) */}
+        <div className="shrink-0 grid grid-cols-4 gap-1.5 [@media(max-height:540px)]:gap-1 tabular-nums landscape:hidden">
           <div className="rounded-xl bg-white/85 dark:bg-white/[0.05] border border-black/[0.05] dark:border-white/[0.07] px-2 py-1.5 [@media(max-height:540px)]:py-1 [@media(max-height:540px)]:px-1.5">
             <div className="text-[9.5px] sm:text-[10px] font-medium text-neutral-500 dark:text-neutral-400 truncate">
               {isTw ? '最新淨息差' : isZh ? '最新净息差' : 'Latest NIM'}
@@ -442,8 +442,63 @@ export const BankNimModal: React.FC<BankNimModalProps> = ({ open, language, onCl
         </div>
         </div>
 
-        {/* Right 5 Cols on landscape: Bank-Type Breakdown Strip + Source Note */}
+        {/* Right 5 Cols on landscape: KPI 2x2 Grid + Bank-Type Breakdown Strip + Source Note */}
         <div className="flex flex-col gap-1.5 sm:gap-2 landscape:col-span-5 landscape:h-full landscape:min-h-0 landscape:max-h-full landscape:overflow-y-auto landscape:overscroll-contain landscape:pb-1">
+        {/* Landscape KPI 2x2 Grid */}
+        <div className="hidden landscape:grid shrink-0 grid-cols-2 gap-1.5 tabular-nums">
+          <div className="rounded-xl bg-white/85 dark:bg-white/[0.05] border border-black/[0.05] dark:border-white/[0.07] px-2 py-1.5 [@media(max-height:540px)]:py-1 [@media(max-height:540px)]:px-1.5">
+            <div className="text-[9.5px] font-medium text-neutral-500 dark:text-neutral-400 truncate">
+              {isTw ? '最新淨息差' : isZh ? '最新净息差' : 'Latest NIM'}
+            </div>
+            <div className="flex items-baseline justify-between gap-1 mt-0.5">
+              <span className="text-sm font-extrabold text-[#007AFF] dark:text-[#0A84FF] leading-tight">
+                {latest.nimPct.toFixed(2)}%
+              </span>
+              <span className={`text-[9.5px] font-semibold truncate ${getSignedTextClass(qoqDelta)}`}>
+                {fmtBps(qoqDelta)}
+              </span>
+            </div>
+          </div>
+          <div className="rounded-xl bg-white/85 dark:bg-white/[0.05] border border-black/[0.05] dark:border-white/[0.07] px-2 py-1.5 [@media(max-height:540px)]:py-1 [@media(max-height:540px)]:px-1.5">
+            <div className="text-[9.5px] font-medium text-neutral-500 dark:text-neutral-400 truncate">
+              {isTw ? '較2021末' : isZh ? '较2021末' : 'vs 2021Q4'}
+            </div>
+            <div className="flex items-baseline justify-between gap-1 mt-0.5">
+              <span className={`text-sm font-extrabold leading-tight ${getSignedTextClass(stats.diffVs2021)}`}>
+                {fmtBps(stats.diffVs2021)}
+              </span>
+              <span className="text-[9.5px] font-medium text-neutral-500 dark:text-neutral-400 truncate">
+                {isZh ? '累计' : 'Cum.'}
+              </span>
+            </div>
+          </div>
+          <div className="rounded-xl bg-white/85 dark:bg-white/[0.05] border border-black/[0.05] dark:border-white/[0.07] px-2 py-1.5 [@media(max-height:540px)]:py-1 [@media(max-height:540px)]:px-1.5">
+            <div className="text-[9.5px] font-medium text-neutral-500 dark:text-neutral-400 truncate">
+              {isTw ? '2016至今高點' : isZh ? '2016至今高点' : '2016+ High'}
+            </div>
+            <div className="flex items-baseline justify-between gap-1 mt-0.5">
+              <span className="text-sm font-extrabold text-neutral-900 dark:text-neutral-50 leading-tight">
+                {stats.high.nimPct.toFixed(2)}%
+              </span>
+              <span className="text-[9.5px] font-medium text-neutral-500 dark:text-neutral-400 truncate">
+                {stats.high.period}
+              </span>
+            </div>
+          </div>
+          <div className="rounded-xl bg-white/85 dark:bg-white/[0.05] border border-black/[0.05] dark:border-white/[0.07] px-2 py-1.5 [@media(max-height:540px)]:py-1 [@media(max-height:540px)]:px-1.5">
+            <div className="text-[9.5px] font-medium text-neutral-500 dark:text-neutral-400 truncate">
+              {isTw ? '區間低點' : isZh ? '区间低点' : 'Period Low'}
+            </div>
+            <div className="flex items-baseline justify-between gap-1 mt-0.5">
+              <span className="text-sm font-extrabold text-neutral-900 dark:text-neutral-50 leading-tight">
+                {stats.low.nimPct.toFixed(2)}%
+              </span>
+              <span className="text-[9.5px] font-medium text-neutral-500 dark:text-neutral-400 truncate">
+                {stats.low.period}
+              </span>
+            </div>
+          </div>
+        </div>
         {/* Bank-Type Breakdown Strip (2026Q3 NFRA) */}
         <div className="shrink-0 rounded-2xl bg-white/85 dark:bg-white/[0.04] border border-black/[0.05] dark:border-white/[0.07] p-2.5">
           <div className="flex items-center justify-between gap-2 mb-1.5">

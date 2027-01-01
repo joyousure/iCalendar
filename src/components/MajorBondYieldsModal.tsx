@@ -380,18 +380,18 @@ export const MajorBondYieldsModal: React.FC<MajorBondYieldsModalProps> = ({
           </div>
         </div>
 
-        {/* Subtitle Metadata Block */}
-        <div className="shrink-0 space-y-0.5 landscape:flex landscape:flex-wrap landscape:items-baseline landscape:gap-x-3 landscape:space-y-0 text-[10px] sm:text-[11px] landscape:text-[9.5px] [@media(max-height:560px)]:text-[9.5px] leading-snug">
-          <p className="font-medium text-neutral-700 dark:text-neutral-200 tabular-nums landscape:truncate">
+        {/* Subtitle Metadata Block (portrait only; landscape lives inside right col-span-4 panel) */}
+        <div className="shrink-0 landscape:hidden space-y-0.5 text-[10px] sm:text-[11px] leading-snug">
+          <p className="font-medium text-neutral-700 dark:text-neutral-200 tabular-nums">
             {sourceText}
           </p>
-          <p className="text-neutral-700 dark:text-neutral-200 tabular-nums landscape:truncate">{summaryLine}</p>
+          <p className="text-neutral-700 dark:text-neutral-200 tabular-nums">{summaryLine}</p>
           <p
-            className={`landscape:hidden lg:landscape:block landscape:truncate ${
+            className={
               unpublishedItems.length > 0
                 ? 'text-amber-700 dark:text-amber-400 font-medium'
                 : 'text-neutral-500 dark:text-neutral-400'
-            }`}
+            }
           >
             {statusLine}
           </p>
@@ -582,7 +582,25 @@ export const MajorBondYieldsModal: React.FC<MajorBondYieldsModalProps> = ({
           </div>
 
           {/* Bottom Legend Strip / Landscape Side Panel */}
-          <div className="shrink-0 pt-1 border-t border-neutral-200/70 dark:border-neutral-700/60 [.amoled-mode_&]:border-white/10 landscape:col-span-4 landscape:h-full landscape:min-h-0 landscape:max-h-full landscape:overflow-y-auto landscape:overscroll-contain landscape:pt-0 landscape:pb-1 landscape:border-t-0 landscape:border-s landscape:border-neutral-200/70 dark:landscape:border-neutral-700/60 landscape:ps-4 flex flex-wrap landscape:flex-col landscape:items-stretch landscape:justify-start items-center justify-between gap-2 landscape:gap-3">
+          <div className="shrink-0 pt-1 border-t border-neutral-200/70 dark:border-neutral-700/60 [.amoled-mode_&]:border-white/10 landscape:col-span-4 landscape:h-full landscape:min-h-0 landscape:max-h-full landscape:overflow-y-auto landscape:overscroll-contain landscape:pt-0 landscape:pb-1 landscape:border-t-0 landscape:border-s landscape:border-neutral-200/70 dark:landscape:border-neutral-700/60 landscape:ps-3.5 flex flex-wrap landscape:flex-col landscape:items-stretch landscape:justify-start items-center justify-between gap-2 landscape:gap-2.5">
+            {/* Landscape-only metadata summary card */}
+            <div className="hidden landscape:flex flex-col gap-1.5 rounded-xl bg-black/[0.025] dark:bg-white/[0.04] border border-black/[0.05] dark:border-white/[0.07] p-2.5 text-[10.5px] leading-relaxed">
+              <p className="font-semibold text-neutral-800 dark:text-neutral-100 tabular-nums">
+                {sourceText}
+              </p>
+              <p className="text-neutral-600 dark:text-neutral-300 tabular-nums">
+                {summaryLine}
+              </p>
+              <p
+                className={`text-[10px] ${
+                  unpublishedItems.length > 0
+                    ? 'text-amber-700 dark:text-amber-400 font-medium'
+                    : 'text-neutral-500 dark:text-neutral-400'
+                }`}
+              >
+                {statusLine}
+              </p>
+            </div>
             {calloutLine1 && calloutOverlapsBars ? (
               <span className="px-2 py-0.5 rounded border border-rose-500/60 text-[10px] font-semibold text-rose-700 dark:text-rose-300 tabular-nums">
                 {calloutLine1} · {calloutLine2}

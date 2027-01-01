@@ -264,8 +264,8 @@ export const YouthUnemploymentModal: React.FC<YouthUnemploymentModalProps> = ({
           </div>
         </div>
 
-        {/* Compact Single-Row 3-Card KPI Strip */}
-        <div className="shrink-0 grid grid-cols-3 gap-1 sm:gap-1.5 text-center">
+        {/* Compact Single-Row 3-Card KPI Strip (portrait only; landscape shows inside right col-span-5 panel) */}
+        <div className="shrink-0 grid grid-cols-3 gap-1 sm:gap-1.5 text-center landscape:hidden">
           <div className="min-w-0 rounded-xl bg-rose-500/8 dark:bg-rose-500/12 border border-rose-500/20 px-1.5 sm:px-2 py-1 [@media(max-height:540px)]:py-0.5">
             <div className="text-[9.5px] sm:text-[10px] text-rose-700 dark:text-rose-300 font-semibold truncate leading-tight">
               {isTw ? '最新讀數' : isZh ? '最新读数' : 'Latest'}

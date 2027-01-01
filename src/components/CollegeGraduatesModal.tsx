@@ -244,8 +244,8 @@ export const CollegeGraduatesModal: React.FC<CollegeGraduatesModalProps> = ({
           <CircleCloseButton onClick={handleClose} dataBack ariaLabel={isZh ? '关闭' : 'Close'} />
         </div>
 
-        {/* Dynamic KPI Strip (follows dragged year) */}
-        <div className="shrink-0 grid grid-cols-4 gap-1.5 [@media(max-height:540px)]:gap-1 tabular-nums">
+        {/* Dynamic KPI Strip (portrait: above chart; landscape: moved into right col-span-5 panel) */}
+        <div className="shrink-0 grid grid-cols-4 gap-1.5 [@media(max-height:540px)]:gap-1 tabular-nums landscape:hidden">
           <div className="rounded-xl bg-white/85 dark:bg-white/[0.05] border border-black/[0.05] dark:border-white/[0.07] px-2 py-1.5 [@media(max-height:540px)]:py-1 [@media(max-height:540px)]:px-1.5">
             <div className="text-[9.5px] sm:text-[10px] font-medium text-neutral-500 dark:text-neutral-400 truncate">
               {focusedPt.year}
@@ -513,6 +513,64 @@ export const CollegeGraduatesModal: React.FC<CollegeGraduatesModalProps> = ({
         </div>
 
         <div className="contents landscape:flex landscape:flex-col landscape:gap-2 landscape:col-span-5 landscape:h-full landscape:min-h-0 landscape:max-h-full landscape:overflow-y-auto landscape:overscroll-contain landscape:pb-1">
+        {/* Landscape Dynamic 2x2 KPI Grid */}
+        <div className="hidden landscape:grid shrink-0 grid-cols-2 gap-1.5 tabular-nums">
+          <div className="rounded-xl bg-white/85 dark:bg-white/[0.05] border border-black/[0.05] dark:border-white/[0.07] px-2 py-1.5 [@media(max-height:540px)]:py-1 [@media(max-height:540px)]:px-1.5">
+            <div className="text-[9.5px] font-medium text-neutral-500 dark:text-neutral-400 truncate">
+              {focusedPt.year}
+              {isZh ? (focusedPt.isActual ? '年 规模' : '年 推算') : focusedPt.isActual ? ' Scale' : ' Est.'}
+            </div>
+            <div
+              className="text-sm font-extrabold leading-tight mt-0.5 truncate"
+              style={{ color: focusedPt.isActual ? ACTUAL_STROKE : FORECAST_STROKE }}
+            >
+              {fmtWan(focusedPt.graduatesWan, isZh)}
+            </div>
+            <div className="text-[9px] font-medium text-neutral-500 dark:text-neutral-400 truncate">
+              {isZh ? `约${focusedPt.birthYearRef}年出生` : `${focusedPt.birthYearRef} cohort`}
+            </div>
+          </div>
+          <div className="rounded-xl bg-white/85 dark:bg-white/[0.05] border border-black/[0.05] dark:border-white/[0.07] px-2 py-1.5 [@media(max-height:540px)]:py-1 [@media(max-height:540px)]:px-1.5">
+            <div className="text-[9.5px] font-medium text-neutral-500 dark:text-neutral-400 truncate">
+              {isTw ? '較上年增減' : isZh ? '较上年增减' : 'YoY Change'}
+            </div>
+            <div className={`text-sm font-extrabold leading-tight mt-0.5 truncate ${prevPt ? getSignedTextClass(yoyDelta) : 'text-neutral-400'}`}>
+              {prevPt ? fmtSignedWan(yoyDelta, isZh) : '--'}
+            </div>
+            <div className={`text-[9px] font-semibold truncate ${prevPt ? getSignedTextClass(yoyPct) : 'text-neutral-400'}`}>
+              {prevPt ? `${yoyPct > 0 ? '+' : ''}${yoyPct.toFixed(1)}%` : isZh ? '基准首年' : 'Base'}
+            </div>
+          </div>
+          <div className="rounded-xl bg-white/85 dark:bg-white/[0.05] border border-black/[0.05] dark:border-white/[0.07] px-2 py-1.5 [@media(max-height:540px)]:py-1 [@media(max-height:540px)]:px-1.5">
+            <div className="text-[9.5px] font-medium text-neutral-500 dark:text-neutral-400 truncate">
+              {isTw ? '歷史峰值' : isZh ? '历史峰值' : 'Peak Scale'}
+            </div>
+            <div className="text-sm font-extrabold text-amber-600 dark:text-amber-400 leading-tight mt-0.5 truncate">
+              {fmtWan(peakPt.graduatesWan, isZh)}
+            </div>
+            <div className="text-[9px] font-medium text-neutral-500 dark:text-neutral-400 truncate">
+              {vsPeak === 0
+                ? isZh ? `${peakPt.year}年 触顶` : `${peakPt.year} Peak`
+                : isZh
+                ? `较峰值 ${fmtSignedWan(vsPeak, true)}`
+                : `${fmtSignedWan(vsPeak, false)}`}
+            </div>
+          </div>
+          <div className="rounded-xl bg-white/85 dark:bg-white/[0.05] border border-black/[0.05] dark:border-white/[0.07] px-2 py-1.5 [@media(max-height:540px)]:py-1 [@media(max-height:540px)]:px-1.5">
+            <div className="text-[9.5px] font-medium text-neutral-500 dark:text-neutral-400 truncate">
+              {isTw ? '所屬階段' : isZh ? '所属阶段' : 'Cycle Phase'}
+            </div>
+            <div
+              className="text-[13px] font-extrabold leading-tight mt-0.5 truncate"
+              style={{ color: focusedPhase.accentHex }}
+            >
+              {isTw ? focusedPhase.labelTw : isZh ? focusedPhase.labelZh : focusedPhase.labelEn}
+            </div>
+            <div className="text-[9px] font-mono font-medium text-neutral-500 dark:text-neutral-400 truncate">
+              {focusedPhase.rangeLabel}
+            </div>
+          </div>
+        </div>
         {/* Four Cycle Phase Cards (Climbing / Plateau / Retreat / Decline) */}
         <div className="shrink-0 grid grid-cols-1 sm:grid-cols-2 gap-1.5 [@media(max-height:540px)]:gap-1">
           {GRADUATE_PHASES.map((ph) => {

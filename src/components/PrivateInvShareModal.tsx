@@ -198,8 +198,8 @@ export const PrivateInvShareModal: React.FC<PrivateInvShareModalProps> = ({
           </div>
         </div>
 
-        {/* Compact Single-Row KPI Summary Strip (3 cards, no 当前检视) */}
-        <div className="shrink-0 grid grid-cols-3 gap-1 sm:gap-1.5 text-center">
+        {/* Compact Single-Row KPI Summary Strip (portrait only; landscape lives inside right col-span-5 panel) */}
+        <div className="shrink-0 grid grid-cols-3 gap-1 sm:gap-1.5 text-center landscape:hidden">
           <div className="min-w-0 rounded-xl bg-blue-500/8 dark:bg-blue-500/12 border border-blue-500/20 px-1.5 sm:px-2 py-1 [@media(max-height:540px)]:py-0.5">
             <div className="text-[9.5px] sm:text-[10px] text-blue-700 dark:text-blue-300 truncate leading-tight">
               {isTw ? '民間投資佔比' : isZh ? '民间投资占比' : 'Private'}
@@ -484,6 +484,44 @@ export const PrivateInvShareModal: React.FC<PrivateInvShareModalProps> = ({
           </div>
 
           <div className="contents landscape:flex landscape:flex-col landscape:justify-start landscape:gap-2 landscape:col-span-5 landscape:h-full landscape:min-h-0 landscape:max-h-full landscape:overflow-y-auto landscape:overscroll-contain landscape:pb-1">
+          {/* Landscape-only 3-Card KPI Strip */}
+          <div className="hidden landscape:grid shrink-0 grid-cols-3 gap-1 text-center">
+            <div className="min-w-0 rounded-xl bg-blue-500/8 dark:bg-blue-500/12 border border-blue-500/20 px-1.5 py-1">
+              <div className="text-[9.5px] text-blue-700 dark:text-blue-300 truncate leading-tight">
+                {isTw ? '民間投資佔比' : isZh ? '民间投资占比' : 'Private'}
+              </div>
+              <div className="text-xs font-extrabold font-mono tabular-nums text-blue-700 dark:text-blue-300 leading-tight truncate mt-0.5">
+                {activePt.privateSharePct.toFixed(1)}%
+              </div>
+              <div className="text-[9px] font-semibold font-mono tabular-nums text-blue-700/80 dark:text-blue-300/80 leading-none mt-0.5 truncate">
+                {fmtDelta(activePt.deltaPrivatePt)}
+              </div>
+            </div>
+            <div className="min-w-0 rounded-xl bg-amber-500/8 dark:bg-amber-500/12 border border-amber-500/20 px-1.5 py-1">
+              <div className="text-[9.5px] text-amber-700 dark:text-amber-300 truncate leading-tight">
+                {isTw ? '非民間佔比' : isZh ? '非民间占比' : 'Non-Private'}
+              </div>
+              <div className="text-xs font-extrabold font-mono tabular-nums text-amber-700 dark:text-amber-300 leading-tight truncate mt-0.5">
+                {activePt.nonPrivateSharePct.toFixed(1)}%
+              </div>
+              <div className="text-[9px] font-semibold font-mono tabular-nums text-amber-700/75 dark:text-amber-300/75 leading-none mt-0.5 truncate">
+                {activePt.year}{activePt.isPartial ? `(${activePt.throughMonth}月)` : ''}
+              </div>
+            </div>
+            <div className="min-w-0 rounded-xl bg-black/[0.025] dark:bg-white/[0.04] border border-black/[0.06] dark:border-white/[0.09] px-1.5 py-1">
+              <div className="text-[9.5px] text-neutral-500 dark:text-neutral-400 truncate leading-tight">
+                {isTw ? '民間 / 固投' : isZh ? '民间 / 固投' : 'Priv / FAI'}
+              </div>
+              <div className="text-[10.5px] font-bold font-mono tabular-nums text-neutral-800 dark:text-neutral-200 leading-tight truncate mt-0.5">
+                {activePt.privateYoY !== null ? `${activePt.privateYoY > 0 ? '+' : ''}${activePt.privateYoY.toFixed(1)}%` : '--'}
+                {'/'}
+                {activePt.faiYoY !== null ? `${activePt.faiYoY > 0 ? '+' : ''}${activePt.faiYoY.toFixed(1)}%` : '--'}
+              </div>
+              <div className="text-[9px] font-medium text-neutral-400 dark:text-neutral-500 leading-none mt-0.5 truncate">
+                {isZh ? '累计同比' : 'YTD YoY'}
+              </div>
+            </div>
+          </div>
           {/* Compact Horizontal Data Table (single-screen fit, horizontal scroll only on very narrow portrait) */}
           <div className="shrink-0 overflow-x-auto rounded-xl border border-black/[0.06] dark:border-white/[0.09]">
             <table className="w-full min-w-[460px] text-[10px] sm:text-[10.5px] [@media(max-height:540px)]:text-[9.5px] font-mono tabular-nums border-collapse">
