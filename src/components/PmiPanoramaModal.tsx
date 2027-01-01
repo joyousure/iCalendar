@@ -912,7 +912,7 @@ export const PmiPanoramaModal: React.FC<PmiPanoramaModalProps> = ({
               <h3 className="econ-modal-title text-[15px] sm:text-[18px] [@media(max-height:540px)]:text-[13.5px] font-bold tracking-tight text-neutral-900 dark:text-neutral-50 truncate">
                 {title}
               </h3>
-              <div className="flex flex-wrap items-center gap-x-1.5 text-[10.5px] sm:text-[11.5px] [@media(max-height:540px)]:text-[9.5px] text-neutral-500 dark:text-neutral-400 mt-0.5 landscape:hidden">
+              <div className="flex flex-wrap items-center gap-x-1.5 text-[10.5px] sm:text-[11.5px] [@media(max-height:540px)]:text-[9.5px] text-neutral-500 dark:text-neutral-400 mt-0.5">
                 <span className="truncate">
                   {isZh
                     ? `横轴 = PMI水平（50为荣枯线），纵轴 = 相对 ${snapshot.prevYm} 环比变化`
@@ -994,12 +994,6 @@ export const PmiPanoramaModal: React.FC<PmiPanoramaModalProps> = ({
           {/* Landscape 7:5 Split Body (exact portrait stack preserved via contents/order) */}
           <div className="flex flex-col gap-2 landscape:flex-1 landscape:grid landscape:grid-cols-12 landscape:min-h-0 landscape:gap-2.5 lg:landscape:gap-3.5 landscape:items-stretch landscape:overflow-hidden">
             <div className="contents landscape:flex landscape:flex-col landscape:justify-between landscape:gap-2 landscape:col-span-5 landscape:h-full landscape:min-h-0 landscape:max-h-full landscape:overflow-y-auto landscape:overscroll-contain landscape:order-2 landscape:pb-1">
-              {/* Landscape-only axis & period explanation */}
-              <div className="hidden landscape:block shrink-0 rounded-xl bg-black/[0.03] dark:bg-white/[0.04] px-2.5 py-1.5 text-[10px] leading-relaxed text-neutral-600 dark:text-neutral-300">
-                {isZh
-                  ? `横轴 = PMI水平（50为荣枯线），纵轴 = 相对 ${snapshot.prevYm} 环比变化`
-                  : `X = Level (50 threshold), Y = MoM vs ${snapshot.prevYm}`}
-              </div>
               {/* Dynamic KPI Strip */}
               <div className="shrink-0 order-1 grid grid-cols-4 landscape:grid-cols-2 gap-1.5 [@media(max-height:540px)]:gap-1 tabular-nums">
             <div className="rounded-xl bg-white/85 dark:bg-white/[0.05] border border-black/[0.05] dark:border-white/[0.07] px-2 py-1.5">

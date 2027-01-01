@@ -39,13 +39,13 @@ export interface IndustrialReceivablesResponse {
   history?: IndustrialReceivablesLiveEntry[];
 }
 
-const CACHE_KEY = 'macro_industrial_receivables_v2';
+const CACHE_KEY = 'macro_industrial_receivables_v3';
 const CACHE_TTL_MS = 10 * 60 * 1000;
 
 /**
  * Official NBS (国家统计局) verified historical same-month baselines (stats.gov.cn):
  *   - 10月末 (2020–2026)
- *   - 11月末 (2020–2025; ready to auto-snap when 2026-11 is released)
+ *   - 11月末 (2020–2026; 2026-11 verified from stats.gov.cn t20261227_1966160)
  *   - 12月末 (2020–2025; ready to auto-snap when 2026-12 is released)
  *
  * Note: 2024年10月末 verified from official stats.gov.cn release:
@@ -82,6 +82,18 @@ export const INDUSTRIAL_RECEIVABLES_BASELINES: Record<
     { year: 2023, month: 11, balanceTrillion: 24.59, balanceYoYPct: 8.1, collectionDays: 63.0, daysYoYDelta: 4.9 },
     { year: 2024, month: 11, balanceTrillion: 26.92, balanceYoYPct: 8.5, collectionDays: 66.7, daysYoYDelta: 4.2 },
     { year: 2025, month: 11, balanceTrillion: 28.40, balanceYoYPct: 5.5, collectionDays: 70.4, daysYoYDelta: 3.7 },
+    {
+      year: 2026,
+      month: 11,
+      balanceTrillion: 30.86,
+      balanceYoYPct: 9.1,
+      collectionDays: 72.2,
+      daysYoYDelta: 1.1,
+      privateDays: 76.8,
+      soeDays: 55.5,
+      foreignDays: 82.4,
+      publishDate: '2026-12-27',
+    },
   ],
   12: [
     { year: 2020, month: 12, balanceTrillion: 16.41, balanceYoYPct: 15.1, collectionDays: 51.2, daysYoYDelta: 5.8 },
@@ -146,38 +158,52 @@ export async function fetchIndustrialReceivablesLive(
   if (!forceRefresh && cached && Date.now() - cached.syncedAt < CACHE_TTL_MS) {
     return cached;
   }
-  try {
-    const url = forceRefresh
-      ? '/api/macro/industrial-receivables?force=1'
-      : '/api/macro/industrial-receivables';
-    const res = await fetchWithTimeout(url, { cache: 'no-store' }, 10000);
-    if (res.ok) {
-      const json = (await res.json()) as IndustrialReceivablesResponse;
-      if (json && json.ok && (json.latestLive || (json.history && json.history.length > 0))) {
-        const merged = mergeCachedResponses(cached, json);
-        try {
-          localStorage.setItem(CACHE_KEY, JSON.stringify(merged));
-        } catch {}
-        return merged;
+  const tryFetch = async (force: boolean): Promise<IndustrialReceivablesResponse | null> => {
+    try {
+      const url = force
+        ? '/api/macro/industrial-receivables?force=1'
+        : '/api/macro/industrial-receivables';
+      const res = await fetchWithTimeout(url, { cache: 'no-store' }, 15000);
+      if (res.ok) {
+        const json = (await res.json()) as IndustrialReceivablesResponse;
+        if (json && json.ok && (json.latestLive || (json.history && json.history.length > 0))) {
+          return json;
+        }
       }
-    }
-  } catch {}
+    } catch {}
+    return null;
+  };
+  const json = (await tryFetch(forceRefresh)) ?? (forceRefresh ? await tryFetch(false) : null);
+  if (json) {
+    const merged = mergeCachedResponses(cached, json);
+    try {
+      localStorage.setItem(CACHE_KEY, JSON.stringify(merged));
+    } catch {}
+    return merged;
+  }
   return cached;
 }
 
 export function resolveLatestAvailableMonth(
   liveResp?: IndustrialReceivablesResponse | null
 ): ReceivablesMonthKey {
+  const candidates: Array<{ year: number; month: ReceivablesMonthKey }> = [];
+  for (const mk of [10, 11, 12] as ReceivablesMonthKey[]) {
+    const list = INDUSTRIAL_RECEIVABLES_BASELINES[mk];
+    const last = list[list.length - 1];
+    if (last) candidates.push({ year: last.year, month: mk });
+  }
   const entries = [
     ...(liveResp?.history || []),
     ...(liveResp?.latestLive ? [liveResp.latestLive] : []),
   ];
-  // Prefer the highest same-month key (10 / 11 / 12) published for >= 2026
-  const latest2026Plus = entries
-    .filter((e) => e.year >= 2026 && (e.month === 10 || e.month === 11 || e.month === 12))
-    .sort((a, b) => b.year - a.year || b.month - a.month)[0];
-  if (latest2026Plus) return latest2026Plus.month as ReceivablesMonthKey;
-  return 10;
+  for (const e of entries) {
+    if (e.year >= 2026 && (e.month === 10 || e.month === 11 || e.month === 12)) {
+      candidates.push({ year: e.year, month: e.month as ReceivablesMonthKey });
+    }
+  }
+  candidates.sort((a, b) => b.year - a.year || b.month - a.month);
+  return candidates[0]?.month ?? 11;
 }
 
 export function buildIndustrialReceivablesSeries(

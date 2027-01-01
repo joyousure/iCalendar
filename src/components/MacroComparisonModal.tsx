@@ -766,7 +766,7 @@ export const MacroComparisonModal: React.FC<MacroComparisonModalProps> = ({
               {title}
             </h2>
             {isTsfSectors ? (
-              <div className="mt-0.5 space-y-0.5 landscape:hidden">
+              <div className="mt-0.5 space-y-0.5">
                 <p className="text-[10px] sm:text-[11px] font-medium text-neutral-500 dark:text-neutral-400 truncate">
                   {copy.tsfSubtitle}
                 </p>
@@ -781,12 +781,12 @@ export const MacroComparisonModal: React.FC<MacroComparisonModalProps> = ({
                       : `单位：${copy.tsfUnitFull}；近12个月居民${hVal < 0 ? `净减少${Math.abs(hVal).toFixed(2)}` : `净融资${hVal.toFixed(2)}`}${copy.tsfUnit}，政府${gVal < 0 ? `净减少${Math.abs(gVal).toFixed(1)}` : `净融资${gVal.toFixed(1)}`}${copy.tsfUnit}`
                     : `Unit: ${copy.tsfUnitFull}; Trailing 12M Household ${hVal < 0 ? `-${Math.abs(hVal).toFixed(2)}` : `+${hVal.toFixed(2)}`}${copy.tsfUnit}, Govt ${gVal.toFixed(1)}${copy.tsfUnit}`;
                   return (
-                    <p className="text-[10.5px] sm:text-[11.5px] font-semibold text-neutral-700 dark:text-neutral-200 leading-snug tabular-nums truncate">
+                    <p className="landscape:hidden text-[10.5px] sm:text-[11.5px] font-semibold text-neutral-700 dark:text-neutral-200 leading-snug tabular-nums truncate">
                       {dynamicUnitSummary}
                     </p>
                   );
                 })()}
-                <p className="text-[10px] text-neutral-500 dark:text-neutral-400 leading-snug truncate">
+                <p className="landscape:hidden text-[10px] text-neutral-500 dark:text-neutral-400 leading-snug truncate">
                   {copy.tsfCaliberNote}
                   {tsfSectorData && tsfSectorData.unpublishedCount > 0
                     ? ` · ${copy.tsfUnpublishedFiltered}: ${tsfSectorData.unpublishedItems
@@ -797,7 +797,7 @@ export const MacroComparisonModal: React.FC<MacroComparisonModalProps> = ({
                 </p>
               </div>
             ) : (
-              <p className="text-[10.5px] sm:text-[11px] font-medium text-neutral-500 dark:text-neutral-400 mt-0.5 truncate landscape:hidden">
+              <p className="text-[10.5px] sm:text-[11px] font-medium text-neutral-500 dark:text-neutral-400 mt-0.5 truncate">
                 {subtitle}
               </p>
             )}
@@ -881,13 +881,9 @@ export const MacroComparisonModal: React.FC<MacroComparisonModalProps> = ({
         {/* Comparison Chart Card */}
         <div className="econ-compare-panel flex-1 min-h-0 rounded-2xl bg-white dark:bg-[#2C2C2E] [.amoled-mode_&]:bg-[#1C1C1E] border border-black/[0.06] dark:border-white/[0.09] p-2 sm:p-3 lg:p-3.5 landscape:p-2 lg:landscape:p-3.5 pb-[max(1rem,calc(env(safe-area-inset-bottom)+0.5rem))] landscape:pb-2 lg:landscape:pb-3.5 flex flex-col justify-between gap-1.5 sm:gap-2 landscape:grid landscape:grid-cols-12 landscape:min-h-0 landscape:gap-2.5 lg:landscape:gap-3.5 landscape:items-stretch overflow-y-auto overscroll-contain landscape:overflow-hidden">
           <div className="econ-compare-kpis shrink-0 landscape:col-span-5 landscape:h-full landscape:min-h-0 landscape:max-h-full landscape:overflow-y-auto landscape:overscroll-contain landscape:flex landscape:flex-col landscape:justify-start landscape:gap-2 landscape:order-2 landscape:pb-1 landscape:border-s landscape:border-neutral-200/80 dark:landscape:border-neutral-700/70 landscape:ps-3">
-          {/* Landscape-only Subtitle, Range Summary & PBOC Headline Release Card */}
+          {/* Landscape-only TSF Range Summary & PBOC Headline Release Card */}
+          {isTsfSectors && (
           <div className="hidden landscape:flex flex-col gap-1 rounded-xl bg-[#F2F2F7]/80 dark:bg-[#1C1C1E]/90 [.amoled-mode_&]:bg-black border border-black/[0.05] dark:border-white/[0.08] px-2.5 py-2 text-[10px] leading-relaxed">
-            {isTsfSectors ? (
-              <>
-                <p className="font-semibold text-neutral-800 dark:text-neutral-100">
-                  {copy.tsfSubtitle}
-                </p>
                 {tsfStats && (() => {
                   const hVal = tsfStats.household.latestPoint?.value ?? tsfSectorData?.householdLatest ?? 0;
                   const gVal = tsfStats.govt.latestPoint?.value ?? tsfSectorData?.govtLatest ?? 0;
@@ -962,13 +958,8 @@ export const MacroComparisonModal: React.FC<MacroComparisonModalProps> = ({
                     </div>
                   );
                 })()}
-              </>
-            ) : (
-              <p className="font-medium text-neutral-700 dark:text-neutral-200 tabular-nums">
-                {subtitle}
-              </p>
-            )}
           </div>
+          )}
           {/* Top KPI Strip */}
           {isTsfSectors ? (
             <div className="econ-kpi-grid grid grid-cols-2 sm:grid-cols-4 landscape:grid-cols-2 gap-1 sm:gap-1.5">

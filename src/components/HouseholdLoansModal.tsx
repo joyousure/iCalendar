@@ -610,7 +610,7 @@ export const HouseholdLoansModal: React.FC<HouseholdLoansModalProps> = ({
             <h2 className="econ-modal-title font-bold tracking-tight text-neutral-900 dark:text-neutral-50 leading-tight truncate">
               {copy.title}
             </h2>
-            <p className="text-[10.5px] sm:text-[11px] font-medium text-neutral-500 dark:text-neutral-400 mt-0.5 truncate landscape:hidden">
+            <p className="text-[10.5px] sm:text-[11px] font-medium text-neutral-500 dark:text-neutral-400 mt-0.5 truncate">
               {copy.subtitle} · {latestLabel}
               {totalUnpublishedCount > 0 ? ` · ${totalUnpublishedCount}${copy.unpublishedSuffix}` : ''}
             </p>
@@ -719,17 +719,8 @@ export const HouseholdLoansModal: React.FC<HouseholdLoansModalProps> = ({
           );
         })()}
 
-        {/* Landscape-only Right Info Panel (always visible: subtitle + latest date + PBOC live release) */}
+        {/* Landscape-only Right Info Panel (PBOC live release) */}
         <div className="hidden landscape:flex landscape:col-span-4 lg:landscape:col-span-4 landscape:order-2 landscape:h-full landscape:min-h-0 landscape:max-h-full landscape:overflow-y-auto landscape:overscroll-contain landscape:flex-col landscape:gap-2.5 rounded-2xl bg-white/85 dark:bg-[#2C2C2E]/85 [.amoled-mode_&]:bg-[#141416] border border-black/[0.06] dark:border-white/[0.09] p-2.5 lg:p-3 text-[10.5px] leading-relaxed">
-          <div className="space-y-1">
-            <p className="font-semibold text-neutral-800 dark:text-neutral-100 tabular-nums">
-              {copy.subtitle}
-            </p>
-            <p className="text-[10px] text-neutral-500 dark:text-neutral-400 tabular-nums">
-              {latestLabel}
-              {totalUnpublishedCount > 0 ? ` · ${totalUnpublishedCount}${copy.unpublishedSuffix}` : ''}
-            </p>
-          </div>
           {pbocLive && typeof pbocLive.householdLoanAccumTrillion === 'number' && (() => {
             const isTw = language === 'zh-TW';
             const unitT = isTw ? '萬億' : isZh ? '万亿' : 'T';

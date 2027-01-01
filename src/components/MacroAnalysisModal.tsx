@@ -771,7 +771,7 @@ export const MacroAnalysisModal: React.FC<MacroAnalysisModalProps> = ({
             <h2 className="econ-modal-title [@media(max-height:560px)]:text-sm font-bold tracking-tight text-neutral-900 dark:text-neutral-50 leading-tight truncate">
               {activeIndicator.officialName}
             </h2>
-            <div className="flex flex-wrap items-center gap-1.5 mt-0.5 text-[10.5px] sm:text-[11px] font-medium text-neutral-500 dark:text-neutral-400 landscape:hidden">
+            <div className="flex flex-wrap items-center gap-1.5 mt-0.5 text-[10.5px] sm:text-[11px] font-medium text-neutral-500 dark:text-neutral-400">
               <span className="font-mono tracking-wide">{activeIndicator.code}</span>
               <span aria-hidden="true">·</span>
               <span className="truncate">{formatMacroDisplaySource(activeIndicator.source)}</span>
@@ -1133,11 +1133,6 @@ export const MacroAnalysisModal: React.FC<MacroAnalysisModalProps> = ({
           <div className="econ-split-side min-w-0 shrink-0 flex flex-col justify-between landscape:justify-start gap-1.5 lg:landscape:gap-2.5 landscape:col-span-6 lg:landscape:col-span-5 landscape:h-full landscape:min-h-0 landscape:overflow-y-auto landscape:overscroll-contain landscape:pb-1 landscape:border-s landscape:border-neutral-200/80 dark:landscape:border-neutral-700/70 [.amoled-mode_&]:landscape:border-white/12 landscape:ps-3 landscape:max-h-full">
             {/* Landscape-only Hero Readout + Delta + Release Date + Period Range */}
             <div className="hidden landscape:flex flex-col gap-1 pb-2 border-b border-neutral-200/80 dark:border-neutral-700/70 [.amoled-mode_&]:border-white/10">
-              <div className="flex flex-wrap items-center gap-1.5 text-[10px] font-medium text-neutral-500 dark:text-neutral-400">
-                <span className="font-mono tracking-wide">{activeIndicator.code}</span>
-                <span aria-hidden="true">·</span>
-                <span className="truncate">{formatMacroDisplaySource(activeIndicator.source)}</span>
-              </div>
               <div className="flex flex-wrap items-baseline gap-x-2 gap-y-0.5">
                 <span className="econ-hero-val [@media(max-height:560px)]:text-xl font-extrabold tracking-tight text-neutral-950 dark:text-white font-mono tabular-nums leading-none">
                   {formatMetricValue(displayNumeric)}

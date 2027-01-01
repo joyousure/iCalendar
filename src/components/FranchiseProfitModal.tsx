@@ -310,7 +310,7 @@ export const FranchiseProfitModal: React.FC<FranchiseProfitModalProps> = ({
             <h2 className="econ-modal-title [@media(max-height:540px)]:text-[13.5px] font-bold tracking-tight text-neutral-900 dark:text-neutral-50 leading-tight truncate">
               {title}
             </h2>
-            <p className="text-[10px] sm:text-[11px] [@media(max-height:540px)]:text-[9.5px] font-medium text-neutral-500 dark:text-neutral-400 mt-0.5 leading-tight truncate tabular-nums landscape:hidden">
+            <p className="text-[10px] sm:text-[11px] [@media(max-height:540px)]:text-[9.5px] font-medium text-neutral-500 dark:text-neutral-400 mt-0.5 leading-tight truncate tabular-nums">
               {subtitle}
             </p>
           </div>
@@ -630,9 +630,6 @@ export const FranchiseProfitModal: React.FC<FranchiseProfitModalProps> = ({
           </div>
 
           <div className="contents landscape:flex landscape:flex-col landscape:justify-start landscape:gap-2 landscape:col-span-5 landscape:h-full landscape:min-h-0 landscape:max-h-full landscape:overflow-y-auto landscape:overscroll-contain landscape:pb-1">
-          <p className="hidden landscape:block shrink-0 text-[10px] font-semibold text-neutral-600 dark:text-neutral-300 tabular-nums pb-1 border-b border-black/[0.06] dark:border-white/[0.08]">
-            {subtitle}
-          </p>
           {/* Landscape-only 3-Card KPI Strip */}
           <div className="hidden landscape:grid shrink-0 grid-cols-3 gap-1 text-center">
             <div className="min-w-0 rounded-xl bg-rose-500/8 dark:bg-rose-500/12 border border-rose-500/20 px-1.5 py-1">

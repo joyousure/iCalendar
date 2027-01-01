@@ -2483,20 +2483,46 @@ async function startServer() {
       const indexPages = [
         'https://www.stats.gov.cn/sj/zxfb/index.html',
         'https://www.stats.gov.cn/sj/zxfb/index_1.html',
+        'https://www.stats.gov.cn/sj/zxfb/index_2.html',
+        'https://www.stats.gov.cn/sj/zxfb/index_3.html',
+        'https://www.stats.gov.cn/sj/zxfb/index_4.html',
       ];
       let articleUrl = '';
       let articleTitle = '';
 
-      for (const pageUrl of indexPages) {
-        const idxRes = await fetchTextSafe(pageUrl, 6500);
-        if (!idxRes.ok || isWafChallengeHtml(idxRes.text)) continue;
-        const re = /href=['"](\.\/[^'"]+\.html)['"][^>]*title=['"]([^'"]*全国规模以上工业企业利润[^'"]*)['"]/i;
-        const m = re.exec(idxRes.text);
-        if (m) {
-          articleUrl = `https://www.stats.gov.cn/sj/zxfb/${m[1].slice(2)}`;
-          articleTitle = m[2];
-          break;
+      const resolveNbsArticleUrl = (hrefRaw: string): string => {
+        const href = hrefRaw.trim();
+        if (/^https?:\/\//i.test(href)) return href;
+        if (href.startsWith('./')) return `https://www.stats.gov.cn/sj/zxfb/${href.slice(2)}`;
+        if (href.startsWith('/')) return `https://www.stats.gov.cn${href}`;
+        try {
+          return new URL(href, 'https://www.stats.gov.cn/sj/zxfb/').toString();
+        } catch {
+          return '';
         }
+      };
+
+      for (const pageUrl of indexPages) {
+        const idxRes = await fetchTextBufferAware(pageUrl, 6500);
+        if (!idxRes.ok || isWafChallengeHtml(idxRes.text)) continue;
+        const anchorRe = /<a\b([^>]*)>([\s\S]*?)<\/a>/gi;
+        let am: RegExpExecArray | null;
+        while ((am = anchorRe.exec(idxRes.text)) !== null) {
+          const attrs = am[1] || '';
+          const inner = (am[2] || '').replace(/<[^>]+>/g, '').replace(/\s+/g, ' ').trim();
+          const titleM = /\btitle=['"]([^'"]+)['"]/i.exec(attrs);
+          const candidateTitle = (titleM?.[1] || inner).trim();
+          if (!candidateTitle.includes('全国规模以上工业企业利润')) continue;
+          const hrefM = /\bhref=['"]([^'"]+\.html)['"]/i.exec(attrs);
+          if (!hrefM) continue;
+          const resolved = resolveNbsArticleUrl(hrefM[1]);
+          if (resolved) {
+            articleUrl = resolved;
+            articleTitle = candidateTitle;
+            break;
+          }
+        }
+        if (articleUrl) break;
       }
 
       if (!articleUrl) {
@@ -2511,7 +2537,7 @@ async function startServer() {
         return;
       }
 
-      const artRes = await fetchTextSafe(articleUrl, 7500);
+      const artRes = await fetchTextBufferAware(articleUrl, 7500);
       if (!artRes.ok || isWafChallengeHtml(artRes.text)) {
         res.json(
           cachedIndustrialReceivables?.data ?? {
@@ -2543,27 +2569,33 @@ async function startServer() {
       }
 
       const balM =
-        /应收账款\s*([\d.]+)\s*万亿元(?:[，,]\s*(?:同比|比上年末)(增长|下降|持平)\s*([\d.]+)?\s*%)?/.exec(
+        /应收账款[^\d]{0,12}([\d.]+)\s*万亿元(?:[，,]\s*(?:同比|比上年末)(增长|下降|持平)\s*([\d.]+)?\s*%)?/.exec(
           plain
         );
       const daysM =
-        /应收账款平均回收期为\s*([\d.]+)\s*天(?:[，,]\s*(?:同比|比上年末)(增加|减少|持平)\s*([\d.]+)?\s*天)?/.exec(
+        /应收账款平均回收期(?:为)?\s*([\d.]+)\s*天(?:[，,]\s*(?:同比|比上年末)(增加|减少|持平)\s*([\d.]+)?\s*天)?/.exec(
           plain
         );
 
       // Parse Table 2 ownership breakdown collection days (last numeric column per row)
-      const privRowM =
-        /其中[：:]\s*私营企业\s+[\d.]+\s+[\d.]+\s+[\d.]+\s+[\d.]+\s+[\d.]+\s+[\d.]+\s+[\d.]+\s+([\d.]+)/.exec(
-          plain
-        );
-      const soeRowM =
-        /国有控股企业\s+[\d.]+\s+[\d.]+\s+[\d.]+\s+[\d.]+\s+[\d.]+\s+[\d.]+\s+[\d.]+\s+([\d.]+)/.exec(
-          plain
-        );
-      const foreignRowM =
-        /外商及港澳台(?:投资|商投资)?企业\s+[\d.]+\s+[\d.]+\s+[\d.]+\s+[\d.]+\s+[\d.]+\s+[\d.]+\s+[\d.]+\s+([\d.]+)/.exec(
-          plain
-        );
+      const table2Idx = plain.indexOf('表 2');
+      const table2AltIdx = table2Idx >= 0 ? table2Idx : plain.indexOf('表2');
+      const table2Slice =
+        table2AltIdx >= 0 ? plain.slice(table2AltIdx, table2AltIdx + 2400) : plain;
+      const extractRowLastNum = (labelRe: RegExp): string | undefined => {
+        const m = labelRe.exec(table2Slice);
+        if (!m) return undefined;
+        const tail = m[1] || '';
+        const nums = tail.match(/[\d.]+/g);
+        if (!nums || nums.length < 6) return undefined;
+        return nums[nums.length - 1];
+      };
+      const privRaw = extractRowLastNum(/其中[：:]\s*私营企业\s+((?:[\d.]+\s+){5,9}[\d.]+)/);
+      const soeRaw = extractRowLastNum(/国有控股企业\s+((?:[\d.]+\s+){5,9}[\d.]+)/);
+      const foreignRaw = extractRowLastNum(/外商及港澳台(?:投资|商投资)?企业\s+((?:[\d.]+\s+){5,9}[\d.]+)/);
+      const privRowM = privRaw ? [privRaw, privRaw] : null;
+      const soeRowM = soeRaw ? [soeRaw, soeRaw] : null;
+      const foreignRowM = foreignRaw ? [foreignRaw, foreignRaw] : null;
       const parseDaysVal = (raw?: string): number | null => {
         if (!raw) return null;
         const v = Number(raw);

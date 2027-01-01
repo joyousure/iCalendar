@@ -313,7 +313,7 @@ export const ResaleBreadth70Modal: React.FC<ResaleBreadth70ModalProps> = ({
             <h2 className="econ-modal-title [@media(max-height:540px)]:text-[13.5px] font-bold tracking-tight text-neutral-900 dark:text-neutral-50 leading-tight truncate">
               {title}
             </h2>
-            <div className="flex flex-wrap items-center gap-x-1.5 gap-y-0 mt-0.5 text-[10px] sm:text-[11px] [@media(max-height:540px)]:text-[9.5px] font-medium text-neutral-500 dark:text-neutral-400 tabular-nums leading-tight landscape:hidden">
+            <div className="flex flex-wrap items-center gap-x-1.5 gap-y-0 mt-0.5 text-[10px] sm:text-[11px] [@media(max-height:540px)]:text-[9.5px] font-medium text-neutral-500 dark:text-neutral-400 tabular-nums leading-tight">
               <span className="font-mono tracking-wide truncate hidden sm:inline">
                 70-City Resale YoY Breadth
               </span>
@@ -339,9 +339,6 @@ export const ResaleBreadth70Modal: React.FC<ResaleBreadth70ModalProps> = ({
 
         <div className="contents landscape:grid landscape:grid-cols-12 landscape:flex-1 landscape:min-h-0 landscape:gap-2.5 lg:landscape:gap-3.5 landscape:items-stretch landscape:overflow-hidden">
         <div className="contents landscape:flex landscape:flex-col landscape:gap-2 landscape:col-span-4 landscape:h-full landscape:order-2 landscape:min-h-0 landscape:max-h-full landscape:overflow-y-auto landscape:overscroll-contain landscape:pb-1">
-        <div className="hidden landscape:block shrink-0 text-[10px] font-medium text-neutral-600 dark:text-neutral-300 tabular-nums leading-relaxed pb-1 border-b border-black/[0.06] dark:border-white/[0.08]">
-          {subtitle}
-        </div>
         {/* Compact Single-Row 3-Card KPI Strip */}
         <div className="shrink-0 grid grid-cols-3 landscape:grid-cols-1 gap-1 sm:gap-1.5 text-center landscape:text-left">
           <div className={`min-w-0 rounded-xl border px-1.5 sm:px-2 py-1 [@media(max-height:540px)]:py-0.5 ${palette.up.softCardClass}`}>

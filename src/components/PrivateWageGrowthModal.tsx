@@ -211,7 +211,7 @@ export const PrivateWageGrowthModal: React.FC<PrivateWageGrowthModalProps> = ({
             <h3 className="econ-modal-title text-[15px] sm:text-[17px] [@media(max-height:540px)]:text-[13.5px] font-bold tracking-tight text-neutral-900 dark:text-neutral-50 truncate">
               {title}
             </h3>
-            <div className="flex flex-wrap items-center gap-x-1.5 text-[11px] sm:text-xs [@media(max-height:540px)]:text-[9.5px] text-neutral-500 dark:text-neutral-400 mt-0.5 landscape:hidden">
+            <div className="flex flex-wrap items-center gap-x-1.5 text-[11px] sm:text-xs [@media(max-height:540px)]:text-[9.5px] text-neutral-500 dark:text-neutral-400 mt-0.5">
               <span>{isZh ? '国家统计局 · 城镇私营单位' : 'NBS · Urban Private Units'}</span>
               <span aria-hidden="true">·</span>
               <span>{isZh ? `可选年份 ${datasets[0].year}–${latestYear}` : `${datasets[0].year}–${latestYear}`}</span>
@@ -257,14 +257,6 @@ export const PrivateWageGrowthModal: React.FC<PrivateWageGrowthModalProps> = ({
 
         <div className="contents landscape:grid landscape:grid-cols-12 landscape:min-h-0 landscape:gap-2.5 lg:landscape:gap-3.5 landscape:items-stretch landscape:flex-1 landscape:overflow-hidden">
         <div className="contents landscape:flex landscape:flex-col landscape:justify-between landscape:gap-2 landscape:col-span-5 landscape:order-2 landscape:h-full landscape:min-h-0 landscape:overflow-y-auto landscape:overscroll-contain landscape:max-h-full landscape:rounded-2xl landscape:bg-white/65 dark:landscape:bg-white/[0.03] landscape:border landscape:border-black/[0.05] dark:landscape:border-white/[0.07] landscape:p-2.5 lg:landscape:p-3">
-        {/* Landscape-only source & range subtitle */}
-        <div className="hidden landscape:flex flex-wrap items-center gap-x-1.5 gap-y-0.5 text-[10px] text-neutral-600 dark:text-neutral-300 pb-1 border-b border-black/[0.06] dark:border-white/[0.08]">
-          <span className="font-semibold text-neutral-800 dark:text-neutral-100">
-            {isZh ? '国家统计局 · 城镇私营单位' : 'NBS · Urban Private Units'}
-          </span>
-          <span aria-hidden="true">·</span>
-          <span>{isZh ? `可选年份 ${datasets[0].year}–${latestYear}` : `${datasets[0].year}–${latestYear}`}</span>
-        </div>
         {/* Dynamic KPI Strip (follows dragged industry bar) */}
         <div className="shrink-0 grid grid-cols-4 landscape:grid-cols-2 gap-1.5 [@media(max-height:540px)]:gap-1 tabular-nums">
           <div className="rounded-xl bg-white/85 dark:bg-white/[0.05] border border-black/[0.05] dark:border-white/[0.07] px-2 py-1.5 [@media(max-height:540px)]:py-1 [@media(max-height:540px)]:px-1.5">
