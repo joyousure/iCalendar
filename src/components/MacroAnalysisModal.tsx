@@ -771,7 +771,7 @@ export const MacroAnalysisModal: React.FC<MacroAnalysisModalProps> = ({
             <h2 className="econ-modal-title [@media(max-height:560px)]:text-sm font-bold tracking-tight text-neutral-900 dark:text-neutral-50 leading-tight truncate">
               {activeIndicator.officialName}
             </h2>
-            <div className="flex flex-wrap items-center gap-1.5 mt-0.5 text-[10.5px] sm:text-[11px] font-medium text-neutral-500 dark:text-neutral-400">
+            <div className="flex flex-wrap items-center gap-1.5 mt-0.5 text-[10.5px] sm:text-[11px] font-medium text-neutral-500 dark:text-neutral-400 landscape:hidden">
               <span className="font-mono tracking-wide">{activeIndicator.code}</span>
               <span aria-hidden="true">·</span>
               <span className="truncate">{formatMacroDisplaySource(activeIndicator.source)}</span>
@@ -821,8 +821,8 @@ export const MacroAnalysisModal: React.FC<MacroAnalysisModalProps> = ({
         <div className="econ-split-panel flex-1 min-h-0 rounded-2xl bg-white dark:bg-[#2C2C2E] [.amoled-mode_&]:bg-[#1C1C1E] border border-black/[0.06] dark:border-white/[0.09] p-2 sm:p-3 lg:p-3.5 landscape:p-2 lg:landscape:p-3.5 flex flex-col justify-between gap-1.5 sm:gap-2 landscape:grid landscape:grid-cols-12 landscape:min-h-0 landscape:gap-2.5 lg:landscape:gap-3.5 landscape:items-stretch overflow-y-auto overscroll-contain landscape:overflow-hidden">
           {/* Left Pane: Hero Readout + Timeframe Switcher + Chart */}
           <div className="econ-split-main min-w-0 flex-1 min-h-0 flex flex-col justify-between gap-1.5 landscape:col-span-6 lg:landscape:col-span-7 landscape:h-full landscape:overflow-hidden">
-            {/* Hero Value + Period Delta + Release Date */}
-            <div className="space-y-1">
+            {/* Hero Value + Period Delta + Release Date (portrait only; landscape lives inside right pane) */}
+            <div className="space-y-1 landscape:hidden">
               <div className="flex flex-wrap items-baseline gap-x-2 gap-y-0.5">
                 <span className="econ-hero-val [@media(max-height:560px)]:text-xl font-extrabold tracking-tight text-neutral-950 dark:text-white font-mono tabular-nums leading-none">
                   {formatMetricValue(displayNumeric)}
@@ -1129,8 +1129,79 @@ export const MacroAnalysisModal: React.FC<MacroAnalysisModalProps> = ({
             </div>
           </div>
 
-          {/* Right Pane: Key Stats Grid + Macro Interpretation + Drill-Down Comparison */}
+          {/* Right Pane: Hero Readout (landscape) + Key Stats Grid + Macro Interpretation + Drill-Down Comparison */}
           <div className="econ-split-side min-w-0 shrink-0 flex flex-col justify-between landscape:justify-start gap-1.5 lg:landscape:gap-2.5 landscape:col-span-6 lg:landscape:col-span-5 landscape:h-full landscape:min-h-0 landscape:overflow-y-auto landscape:overscroll-contain landscape:pb-1 landscape:border-s landscape:border-neutral-200/80 dark:landscape:border-neutral-700/70 [.amoled-mode_&]:landscape:border-white/12 landscape:ps-3 landscape:max-h-full">
+            {/* Landscape-only Hero Readout + Delta + Release Date + Period Range */}
+            <div className="hidden landscape:flex flex-col gap-1 pb-2 border-b border-neutral-200/80 dark:border-neutral-700/70 [.amoled-mode_&]:border-white/10">
+              <div className="flex flex-wrap items-center gap-1.5 text-[10px] font-medium text-neutral-500 dark:text-neutral-400">
+                <span className="font-mono tracking-wide">{activeIndicator.code}</span>
+                <span aria-hidden="true">·</span>
+                <span className="truncate">{formatMacroDisplaySource(activeIndicator.source)}</span>
+              </div>
+              <div className="flex flex-wrap items-baseline gap-x-2 gap-y-0.5">
+                <span className="econ-hero-val [@media(max-height:560px)]:text-xl font-extrabold tracking-tight text-neutral-950 dark:text-white font-mono tabular-nums leading-none">
+                  {formatMetricValue(displayNumeric)}
+                </span>
+                <div className={`flex flex-wrap items-center gap-1.5 text-xs font-bold font-mono tabular-nums ${trendTextClass}`}>
+                  <span className={`inline-flex items-center gap-1 px-2 py-0.5 rounded-lg text-[11px] font-extrabold ${trendTheme.badgeClass}`}>
+                    {isUp ? (
+                      <ArrowUp className="w-3 h-3 stroke-[2.75]" />
+                    ) : (
+                      <ArrowDown className="w-3 h-3 stroke-[2.75]" />
+                    )}
+                    <span>{formatDelta(periodDelta)}</span>
+                  </span>
+                  {(activePoint || !(isHouseholdSub && timeframe === 'MAX')) && (
+                    <span className="font-sans text-[11px] font-medium opacity-85">
+                      {activePoint
+                        ? isYoYChart && typeof activePoint.secondaryValue === 'number'
+                          ? `${activePoint.fullTimeLabel} · ${activePoint.secondaryValue.toFixed(2)} ${trillionUnit}`
+                          : activePoint.fullTimeLabel
+                        : copy.periodContext[timeframe]}
+                    </span>
+                  )}
+                  {activePoint && (
+                    <button
+                      type="button"
+                      onClick={() => setHoverIdx(null)}
+                      className="font-sans text-[10px] font-semibold px-1.5 py-0.5 rounded-md bg-neutral-200/80 dark:bg-neutral-700/80 text-neutral-700 dark:text-neutral-200 hover:bg-neutral-300 dark:hover:bg-neutral-600 transition-colors cursor-pointer"
+                    >
+                      {isZh ? '还原' : 'Reset'}
+                    </button>
+                  )}
+                </div>
+              </div>
+              <div className="flex flex-wrap items-center gap-x-1.5 gap-y-0.5 text-[10px] text-neutral-500 dark:text-neutral-400">
+                <span className="font-semibold text-neutral-700 dark:text-neutral-200 tabular-nums">
+                  {copy.publishDateLabel}：{activeIndicator.publishDate || activeIndicator.updateDate}
+                </span>
+                <span aria-hidden="true">·</span>
+                <span className="tabular-nums">
+                  {copy.publishPeriod}：{activeIndicator.statPeriod || activeIndicator.updateDate}
+                </span>
+                <span aria-hidden="true">·</span>
+                <span>{activeIndicator.statusTag}</span>
+                <span aria-hidden="true">·</span>
+                <button
+                  type="button"
+                  onClick={() => setShowDisclaimer((v) => !v)}
+                  className="underline decoration-neutral-400 underline-offset-2 hover:text-neutral-800 dark:hover:text-neutral-200 cursor-pointer inline-flex items-center gap-0.5"
+                >
+                  <span>{ui.gfDisclaimer}</span>
+                  <Info className="w-3 h-3" />
+                </button>
+              </div>
+              {unpublishedNotice && (
+                <div className="text-[10px] font-medium text-amber-700 dark:text-amber-300/90 tabular-nums leading-snug">
+                  {unpublishedNotice}
+                </div>
+              )}
+              {showDisclaimer && (
+                <p className="text-[10px] text-neutral-500 dark:text-neutral-400 bg-[#F2F2F7] dark:bg-[#1C1C1E] [.amoled-mode_&]:bg-black rounded-xl px-2.5 py-1.5 border border-black/[0.06] dark:border-white/[0.09]">
+                  {ui.gfDisclaimerText}
+                </p>
+              )}
+            </div>
             {/* Bottom / Right 2-Column Key Stats Grid */}
             <div className="pt-1.5 border-t border-neutral-200/90 dark:border-neutral-700/70 [.amoled-mode_&]:border-white/10 landscape:pt-0 landscape:border-t-0 grid grid-cols-2 gap-x-2.5 sm:gap-x-4 gap-y-0.5 text-[10px] sm:text-xs">
               <div className="space-y-1 min-w-0">

@@ -305,7 +305,7 @@ export const LprPricingModal: React.FC<LprPricingModalProps> = ({ open, language
             <h3 className="econ-modal-title text-[15px] sm:text-[17px] [@media(max-height:540px)]:text-[13.5px] font-bold tracking-tight text-neutral-900 dark:text-neutral-50 leading-snug truncate">
               {heading}
             </h3>
-            <div className="flex flex-wrap items-center gap-x-1.5 gap-y-0.5 text-[11px] sm:text-xs [@media(max-height:540px)]:text-[9.5px] text-neutral-500 dark:text-neutral-400 mt-0.5">
+            <div className="flex flex-wrap items-center gap-x-1.5 gap-y-0.5 text-[11px] sm:text-xs [@media(max-height:540px)]:text-[9.5px] text-neutral-500 dark:text-neutral-400 mt-0.5 landscape:hidden">
               <span>{isZh ? `占比最新 ${latestSharePt.year}年${latestSharePt.month}月` : `Share ${latestSharePt.ym}`}</span>
               <span aria-hidden="true">·</span>
               <span>{isZh ? `1Y LPR 最新 ${latestLprYmDisplay}` : `LPR ${latestLprYmDisplay}`}</span>
@@ -329,6 +329,16 @@ export const LprPricingModal: React.FC<LprPricingModalProps> = ({ open, language
 
         <div className="contents landscape:flex-1 landscape:grid landscape:grid-cols-12 landscape:min-h-0 landscape:gap-2.5 lg:landscape:gap-3.5 landscape:items-stretch landscape:overflow-hidden">
         <div className="contents landscape:flex landscape:flex-col landscape:justify-between landscape:gap-2 landscape:col-span-5 landscape:order-2 landscape:h-full landscape:min-h-0 landscape:max-h-full landscape:overflow-y-auto landscape:overscroll-contain landscape:rounded-2xl landscape:bg-white/65 dark:landscape:bg-white/[0.03] landscape:border landscape:border-black/[0.05] dark:landscape:border-white/[0.07] landscape:p-2.5 lg:landscape:p-3">
+        {/* Landscape-only latest reading date & unit summary */}
+        <div className="hidden landscape:flex flex-wrap items-center gap-x-1.5 gap-y-0.5 text-[10px] text-neutral-600 dark:text-neutral-300 tabular-nums pb-1.5 border-b border-black/[0.05] dark:border-white/[0.08]">
+          <span className="font-semibold text-neutral-800 dark:text-neutral-100">
+            {isZh ? `占比最新 ${latestSharePt.year}年${latestSharePt.month}月` : `Share ${latestSharePt.ym}`}
+          </span>
+          <span aria-hidden="true">·</span>
+          <span>{isZh ? `1Y LPR 最新 ${latestLprYmDisplay}` : `LPR ${latestLprYmDisplay}`}</span>
+          <span aria-hidden="true">·</span>
+          <span className="font-mono">{isZh ? '单位：%' : 'Unit: %'}</span>
+        </div>
         {/* KPI Strip (dynamically follows dragged month) */}
         <div className="shrink-0 grid grid-cols-4 landscape:grid-cols-2 gap-1.5 [@media(max-height:540px)]:gap-1 tabular-nums">
           <div className="rounded-xl bg-white/85 dark:bg-white/[0.05] border border-black/[0.05] dark:border-white/[0.07] px-2 py-1.5 [@media(max-height:540px)]:py-1 [@media(max-height:540px)]:px-1.5">

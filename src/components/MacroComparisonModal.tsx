@@ -766,7 +766,7 @@ export const MacroComparisonModal: React.FC<MacroComparisonModalProps> = ({
               {title}
             </h2>
             {isTsfSectors ? (
-              <div className="mt-0.5 space-y-0.5 landscape:flex landscape:flex-wrap landscape:items-baseline landscape:gap-x-3 landscape:space-y-0">
+              <div className="mt-0.5 space-y-0.5 landscape:hidden">
                 <p className="text-[10px] sm:text-[11px] font-medium text-neutral-500 dark:text-neutral-400 truncate">
                   {copy.tsfSubtitle}
                 </p>
@@ -781,12 +781,12 @@ export const MacroComparisonModal: React.FC<MacroComparisonModalProps> = ({
                       : `单位：${copy.tsfUnitFull}；近12个月居民${hVal < 0 ? `净减少${Math.abs(hVal).toFixed(2)}` : `净融资${hVal.toFixed(2)}`}${copy.tsfUnit}，政府${gVal < 0 ? `净减少${Math.abs(gVal).toFixed(1)}` : `净融资${gVal.toFixed(1)}`}${copy.tsfUnit}`
                     : `Unit: ${copy.tsfUnitFull}; Trailing 12M Household ${hVal < 0 ? `-${Math.abs(hVal).toFixed(2)}` : `+${hVal.toFixed(2)}`}${copy.tsfUnit}, Govt ${gVal.toFixed(1)}${copy.tsfUnit}`;
                   return (
-                    <p className="text-[10.5px] sm:text-[11.5px] landscape:text-[10px] font-semibold text-neutral-700 dark:text-neutral-200 leading-snug tabular-nums truncate">
+                    <p className="text-[10.5px] sm:text-[11.5px] font-semibold text-neutral-700 dark:text-neutral-200 leading-snug tabular-nums truncate">
                       {dynamicUnitSummary}
                     </p>
                   );
                 })()}
-                <p className="text-[10px] text-neutral-500 dark:text-neutral-400 leading-snug truncate landscape:hidden lg:landscape:block">
+                <p className="text-[10px] text-neutral-500 dark:text-neutral-400 leading-snug truncate">
                   {copy.tsfCaliberNote}
                   {tsfSectorData && tsfSectorData.unpublishedCount > 0
                     ? ` · ${copy.tsfUnpublishedFiltered}: ${tsfSectorData.unpublishedItems
@@ -797,7 +797,7 @@ export const MacroComparisonModal: React.FC<MacroComparisonModalProps> = ({
                 </p>
               </div>
             ) : (
-              <p className="text-[10.5px] sm:text-[11px] font-medium text-neutral-500 dark:text-neutral-400 mt-0.5 truncate">
+              <p className="text-[10.5px] sm:text-[11px] font-medium text-neutral-500 dark:text-neutral-400 mt-0.5 truncate landscape:hidden">
                 {subtitle}
               </p>
             )}
@@ -827,7 +827,7 @@ export const MacroComparisonModal: React.FC<MacroComparisonModalProps> = ({
           const unitT = isTwLocal ? '萬億' : isZhLocal ? '万亿' : 'T';
           const monthWord = isTwLocal ? '當月' : isZhLocal ? '当月' : 'MoM ';
           return (
-            <div className="shrink-0 rounded-xl bg-white/85 dark:bg-[#2C2C2E]/85 [.amoled-mode_&]:bg-[#141416] border border-black/[0.06] dark:border-white/[0.09] px-2.5 py-1.5 landscape:py-1 flex flex-wrap landscape:flex-nowrap landscape:overflow-x-auto landscape:no-scrollbar items-center gap-x-2.5 gap-y-0.5 text-[10.5px] sm:text-[11px] landscape:text-[10px] leading-snug tabular-nums text-neutral-700 dark:text-neutral-200 whitespace-nowrap">
+            <div className="shrink-0 landscape:hidden rounded-xl bg-white/85 dark:bg-[#2C2C2E]/85 [.amoled-mode_&]:bg-[#141416] border border-black/[0.06] dark:border-white/[0.09] px-2.5 py-1.5 flex flex-wrap items-center gap-x-2.5 gap-y-0.5 text-[10.5px] sm:text-[11px] leading-snug tabular-nums text-neutral-700 dark:text-neutral-200 whitespace-nowrap">
               <span className="font-bold text-neutral-900 dark:text-neutral-50">
                 {isTwLocal
                   ? `央行快報 ${pbocLive.year}年${pbocLive.month}月`
@@ -881,6 +881,94 @@ export const MacroComparisonModal: React.FC<MacroComparisonModalProps> = ({
         {/* Comparison Chart Card */}
         <div className="econ-compare-panel flex-1 min-h-0 rounded-2xl bg-white dark:bg-[#2C2C2E] [.amoled-mode_&]:bg-[#1C1C1E] border border-black/[0.06] dark:border-white/[0.09] p-2 sm:p-3 lg:p-3.5 landscape:p-2 lg:landscape:p-3.5 pb-[max(1rem,calc(env(safe-area-inset-bottom)+0.5rem))] landscape:pb-2 lg:landscape:pb-3.5 flex flex-col justify-between gap-1.5 sm:gap-2 landscape:grid landscape:grid-cols-12 landscape:min-h-0 landscape:gap-2.5 lg:landscape:gap-3.5 landscape:items-stretch overflow-y-auto overscroll-contain landscape:overflow-hidden">
           <div className="econ-compare-kpis shrink-0 landscape:col-span-5 landscape:h-full landscape:min-h-0 landscape:max-h-full landscape:overflow-y-auto landscape:overscroll-contain landscape:flex landscape:flex-col landscape:justify-start landscape:gap-2 landscape:order-2 landscape:pb-1 landscape:border-s landscape:border-neutral-200/80 dark:landscape:border-neutral-700/70 landscape:ps-3">
+          {/* Landscape-only Subtitle, Range Summary & PBOC Headline Release Card */}
+          <div className="hidden landscape:flex flex-col gap-1 rounded-xl bg-[#F2F2F7]/80 dark:bg-[#1C1C1E]/90 [.amoled-mode_&]:bg-black border border-black/[0.05] dark:border-white/[0.08] px-2.5 py-2 text-[10px] leading-relaxed">
+            {isTsfSectors ? (
+              <>
+                <p className="font-semibold text-neutral-800 dark:text-neutral-100">
+                  {copy.tsfSubtitle}
+                </p>
+                {tsfStats && (() => {
+                  const hVal = tsfStats.household.latestPoint?.value ?? tsfSectorData?.householdLatest ?? 0;
+                  const gVal = tsfStats.govt.latestPoint?.value ?? tsfSectorData?.govtLatest ?? 0;
+                  const isZhLocal = isChineseLocale(language);
+                  const isTwLocal = language === 'zh-TW';
+                  const dynamicUnitSummary = isZhLocal
+                    ? isTwLocal
+                      ? `單位：${copy.tsfUnitFull}；近12個月居民${hVal < 0 ? `淨減少${Math.abs(hVal).toFixed(2)}` : `淨融資${hVal.toFixed(2)}`}${copy.tsfUnit}，政府${gVal < 0 ? `淨減少${Math.abs(gVal).toFixed(1)}` : `淨融資${gVal.toFixed(1)}`}${copy.tsfUnit}`
+                      : `单位：${copy.tsfUnitFull}；近12个月居民${hVal < 0 ? `净减少${Math.abs(hVal).toFixed(2)}` : `净融资${hVal.toFixed(2)}`}${copy.tsfUnit}，政府${gVal < 0 ? `净减少${Math.abs(gVal).toFixed(1)}` : `净融资${gVal.toFixed(1)}`}${copy.tsfUnit}`
+                    : `Unit: ${copy.tsfUnitFull}; Trailing 12M Household ${hVal < 0 ? `-${Math.abs(hVal).toFixed(2)}` : `+${hVal.toFixed(2)}`}${copy.tsfUnit}, Govt ${gVal.toFixed(1)}${copy.tsfUnit}`;
+                  return (
+                    <p className="font-medium text-neutral-700 dark:text-neutral-200 tabular-nums">
+                      {dynamicUnitSummary}
+                    </p>
+                  );
+                })()}
+                <p className="text-neutral-500 dark:text-neutral-400">
+                  {copy.tsfCaliberNote}
+                  {tsfSectorData && tsfSectorData.unpublishedCount > 0
+                    ? ` · ${copy.tsfUnpublishedFiltered}: ${tsfSectorData.unpublishedItems
+                        .slice(0, 3)
+                        .map((u) => u.fullTimeLabel)
+                        .join('、')}`
+                    : ''}
+                </p>
+                {pbocLive && typeof pbocLive.tsfAccumTrillion === 'number' && (() => {
+                  const isTwLocal = language === 'zh-TW';
+                  const unitT = isTwLocal ? '萬億' : isZhLocal ? '万亿' : 'T';
+                  const monthWord = isTwLocal ? '當月' : isZhLocal ? '当月' : 'MoM ';
+                  return (
+                    <div className="pt-1 mt-0.5 border-t border-black/[0.06] dark:border-white/[0.08] flex flex-wrap gap-x-2 gap-y-0.5 tabular-nums text-neutral-700 dark:text-neutral-200">
+                      <span className="font-bold text-neutral-900 dark:text-neutral-50">
+                        {isTwLocal ? `央行快報 ${pbocLive.year}年${pbocLive.month}月` : isZhLocal ? `央行快报 ${pbocLive.year}年${pbocLive.month}月` : `PBOC ${pbocLive.periodKey}`}
+                        {pbocLive.publishDate ? `（${pbocLive.publishDate}）` : ''}
+                      </span>
+                      <span>
+                        {isZhLocal ? `1-${pbocLive.month}月社融 ` : 'YTD TSF '}
+                        <strong className="font-mono font-bold text-blue-700 dark:text-blue-300">
+                          {pbocLive.tsfAccumTrillion.toFixed(2)}{unitT}
+                        </strong>
+                        {typeof pbocLive.tsfMonthTrillion === 'number' && (
+                          <span className="text-neutral-600 dark:text-neutral-300 font-semibold">
+                            {isZhLocal ? `（${monthWord}${pbocLive.tsfMonthTrillion > 0 ? '+' : ''}${pbocLive.tsfMonthTrillion.toFixed(2)}${unitT}）` : ` (${monthWord}${pbocLive.tsfMonthTrillion > 0 ? '+' : ''}${pbocLive.tsfMonthTrillion.toFixed(2)}${unitT})`}
+                          </span>
+                        )}
+                      </span>
+                      {typeof pbocLive.govtBondAccumTrillion === 'number' && (
+                        <span>
+                          {isTwLocal ? '政府債 ' : isZhLocal ? '政府债 ' : 'Govt '}
+                          <strong className="font-mono font-bold text-rose-600 dark:text-rose-400">
+                            {pbocLive.govtBondAccumTrillion.toFixed(2)}{unitT}
+                          </strong>
+                        </span>
+                      )}
+                      {typeof pbocLive.corpBondAccumTrillion === 'number' && (
+                        <span>
+                          {isTwLocal ? '企債 ' : isZhLocal ? '企债 ' : 'Corp '}
+                          <strong className="font-mono font-bold text-sky-600 dark:text-sky-400">
+                            {pbocLive.corpBondAccumTrillion.toFixed(2)}{unitT}
+                          </strong>
+                        </span>
+                      )}
+                      {typeof pbocLive.householdLoanAccumTrillion === 'number' && (
+                        <span>
+                          {isTwLocal ? '住戶 ' : isZhLocal ? '住户 ' : 'HH '}
+                          <strong className={`font-mono font-bold ${pbocLive.householdLoanAccumTrillion < 0 ? palette.down.textClass : palette.up.textClass}`}>
+                            {pbocLive.householdLoanAccumTrillion > 0 ? '+' : ''}
+                            {pbocLive.householdLoanAccumTrillion.toFixed(2)}{unitT}
+                          </strong>
+                        </span>
+                      )}
+                    </div>
+                  );
+                })()}
+              </>
+            ) : (
+              <p className="font-medium text-neutral-700 dark:text-neutral-200 tabular-nums">
+                {subtitle}
+              </p>
+            )}
+          </div>
           {/* Top KPI Strip */}
           {isTsfSectors ? (
             <div className="econ-kpi-grid grid grid-cols-2 sm:grid-cols-4 landscape:grid-cols-2 gap-1 sm:gap-1.5">

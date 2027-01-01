@@ -402,7 +402,7 @@ export const IndustrialProfitModal: React.FC<IndustrialProfitModalProps> = ({
             <h2 className="econ-modal-title [@media(max-height:540px)]:text-[13.5px] font-bold tracking-tight text-neutral-900 dark:text-neutral-50 leading-tight truncate">
               {title}
             </h2>
-            <p className="text-[10px] sm:text-[11px] [@media(max-height:540px)]:text-[9.5px] font-medium text-neutral-500 dark:text-neutral-400 mt-0.5 leading-tight truncate tabular-nums">
+            <p className="text-[10px] sm:text-[11px] [@media(max-height:540px)]:text-[9.5px] font-medium text-neutral-500 dark:text-neutral-400 mt-0.5 leading-tight truncate tabular-nums landscape:hidden">
               {subtitle}
             </p>
           </div>
@@ -448,6 +448,9 @@ export const IndustrialProfitModal: React.FC<IndustrialProfitModalProps> = ({
         <div className="flex-1 min-h-0 flex flex-col gap-2 overflow-y-auto overscroll-contain landscape:grid landscape:grid-cols-12 landscape:min-h-0 landscape:gap-2.5 lg:landscape:gap-3.5 landscape:items-stretch landscape:overflow-hidden pb-[calc(env(safe-area-inset-bottom)+24px)] landscape:pb-0">
           {/* KPI Strip (4 compact metrics — dynamically follows scrubbed month) */}
           <div className="shrink-0 order-1 landscape:order-2 landscape:col-span-5 landscape:h-full landscape:min-h-0 min-h-0 flex flex-col justify-start gap-2 landscape:overflow-y-auto landscape:overscroll-contain landscape:max-h-full landscape:pb-1">
+            <p className="hidden landscape:block shrink-0 text-[10px] font-semibold text-neutral-600 dark:text-neutral-300 tabular-nums pb-1 border-b border-black/[0.06] dark:border-white/[0.08]">
+              {subtitle}
+            </p>
             <div className="grid grid-cols-4 landscape:grid-cols-2 gap-1.5 [@media(max-height:540px)]:gap-1 tabular-nums">
           {activeKey === 'overview' ? (
             <>

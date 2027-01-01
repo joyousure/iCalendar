@@ -186,7 +186,7 @@ export const BankNimModal: React.FC<BankNimModalProps> = ({ open, language, onCl
             <h3 className="econ-modal-title text-[15px] sm:text-[17px] [@media(max-height:540px)]:text-[13.5px] font-bold tracking-tight text-neutral-900 dark:text-neutral-50 truncate leading-tight">
               {title}
             </h3>
-            <div className="flex items-center gap-1.5 text-[10.5px] sm:text-xs [@media(max-height:540px)]:text-[9.5px] text-neutral-500 dark:text-neutral-400 truncate mt-0.5">
+            <div className="flex items-center gap-1.5 text-[10.5px] sm:text-xs [@media(max-height:540px)]:text-[9.5px] text-neutral-500 dark:text-neutral-400 truncate mt-0.5 landscape:hidden">
               <span>{subtitle}</span>
               <span aria-hidden="true">·</span>
               <span className="truncate">
@@ -444,6 +444,12 @@ export const BankNimModal: React.FC<BankNimModalProps> = ({ open, language, onCl
 
         {/* Right 5 Cols on landscape: KPI 2x2 Grid + Bank-Type Breakdown Strip + Source Note */}
         <div className="flex flex-col gap-1.5 sm:gap-2 landscape:col-span-5 landscape:h-full landscape:min-h-0 landscape:max-h-full landscape:overflow-y-auto landscape:overscroll-contain landscape:pb-1">
+        {/* Landscape-only subtitle & source */}
+        <div className="hidden landscape:flex flex-wrap items-center gap-x-1.5 gap-y-0.5 text-[10px] text-neutral-600 dark:text-neutral-300 pb-1 border-b border-black/[0.06] dark:border-white/[0.08]">
+          <span className="font-semibold text-neutral-800 dark:text-neutral-100">{subtitle}</span>
+          <span aria-hidden="true">·</span>
+          <span>{isTw ? '國家金融監管總局' : isZh ? '国家金融监管总局' : 'NFRA'}</span>
+        </div>
         {/* Landscape KPI 2x2 Grid */}
         <div className="hidden landscape:grid shrink-0 grid-cols-2 gap-1.5 tabular-nums">
           <div className="rounded-xl bg-white/85 dark:bg-white/[0.05] border border-black/[0.05] dark:border-white/[0.07] px-2 py-1.5 [@media(max-height:540px)]:py-1 [@media(max-height:540px)]:px-1.5">

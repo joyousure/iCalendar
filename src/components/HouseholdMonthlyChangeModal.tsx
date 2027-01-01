@@ -514,13 +514,13 @@ export const HouseholdMonthlyChangeModal: React.FC<HouseholdMonthlyChangeModalPr
                 </div>
               )}
             </div>
-            <p className="text-[10.5px] sm:text-[11px] font-medium text-neutral-500 dark:text-neutral-400 tabular-nums truncate">
+            <p className="text-[10.5px] sm:text-[11px] font-medium text-neutral-500 dark:text-neutral-400 tabular-nums truncate landscape:hidden">
               {filterStatusLine}
             </p>
           </div>
 
           <div className="flex items-center gap-1.5 shrink-0">
-            <span className="hidden sm:inline text-[11px] sm:text-xs font-medium text-neutral-500 dark:text-neutral-400 tabular-nums">
+            <span className="hidden sm:inline landscape:hidden text-[11px] sm:text-xs font-medium text-neutral-500 dark:text-neutral-400 tabular-nums">
               {unitText}
             </span>
             <button
@@ -738,6 +738,15 @@ export const HouseholdMonthlyChangeModal: React.FC<HouseholdMonthlyChangeModalPr
 
         {/* Bottom Attribution & Live PBOC Maturity-Bucket Strip */}
         <div className="shrink-0 landscape:col-span-5 lg:landscape:col-span-4 landscape:h-full landscape:min-h-0 landscape:max-h-full landscape:overflow-y-auto landscape:overscroll-contain landscape:rounded-2xl landscape:bg-white dark:landscape:bg-[#2C2C2E] [.amoled-mode_&]:landscape:bg-[#1C1C1E] landscape:border landscape:border-black/[0.06] dark:landscape:border-white/[0.08] landscape:p-2.5 lg:landscape:p-3 space-y-0.5 landscape:space-y-2 text-[10px] sm:text-[11px] leading-snug">
+          {/* Landscape-only summary & unit block */}
+          <div className="hidden landscape:flex flex-col gap-0.5 pb-2 border-b border-black/[0.06] dark:border-white/[0.08] text-[10.5px] leading-relaxed">
+            <p className="font-semibold text-neutral-800 dark:text-neutral-100 tabular-nums">
+              {filterStatusLine}
+            </p>
+            <p className="text-[10px] text-neutral-500 dark:text-neutral-400 font-mono tabular-nums">
+              {unitText}
+            </p>
+          </div>
           {pbocLive && (() => {
             const isShort = indicatorId.startsWith('hh_st_');
             const isMedLong = indicatorId.startsWith('hh_ml_');

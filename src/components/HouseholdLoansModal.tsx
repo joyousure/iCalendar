@@ -610,7 +610,7 @@ export const HouseholdLoansModal: React.FC<HouseholdLoansModalProps> = ({
             <h2 className="econ-modal-title font-bold tracking-tight text-neutral-900 dark:text-neutral-50 leading-tight truncate">
               {copy.title}
             </h2>
-            <p className="text-[10.5px] sm:text-[11px] font-medium text-neutral-500 dark:text-neutral-400 mt-0.5 truncate">
+            <p className="text-[10.5px] sm:text-[11px] font-medium text-neutral-500 dark:text-neutral-400 mt-0.5 truncate landscape:hidden">
               {copy.subtitle} · {latestLabel}
               {totalUnpublishedCount > 0 ? ` · ${totalUnpublishedCount}${copy.unpublishedSuffix}` : ''}
             </p>
@@ -642,7 +642,7 @@ export const HouseholdLoansModal: React.FC<HouseholdLoansModalProps> = ({
           const unitYi = isTw ? '億' : isZh ? '亿' : '×100M';
           const monthWord = isTw ? '當月' : isZh ? '当月' : 'MoM ';
           return (
-          <div className="shrink-0 landscape:col-span-5 lg:landscape:col-span-4 landscape:order-2 landscape:h-full landscape:min-h-0 landscape:max-h-full landscape:overflow-y-auto landscape:overscroll-contain landscape:p-2.5 rounded-xl bg-white/85 dark:bg-[#2C2C2E]/85 [.amoled-mode_&]:bg-[#141416] border border-black/[0.06] dark:border-white/[0.09] px-2.5 py-1.5 flex flex-wrap landscape:flex-col items-center landscape:items-stretch justify-between landscape:justify-start gap-x-3 gap-y-1 landscape:gap-y-2 text-[10.5px] sm:text-[11px] leading-snug">
+          <div className="shrink-0 landscape:hidden rounded-xl bg-white/85 dark:bg-[#2C2C2E]/85 [.amoled-mode_&]:bg-[#141416] border border-black/[0.06] dark:border-white/[0.09] px-2.5 py-1.5 flex flex-wrap items-center justify-between gap-x-3 gap-y-1 text-[10.5px] sm:text-[11px] leading-snug">
             <div className="flex flex-wrap items-center gap-x-2.5 gap-y-0.5 tabular-nums text-neutral-700 dark:text-neutral-200">
               <span className="font-bold text-neutral-900 dark:text-neutral-50">
                 {isTw
@@ -719,14 +719,83 @@ export const HouseholdLoansModal: React.FC<HouseholdLoansModalProps> = ({
           );
         })()}
 
+        {/* Landscape-only Right Info Panel (always visible: subtitle + latest date + PBOC live release) */}
+        <div className="hidden landscape:flex landscape:col-span-4 lg:landscape:col-span-4 landscape:order-2 landscape:h-full landscape:min-h-0 landscape:max-h-full landscape:overflow-y-auto landscape:overscroll-contain landscape:flex-col landscape:gap-2.5 rounded-2xl bg-white/85 dark:bg-[#2C2C2E]/85 [.amoled-mode_&]:bg-[#141416] border border-black/[0.06] dark:border-white/[0.09] p-2.5 lg:p-3 text-[10.5px] leading-relaxed">
+          <div className="space-y-1">
+            <p className="font-semibold text-neutral-800 dark:text-neutral-100 tabular-nums">
+              {copy.subtitle}
+            </p>
+            <p className="text-[10px] text-neutral-500 dark:text-neutral-400 tabular-nums">
+              {latestLabel}
+              {totalUnpublishedCount > 0 ? ` · ${totalUnpublishedCount}${copy.unpublishedSuffix}` : ''}
+            </p>
+          </div>
+          {pbocLive && typeof pbocLive.householdLoanAccumTrillion === 'number' && (() => {
+            const isTw = language === 'zh-TW';
+            const unitT = isTw ? '萬億' : isZh ? '万亿' : 'T';
+            const unitYi = isTw ? '億' : isZh ? '亿' : '×100M';
+            const monthWord = isTw ? '當月' : isZh ? '当月' : 'MoM ';
+            return (
+              <div className="pt-2 border-t border-black/[0.06] dark:border-white/[0.08] flex flex-col gap-1.5 tabular-nums text-neutral-700 dark:text-neutral-200">
+                <div className="font-bold text-neutral-900 dark:text-neutral-50">
+                  {isTw ? `央行快報 ${pbocLive.year}年${pbocLive.month}月` : isZh ? `央行快报 ${pbocLive.year}年${pbocLive.month}月` : `PBOC ${pbocLive.periodKey}`}
+                  {pbocLive.publishDate ? `（${pbocLive.publishDate}）` : ''}
+                </div>
+                <div>
+                  {isTw ? `住戶1-${pbocLive.month}月 ` : isZh ? `住户1-${pbocLive.month}月 ` : 'Total YTD '}
+                  <strong className="font-mono font-bold text-neutral-900 dark:text-white">
+                    {pbocLive.householdLoanAccumTrillion > 0 ? '+' : ''}
+                    {pbocLive.householdLoanAccumTrillion.toFixed(2)}
+                    {unitT}
+                  </strong>
+                  {typeof pbocLive.householdLoanMonthYi === 'number' && (
+                    <span className={`${pbocLive.householdLoanMonthYi < 0 ? palette.down.textClass : palette.up.textClass} font-semibold`}>
+                      {isZh ? `（${monthWord}${pbocLive.householdLoanMonthYi > 0 ? '+' : ''}${Math.round(pbocLive.householdLoanMonthYi)}${unitYi}）` : ` (${monthWord}${pbocLive.householdLoanMonthYi > 0 ? '+' : ''}${Math.round(pbocLive.householdLoanMonthYi)}${unitYi})`}
+                    </span>
+                  )}
+                </div>
+                {typeof pbocLive.householdShortAccumTrillion === 'number' && (
+                  <div>
+                    {isZh ? '短期 ' : 'Short '}
+                    <strong className="font-mono font-bold text-neutral-900 dark:text-white">
+                      {pbocLive.householdShortAccumTrillion > 0 ? '+' : ''}
+                      {pbocLive.householdShortAccumTrillion.toFixed(2)}
+                      {unitT}
+                    </strong>
+                    {typeof pbocLive.householdShortMonthYi === 'number' && (
+                      <span className={`${pbocLive.householdShortMonthYi < 0 ? palette.down.textClass : palette.up.textClass} font-semibold`}>
+                        {isZh ? `（${monthWord}${pbocLive.householdShortMonthYi > 0 ? '+' : ''}${Math.round(pbocLive.householdShortMonthYi)}${unitYi}）` : ` (${monthWord}${pbocLive.householdShortMonthYi > 0 ? '+' : ''}${Math.round(pbocLive.householdShortMonthYi)}${unitYi})`}
+                      </span>
+                    )}
+                  </div>
+                )}
+                {typeof pbocLive.householdMediumLongAccumYi === 'number' && (
+                  <div>
+                    {isTw ? '中長期 ' : isZh ? '中长期 ' : 'M/L '}
+                    <strong className="font-mono font-bold text-neutral-900 dark:text-white">
+                      {pbocLive.householdMediumLongAccumYi > 0 ? '+' : ''}
+                      {Math.round(pbocLive.householdMediumLongAccumYi)}
+                      {unitYi}
+                    </strong>
+                    {typeof pbocLive.householdMediumLongMonthYi === 'number' && (
+                      <span className={`${pbocLive.householdMediumLongMonthYi < 0 ? palette.down.textClass : palette.up.textClass} font-semibold`}>
+                        {isZh ? `（${monthWord}${pbocLive.householdMediumLongMonthYi > 0 ? '+' : ''}${Math.round(pbocLive.householdMediumLongMonthYi)}${unitYi}）` : ` (${monthWord}${pbocLive.householdMediumLongMonthYi > 0 ? '+' : ''}${Math.round(pbocLive.householdMediumLongMonthYi)}${unitYi})`}
+                      </span>
+                    )}
+                  </div>
+                )}
+                <p className="text-[9.5px] text-neutral-500 dark:text-neutral-400 pt-1 border-t border-black/[0.05] dark:border-white/[0.07]">
+                  {pbocLive.periodKey === sheetMeta.periodKey
+                    ? isTw ? `左側4項明細已同步最新信貸收支表（${latestLabel}）` : isZh ? `左侧4项明细已同步最新信贷收支表（${latestLabel}）` : `Left 4 charts synced to latest credit sheet (${latestLabel})`
+                    : isTw ? `左側4項明細截至信貸收支表（${latestLabel}）` : isZh ? `左侧4项明细截至信贷收支表（${latestLabel}）` : `Left 4 charts reflect latest credit sheet (${latestLabel})`}
+                </p>
+              </div>
+            );
+          })()}
+        </div>
+
         {/* 4 Sub-Indicator Cards: strictly 2x2 田字格 adaptive layout across portrait, landscape, tablet & desktop */}
-        <div
-          className={`econ-loans-grid flex-1 min-h-0 overflow-hidden gap-1.5 sm:gap-2.5 landscape:gap-2 lg:landscape:gap-2.5 landscape:order-1 landscape:h-full ${
-            pbocLive && typeof pbocLive.householdLoanAccumTrillion === 'number'
-              ? 'landscape:col-span-7 lg:landscape:col-span-8'
-              : 'landscape:col-span-12'
-          }`}
-        >
+        <div className="econ-loans-grid flex-1 min-h-0 overflow-hidden gap-1.5 sm:gap-2.5 landscape:gap-2 lg:landscape:gap-2.5 landscape:order-1 landscape:h-full landscape:col-span-8 lg:landscape:col-span-8">
           {HOUSEHOLD_LOAN_SUB_INDICATORS.map((item) => (
             <HouseholdLoanSubCard
               key={`${item.id}-${item.statPeriod}-${item.latestVal}-${liveTick}`}

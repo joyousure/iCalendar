@@ -235,7 +235,7 @@ export const CollegeGraduatesModal: React.FC<CollegeGraduatesModalProps> = ({
             <h3 className="econ-modal-title text-[15px] sm:text-[17px] [@media(max-height:540px)]:text-[13.5px] font-bold tracking-tight text-neutral-900 dark:text-neutral-50 truncate">
               {title}
             </h3>
-            <div className="flex flex-wrap items-center gap-x-1.5 text-[11px] sm:text-xs [@media(max-height:540px)]:text-[9.5px] text-neutral-500 dark:text-neutral-400 mt-0.5">
+            <div className="flex flex-wrap items-center gap-x-1.5 text-[11px] sm:text-xs [@media(max-height:540px)]:text-[9.5px] text-neutral-500 dark:text-neutral-400 mt-0.5 landscape:hidden">
               <span>{isZh ? '2016–2026 教育部实绩/预计' : '2016–2026 MOE'}</span>
               <span aria-hidden="true">·</span>
               <span>{isZh ? '2027–2050 出生人口队列推算' : '2027–2050 Cohort Model'}</span>
@@ -513,6 +513,12 @@ export const CollegeGraduatesModal: React.FC<CollegeGraduatesModalProps> = ({
         </div>
 
         <div className="contents landscape:flex landscape:flex-col landscape:gap-2 landscape:col-span-5 landscape:h-full landscape:min-h-0 landscape:max-h-full landscape:overflow-y-auto landscape:overscroll-contain landscape:pb-1">
+        {/* Landscape-only subtitle & range */}
+        <div className="hidden landscape:flex flex-wrap items-center gap-x-1.5 gap-y-0.5 text-[10px] text-neutral-600 dark:text-neutral-300 pb-1 border-b border-black/[0.06] dark:border-white/[0.08]">
+          <span className="font-semibold text-neutral-800 dark:text-neutral-100">{isZh ? '2016–2026 教育部实绩/预计' : '2016–2026 MOE'}</span>
+          <span aria-hidden="true">·</span>
+          <span>{isZh ? '2027–2050 出生人口队列推算' : '2027–2050 Cohort Model'}</span>
+        </div>
         {/* Landscape Dynamic 2x2 KPI Grid */}
         <div className="hidden landscape:grid shrink-0 grid-cols-2 gap-1.5 tabular-nums">
           <div className="rounded-xl bg-white/85 dark:bg-white/[0.05] border border-black/[0.05] dark:border-white/[0.07] px-2 py-1.5 [@media(max-height:540px)]:py-1 [@media(max-height:540px)]:px-1.5">
