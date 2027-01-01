@@ -1,14 +1,14 @@
 {
   "ok": true,
-  "syncedAt": 1798757857418,
+  "syncedAt": 1798778321476,
   "sourcesUsed": [
     "WSJ Markets",
     "WSJ Economy",
     "WSJ World",
     "Federal Reserve",
-    "Eastmoney/NBS",
     "Google Business",
     "CNBC Economy",
+    "Eastmoney/NBS",
     "第一财经 Yicai"
   ],
   "series": {
@@ -1437,42 +1437,42 @@
     {
       "media": "Federal Reserve",
       "title": "Minutes of the Federal Open Market Committee, December 8-9, 2026",
-      "pubDate": "2026-12-31"
+      "pubDate": "2027-01-01"
     },
     {
       "media": "Federal Reserve",
       "title": "Agencies release annual asset-size thresholds under Community Reinvestment Act regulations",
-      "pubDate": "2026-12-31"
+      "pubDate": "2027-01-01"
     },
     {
       "media": "Federal Reserve",
       "title": "Federal Reserve Board announces that its additional capital requirement for the largest and most complex banks will be maintained at 2026 levels through December 31, 2027, until its final rule revising the requirement takes effect",
-      "pubDate": "2026-12-31"
+      "pubDate": "2027-01-01"
     },
     {
       "media": "Federal Reserve",
       "title": "Federal Reserve Board invites comment on proposal to update more than 20 fixed-dollar thresholds across its banking regulations to reflect changes in the economy",
+      "pubDate": "2027-01-01"
+    },
+    {
+      "media": "Google Business",
+      "title": "The US Benchmark Yield Is Set to End the Year at 25-Year Peak - Bloomberg.com",
       "pubDate": "2026-12-31"
     },
     {
       "media": "Google Business",
-      "title": "Stock market today: Dow, S&P 500, Nasdaq notch single-digit gains in 2026 despite late-year slump - Yahoo Finance",
+      "title": "FAA strikes deal for ownership stake in air traffic AI company - Politico",
       "pubDate": "2026-12-31"
     },
     {
       "media": "Google Business",
-      "title": "'NYE day massacre': Bond market melts down, hitting bitcoin, as Trump approves copper tariffs, mulls Iran strikes - CoinDesk",
-      "pubDate": "2026-12-31"
+      "title": "US stocks stumble to end 2026, down for fourth straight day - Reuters",
+      "pubDate": "2027-01-01"
     },
     {
       "media": "Google Business",
-      "title": "The US Benchmark Yield Is Set to End the Year at 25-Year Peak - Bloomberg",
-      "pubDate": "2026-12-31"
-    },
-    {
-      "media": "Google Business",
-      "title": "Exclusive | FAA Inks Deal for Stake in AI Technology Contractor - WSJ",
-      "pubDate": "2026-12-31"
+      "title": "Norfolk Southern settles with Ohio and Pennsylvania over 2023 East Palestine train derailment - CNN",
+      "pubDate": "2027-01-01"
     },
     {
       "media": "CNBC Economy",
@@ -1496,32 +1496,32 @@
     },
     {
       "media": "第一财经 Yicai",
-      "title": "特朗普宣布任命李·泽尔丁为美国常驻联合国代理代表",
+      "title": "蔚来公司12月交付新车35581台",
       "pubDate": "2027-01-01"
     },
     {
       "media": "第一财经 Yicai",
-      "title": "美国俄亥俄州长将未来数据中心的销售税减免额度砍掉一半",
+      "title": "严重冲击全球产供链稳定，美出口管制法案遭多国强烈反对",
       "pubDate": "2027-01-01"
     },
     {
       "media": "第一财经 Yicai",
-      "title": "纳斯达克中国金龙指数收涨0.22%",
+      "title": "大宗商品2026年回顾：欧亚天然气登顶，黄金盛极而衰，厄尔尼诺吹起农产品",
       "pubDate": "2027-01-01"
     },
     {
       "media": "第一财经 Yicai",
-      "title": "伊朗称霍尔木兹海峡附近发生四起油轮爆炸事件",
+      "title": "极氪：2026年交付新车超38万辆，同比增长70.4%",
       "pubDate": "2027-01-01"
     },
     {
       "media": "第一财经 Yicai",
-      "title": "古巴国家主席：可通过相互尊重的对话处理古美矛盾",
+      "title": "铁路12306优化候补购票功能",
       "pubDate": "2027-01-01"
     },
     {
       "media": "第一财经 Yicai",
-      "title": "满怀信心充满自豪 当好排头兵先行者",
+      "title": "鸿蒙智行2026年全年交付47.6万台",
       "pubDate": "2027-01-01"
     }
   ]
