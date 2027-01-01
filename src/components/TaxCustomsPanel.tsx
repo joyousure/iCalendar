@@ -301,8 +301,11 @@ const DISABLED_BTN_CLASS =
 const GROOVE_WRAP_CLASS =
   'bg-black/[0.055] dark:bg-white/[0.08] border border-black/[0.05] dark:border-white/[0.09] p-1 rounded-full';
 
+const GROOVE_SUB_WRAP_CLASS =
+  'bg-black/[0.045] dark:bg-white/[0.065] border border-black/[0.04] dark:border-white/[0.07] p-0.5 rounded-full';
+
 const GROOVE_ACTIVE_CLASS =
-  'bg-white text-[#1D1D1F] dark:bg-[#3A3A3C] dark:text-white shadow-[0_1px_4px_rgba(0,0,0,0.08),0_0_0_0.5px_rgba(0,0,0,0.04)] dark:shadow-[0_1px_4px_rgba(0,0,0,0.35),inset_0_1px_0_rgba(255,255,255,0.12)] font-semibold';
+  'bg-white text-[#1D1D1F] dark:bg-[#3A3A3C] dark:text-white shadow-[0_1px_3px_rgba(0,0,0,0.08),0_0_0_0.5px_rgba(0,0,0,0.04)] dark:shadow-[0_1px_4px_rgba(0,0,0,0.35),inset_0_1px_0_rgba(255,255,255,0.12)] font-semibold';
 
 const GROOVE_IDLE_CLASS =
   'text-[#6E6E73] dark:text-[#98989D] hover:text-[#1D1D1F] dark:hover:text-white font-medium';
@@ -1003,7 +1006,7 @@ export const TaxCustomsPanel: React.FC<TaxCustomsPanelProps> = ({
         <div className="max-w-5xl mx-auto w-full shrink-0">
           <div
             role="tablist"
-            className={`grid grid-cols-4 gap-0.5 w-full ${GROOVE_WRAP_CLASS}`}
+            className={`h-9 [@media(max-height:580px)]:h-8 grid grid-cols-4 items-center gap-0.5 w-full ${GROOVE_WRAP_CLASS}`}
           >
             {tabItems.map((item) => {
               const active = activeTab === item.id;
@@ -1014,7 +1017,7 @@ export const TaxCustomsPanel: React.FC<TaxCustomsPanelProps> = ({
                   role="tab"
                   aria-selected={active}
                   onClick={() => handleTabChange(item.id)}
-                  className={`min-h-[28px] [@media(max-height:580px)]:min-h-[26px] flex items-center justify-center gap-1 py-0.5 px-2 sm:px-3 rounded-full text-xs sm:text-[13px] transition-all cursor-pointer whitespace-nowrap min-w-0 ${
+                  className={`h-full flex items-center justify-center gap-1 px-2 sm:px-3 rounded-full text-xs sm:text-[13px] transition-all cursor-pointer whitespace-nowrap min-w-0 ${
                     active ? GROOVE_ACTIVE_CLASS : GROOVE_IDLE_CLASS
                   }`}
                 >
@@ -1040,11 +1043,11 @@ export const TaxCustomsPanel: React.FC<TaxCustomsPanelProps> = ({
                     <h2 className="text-[13.5px] font-bold text-[#1D1D1F] dark:text-[#F5F5F7]">
                       {labels.indTitle}
                     </h2>
-                    <div className={`flex items-center gap-0.5 ${GROOVE_WRAP_CLASS}`}>
+                    <div className={`h-7 inline-flex items-center gap-0.5 ${GROOVE_SUB_WRAP_CLASS}`}>
                       <button
                         type="button"
                         onClick={() => setAnnualBonusStr('36000')}
-                        className={`rounded-[9px] px-2.5 py-0.5 text-[11px] transition-all cursor-pointer tabular-nums ${
+                        className={`h-full flex items-center justify-center rounded-full px-2.5 text-[11px] transition-all cursor-pointer tabular-nums whitespace-nowrap ${
                           isBonus36k ? GROOVE_ACTIVE_CLASS : GROOVE_IDLE_CLASS
                         }`}
                       >
@@ -1053,7 +1056,7 @@ export const TaxCustomsPanel: React.FC<TaxCustomsPanelProps> = ({
                       <button
                         type="button"
                         onClick={() => setAnnualBonusStr('37000')}
-                        className={`rounded-[9px] px-2.5 py-0.5 text-[11px] transition-all cursor-pointer tabular-nums ${
+                        className={`h-full flex items-center justify-center rounded-full px-2.5 text-[11px] transition-all cursor-pointer tabular-nums whitespace-nowrap ${
                           isBonus37k
                             ? 'bg-white text-[#C93400] dark:bg-[#3A3A3C] dark:text-[#FF9F0A] shadow-[0_1px_3px_rgba(0,0,0,0.08),0_0_0_0.5px_rgba(0,0,0,0.04)] font-semibold'
                             : 'text-[#6E6E73] hover:text-[#1D1D1F] dark:text-[#98989D] dark:hover:text-[#F5F5F7] font-medium'
@@ -1173,11 +1176,11 @@ export const TaxCustomsPanel: React.FC<TaxCustomsPanelProps> = ({
                       <span className="block text-[10.5px] leading-tight font-medium text-[#6E6E73] dark:text-[#98989D] truncate">
                         {labels.plannedType}
                       </span>
-                      <div className={`grid grid-cols-2 gap-0.5 h-9 items-center ${GROOVE_WRAP_CLASS}`}>
+                      <div className={`grid grid-cols-2 gap-0.5 h-9 items-center ${GROOVE_SUB_WRAP_CLASS}`}>
                         <button
                           type="button"
                           onClick={() => setIsPlannedSpecial(false)}
-                          className={`h-full rounded-[9px] text-[12px] transition-all cursor-pointer ${
+                          className={`h-full flex items-center justify-center rounded-full text-[12px] transition-all cursor-pointer whitespace-nowrap ${
                             !isPlannedSpecial ? GROOVE_ACTIVE_CLASS : GROOVE_IDLE_CLASS
                           }`}
                         >
@@ -1186,7 +1189,7 @@ export const TaxCustomsPanel: React.FC<TaxCustomsPanelProps> = ({
                         <button
                           type="button"
                           onClick={() => setIsPlannedSpecial(true)}
-                          className={`h-full rounded-[9px] text-[12px] transition-all cursor-pointer ${
+                          className={`h-full flex items-center justify-center rounded-full text-[12px] transition-all cursor-pointer whitespace-nowrap ${
                             isPlannedSpecial ? GROOVE_ACTIVE_CLASS : GROOVE_IDLE_CLASS
                           }`}
                         >
@@ -1496,13 +1499,13 @@ export const TaxCustomsPanel: React.FC<TaxCustomsPanelProps> = ({
 
                   {/* Native Frosted Term & Currency selectors */}
                   <div className="mb-1.5 flex flex-wrap items-center justify-between gap-1.5">
-                    <div className={`flex gap-0.5 ${GROOVE_WRAP_CLASS}`}>
+                    <div className={`h-7 inline-flex items-center gap-0.5 ${GROOVE_SUB_WRAP_CLASS}`}>
                       {TRADE_TERMS.map((term) => (
                         <button
                           key={term}
                           type="button"
                           onClick={() => setTradeTerm(term)}
-                          className={`rounded-[9px] px-2.5 py-0.5 text-[11.5px] transition-all cursor-pointer ${
+                          className={`h-full flex items-center justify-center rounded-full px-2.5 text-[11px] transition-all cursor-pointer whitespace-nowrap ${
                             tradeTerm === term ? GROOVE_ACTIVE_CLASS : GROOVE_IDLE_CLASS
                           }`}
                         >
@@ -1510,13 +1513,13 @@ export const TaxCustomsPanel: React.FC<TaxCustomsPanelProps> = ({
                         </button>
                       ))}
                     </div>
-                    <div className={`flex gap-0.5 ${GROOVE_WRAP_CLASS}`}>
+                    <div className={`h-7 inline-flex items-center gap-0.5 ${GROOVE_SUB_WRAP_CLASS}`}>
                       {FX_CURRENCIES.map((cur) => (
                         <button
                           key={cur}
                           type="button"
                           onClick={() => handleCurrencyChange(cur)}
-                          className={`rounded-[9px] px-2 py-0.5 text-[10.5px] transition-all cursor-pointer ${
+                          className={`h-full flex items-center justify-center rounded-full px-2 text-[10.5px] transition-all cursor-pointer whitespace-nowrap ${
                             fxCurrency === cur ? GROOVE_ACTIVE_CLASS : GROOVE_IDLE_CLASS
                           }`}
                         >
@@ -1659,13 +1662,13 @@ export const TaxCustomsPanel: React.FC<TaxCustomsPanelProps> = ({
                   <h2 className="mb-2 text-[13.5px] font-bold text-[#1D1D1F] dark:text-[#F5F5F7]">
                     {labels.dtaTitle}
                   </h2>
-                  <div className={`mb-2 inline-flex flex-wrap gap-0.5 max-w-full ${GROOVE_WRAP_CLASS}`}>
+                  <div className={`mb-2 inline-flex flex-wrap items-center gap-0.5 max-w-full ${GROOVE_SUB_WRAP_CLASS}`}>
                     {JURISDICTIONS.map((jur) => (
                       <button
                         key={jur}
                         type="button"
                         onClick={() => setDtaJurisdiction(jur)}
-                        className={`rounded-[9px] px-2.5 py-0.5 text-[11.5px] transition-all cursor-pointer ${
+                        className={`min-h-[26px] flex items-center justify-center rounded-full px-2.5 text-[11px] transition-all cursor-pointer whitespace-nowrap ${
                           dtaJurisdiction === jur ? GROOVE_ACTIVE_CLASS : GROOVE_IDLE_CLASS
                         }`}
                       >

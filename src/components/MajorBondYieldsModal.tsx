@@ -320,7 +320,7 @@ export const MajorBondYieldsModal: React.FC<MajorBondYieldsModalProps> = ({
                 value={activeSeries.year}
                 onChange={(e) => handleSelectYear(Number(e.target.value))}
                 aria-label={isZh ? '年份' : 'Year'}
-                className="min-h-[34px] rounded-xl border border-black/[0.08] dark:border-white/[0.1] bg-white dark:bg-[#2C2C2E] [.amoled-mode_&]:bg-[#1C1C1E] px-2.5 py-1 text-base sm:text-xs font-mono tabular-nums font-semibold text-neutral-900 dark:text-neutral-100 focus:outline-none focus:ring-2 focus:ring-[var(--ios-accent-ring)] cursor-pointer"
+                className="min-h-[34px] landscape:min-h-[28px] landscape:py-0.5 landscape:px-2 rounded-xl border border-black/[0.08] dark:border-white/[0.1] bg-white dark:bg-[#2C2C2E] [.amoled-mode_&]:bg-[#1C1C1E] px-2.5 py-1 text-base sm:text-xs font-mono tabular-nums font-semibold text-neutral-900 dark:text-neutral-100 focus:outline-none focus:ring-2 focus:ring-[var(--ios-accent-ring)] cursor-pointer"
               >
                 {years.map((yr) => (
                   <option key={yr} value={yr}>
@@ -338,7 +338,7 @@ export const MajorBondYieldsModal: React.FC<MajorBondYieldsModalProps> = ({
                   setHoveredId(null);
                 }}
                 aria-label={isZh ? '月份' : 'Month'}
-                className="min-h-[34px] rounded-xl border border-black/[0.08] dark:border-white/[0.1] bg-white dark:bg-[#2C2C2E] [.amoled-mode_&]:bg-[#1C1C1E] px-2.5 py-1 text-base sm:text-xs font-mono tabular-nums font-semibold text-neutral-900 dark:text-neutral-100 focus:outline-none focus:ring-2 focus:ring-[var(--ios-accent-ring)] cursor-pointer"
+                className="min-h-[34px] landscape:min-h-[28px] landscape:py-0.5 landscape:px-2 rounded-xl border border-black/[0.08] dark:border-white/[0.1] bg-white dark:bg-[#2C2C2E] [.amoled-mode_&]:bg-[#1C1C1E] px-2.5 py-1 text-base sm:text-xs font-mono tabular-nums font-semibold text-neutral-900 dark:text-neutral-100 focus:outline-none focus:ring-2 focus:ring-[var(--ios-accent-ring)] cursor-pointer"
               >
                 {monthsInYear.map((m) => (
                   <option key={m.periodKey} value={m.periodKey}>
@@ -359,7 +359,7 @@ export const MajorBondYieldsModal: React.FC<MajorBondYieldsModalProps> = ({
                 }
               }}
               aria-label={isZh ? '上一统计期' : 'Previous period'}
-              className="w-8 h-8 rounded-xl border border-black/[0.08] dark:border-white/[0.1] bg-white dark:bg-[#2C2C2E] [.amoled-mode_&]:bg-[#1C1C1E] text-neutral-700 dark:text-neutral-200 disabled:opacity-35 hover:bg-black/[0.04] dark:hover:bg-white/[0.08] flex items-center justify-center transition-colors cursor-pointer disabled:cursor-default"
+              className="w-8 h-8 landscape:w-7 landscape:h-7 rounded-xl border border-black/[0.08] dark:border-white/[0.1] bg-white dark:bg-[#2C2C2E] [.amoled-mode_&]:bg-[#1C1C1E] text-neutral-700 dark:text-neutral-200 disabled:opacity-35 hover:bg-black/[0.04] dark:hover:bg-white/[0.08] flex items-center justify-center transition-colors cursor-pointer disabled:cursor-default"
             >
               <ChevronLeft className="w-4 h-4" />
             </button>
@@ -373,7 +373,7 @@ export const MajorBondYieldsModal: React.FC<MajorBondYieldsModalProps> = ({
                 }
               }}
               aria-label={isZh ? '下一统计期' : 'Next period'}
-              className="w-8 h-8 rounded-xl border border-black/[0.08] dark:border-white/[0.1] bg-white dark:bg-[#2C2C2E] [.amoled-mode_&]:bg-[#1C1C1E] text-neutral-700 dark:text-neutral-200 disabled:opacity-35 hover:bg-black/[0.04] dark:hover:bg-white/[0.08] flex items-center justify-center transition-colors cursor-pointer disabled:cursor-default"
+              className="w-8 h-8 landscape:w-7 landscape:h-7 rounded-xl border border-black/[0.08] dark:border-white/[0.1] bg-white dark:bg-[#2C2C2E] [.amoled-mode_&]:bg-[#1C1C1E] text-neutral-700 dark:text-neutral-200 disabled:opacity-35 hover:bg-black/[0.04] dark:hover:bg-white/[0.08] flex items-center justify-center transition-colors cursor-pointer disabled:cursor-default"
             >
               <ChevronRight className="w-4 h-4" />
             </button>
@@ -381,17 +381,17 @@ export const MajorBondYieldsModal: React.FC<MajorBondYieldsModalProps> = ({
         </div>
 
         {/* Subtitle Metadata Block */}
-        <div className="shrink-0 space-y-0.5 text-[10px] sm:text-[11px] [@media(max-height:560px)]:text-[9.5px] leading-snug">
-          <p className="font-medium text-neutral-700 dark:text-neutral-200 tabular-nums">
+        <div className="shrink-0 space-y-0.5 landscape:flex landscape:flex-wrap landscape:items-baseline landscape:gap-x-3 landscape:space-y-0 text-[10px] sm:text-[11px] landscape:text-[9.5px] [@media(max-height:560px)]:text-[9.5px] leading-snug">
+          <p className="font-medium text-neutral-700 dark:text-neutral-200 tabular-nums landscape:truncate">
             {sourceText}
           </p>
-          <p className="text-neutral-700 dark:text-neutral-200 tabular-nums">{summaryLine}</p>
+          <p className="text-neutral-700 dark:text-neutral-200 tabular-nums landscape:truncate">{summaryLine}</p>
           <p
-            className={
+            className={`landscape:hidden lg:landscape:block landscape:truncate ${
               unpublishedItems.length > 0
                 ? 'text-amber-700 dark:text-amber-400 font-medium'
                 : 'text-neutral-500 dark:text-neutral-400'
-            }
+            }`}
           >
             {statusLine}
           </p>

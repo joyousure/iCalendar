@@ -1843,7 +1843,7 @@ const TravelPanelInner: React.FC<TravelPanelProps & { travelDataMod: TravelDataM
 
           {/* Filter Row 1 (Primary Position): Full-Width Symmetrical Mode & Sort Frosted Pill Tracks */}
           <div className="flex flex-col gap-1.5">
-            <div className="grid grid-cols-3 gap-0.5 p-1 rounded-full bg-black/[0.055] dark:bg-white/[0.08] border border-black/[0.05] dark:border-white/[0.09] w-full">
+            <div className="h-8 [@media(orientation:landscape)_and_(max-height:460px)]:h-7 grid grid-cols-3 items-center gap-0.5 p-0.5 rounded-full bg-black/[0.045] dark:bg-white/[0.065] border border-black/[0.04] dark:border-white/[0.07] w-full">
               {(
                 [
                   { id: 'all', label: isZh ? '全部' : 'All' },
@@ -1855,18 +1855,18 @@ const TravelPanelInner: React.FC<TravelPanelProps & { travelDataMod: TravelDataM
                   key={cat.id}
                   type="button"
                   onClick={() => setCategoryFilter(cat.id)}
-                  className={`py-1 rounded-full text-[11.5px] whitespace-nowrap truncate transition-all cursor-pointer ${
+                  className={`h-full flex items-center justify-center px-2 rounded-full text-[11.5px] sm:text-xs whitespace-nowrap truncate transition-all cursor-pointer min-w-0 ${
                     categoryFilter === cat.id
-                      ? 'bg-white dark:bg-[#3A3A3C] text-[#1D1D1F] dark:text-white font-semibold shadow-[0_1px_4px_rgba(0,0,0,0.08),0_0_0_0.5px_rgba(0,0,0,0.04)] dark:shadow-[0_1px_4px_rgba(0,0,0,0.35),inset_0_1px_0_rgba(255,255,255,0.12)]'
+                      ? 'bg-white dark:bg-[#3A3A3C] text-[#1D1D1F] dark:text-white font-semibold shadow-[0_1px_3px_rgba(0,0,0,0.08),0_0_0_0.5px_rgba(0,0,0,0.04)] dark:shadow-[0_1px_4px_rgba(0,0,0,0.35),inset_0_1px_0_rgba(255,255,255,0.12)]'
                       : 'text-[#6E6E73] dark:text-[#98989D] hover:text-[#1D1D1F] dark:hover:text-white font-medium'
                   }`}
                 >
-                  {cat.label}
+                  <span className="truncate">{cat.label}</span>
                 </button>
               ))}
             </div>
 
-            <div className="grid grid-cols-4 gap-0.5 p-1 rounded-full bg-black/[0.055] dark:bg-white/[0.08] border border-black/[0.05] dark:border-white/[0.09] w-full">
+            <div className="h-8 [@media(orientation:landscape)_and_(max-height:460px)]:h-7 grid grid-cols-4 items-center gap-0.5 p-0.5 rounded-full bg-black/[0.045] dark:bg-white/[0.065] border border-black/[0.04] dark:border-white/[0.07] w-full">
               {(
                 [
                   { id: 'default', label: isTw ? '綜合' : isZh ? '综合' : 'Default' },
@@ -1879,13 +1879,13 @@ const TravelPanelInner: React.FC<TravelPanelProps & { travelDataMod: TravelDataM
                   key={s.id}
                   type="button"
                   onClick={() => setSortOption(s.id)}
-                  className={`py-1 rounded-full text-[11px] whitespace-nowrap truncate transition-all cursor-pointer ${
+                  className={`h-full flex items-center justify-center px-1.5 rounded-full text-[11px] sm:text-[11.5px] whitespace-nowrap truncate transition-all cursor-pointer min-w-0 ${
                     sortOption === s.id
-                      ? 'bg-white dark:bg-[#3A3A3C] text-[#1D1D1F] dark:text-white font-semibold shadow-[0_1px_4px_rgba(0,0,0,0.08),0_0_0_0.5px_rgba(0,0,0,0.04)] dark:shadow-[0_1px_4px_rgba(0,0,0,0.35),inset_0_1px_0_rgba(255,255,255,0.12)]'
+                      ? 'bg-white dark:bg-[#3A3A3C] text-[#1D1D1F] dark:text-white font-semibold shadow-[0_1px_3px_rgba(0,0,0,0.08),0_0_0_0.5px_rgba(0,0,0,0.04)] dark:shadow-[0_1px_4px_rgba(0,0,0,0.35),inset_0_1px_0_rgba(255,255,255,0.12)]'
                       : 'text-[#6E6E73] dark:text-[#98989D] hover:text-[#1D1D1F] dark:hover:text-white font-medium'
                   }`}
                 >
-                  {s.label}
+                  <span className="truncate">{s.label}</span>
                 </button>
               ))}
             </div>
@@ -2103,30 +2103,30 @@ const TravelPanelInner: React.FC<TravelPanelProps & { travelDataMod: TravelDataM
 
           {/* Structured Manual Form */}
           <div className="space-y-2.5 text-xs">
-            <div className="grid grid-cols-2 gap-0.5 p-1 rounded-full bg-black/[0.055] dark:bg-white/[0.08] border border-black/[0.05] dark:border-white/[0.09]">
+            <div className="h-8 [@media(orientation:landscape)_and_(max-height:460px)]:h-7 grid grid-cols-2 items-center gap-0.5 p-0.5 rounded-full bg-black/[0.045] dark:bg-white/[0.065] border border-black/[0.04] dark:border-white/[0.07]">
               <button
                 type="button"
                 onClick={() => setCustomMode('train')}
-                className={`py-1.5 rounded-full flex items-center justify-center gap-1.5 transition-all cursor-pointer whitespace-nowrap ${
+                className={`h-full rounded-full flex items-center justify-center gap-1.5 text-[11.5px] sm:text-xs transition-all cursor-pointer whitespace-nowrap min-w-0 ${
                   customMode === 'train'
-                    ? 'bg-white dark:bg-[#3A3A3C] text-[#1D1D1F] dark:text-white font-semibold shadow-[0_1px_4px_rgba(0,0,0,0.08),0_0_0_0.5px_rgba(0,0,0,0.04)] dark:shadow-[0_1px_4px_rgba(0,0,0,0.35),inset_0_1px_0_rgba(255,255,255,0.12)]'
+                    ? 'bg-white dark:bg-[#3A3A3C] text-[#1D1D1F] dark:text-white font-semibold shadow-[0_1px_3px_rgba(0,0,0,0.08),0_0_0_0.5px_rgba(0,0,0,0.04)] dark:shadow-[0_1px_4px_rgba(0,0,0,0.35),inset_0_1px_0_rgba(255,255,255,0.12)]'
                     : 'text-[#6E6E73] dark:text-[#98989D] hover:text-[#1D1D1F] dark:hover:text-white font-medium'
                 }`}
               >
-                <Train className="w-3.5 h-3.5" />
-                <span>{isTw ? '高鐵動車' : isZh ? '高铁动车' : 'Rail'}</span>
+                <Train className="w-3.5 h-3.5 shrink-0" />
+                <span className="truncate">{isTw ? '高鐵動車' : isZh ? '高铁动车' : 'Rail'}</span>
               </button>
               <button
                 type="button"
                 onClick={() => setCustomMode('flight')}
-                className={`py-1.5 rounded-full flex items-center justify-center gap-1.5 transition-all cursor-pointer whitespace-nowrap ${
+                className={`h-full rounded-full flex items-center justify-center gap-1.5 text-[11.5px] sm:text-xs transition-all cursor-pointer whitespace-nowrap min-w-0 ${
                   customMode === 'flight'
-                    ? 'bg-white dark:bg-[#3A3A3C] text-[#1D1D1F] dark:text-white font-semibold shadow-[0_1px_4px_rgba(0,0,0,0.08),0_0_0_0.5px_rgba(0,0,0,0.04)] dark:shadow-[0_1px_4px_rgba(0,0,0,0.35),inset_0_1px_0_rgba(255,255,255,0.12)]'
+                    ? 'bg-white dark:bg-[#3A3A3C] text-[#1D1D1F] dark:text-white font-semibold shadow-[0_1px_3px_rgba(0,0,0,0.08),0_0_0_0.5px_rgba(0,0,0,0.04)] dark:shadow-[0_1px_4px_rgba(0,0,0,0.35),inset_0_1px_0_rgba(255,255,255,0.12)]'
                     : 'text-[#6E6E73] dark:text-[#98989D] hover:text-[#1D1D1F] dark:hover:text-white font-medium'
                 }`}
               >
-                <Plane className="w-3.5 h-3.5" />
-                <span>{isZh ? '民航航班' : 'Flight'}</span>
+                <Plane className="w-3.5 h-3.5 shrink-0" />
+                <span className="truncate">{isZh ? '民航航班' : 'Flight'}</span>
               </button>
             </div>
 

@@ -1746,7 +1746,7 @@ export const ToolsView: React.FC<ToolsViewProps> = ({
               </div>
 
               {/* 4-Segment Category Switcher (股市 | 能源 | 金属 | 风向) */}
-              <div className="h-9 flex items-center gap-0.5 overflow-x-auto [scrollbar-width:none] [&::-webkit-scrollbar]:hidden p-1 rounded-full bg-black/[0.055] dark:bg-white/[0.08] border border-black/[0.05] dark:border-white/[0.09] w-full md:w-auto md:min-w-[360px] [@media(orientation:landscape)_and_(max-height:600px)]:w-auto [@media(orientation:landscape)_and_(max-height:600px)]:min-w-[320px] shrink-0">
+              <div className="h-9 [@media(orientation:landscape)_and_(max-height:580px)]:h-8 flex items-center gap-0.5 overflow-x-auto [scrollbar-width:none] [&::-webkit-scrollbar]:hidden p-1 rounded-full bg-black/[0.055] dark:bg-white/[0.08] border border-black/[0.05] dark:border-white/[0.09] w-full md:w-auto md:min-w-[360px] [@media(orientation:landscape)_and_(max-height:600px)]:w-auto [@media(orientation:landscape)_and_(max-height:600px)]:min-w-[320px] shrink-0">
                 <button
                   type="button"
                   onClick={() => setMarketCategoryTab('index')}
@@ -1811,9 +1811,9 @@ export const ToolsView: React.FC<ToolsViewProps> = ({
               </div>
             </div>
 
-            {/* Regional Filter Row for Stocks */}
+            {/* Regional Filter Row for Stocks (Level-2: h-8 slimmer than Level-1 h-9) */}
             {marketCategoryTab === 'index' && (
-              <div className="grid grid-cols-4 gap-0.5 p-1 rounded-full bg-black/[0.055] dark:bg-white/[0.08] border border-black/[0.05] dark:border-white/[0.09] w-full shrink-0">
+              <div className="h-8 [@media(orientation:landscape)_and_(max-height:580px)]:h-7 grid grid-cols-4 gap-0.5 p-0.5 rounded-full bg-black/[0.045] dark:bg-white/[0.065] border border-black/[0.04] dark:border-white/[0.07] w-full shrink-0">
                 {(
                   [
                     { id: 'cn', label: ui.marketRegionCn },
@@ -1828,9 +1828,9 @@ export const ToolsView: React.FC<ToolsViewProps> = ({
                       key={reg.id}
                       type="button"
                       onClick={() => setMarketRegionTab(reg.id)}
-                      className={`py-1 px-1 sm:px-3 rounded-full text-xs transition-all flex items-center justify-center truncate cursor-pointer min-w-0 ${
+                      className={`h-full px-1 sm:px-3 rounded-full text-[11.5px] sm:text-xs transition-all flex items-center justify-center truncate cursor-pointer min-w-0 ${
                         isActive
-                          ? 'bg-white dark:bg-[#3A3A3C] text-[#1D1D1F] dark:text-white font-semibold shadow-[0_1px_4px_rgba(0,0,0,0.08),0_0_0_0.5px_rgba(0,0,0,0.04)] dark:shadow-[0_1px_4px_rgba(0,0,0,0.35),inset_0_1px_0_rgba(255,255,255,0.12)]'
+                          ? 'bg-white dark:bg-[#3A3A3C] text-[#1D1D1F] dark:text-white font-semibold shadow-[0_1px_3px_rgba(0,0,0,0.08),0_0_0_0.5px_rgba(0,0,0,0.04)] dark:shadow-[0_1px_4px_rgba(0,0,0,0.35),inset_0_1px_0_rgba(255,255,255,0.12)]'
                           : 'text-[#6E6E73] dark:text-[#98989D] hover:text-[#1D1D1F] dark:hover:text-white font-medium'
                       }`}
                     >
@@ -2563,15 +2563,15 @@ export const ToolsView: React.FC<ToolsViewProps> = ({
                       </div>
 
                       <div className="flex items-center gap-1.5 shrink-0">
-                        <div className="grid grid-cols-4 gap-0.5 p-1 rounded-full bg-black/[0.055] dark:bg-white/[0.08] border border-black/[0.05] dark:border-white/[0.09]">
+                        <div className="h-7 grid grid-cols-4 items-center gap-0.5 p-0.5 rounded-full bg-black/[0.045] dark:bg-white/[0.065] border border-black/[0.04] dark:border-white/[0.07]">
                           {(['7D', '1M', '3M', '1Y'] as ForexPairTimeframe[]).map((tf) => (
                             <button
                               key={tf}
                               type="button"
                               onClick={() => setForexPairTimeframe(tf)}
-                              className={`px-2 py-0.5 rounded-full text-[10px] cursor-pointer transition-all whitespace-nowrap shrink-0 ${
+                              className={`h-full flex items-center justify-center px-2 rounded-full text-[10.5px] cursor-pointer transition-all whitespace-nowrap shrink-0 ${
                                 forexPairTimeframe === tf
-                                  ? 'bg-white dark:bg-[#3A3A3C] text-[#1D1D1F] dark:text-white font-semibold shadow-[0_1px_4px_rgba(0,0,0,0.08),0_0_0_0.5px_rgba(0,0,0,0.04)] dark:shadow-[0_1px_4px_rgba(0,0,0,0.35),inset_0_1px_0_rgba(255,255,255,0.12)]'
+                                  ? 'bg-white dark:bg-[#3A3A3C] text-[#1D1D1F] dark:text-white font-semibold shadow-[0_1px_3px_rgba(0,0,0,0.08),0_0_0_0.5px_rgba(0,0,0,0.04)] dark:shadow-[0_1px_4px_rgba(0,0,0,0.35),inset_0_1px_0_rgba(255,255,255,0.12)]'
                                   : 'text-[#6E6E73] dark:text-[#98989D] hover:text-[#1D1D1F] dark:hover:text-white font-medium'
                               }`}
                             >

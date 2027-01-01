@@ -293,16 +293,19 @@ export const LprPricingModal: React.FC<LprPricingModalProps> = ({ open, language
       dir={isRtl ? 'rtl' : 'ltr'}
     >
       <div
-        className="w-full max-w-[820px] landscape:my-0 landscape:max-w-[min(96vw,1240px)] max-h-[93vh] sm:max-h-[90vh] landscape:h-full landscape:max-h-[min(820px,100%)] landscape:min-h-0 flex flex-col gap-2 landscape:gap-1.5 lg:landscape:gap-2 rounded-[24px] sm:rounded-[28px] bg-[#F5F5F7]/95 dark:bg-[#1C1C1E]/95 [.amoled-mode_&]:bg-[#09090B]/96 backdrop-blur-2xl border border-black/[0.08] dark:border-white/[0.1] shadow-[0_24px_60px_rgba(0,0,0,0.28)] p-3 sm:p-4 landscape:p-2.5 lg:landscape:p-3.5 overflow-y-auto landscape:overflow-hidden overscroll-contain"
+        role="dialog"
+        aria-modal="true"
+        aria-label={heading}
+        className="econ-modal-cq w-full max-w-[820px] landscape:my-0 landscape:max-w-[min(96vw,1240px)] max-h-[93vh] sm:max-h-[90vh] landscape:h-full landscape:max-h-[min(820px,100%)] landscape:min-h-0 flex flex-col gap-2 landscape:gap-1.5 lg:landscape:gap-2 rounded-[24px] sm:rounded-[28px] bg-[#F5F5F7]/95 dark:bg-[#1C1C1E]/95 [.amoled-mode_&]:bg-[#09090B]/96 backdrop-blur-2xl border border-black/[0.08] dark:border-white/[0.1] shadow-[0_24px_60px_rgba(0,0,0,0.28)] p-3 sm:p-4 landscape:p-2.5 lg:landscape:p-3.5 overflow-y-auto landscape:overflow-hidden overscroll-contain animate-modal-sheet"
         onClick={(e) => e.stopPropagation()}
       >
         {/* Header */}
-        <div className="shrink-0 flex items-start justify-between gap-2 px-0.5">
+        <div className="shrink-0 flex items-start justify-between gap-2 px-0.5 [@media(max-height:540px)]:pb-0.5">
           <div className="min-w-0">
-            <h3 className="text-[15px] sm:text-[17px] font-bold tracking-tight text-neutral-900 dark:text-neutral-50 leading-snug">
+            <h3 className="econ-modal-title text-[15px] sm:text-[17px] [@media(max-height:540px)]:text-[13.5px] font-bold tracking-tight text-neutral-900 dark:text-neutral-50 leading-snug truncate">
               {heading}
             </h3>
-            <div className="flex flex-wrap items-center gap-x-1.5 gap-y-0.5 text-[11px] sm:text-xs text-neutral-500 dark:text-neutral-400 mt-0.5">
+            <div className="flex flex-wrap items-center gap-x-1.5 gap-y-0.5 text-[11px] sm:text-xs [@media(max-height:540px)]:text-[9.5px] text-neutral-500 dark:text-neutral-400 mt-0.5">
               <span>{isZh ? `占比最新 ${latestSharePt.year}年${latestSharePt.month}月` : `Share ${latestSharePt.ym}`}</span>
               <span aria-hidden="true">·</span>
               <span>{isZh ? `1Y LPR 最新 ${latestLprYmDisplay}` : `LPR ${latestLprYmDisplay}`}</span>
@@ -315,24 +318,24 @@ export const LprPricingModal: React.FC<LprPricingModalProps> = ({ open, language
               type="button"
               onClick={() => void syncLiveLpr(true)}
               disabled={isLoading}
-              className="w-8 h-8 rounded-full flex items-center justify-center text-neutral-500 hover:text-neutral-900 dark:hover:text-neutral-100 hover:bg-black/[0.05] dark:hover:bg-white/[0.08] transition-colors cursor-pointer"
+              className="w-8 h-8 [@media(max-height:540px)]:w-7 [@media(max-height:540px)]:h-7 rounded-full flex items-center justify-center text-neutral-500 hover:text-neutral-900 dark:hover:text-neutral-100 hover:bg-black/[0.05] dark:hover:bg-white/[0.08] transition-colors cursor-pointer"
               aria-label={isZh ? '联网刷新最新LPR' : 'Sync live LPR'}
             >
               <RefreshCw className={`w-4 h-4 ${isLoading ? 'animate-spin' : ''}`} />
             </button>
-            <CircleCloseButton onClick={handleClose} ariaLabel={isZh ? '关闭' : 'Close'} />
+            <CircleCloseButton onClick={handleClose} dataBack ariaLabel={isZh ? '关闭' : 'Close'} />
           </div>
         </div>
 
         <div className="contents landscape:flex-1 landscape:grid landscape:grid-cols-12 landscape:min-h-0 landscape:gap-2.5 lg:landscape:gap-3.5 landscape:items-stretch landscape:overflow-hidden">
-        <div className="contents landscape:flex landscape:flex-col landscape:gap-2 landscape:col-span-5 landscape:order-2 landscape:h-full landscape:min-h-0 landscape:max-h-full landscape:overflow-y-auto landscape:overscroll-contain landscape:pb-1">
+        <div className="contents landscape:flex landscape:flex-col landscape:justify-between landscape:gap-2 landscape:col-span-5 landscape:order-2 landscape:h-full landscape:min-h-0 landscape:max-h-full landscape:overflow-y-auto landscape:overscroll-contain landscape:rounded-2xl landscape:bg-white/65 dark:landscape:bg-white/[0.03] landscape:border landscape:border-black/[0.05] dark:landscape:border-white/[0.07] landscape:p-2.5 lg:landscape:p-3">
         {/* KPI Strip (dynamically follows dragged month) */}
         <div className="shrink-0 grid grid-cols-4 landscape:grid-cols-2 gap-1.5 [@media(max-height:540px)]:gap-1 tabular-nums">
-          <div className="rounded-xl bg-white/85 dark:bg-white/[0.05] border border-black/[0.05] dark:border-white/[0.07] px-2 py-1.5">
+          <div className="rounded-xl bg-white/85 dark:bg-white/[0.05] border border-black/[0.05] dark:border-white/[0.07] px-2 py-1.5 [@media(max-height:540px)]:py-1 [@media(max-height:540px)]:px-1.5">
             <div className="text-[9.5px] sm:text-[10px] font-medium text-neutral-500 dark:text-neutral-400 truncate">
               {isTw ? '低於LPR佔比' : isZh ? '低于LPR占比' : 'Below LPR'}
             </div>
-            <div className="text-sm sm:text-base font-extrabold leading-tight mt-0.5" style={{ color: BELOW_COLOR }}>
+            <div className="text-sm sm:text-base [@media(max-height:540px)]:text-xs font-extrabold leading-tight mt-0.5" style={{ color: BELOW_COLOR }}>
               {focusedPt.belowLprPct !== null ? `${focusedPt.belowLprPct.toFixed(2)}%` : isZh ? '待披露' : 'N/A'}
             </div>
             <div className="text-[9.5px] font-medium text-neutral-500 dark:text-neutral-400 truncate">
@@ -346,11 +349,11 @@ export const LprPricingModal: React.FC<LprPricingModalProps> = ({ open, language
             </div>
           </div>
 
-          <div className="rounded-xl bg-white/85 dark:bg-white/[0.05] border border-black/[0.05] dark:border-white/[0.07] px-2 py-1.5">
+          <div className="rounded-xl bg-white/85 dark:bg-white/[0.05] border border-black/[0.05] dark:border-white/[0.07] px-2 py-1.5 [@media(max-height:540px)]:py-1 [@media(max-height:540px)]:px-1.5">
             <div className="text-[9.5px] sm:text-[10px] font-medium text-neutral-500 dark:text-neutral-400 truncate">
               {isTw ? '高於LPR佔比' : isZh ? '高于LPR占比' : 'Above LPR'}
             </div>
-            <div className="text-sm sm:text-base font-extrabold leading-tight mt-0.5" style={{ color: ABOVE_COLOR }}>
+            <div className="text-sm sm:text-base [@media(max-height:540px)]:text-xs font-extrabold leading-tight mt-0.5" style={{ color: ABOVE_COLOR }}>
               {focusedPt.aboveLprPct !== null ? `${focusedPt.aboveLprPct.toFixed(2)}%` : isZh ? '待披露' : 'N/A'}
             </div>
             <div className="text-[9.5px] font-medium text-neutral-500 dark:text-neutral-400 truncate">
@@ -364,11 +367,11 @@ export const LprPricingModal: React.FC<LprPricingModalProps> = ({ open, language
             </div>
           </div>
 
-          <div className="rounded-xl bg-white/85 dark:bg-white/[0.05] border border-black/[0.05] dark:border-white/[0.07] px-2 py-1.5">
+          <div className="rounded-xl bg-white/85 dark:bg-white/[0.05] border border-black/[0.05] dark:border-white/[0.07] px-2 py-1.5 [@media(max-height:540px)]:py-1 [@media(max-height:540px)]:px-1.5">
             <div className="text-[9.5px] sm:text-[10px] font-medium text-neutral-500 dark:text-neutral-400 truncate">
               {isTw ? '首現交叉' : isZh ? '首次交叉' : 'First Cross'}
             </div>
-            <div className="text-[12.5px] sm:text-sm font-extrabold leading-tight mt-0.5 truncate" style={{ color: CALLOUT_ACCENT }}>
+            <div className="text-[12.5px] sm:text-sm [@media(max-height:540px)]:text-xs font-extrabold leading-tight mt-0.5 truncate" style={{ color: CALLOUT_ACCENT }}>
               {crossover ? (isTw ? crossover.labelTw : isZh ? crossover.labelZh : crossover.labelEn) : '--'}
             </div>
             {(() => {
@@ -384,13 +387,13 @@ export const LprPricingModal: React.FC<LprPricingModalProps> = ({ open, language
             })()}
           </div>
 
-          <div className="rounded-xl bg-white/85 dark:bg-white/[0.05] border border-black/[0.05] dark:border-white/[0.07] px-2 py-1.5">
+          <div className="rounded-xl bg-white/85 dark:bg-white/[0.05] border border-black/[0.05] dark:border-white/[0.07] px-2 py-1.5 [@media(max-height:540px)]:py-1 [@media(max-height:540px)]:px-1.5">
             <div className="text-[9.5px] sm:text-[10px] font-medium text-neutral-500 dark:text-neutral-400 truncate">
               {activeIdx !== null
                 ? isTw ? '當月1年期LPR' : isZh ? '当月1年期LPR' : '1Y LPR'
                 : isTw ? '最新1年期LPR' : isZh ? '最新1年期LPR' : '1Y LPR'}
             </div>
-            <div className="text-sm sm:text-base font-extrabold text-neutral-900 dark:text-neutral-50 leading-tight mt-0.5">
+            <div className="text-sm sm:text-base [@media(max-height:540px)]:text-xs font-extrabold text-neutral-900 dark:text-neutral-50 leading-tight mt-0.5">
               {focusedPt.lpr1Y.toFixed(2)}%
             </div>
             <div className="text-[9.5px] font-medium text-neutral-500 dark:text-neutral-400 truncate">
@@ -398,12 +401,26 @@ export const LprPricingModal: React.FC<LprPricingModalProps> = ({ open, language
             </div>
           </div>
         </div>
+
+        {/* Source Footer (in landscape, lives inside right col-span-5 rail; on portrait, hidden here and rendered below chart) */}
+        <div className="hidden landscape:flex shrink-0 text-[10px] text-neutral-500 dark:text-neutral-400 pt-2 border-t border-black/[0.06] dark:border-white/[0.08] flex-col gap-1 leading-relaxed">
+          <span>
+            {isTw
+              ? '來源：央行《貨幣政策執行報告》（2026Q3）及全國銀行間同業拆借中心，已接入聯網自動同步'
+              : isZh
+              ? '来源：央行《货币政策执行报告》（2026Q3）及全国银行间同业拆借中心，已接入联网自动同步'
+              : 'Source: PBOC Monetary Policy Report (2026Q3) & NIFC LPR feed (auto-synced)'}
+          </span>
+          <span className="font-mono text-[9.5px] text-neutral-400 dark:text-neutral-500">
+            {isZh ? '拖动或悬停左侧图表查看逐月数值' : 'Hover/drag chart to scrub'}
+          </span>
+        </div>
         </div>
 
         {/* Synchronized Dual-Panel SVG Chart */}
-        <div className="rounded-2xl bg-white/90 dark:bg-white/[0.04] border border-black/[0.05] dark:border-white/[0.07] p-2.5 sm:p-3.5 landscape:col-span-7 landscape:order-1 landscape:min-h-0 landscape:h-full landscape:flex landscape:flex-col landscape:overflow-hidden">
+        <div className="rounded-2xl bg-white/90 dark:bg-white/[0.04] border border-black/[0.05] dark:border-white/[0.07] p-2.5 sm:p-3.5 [@media(max-height:540px)]:p-2 landscape:col-span-7 landscape:order-1 landscape:min-h-0 landscape:h-full landscape:flex landscape:flex-col landscape:overflow-hidden">
           {/* Dynamic scrubbing readout bar */}
-          <div className="flex flex-wrap items-center justify-between gap-2 text-[11px] sm:text-xs tabular-nums mb-1 px-0.5">
+          <div className="shrink-0 flex flex-wrap items-center justify-between gap-2 text-[11px] sm:text-xs [@media(max-height:540px)]:text-[10.5px] tabular-nums mb-1 px-0.5">
             <span className="font-bold text-neutral-900 dark:text-neutral-100">
               {isZh ? `${focusedPt.year}年${focusedPt.month}月` : focusedPt.ym}
             </span>
@@ -425,10 +442,12 @@ export const LprPricingModal: React.FC<LprPricingModalProps> = ({ open, language
             </div>
           </div>
 
+          <div className="econ-chart-cq landscape:flex-1 landscape:min-h-0 landscape:flex landscape:items-center landscape:justify-center landscape:overflow-hidden">
           <svg
             ref={svgRef}
             viewBox={`0 0 ${W} ${H}`}
-            className="w-full h-[290px] sm:h-[340px] landscape:flex-1 landscape:min-h-0 landscape:h-full landscape:max-h-full touch-none select-none overflow-visible cursor-crosshair"
+            preserveAspectRatio="xMidYMid meet"
+            className="w-full portrait:h-[290px] portrait:sm:h-[340px] landscape:h-full landscape:max-h-full touch-none select-none portrait:overflow-visible landscape:overflow-hidden cursor-crosshair"
             onPointerDown={handleSvgPointerDown}
             onPointerMove={handleSvgPointerMove}
             onPointerUp={handleSvgPointerUp}
@@ -747,10 +766,11 @@ export const LprPricingModal: React.FC<LprPricingModalProps> = ({ open, language
               </g>
             )}
           </svg>
+          </div>
         </div>
 
-        {/* Source Footer */}
-        <div className="shrink-0 text-[10px] text-neutral-500 dark:text-neutral-400 px-1 flex flex-wrap items-center justify-between gap-1 landscape:col-span-5 landscape:order-2 landscape:pb-1">
+        {/* Source Footer (portrait-only; landscape version sits inside right col-span-5 rail) */}
+        <div className="shrink-0 landscape:hidden text-[10px] text-neutral-500 dark:text-neutral-400 px-1 flex flex-wrap items-center justify-between gap-1">
           <span>
             {isTw
               ? '來源：央行《貨幣政策執行報告》（2026Q3）及全國銀行間同業拆借中心，已接入聯網自動同步'

@@ -1036,7 +1036,7 @@ export const MacroComparisonModal: React.FC<MacroComparisonModalProps> = ({
             </div>
           )}
           {!isPmi && (
-            <div className="hidden landscape:block [@media(max-height:560px)]:block pb-[max(0.5rem,env(safe-area-inset-bottom))] text-[10px] text-neutral-600 dark:text-neutral-300 leading-relaxed">
+            <div className="hidden landscape:block [@media(max-height:560px)]:block pb-[max(0.5rem,env(safe-area-inset-bottom))] landscape:pb-1 text-[10px] text-neutral-600 dark:text-neutral-300 leading-relaxed">
               {isTsfSectors
                 ? copy.tsfNote
                 : isBondCompare

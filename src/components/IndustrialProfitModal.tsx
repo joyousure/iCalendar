@@ -640,7 +640,7 @@ export const IndustrialProfitModal: React.FC<IndustrialProfitModalProps> = ({
             </div>
           </div>
 
-          <div className="flex-1 min-h-0 flex items-center justify-center">
+          <div className="flex-1 min-h-0 flex items-center justify-center overflow-hidden">
             <svg
               ref={svgRef}
               viewBox={`0 0 ${VB_W} ${VB_H}`}

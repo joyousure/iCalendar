@@ -714,17 +714,17 @@ export const IndustrialReceivablesModal: React.FC<IndustrialReceivablesModalProp
           <div className="contents landscape:flex landscape:flex-col landscape:justify-start landscape:gap-2 landscape:col-span-5 landscape:h-full landscape:min-h-0 landscape:max-h-full landscape:overflow-y-auto landscape:overscroll-contain landscape:pb-1">
           {/* Compact Scrollable Data Table */}
           <div className="shrink-0 overflow-x-auto rounded-xl border border-black/[0.06] dark:border-white/[0.09]">
-            <table className="w-full min-w-[460px] text-[10.5px] sm:text-[11px] font-mono tabular-nums border-collapse">
+            <table className="w-full min-w-[460px] landscape:min-w-0 text-[10.5px] sm:text-[11px] landscape:text-[10px] font-mono tabular-nums border-collapse">
               <thead>
                 <tr className="bg-black/[0.03] dark:bg-white/[0.06] text-neutral-600 dark:text-neutral-300 font-sans">
-                  <th className="py-1 px-2 text-start font-semibold">
+                  <th className="py-1 px-2 landscape:py-0.5 landscape:px-1.5 text-start font-semibold">
                     {isZh ? '统计期' : 'Period'}
                   </th>
                   {points.map((pt) => (
                     <th
                       key={`${pt.year}-${pt.month}`}
                       onClick={() => setHoveredYear(pt.year)}
-                      className={`py-1 px-1 text-center font-semibold cursor-pointer whitespace-nowrap ${
+                      className={`py-1 px-1 landscape:py-0.5 landscape:px-0.5 text-center font-semibold cursor-pointer whitespace-nowrap ${
                         activePt.year === pt.year ? 'text-blue-600 dark:text-blue-400' : ''
                       }`}
                     >
@@ -735,13 +735,13 @@ export const IndustrialReceivablesModal: React.FC<IndustrialReceivablesModalProp
               </thead>
               <tbody>
                 <tr className="border-t border-black/[0.05] dark:border-white/[0.09]">
-                  <td className="py-1 px-2 font-sans font-semibold text-blue-700 dark:text-blue-300 whitespace-nowrap">
+                  <td className="py-1 px-2 landscape:py-0.5 landscape:px-1.5 font-sans font-semibold text-blue-700 dark:text-blue-300 whitespace-nowrap">
                     {isZh ? '余额(万亿)' : 'Bal(T)'}
                   </td>
                   {points.map((pt) => (
                     <td
                       key={`${pt.year}-${pt.month}`}
-                      className={`py-1 px-1 text-center ${
+                      className={`py-1 px-1 landscape:py-0.5 landscape:px-0.5 text-center ${
                         activePt.year === pt.year
                           ? 'font-bold text-blue-700 dark:text-blue-300 bg-blue-500/10'
                           : 'text-neutral-800 dark:text-neutral-200'
@@ -752,13 +752,13 @@ export const IndustrialReceivablesModal: React.FC<IndustrialReceivablesModalProp
                   ))}
                 </tr>
                 <tr className="border-t border-black/[0.05] dark:border-white/[0.09]">
-                  <td className="py-1 px-2 font-sans font-semibold text-rose-700 dark:text-rose-300 whitespace-nowrap">
+                  <td className="py-1 px-2 landscape:py-0.5 landscape:px-1.5 font-sans font-semibold text-rose-700 dark:text-rose-300 whitespace-nowrap">
                     {isZh ? '回收期(天)' : 'Days'}
                   </td>
                   {points.map((pt) => (
                     <td
                       key={`${pt.year}-${pt.month}`}
-                      className={`py-1 px-1 text-center ${
+                      className={`py-1 px-1 landscape:py-0.5 landscape:px-0.5 text-center ${
                         activePt.year === pt.year
                           ? 'font-bold text-rose-700 dark:text-rose-300 bg-rose-500/10'
                           : 'text-neutral-800 dark:text-neutral-200'

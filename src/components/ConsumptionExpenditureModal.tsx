@@ -384,7 +384,7 @@ export const ConsumptionExpenditureModal: React.FC<ConsumptionExpenditureModalPr
                 value={activeSnapshot.year}
                 onChange={(e) => handleSelectYear(Number(e.target.value))}
                 aria-label={isZh ? '年份' : 'Year'}
-                className="min-h-[34px] rounded-xl border border-black/[0.08] dark:border-white/[0.1] bg-white dark:bg-[#2C2C2E] [.amoled-mode_&]:bg-[#1C1C1E] px-2.5 py-1 text-base sm:text-xs font-mono tabular-nums font-semibold text-neutral-900 dark:text-neutral-100 focus:outline-none focus:ring-2 focus:ring-[var(--ios-accent-ring)] cursor-pointer"
+                className="min-h-[34px] landscape:min-h-[28px] landscape:py-0.5 landscape:px-2 rounded-xl border border-black/[0.08] dark:border-white/[0.1] bg-white dark:bg-[#2C2C2E] [.amoled-mode_&]:bg-[#1C1C1E] px-2.5 py-1 text-base sm:text-xs font-mono tabular-nums font-semibold text-neutral-900 dark:text-neutral-100 focus:outline-none focus:ring-2 focus:ring-[var(--ios-accent-ring)] cursor-pointer"
               >
                 {years.map((yr) => (
                   <option key={yr} value={yr}>
@@ -402,7 +402,7 @@ export const ConsumptionExpenditureModal: React.FC<ConsumptionExpenditureModalPr
                   setHoveredId(null);
                 }}
                 aria-label={isZh ? '月份' : 'Month'}
-                className="min-h-[34px] rounded-xl border border-black/[0.08] dark:border-white/[0.1] bg-white dark:bg-[#2C2C2E] [.amoled-mode_&]:bg-[#1C1C1E] px-2.5 py-1 text-base sm:text-xs font-mono tabular-nums font-semibold text-neutral-900 dark:text-neutral-100 focus:outline-none focus:ring-2 focus:ring-[var(--ios-accent-ring)] cursor-pointer"
+                className="min-h-[34px] landscape:min-h-[28px] landscape:py-0.5 landscape:px-2 rounded-xl border border-black/[0.08] dark:border-white/[0.1] bg-white dark:bg-[#2C2C2E] [.amoled-mode_&]:bg-[#1C1C1E] px-2.5 py-1 text-base sm:text-xs font-mono tabular-nums font-semibold text-neutral-900 dark:text-neutral-100 focus:outline-none focus:ring-2 focus:ring-[var(--ios-accent-ring)] cursor-pointer"
               >
                 {monthsInYear.map((m) => (
                   <option key={m.periodKey} value={m.periodKey}>
@@ -423,7 +423,7 @@ export const ConsumptionExpenditureModal: React.FC<ConsumptionExpenditureModalPr
                 }
               }}
               aria-label={isZh ? '上一统计期' : 'Previous period'}
-              className="w-8 h-8 rounded-xl border border-black/[0.08] dark:border-white/[0.1] bg-white dark:bg-[#2C2C2E] [.amoled-mode_&]:bg-[#1C1C1E] text-neutral-700 dark:text-neutral-200 disabled:opacity-35 hover:bg-black/[0.04] dark:hover:bg-white/[0.08] flex items-center justify-center transition-colors cursor-pointer disabled:cursor-default"
+              className="w-8 h-8 landscape:w-7 landscape:h-7 rounded-xl border border-black/[0.08] dark:border-white/[0.1] bg-white dark:bg-[#2C2C2E] [.amoled-mode_&]:bg-[#1C1C1E] text-neutral-700 dark:text-neutral-200 disabled:opacity-35 hover:bg-black/[0.04] dark:hover:bg-white/[0.08] flex items-center justify-center transition-colors cursor-pointer disabled:cursor-default"
             >
               <ChevronLeft className="w-4 h-4" />
             </button>
@@ -437,7 +437,7 @@ export const ConsumptionExpenditureModal: React.FC<ConsumptionExpenditureModalPr
                 }
               }}
               aria-label={isZh ? '下一统计期' : 'Next period'}
-              className="w-8 h-8 rounded-xl border border-black/[0.08] dark:border-white/[0.1] bg-white dark:bg-[#2C2C2E] [.amoled-mode_&]:bg-[#1C1C1E] text-neutral-700 dark:text-neutral-200 disabled:opacity-35 hover:bg-black/[0.04] dark:hover:bg-white/[0.08] flex items-center justify-center transition-colors cursor-pointer disabled:cursor-default"
+              className="w-8 h-8 landscape:w-7 landscape:h-7 rounded-xl border border-black/[0.08] dark:border-white/[0.1] bg-white dark:bg-[#2C2C2E] [.amoled-mode_&]:bg-[#1C1C1E] text-neutral-700 dark:text-neutral-200 disabled:opacity-35 hover:bg-black/[0.04] dark:hover:bg-white/[0.08] flex items-center justify-center transition-colors cursor-pointer disabled:cursor-default"
             >
               <ChevronRight className="w-4 h-4" />
             </button>

@@ -1832,7 +1832,7 @@ export const PolymarketPulsePanel: React.FC<PolymarketPulsePanelProps> = ({
 
       {/* 5-Category Bar: Hot | Politics | Economy | Tech | Sports */}
       <div className="shrink-0 flex items-center justify-between gap-2">
-        <div className="flex items-center gap-0.5 overflow-x-auto [scrollbar-width:none] [&::-webkit-scrollbar]:hidden p-1 rounded-full bg-black/[0.055] dark:bg-white/[0.08] border border-black/[0.05] dark:border-white/[0.09] flex-1 min-w-0">
+        <div className="h-8 [@media(orientation:landscape)_and_(max-height:580px)]:h-7 flex items-center gap-0.5 overflow-x-auto [scrollbar-width:none] [&::-webkit-scrollbar]:hidden p-0.5 rounded-full bg-black/[0.045] dark:bg-white/[0.065] border border-black/[0.04] dark:border-white/[0.07] flex-1 min-w-0">
           {copy.cats.map((cat) => {
             const isActive = activeCategory === cat.id;
             return (
@@ -1840,9 +1840,9 @@ export const PolymarketPulsePanel: React.FC<PolymarketPulsePanelProps> = ({
                 key={cat.id}
                 type="button"
                 onClick={() => setActiveCategory(cat.id)}
-                className={`flex-1 min-w-max whitespace-nowrap shrink-0 px-3 py-1.5 rounded-full text-xs sm:text-[13px] transition-all cursor-pointer ${
+                className={`h-full flex items-center justify-center flex-1 min-w-max whitespace-nowrap shrink-0 px-3 rounded-full text-[11.5px] sm:text-xs transition-all cursor-pointer ${
                   isActive
-                    ? 'bg-white text-[#1D1D1F] dark:bg-[#3A3A3C] dark:text-white shadow-[0_1px_4px_rgba(0,0,0,0.08),0_0_0_0.5px_rgba(0,0,0,0.04)] dark:shadow-[0_1px_4px_rgba(0,0,0,0.35),inset_0_1px_0_rgba(255,255,255,0.12)] font-semibold'
+                    ? 'bg-white text-[#1D1D1F] dark:bg-[#3A3A3C] dark:text-white shadow-[0_1px_3px_rgba(0,0,0,0.08),0_0_0_0.5px_rgba(0,0,0,0.04)] dark:shadow-[0_1px_4px_rgba(0,0,0,0.35),inset_0_1px_0_rgba(255,255,255,0.12)] font-semibold'
                     : 'text-[#6E6E73] dark:text-[#98989D] hover:text-[#1D1D1F] dark:hover:text-white font-medium'
                 }`}
               >
@@ -1927,14 +1927,14 @@ export const PolymarketPulsePanel: React.FC<PolymarketPulsePanelProps> = ({
 
         {/* Row 2 (32px height): Left Prob%/Odds + Right Independent Translate Switch + 简/繁/EN */}
         <div className="h-8 flex items-center justify-between gap-2 overflow-x-auto [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
-          {/* Left: Probability % vs Decimal Odds */}
-          <div className="inline-flex items-center gap-0.5 p-1 rounded-full bg-black/[0.055] dark:bg-white/[0.08] border border-black/[0.05] dark:border-white/[0.09] shrink-0">
+          {/* Left: Probability % vs Decimal Odds (flush h-8, no vertical clipping) */}
+          <div className="h-8 inline-flex items-center gap-0.5 p-0.5 rounded-full bg-black/[0.045] dark:bg-white/[0.065] border border-black/[0.04] dark:border-white/[0.07] shrink-0">
             <button
               type="button"
               onClick={() => setDisplayUnit('prob')}
-              className={`px-2.5 py-1 rounded-full text-[11px] whitespace-nowrap shrink-0 transition-all cursor-pointer ${
+              className={`h-full flex items-center justify-center px-2.5 rounded-full text-[11px] whitespace-nowrap shrink-0 transition-all cursor-pointer ${
                 displayUnit === 'prob'
-                  ? 'bg-white dark:bg-[#3A3A3C] text-[#1D1D1F] dark:text-white font-semibold shadow-[0_1px_4px_rgba(0,0,0,0.08),0_0_0_0.5px_rgba(0,0,0,0.04)] dark:shadow-[0_1px_4px_rgba(0,0,0,0.35),inset_0_1px_0_rgba(255,255,255,0.12)]'
+                  ? 'bg-white dark:bg-[#3A3A3C] text-[#1D1D1F] dark:text-white font-semibold shadow-[0_1px_3px_rgba(0,0,0,0.08),0_0_0_0.5px_rgba(0,0,0,0.04)] dark:shadow-[0_1px_4px_rgba(0,0,0,0.35),inset_0_1px_0_rgba(255,255,255,0.12)]'
                   : 'text-[#6E6E73] dark:text-[#98989D] hover:text-[#1D1D1F] dark:hover:text-white font-medium'
               }`}
             >
@@ -1943,9 +1943,9 @@ export const PolymarketPulsePanel: React.FC<PolymarketPulsePanelProps> = ({
             <button
               type="button"
               onClick={() => setDisplayUnit('odds')}
-              className={`px-2.5 py-1 rounded-full text-[11px] whitespace-nowrap shrink-0 transition-all cursor-pointer ${
+              className={`h-full flex items-center justify-center px-2.5 rounded-full text-[11px] whitespace-nowrap shrink-0 transition-all cursor-pointer ${
                 displayUnit === 'odds'
-                  ? 'bg-white dark:bg-[#3A3A3C] text-[#1D1D1F] dark:text-white font-semibold shadow-[0_1px_4px_rgba(0,0,0,0.08),0_0_0_0.5px_rgba(0,0,0,0.04)] dark:shadow-[0_1px_4px_rgba(0,0,0,0.35),inset_0_1px_0_rgba(255,255,255,0.12)]'
+                  ? 'bg-white dark:bg-[#3A3A3C] text-[#1D1D1F] dark:text-white font-semibold shadow-[0_1px_3px_rgba(0,0,0,0.08),0_0_0_0.5px_rgba(0,0,0,0.04)] dark:shadow-[0_1px_4px_rgba(0,0,0,0.35),inset_0_1px_0_rgba(255,255,255,0.12)]'
                   : 'text-[#6E6E73] dark:text-[#98989D] hover:text-[#1D1D1F] dark:hover:text-white font-medium'
               }`}
             >
@@ -1977,7 +1977,7 @@ export const PolymarketPulsePanel: React.FC<PolymarketPulsePanelProps> = ({
               </span>
             </button>
 
-            <div className="inline-flex items-center gap-0.5 p-1 rounded-full bg-black/[0.055] dark:bg-white/[0.08] border border-black/[0.05] dark:border-white/[0.09] shrink-0">
+            <div className="h-8 inline-flex items-center gap-0.5 p-0.5 rounded-full bg-black/[0.045] dark:bg-white/[0.065] border border-black/[0.04] dark:border-white/[0.07] shrink-0">
               {(
                 [
                   { id: 'zh-CN', label: '简' },
@@ -1989,9 +1989,9 @@ export const PolymarketPulsePanel: React.FC<PolymarketPulsePanelProps> = ({
                   key={item.id}
                   type="button"
                   onClick={() => handleSelectLangMode(item.id)}
-                  className={`px-2.5 py-1 rounded-full text-[11px] whitespace-nowrap shrink-0 transition-all cursor-pointer ${
+                  className={`h-full flex items-center justify-center px-2.5 rounded-full text-[11px] whitespace-nowrap shrink-0 transition-all cursor-pointer ${
                     localLangMode === item.id
-                      ? 'bg-white dark:bg-[#3A3A3C] text-[#1D1D1F] dark:text-white font-semibold shadow-[0_1px_4px_rgba(0,0,0,0.08),0_0_0_0.5px_rgba(0,0,0,0.04)] dark:shadow-[0_1px_4px_rgba(0,0,0,0.35),inset_0_1px_0_rgba(255,255,255,0.12)]'
+                      ? 'bg-white dark:bg-[#3A3A3C] text-[#1D1D1F] dark:text-white font-semibold shadow-[0_1px_3px_rgba(0,0,0,0.08),0_0_0_0.5px_rgba(0,0,0,0.04)] dark:shadow-[0_1px_4px_rgba(0,0,0,0.35),inset_0_1px_0_rgba(255,255,255,0.12)]'
                       : 'text-[#6E6E73] dark:text-[#98989D] hover:text-[#1D1D1F] dark:hover:text-white font-medium'
                   }`}
                 >

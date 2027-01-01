@@ -569,7 +569,7 @@ export const RetailContributionModal: React.FC<RetailContributionModalProps> = (
         </div>
 
         {/* Waterfall Chart Panel */}
-        <div className="flex-1 min-h-0 landscape:col-span-8 landscape:order-1 landscape:h-full rounded-2xl bg-white dark:bg-[#2C2C2E] [.amoled-mode_&]:bg-[#1C1C1E] border border-black/[0.06] dark:border-white/[0.09] p-2 sm:p-3 landscape:p-2 lg:landscape:p-3 flex flex-col justify-between gap-1 overflow-y-auto landscape:overflow-hidden overscroll-contain relative">
+        <div className="flex-1 min-h-0 landscape:col-span-8 landscape:order-1 landscape:h-full landscape:max-h-full rounded-2xl bg-white dark:bg-[#2C2C2E] [.amoled-mode_&]:bg-[#1C1C1E] border border-black/[0.06] dark:border-white/[0.09] p-2 sm:p-3 landscape:p-2 lg:landscape:p-3 flex flex-col justify-between gap-1 overflow-y-auto landscape:overflow-hidden overscroll-contain relative">
           {isLoading && (
             <div className="absolute inset-0 z-10 flex items-center justify-center bg-white/40 dark:bg-black/40 backdrop-blur-[1px]">
               <div className="w-5 h-5 rounded-full border-2 border-sky-500 border-t-transparent animate-spin" />

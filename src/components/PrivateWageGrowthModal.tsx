@@ -199,16 +199,19 @@ export const PrivateWageGrowthModal: React.FC<PrivateWageGrowthModalProps> = ({
       dir={isRtl ? 'rtl' : 'ltr'}
     >
       <div
-        className="w-full max-w-[840px] landscape:max-w-[min(96vw,1240px)] max-h-[93vh] sm:max-h-[90vh] landscape:h-full landscape:max-h-[min(820px,100%)] landscape:min-h-0 flex flex-col gap-2 landscape:gap-1.5 lg:landscape:gap-2 rounded-[24px] sm:rounded-[28px] bg-[#F5F5F7]/95 dark:bg-[#1C1C1E]/95 [.amoled-mode_&]:bg-[#09090B]/96 backdrop-blur-2xl border border-black/[0.08] dark:border-white/[0.1] shadow-[0_24px_60px_rgba(0,0,0,0.28)] p-3 sm:p-4 landscape:p-2.5 lg:landscape:p-3.5 overflow-y-auto landscape:overflow-hidden overscroll-contain"
+        role="dialog"
+        aria-modal="true"
+        aria-label={title}
+        className="econ-modal-cq w-full max-w-[840px] landscape:my-0 landscape:max-w-[min(96vw,1240px)] max-h-[93vh] sm:max-h-[90vh] landscape:h-full landscape:max-h-[min(820px,100%)] landscape:min-h-0 flex flex-col gap-2 landscape:gap-1.5 lg:landscape:gap-2 rounded-[24px] sm:rounded-[28px] bg-[#F5F5F7]/95 dark:bg-[#1C1C1E]/95 [.amoled-mode_&]:bg-[#09090B]/96 backdrop-blur-2xl border border-black/[0.08] dark:border-white/[0.1] shadow-[0_24px_60px_rgba(0,0,0,0.28)] p-3 sm:p-4 landscape:p-2.5 lg:landscape:p-3.5 overflow-y-auto landscape:overflow-hidden overscroll-contain animate-modal-sheet"
         onClick={(e) => e.stopPropagation()}
       >
         {/* Header */}
-        <div className="shrink-0 flex items-center justify-between gap-2 px-0.5">
+        <div className="shrink-0 flex items-center justify-between gap-2 px-0.5 [@media(max-height:540px)]:pb-0.5">
           <div className="min-w-0">
-            <h3 className="text-[15px] sm:text-[17px] font-bold tracking-tight text-neutral-900 dark:text-neutral-50 truncate">
+            <h3 className="econ-modal-title text-[15px] sm:text-[17px] [@media(max-height:540px)]:text-[13.5px] font-bold tracking-tight text-neutral-900 dark:text-neutral-50 truncate">
               {title}
             </h3>
-            <div className="flex flex-wrap items-center gap-x-1.5 text-[11px] sm:text-xs text-neutral-500 dark:text-neutral-400 mt-0.5">
+            <div className="flex flex-wrap items-center gap-x-1.5 text-[11px] sm:text-xs [@media(max-height:540px)]:text-[9.5px] text-neutral-500 dark:text-neutral-400 mt-0.5">
               <span>{isZh ? '国家统计局 · 城镇私营单位' : 'NBS · Urban Private Units'}</span>
               <span aria-hidden="true">·</span>
               <span>{isZh ? `可选年份 ${datasets[0].year}–${latestYear}` : `${datasets[0].year}–${latestYear}`}</span>
@@ -219,17 +222,17 @@ export const PrivateWageGrowthModal: React.FC<PrivateWageGrowthModalProps> = ({
               type="button"
               onClick={() => void syncLive(true)}
               disabled={isLoading}
-              className="w-8 h-8 rounded-full flex items-center justify-center text-neutral-500 hover:text-neutral-900 dark:hover:text-neutral-100 hover:bg-black/[0.05] dark:hover:bg-white/[0.08] transition-colors cursor-pointer"
+              className="w-8 h-8 [@media(max-height:540px)]:w-7 [@media(max-height:540px)]:h-7 rounded-full flex items-center justify-center text-neutral-500 hover:text-neutral-900 dark:hover:text-neutral-100 hover:bg-black/[0.05] dark:hover:bg-white/[0.08] transition-colors cursor-pointer"
               aria-label={isZh ? '刷新最新年度工资数据' : 'Refresh annual wage data'}
             >
               <RefreshCw className={`w-4 h-4 ${isLoading ? 'animate-spin' : ''}`} />
             </button>
-            <CircleCloseButton onClick={handleClose} ariaLabel={isZh ? '关闭' : 'Close'} />
+            <CircleCloseButton onClick={handleClose} dataBack ariaLabel={isZh ? '关闭' : 'Close'} />
           </div>
         </div>
 
         {/* Selectable Year Strip (2016–latest) */}
-        <div className="shrink-0 flex items-center gap-0.5 overflow-x-auto no-scrollbar p-1 rounded-full bg-black/[0.055] dark:bg-white/[0.08] border border-black/[0.05] dark:border-white/[0.09]">
+        <div className="shrink-0 flex items-center gap-0.5 overflow-x-auto no-scrollbar p-1 [@media(max-height:540px)]:p-0.5 [@media(max-height:540px)]:h-7 rounded-full bg-black/[0.055] dark:bg-white/[0.08] border border-black/[0.05] dark:border-white/[0.09]">
           {datasets.map((ds) => {
             const active = ds.year === currentYearData.year;
             return (
@@ -240,7 +243,7 @@ export const PrivateWageGrowthModal: React.FC<PrivateWageGrowthModalProps> = ({
                   setSelectedYear(ds.year);
                   setActiveIdx(0);
                 }}
-                className={`shrink-0 px-2.5 sm:px-3 py-1 rounded-full text-[11.5px] font-mono whitespace-nowrap transition-all cursor-pointer ${
+                className={`shrink-0 px-2.5 sm:px-3 py-1 [@media(max-height:540px)]:py-0 [@media(max-height:540px)]:h-full [@media(max-height:540px)]:flex [@media(max-height:540px)]:items-center rounded-full text-[11.5px] [@media(max-height:540px)]:text-[10.5px] font-mono whitespace-nowrap transition-all cursor-pointer ${
                   active
                     ? 'bg-white dark:bg-[#3A3A3C] text-[#1D1D1F] dark:text-white font-semibold shadow-[0_1px_4px_rgba(0,0,0,0.08),0_0_0_0.5px_rgba(0,0,0,0.04)] dark:shadow-[0_1px_4px_rgba(0,0,0,0.35),inset_0_1px_0_rgba(255,255,255,0.12)]'
                     : 'text-[#6E6E73] dark:text-[#98989D] hover:text-[#1D1D1F] dark:hover:text-white font-medium'
@@ -253,15 +256,15 @@ export const PrivateWageGrowthModal: React.FC<PrivateWageGrowthModalProps> = ({
         </div>
 
         <div className="contents landscape:grid landscape:grid-cols-12 landscape:min-h-0 landscape:gap-2.5 lg:landscape:gap-3.5 landscape:items-stretch landscape:flex-1 landscape:overflow-hidden">
-        <div className="contents landscape:flex landscape:flex-col landscape:gap-2 landscape:col-span-5 landscape:order-2 landscape:h-full landscape:min-h-0 landscape:overflow-y-auto landscape:overscroll-contain landscape:pb-1 landscape:max-h-full">
+        <div className="contents landscape:flex landscape:flex-col landscape:justify-between landscape:gap-2 landscape:col-span-5 landscape:order-2 landscape:h-full landscape:min-h-0 landscape:overflow-y-auto landscape:overscroll-contain landscape:max-h-full landscape:rounded-2xl landscape:bg-white/65 dark:landscape:bg-white/[0.03] landscape:border landscape:border-black/[0.05] dark:landscape:border-white/[0.07] landscape:p-2.5 lg:landscape:p-3">
         {/* Dynamic KPI Strip (follows dragged industry bar) */}
         <div className="shrink-0 grid grid-cols-4 landscape:grid-cols-2 gap-1.5 [@media(max-height:540px)]:gap-1 tabular-nums">
-          <div className="rounded-xl bg-white/85 dark:bg-white/[0.05] border border-black/[0.05] dark:border-white/[0.07] px-2 py-1.5">
+          <div className="rounded-xl bg-white/85 dark:bg-white/[0.05] border border-black/[0.05] dark:border-white/[0.07] px-2 py-1.5 [@media(max-height:540px)]:py-1 [@media(max-height:540px)]:px-1.5">
             <div className="text-[9.5px] sm:text-[10px] font-medium text-neutral-500 dark:text-neutral-400 truncate">
               {isTw ? focusedDef.shortTw : isZh ? focusedDef.shortZh : focusedDef.shortEn}
               {isZh ? ' 增速' : ' YoY'}
             </div>
-            <div className={`text-sm sm:text-base font-extrabold leading-tight mt-0.5 ${getSignedTextClass(focusedBar.nominalGrowthPct)}`}>
+            <div className={`text-sm sm:text-base [@media(max-height:540px)]:text-xs font-extrabold leading-tight mt-0.5 ${getSignedTextClass(focusedBar.nominalGrowthPct)}`}>
               {fmtSignedPct(focusedBar.nominalGrowthPct)}
             </div>
             <div className={`text-[9.5px] font-semibold truncate ${getSignedTextClass(diffVsTotal)}`}>
@@ -269,11 +272,11 @@ export const PrivateWageGrowthModal: React.FC<PrivateWageGrowthModalProps> = ({
             </div>
           </div>
 
-          <div className="rounded-xl bg-white/85 dark:bg-white/[0.05] border border-black/[0.05] dark:border-white/[0.07] px-2 py-1.5">
+          <div className="rounded-xl bg-white/85 dark:bg-white/[0.05] border border-black/[0.05] dark:border-white/[0.07] px-2 py-1.5 [@media(max-height:540px)]:py-1 [@media(max-height:540px)]:px-1.5">
             <div className="text-[9.5px] sm:text-[10px] font-medium text-neutral-500 dark:text-neutral-400 truncate">
               {isTw ? '行業年均工資' : isZh ? '行业年均工资' : 'Avg Wage'}
             </div>
-            <div className="text-[13px] sm:text-sm font-extrabold text-neutral-900 dark:text-neutral-50 leading-tight mt-0.5 truncate">
+            <div className="text-[13px] sm:text-sm [@media(max-height:540px)]:text-xs font-extrabold text-neutral-900 dark:text-neutral-50 leading-tight mt-0.5 truncate">
               {focusedBar.avgWageYuan !== null
                 ? isZh
                   ? `${focusedBar.avgWageYuan.toLocaleString('zh-CN')}元`
@@ -288,12 +291,12 @@ export const PrivateWageGrowthModal: React.FC<PrivateWageGrowthModalProps> = ({
             </div>
           </div>
 
-          <div className="rounded-xl bg-white/85 dark:bg-white/[0.05] border border-black/[0.05] dark:border-white/[0.07] px-2 py-1.5">
+          <div className="rounded-xl bg-white/85 dark:bg-white/[0.05] border border-black/[0.05] dark:border-white/[0.07] px-2 py-1.5 [@media(max-height:540px)]:py-1 [@media(max-height:540px)]:px-1.5">
             <div className="text-[9.5px] sm:text-[10px] font-medium text-neutral-500 dark:text-neutral-400 truncate">
               {currentYearData.year}
               {isZh ? '私营合计' : ' Total'}
             </div>
-            <div className={`text-sm sm:text-base font-extrabold leading-tight mt-0.5 ${getSignedTextClass(currentYearData.totalNominalGrowthPct)}`}>
+            <div className={`text-sm sm:text-base [@media(max-height:540px)]:text-xs font-extrabold leading-tight mt-0.5 ${getSignedTextClass(currentYearData.totalNominalGrowthPct)}`}>
               {fmtSignedPct(currentYearData.totalNominalGrowthPct)}
             </div>
             <div className="text-[9.5px] font-medium text-neutral-500 dark:text-neutral-400 truncate">
@@ -302,11 +305,11 @@ export const PrivateWageGrowthModal: React.FC<PrivateWageGrowthModalProps> = ({
             </div>
           </div>
 
-          <div className="rounded-xl bg-white/85 dark:bg-white/[0.05] border border-black/[0.05] dark:border-white/[0.07] px-2 py-1.5">
+          <div className="rounded-xl bg-white/85 dark:bg-white/[0.05] border border-black/[0.05] dark:border-white/[0.07] px-2 py-1.5 [@media(max-height:540px)]:py-1 [@media(max-height:540px)]:px-1.5">
             <div className="text-[9.5px] sm:text-[10px] font-medium text-neutral-500 dark:text-neutral-400 truncate">
               {isTw ? '增速排名' : isZh ? '增速排名' : 'Rank'}
             </div>
-            <div className="text-sm sm:text-base font-extrabold text-amber-600 dark:text-amber-400 leading-tight mt-0.5">
+            <div className="text-sm sm:text-base [@media(max-height:540px)]:text-xs font-extrabold text-amber-600 dark:text-amber-400 leading-tight mt-0.5">
               #{shownIdx + 1} / {count}
             </div>
             <div className="text-[9.5px] font-medium text-neutral-500 dark:text-neutral-400 truncate">
@@ -320,12 +323,26 @@ export const PrivateWageGrowthModal: React.FC<PrivateWageGrowthModalProps> = ({
             </div>
           </div>
         </div>
+
+        {/* Footer Note (in landscape, lives inside right col-span-5 rail; portrait renders below chart) */}
+        <div className="hidden landscape:flex shrink-0 text-[10px] text-neutral-500 dark:text-neutral-400 pt-2 border-t border-black/[0.06] dark:border-white/[0.08] flex-col gap-1 leading-relaxed">
+          <span>
+            {isTw
+              ? currentYearData.noteTw || '來源：國家統計局《城鎮單位就業人員年平均工資情況》（表5）'
+              : isZh
+              ? currentYearData.noteZh || '来源：国家统计局《城镇单位就业人员年平均工资情况》（表5）'
+              : 'Source: NBS Annual Average Wage Report (Table 5)'}
+          </span>
+          <span className="font-mono text-[9.5px] text-neutral-400 dark:text-neutral-500">
+            {isZh ? '拖动左侧柱状图查看各行业数值 · 单位：%' : 'Drag bars to scrub'}
+          </span>
+        </div>
         </div>
 
         {/* Interactive Column Bar Chart Card */}
-        <div className="rounded-2xl bg-white/90 dark:bg-white/[0.04] border border-black/[0.05] dark:border-white/[0.07] p-2.5 sm:p-3.5 landscape:p-2.5 lg:landscape:p-3.5 landscape:col-span-7 landscape:order-1 landscape:min-h-0 landscape:h-full landscape:flex landscape:flex-col landscape:overflow-hidden">
+        <div className="rounded-2xl bg-white/90 dark:bg-white/[0.04] border border-black/[0.05] dark:border-white/[0.07] p-2.5 sm:p-3.5 landscape:p-2.5 lg:landscape:p-3.5 [@media(max-height:540px)]:p-2 landscape:col-span-7 landscape:order-1 landscape:min-h-0 landscape:h-full landscape:flex landscape:flex-col landscape:overflow-hidden">
           {/* Dynamic scrubbing readout bar */}
-          <div className="shrink-0 flex flex-wrap items-center justify-between gap-2 text-[11px] sm:text-xs tabular-nums mb-1.5 landscape:mb-1">
+          <div className="shrink-0 flex flex-wrap items-center justify-between gap-2 text-[11px] sm:text-xs [@media(max-height:540px)]:text-[10.5px] tabular-nums mb-1.5 landscape:mb-1">
             <span className="font-bold text-neutral-900 dark:text-neutral-50 truncate">
               {isTw ? focusedDef.nameTw : isZh ? focusedDef.nameZh : focusedDef.nameEn}
             </span>
@@ -340,11 +357,12 @@ export const PrivateWageGrowthModal: React.FC<PrivateWageGrowthModalProps> = ({
             </div>
           </div>
 
+          <div className="econ-chart-cq landscape:flex-1 landscape:min-h-0 landscape:flex landscape:items-center landscape:justify-center landscape:overflow-hidden">
           <svg
             ref={svgRef}
             viewBox={`0 0 ${W} ${H}`}
             preserveAspectRatio="xMidYMid meet"
-            className="w-full h-[225px] sm:h-[260px] [@media(max-height:540px)]:h-[165px] landscape:flex-1 landscape:min-h-0 landscape:h-full landscape:max-h-full touch-none select-none overflow-visible cursor-crosshair"
+            className="w-full portrait:h-[225px] portrait:sm:h-[260px] portrait:[@media(max-height:540px)]:h-[165px] landscape:h-full landscape:max-h-full touch-none select-none portrait:overflow-visible landscape:overflow-hidden cursor-crosshair"
             onPointerDown={handleSvgPointerDown}
             onPointerMove={handleSvgPointerMove}
             onPointerUp={handleSvgPointerUp}
@@ -470,10 +488,11 @@ export const PrivateWageGrowthModal: React.FC<PrivateWageGrowthModalProps> = ({
                 : `All ${fmtSignedPct(currentYearData.totalNominalGrowthPct)}`}
             </text>
           </svg>
+          </div>
         </div>
 
-        {/* Footer Note */}
-        <div className="shrink-0 text-[10px] text-neutral-500 dark:text-neutral-400 px-1 flex flex-wrap items-center justify-between gap-1 landscape:col-span-5 landscape:order-2 landscape:pb-0">
+        {/* Footer Note (portrait-only; landscape version sits inside right col-span-5 rail) */}
+        <div className="shrink-0 landscape:hidden text-[10px] text-neutral-500 dark:text-neutral-400 px-1 flex flex-wrap items-center justify-between gap-1">
           <span>
             {isTw
               ? currentYearData.noteTw || '來源：國家統計局《城鎮單位就業人員年平均工資情況》（表5）'

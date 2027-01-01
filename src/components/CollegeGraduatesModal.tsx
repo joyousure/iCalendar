@@ -223,33 +223,36 @@ export const CollegeGraduatesModal: React.FC<CollegeGraduatesModalProps> = ({
       dir={isRtl ? 'rtl' : 'ltr'}
     >
       <div
-        className="w-full max-w-[820px] landscape:my-0 landscape:max-w-[min(96vw,1240px)] max-h-[93vh] sm:max-h-[90vh] landscape:h-full landscape:max-h-[min(820px,100%)] landscape:min-h-0 flex flex-col gap-2 landscape:gap-1.5 lg:landscape:gap-2 rounded-[24px] sm:rounded-[28px] bg-[#F5F5F7]/95 dark:bg-[#1C1C1E]/95 [.amoled-mode_&]:bg-[#09090B]/96 backdrop-blur-2xl border border-black/[0.08] dark:border-white/[0.1] shadow-[0_24px_60px_rgba(0,0,0,0.28)] p-3 sm:p-4 landscape:p-2.5 lg:landscape:p-3.5 overflow-y-auto landscape:overflow-hidden overscroll-contain"
+        role="dialog"
+        aria-modal="true"
+        aria-label={title}
+        className="econ-modal-cq w-full max-w-[820px] landscape:my-0 landscape:max-w-[min(96vw,1240px)] max-h-[93vh] sm:max-h-[90vh] landscape:h-full landscape:max-h-[min(820px,100%)] landscape:min-h-0 flex flex-col gap-2 landscape:gap-1.5 lg:landscape:gap-2 rounded-[24px] sm:rounded-[28px] bg-[#F5F5F7]/95 dark:bg-[#1C1C1E]/95 [.amoled-mode_&]:bg-[#09090B]/96 backdrop-blur-2xl border border-black/[0.08] dark:border-white/[0.1] shadow-[0_24px_60px_rgba(0,0,0,0.28)] p-3 sm:p-4 landscape:p-2.5 lg:landscape:p-3.5 overflow-y-auto landscape:overflow-hidden overscroll-contain animate-modal-sheet"
         onClick={(e) => e.stopPropagation()}
       >
         {/* Header */}
-        <div className="shrink-0 flex items-center justify-between gap-2 px-0.5">
+        <div className="shrink-0 flex items-center justify-between gap-2 px-0.5 [@media(max-height:540px)]:pb-0.5">
           <div className="min-w-0">
-            <h3 className="text-[15px] sm:text-[17px] font-bold tracking-tight text-neutral-900 dark:text-neutral-50 truncate">
+            <h3 className="econ-modal-title text-[15px] sm:text-[17px] [@media(max-height:540px)]:text-[13.5px] font-bold tracking-tight text-neutral-900 dark:text-neutral-50 truncate">
               {title}
             </h3>
-            <div className="flex flex-wrap items-center gap-x-1.5 text-[11px] sm:text-xs text-neutral-500 dark:text-neutral-400 mt-0.5">
+            <div className="flex flex-wrap items-center gap-x-1.5 text-[11px] sm:text-xs [@media(max-height:540px)]:text-[9.5px] text-neutral-500 dark:text-neutral-400 mt-0.5">
               <span>{isZh ? '2016–2026 教育部实绩/预计' : '2016–2026 MOE'}</span>
               <span aria-hidden="true">·</span>
               <span>{isZh ? '2027–2050 出生人口队列推算' : '2027–2050 Cohort Model'}</span>
             </div>
           </div>
-          <CircleCloseButton onClick={handleClose} ariaLabel={isZh ? '关闭' : 'Close'} />
+          <CircleCloseButton onClick={handleClose} dataBack ariaLabel={isZh ? '关闭' : 'Close'} />
         </div>
 
         {/* Dynamic KPI Strip (follows dragged year) */}
         <div className="shrink-0 grid grid-cols-4 gap-1.5 [@media(max-height:540px)]:gap-1 tabular-nums">
-          <div className="rounded-xl bg-white/85 dark:bg-white/[0.05] border border-black/[0.05] dark:border-white/[0.07] px-2 py-1.5">
+          <div className="rounded-xl bg-white/85 dark:bg-white/[0.05] border border-black/[0.05] dark:border-white/[0.07] px-2 py-1.5 [@media(max-height:540px)]:py-1 [@media(max-height:540px)]:px-1.5">
             <div className="text-[9.5px] sm:text-[10px] font-medium text-neutral-500 dark:text-neutral-400 truncate">
               {focusedPt.year}
               {isZh ? (focusedPt.isActual ? '年 规模' : '年 推算') : focusedPt.isActual ? ' Scale' : ' Est.'}
             </div>
             <div
-              className="text-sm sm:text-base font-extrabold leading-tight mt-0.5"
+              className="text-sm sm:text-base [@media(max-height:540px)]:text-xs font-extrabold leading-tight mt-0.5"
               style={{ color: focusedPt.isActual ? ACTUAL_STROKE : FORECAST_STROKE }}
             >
               {fmtWan(focusedPt.graduatesWan, isZh)}
@@ -259,11 +262,11 @@ export const CollegeGraduatesModal: React.FC<CollegeGraduatesModalProps> = ({
             </div>
           </div>
 
-          <div className="rounded-xl bg-white/85 dark:bg-white/[0.05] border border-black/[0.05] dark:border-white/[0.07] px-2 py-1.5">
+          <div className="rounded-xl bg-white/85 dark:bg-white/[0.05] border border-black/[0.05] dark:border-white/[0.07] px-2 py-1.5 [@media(max-height:540px)]:py-1 [@media(max-height:540px)]:px-1.5">
             <div className="text-[9.5px] sm:text-[10px] font-medium text-neutral-500 dark:text-neutral-400 truncate">
               {isTw ? '較上年增減' : isZh ? '较上年增减' : 'YoY Change'}
             </div>
-            <div className={`text-sm sm:text-base font-extrabold leading-tight mt-0.5 ${prevPt ? getSignedTextClass(yoyDelta) : 'text-neutral-400'}`}>
+            <div className={`text-sm sm:text-base [@media(max-height:540px)]:text-xs font-extrabold leading-tight mt-0.5 ${prevPt ? getSignedTextClass(yoyDelta) : 'text-neutral-400'}`}>
               {prevPt ? fmtSignedWan(yoyDelta, isZh) : '--'}
             </div>
             <div className={`text-[9.5px] font-semibold truncate ${prevPt ? getSignedTextClass(yoyPct) : 'text-neutral-400'}`}>
@@ -271,11 +274,11 @@ export const CollegeGraduatesModal: React.FC<CollegeGraduatesModalProps> = ({
             </div>
           </div>
 
-          <div className="rounded-xl bg-white/85 dark:bg-white/[0.05] border border-black/[0.05] dark:border-white/[0.07] px-2 py-1.5">
+          <div className="rounded-xl bg-white/85 dark:bg-white/[0.05] border border-black/[0.05] dark:border-white/[0.07] px-2 py-1.5 [@media(max-height:540px)]:py-1 [@media(max-height:540px)]:px-1.5">
             <div className="text-[9.5px] sm:text-[10px] font-medium text-neutral-500 dark:text-neutral-400 truncate">
               {isTw ? '歷史峰值' : isZh ? '历史峰值' : 'Peak Scale'}
             </div>
-            <div className="text-sm sm:text-base font-extrabold text-amber-600 dark:text-amber-400 leading-tight mt-0.5">
+            <div className="text-sm sm:text-base [@media(max-height:540px)]:text-xs font-extrabold text-amber-600 dark:text-amber-400 leading-tight mt-0.5">
               {fmtWan(peakPt.graduatesWan, isZh)}
             </div>
             <div className="text-[9.5px] font-medium text-neutral-500 dark:text-neutral-400 truncate">
@@ -287,12 +290,12 @@ export const CollegeGraduatesModal: React.FC<CollegeGraduatesModalProps> = ({
             </div>
           </div>
 
-          <div className="rounded-xl bg-white/85 dark:bg-white/[0.05] border border-black/[0.05] dark:border-white/[0.07] px-2 py-1.5">
+          <div className="rounded-xl bg-white/85 dark:bg-white/[0.05] border border-black/[0.05] dark:border-white/[0.07] px-2 py-1.5 [@media(max-height:540px)]:py-1 [@media(max-height:540px)]:px-1.5">
             <div className="text-[9.5px] sm:text-[10px] font-medium text-neutral-500 dark:text-neutral-400 truncate">
               {isTw ? '所屬階段' : isZh ? '所属阶段' : 'Cycle Phase'}
             </div>
             <div
-              className="text-[13px] sm:text-sm font-extrabold leading-tight mt-0.5 truncate"
+              className="text-[13px] sm:text-sm [@media(max-height:540px)]:text-xs font-extrabold leading-tight mt-0.5 truncate"
               style={{ color: focusedPhase.accentHex }}
             >
               {isTw ? focusedPhase.labelTw : isZh ? focusedPhase.labelZh : focusedPhase.labelEn}
@@ -305,9 +308,9 @@ export const CollegeGraduatesModal: React.FC<CollegeGraduatesModalProps> = ({
 
         <div className="contents landscape:flex-1 landscape:grid landscape:grid-cols-12 landscape:min-h-0 landscape:gap-2.5 lg:landscape:gap-3.5 landscape:items-stretch landscape:overflow-hidden">
         {/* Interactive Chart Card */}
-        <div className="rounded-2xl bg-white/90 dark:bg-white/[0.04] border border-black/[0.05] dark:border-white/[0.07] p-2.5 sm:p-3.5 landscape:col-span-7 landscape:min-h-0 landscape:h-full landscape:flex landscape:flex-col landscape:overflow-hidden">
+        <div className="rounded-2xl bg-white/90 dark:bg-white/[0.04] border border-black/[0.05] dark:border-white/[0.07] p-2.5 sm:p-3.5 [@media(max-height:540px)]:p-2 landscape:col-span-7 landscape:min-h-0 landscape:h-full landscape:flex landscape:flex-col landscape:overflow-hidden">
           {/* Dynamic scrubbing readout + legend */}
-          <div className="flex flex-wrap items-center justify-between gap-2 text-[11px] sm:text-xs tabular-nums mb-1.5">
+          <div className="shrink-0 flex flex-wrap items-center justify-between gap-2 text-[11px] sm:text-xs [@media(max-height:540px)]:text-[10.5px] tabular-nums mb-1.5 [@media(max-height:540px)]:mb-1">
             <div className="flex items-center gap-2 font-bold">
               <span className="text-neutral-900 dark:text-neutral-50">
                 {focusedPt.year}
@@ -335,11 +338,12 @@ export const CollegeGraduatesModal: React.FC<CollegeGraduatesModalProps> = ({
             </div>
           </div>
 
+          <div className="econ-chart-cq landscape:flex-1 landscape:min-h-0 landscape:flex landscape:items-center landscape:justify-center landscape:overflow-hidden">
           <svg
             ref={svgRef}
             viewBox={`0 0 ${W} ${H}`}
             preserveAspectRatio="xMidYMid meet"
-            className="w-full h-[200px] sm:h-[235px] landscape:flex-1 landscape:min-h-0 landscape:h-full landscape:max-h-full touch-none select-none overflow-visible cursor-crosshair"
+            className="w-full portrait:h-[200px] portrait:sm:h-[235px] landscape:h-full landscape:max-h-full touch-none select-none portrait:overflow-visible landscape:overflow-hidden cursor-crosshair"
             onPointerDown={handleSvgPointerDown}
             onPointerMove={handleSvgPointerMove}
             onPointerUp={handleSvgPointerUp}
@@ -505,6 +509,7 @@ export const CollegeGraduatesModal: React.FC<CollegeGraduatesModalProps> = ({
               </text>
             ))}
           </svg>
+          </div>
         </div>
 
         <div className="contents landscape:flex landscape:flex-col landscape:gap-2 landscape:col-span-5 landscape:h-full landscape:min-h-0 landscape:max-h-full landscape:overflow-y-auto landscape:overscroll-contain landscape:pb-1">

@@ -474,7 +474,7 @@ export const EnergyMarketPanel: React.FC<EnergyMarketPanelProps> = ({
     <div className="relative flex-1 min-h-0 flex flex-col gap-2 overflow-hidden">
       {/* 4-Track Energy Industry Chain Segmented Switcher + Inline Add Trigger */}
       <div className="flex items-center gap-2 w-full shrink-0">
-        <div className="mask-fade-x flex sm:grid sm:grid-cols-4 gap-0.5 p-1 rounded-full bg-black/[0.055] dark:bg-white/[0.08] border border-black/[0.05] dark:border-white/[0.09] flex-1 min-w-0 overflow-x-auto no-scrollbar">
+        <div className="h-8 [@media(orientation:landscape)_and_(max-height:580px)]:h-7 mask-fade-x flex sm:grid sm:grid-cols-4 items-center gap-0.5 p-0.5 rounded-full bg-black/[0.045] dark:bg-white/[0.065] border border-black/[0.04] dark:border-white/[0.07] flex-1 min-w-0 overflow-x-auto no-scrollbar">
           {ENERGY_SUBCATEGORY_TABS.map((tab) => {
             const isActive = subCategory === tab.id;
             return (
@@ -482,9 +482,9 @@ export const EnergyMarketPanel: React.FC<EnergyMarketPanelProps> = ({
                 key={tab.id}
                 type="button"
                 onClick={() => setSubCategory(tab.id)}
-                className={`shrink-0 whitespace-nowrap px-3 sm:px-2 py-1.5 rounded-full text-xs sm:text-[13px] transition-all text-center cursor-pointer min-w-0 ${
+                className={`h-full flex items-center justify-center shrink-0 whitespace-nowrap px-3 sm:px-2 rounded-full text-[11.5px] sm:text-xs transition-all text-center cursor-pointer min-w-0 ${
                   isActive
-                    ? 'bg-white dark:bg-[#3A3A3C] text-[#1D1D1F] dark:text-white font-semibold shadow-[0_1px_4px_rgba(0,0,0,0.08),0_0_0_0.5px_rgba(0,0,0,0.04)] dark:shadow-[0_1px_4px_rgba(0,0,0,0.35),inset_0_1px_0_rgba(255,255,255,0.12)]'
+                    ? 'bg-white dark:bg-[#3A3A3C] text-[#1D1D1F] dark:text-white font-semibold shadow-[0_1px_3px_rgba(0,0,0,0.08),0_0_0_0.5px_rgba(0,0,0,0.04)] dark:shadow-[0_1px_4px_rgba(0,0,0,0.35),inset_0_1px_0_rgba(255,255,255,0.12)]'
                     : 'text-[#6E6E73] dark:text-[#98989D] hover:text-[#1D1D1F] dark:hover:text-white font-medium'
                 }`}
               >
@@ -498,7 +498,7 @@ export const EnergyMarketPanel: React.FC<EnergyMarketPanelProps> = ({
           onClick={() => setIsAddModalOpen(true)}
           aria-label="添加自选能源品种"
           title="添加或管理自选能源品种"
-          className="w-8 h-8 rounded-full bg-black/[0.05] dark:bg-white/[0.08] hover:bg-black/[0.09] dark:hover:bg-white/[0.14] text-[#007AFF] dark:text-[#0A84FF] flex items-center justify-center active:scale-95 transition-all cursor-pointer shrink-0"
+          className="w-8 h-8 [@media(orientation:landscape)_and_(max-height:580px)]:w-7 [@media(orientation:landscape)_and_(max-height:580px)]:h-7 rounded-full bg-black/[0.05] dark:bg-white/[0.08] hover:bg-black/[0.09] dark:hover:bg-white/[0.14] text-[#007AFF] dark:text-[#0A84FF] flex items-center justify-center active:scale-95 transition-all cursor-pointer shrink-0"
         >
           <Plus className="w-4 h-4 stroke-[2.2]" />
         </button>

@@ -603,7 +603,7 @@ export const PmiPanoramaModal: React.FC<PmiPanoramaModalProps> = ({
       } ${
         expanded
           ? 'h-full min-h-[260px]'
-          : 'h-[340px] sm:h-[460px] lg:h-[520px] landscape:flex-1 landscape:min-h-0 landscape:h-full landscape:max-h-full'
+          : 'portrait:h-[340px] portrait:sm:h-[460px] portrait:lg:h-[520px] landscape:h-full landscape:max-h-full'
       }`}
       onPointerDown={handleSvgPointerDown}
       onPointerMove={handleSvgPointerMove}
@@ -900,17 +900,20 @@ export const PmiPanoramaModal: React.FC<PmiPanoramaModalProps> = ({
         dir={isRtl ? 'rtl' : 'ltr'}
       >
         <div
-          className="w-full max-w-[1040px] landscape:my-0 landscape:max-w-[min(96vw,1240px)] max-h-[95vh] sm:max-h-[93vh] landscape:h-full landscape:max-h-[min(820px,100%)] landscape:min-h-0 flex flex-col gap-2 landscape:gap-1.5 lg:landscape:gap-2 rounded-[22px] sm:rounded-[28px] bg-[#F5F5F7]/95 dark:bg-[#1C1C1E]/95 [.amoled-mode_&]:bg-[#09090B]/96 backdrop-blur-2xl border border-black/[0.08] dark:border-white/[0.1] shadow-[0_24px_60px_rgba(0,0,0,0.28)] p-2.5 sm:p-4 landscape:p-2.5 lg:landscape:p-3.5 overflow-y-auto landscape:overflow-hidden overscroll-contain"
+          role="dialog"
+          aria-modal="true"
+          aria-label={title}
+          className="econ-modal-cq w-full max-w-[1040px] landscape:my-0 landscape:max-w-[min(96vw,1240px)] max-h-[95vh] sm:max-h-[93vh] landscape:h-full landscape:max-h-[min(820px,100%)] landscape:min-h-0 flex flex-col gap-2 landscape:gap-1.5 lg:landscape:gap-2 rounded-[22px] sm:rounded-[28px] bg-[#F5F5F7]/95 dark:bg-[#1C1C1E]/95 [.amoled-mode_&]:bg-[#09090B]/96 backdrop-blur-2xl border border-black/[0.08] dark:border-white/[0.1] shadow-[0_24px_60px_rgba(0,0,0,0.28)] p-2.5 sm:p-4 landscape:p-2.5 lg:landscape:p-3.5 overflow-y-auto landscape:overflow-hidden overscroll-contain animate-modal-sheet"
           onClick={(e) => e.stopPropagation()}
         >
           {/* Header */}
-          <div className="shrink-0 flex items-start justify-between gap-2 px-0.5">
+          <div className="shrink-0 flex items-start justify-between gap-2 px-0.5 [@media(max-height:540px)]:pb-0.5">
             <div className="min-w-0">
-              <h3 className="text-[15px] sm:text-[18px] font-bold tracking-tight text-neutral-900 dark:text-neutral-50 truncate">
+              <h3 className="econ-modal-title text-[15px] sm:text-[18px] [@media(max-height:540px)]:text-[13.5px] font-bold tracking-tight text-neutral-900 dark:text-neutral-50 truncate">
                 {title}
               </h3>
-              <div className="flex flex-wrap items-center gap-x-1.5 text-[10.5px] sm:text-[11.5px] text-neutral-500 dark:text-neutral-400 mt-0.5">
-                <span>
+              <div className="flex flex-wrap items-center gap-x-1.5 text-[10.5px] sm:text-[11.5px] [@media(max-height:540px)]:text-[9.5px] text-neutral-500 dark:text-neutral-400 mt-0.5">
+                <span className="truncate">
                   {isZh
                     ? `横轴 = PMI水平（50为荣枯线），纵轴 = 相对 ${snapshot.prevYm} 环比变化`
                     : `X = Level (50 threshold), Y = MoM vs ${snapshot.prevYm}`}
@@ -922,22 +925,22 @@ export const PmiPanoramaModal: React.FC<PmiPanoramaModalProps> = ({
                 type="button"
                 onClick={() => void syncLive(true)}
                 disabled={isLoading}
-                className="w-8 h-8 rounded-full flex items-center justify-center text-neutral-500 hover:text-neutral-900 dark:hover:text-neutral-100 hover:bg-black/[0.05] dark:hover:bg-white/[0.08] transition-colors cursor-pointer"
+                className="w-8 h-8 [@media(max-height:540px)]:w-7 [@media(max-height:540px)]:h-7 rounded-full flex items-center justify-center text-neutral-500 hover:text-neutral-900 dark:hover:text-neutral-100 hover:bg-black/[0.05] dark:hover:bg-white/[0.08] transition-colors cursor-pointer"
                 aria-label={isZh ? '联网刷新最新PMI' : 'Sync live PMI'}
               >
                 <RefreshCw className={`w-4 h-4 ${isLoading ? 'animate-spin' : ''}`} />
               </button>
-              <CircleCloseButton onClick={handleClose} ariaLabel={isZh ? '关闭' : 'Close'} />
+              <CircleCloseButton onClick={handleClose} dataBack ariaLabel={isZh ? '关闭' : 'Close'} />
             </div>
           </div>
 
           {/* Year & Month Selector Bar */}
-          <div className="shrink-0 flex flex-wrap landscape:flex-nowrap items-center gap-1.5 px-1 py-1 rounded-xl bg-black/[0.045] dark:bg-white/[0.06]">
+          <div className="shrink-0 flex flex-wrap landscape:flex-nowrap items-center gap-1.5 px-1 py-1 [@media(max-height:540px)]:py-0.5 rounded-xl bg-black/[0.045] dark:bg-white/[0.06]">
             <button
               type="button"
               disabled={selectedIdx <= 0}
               onClick={() => setSelectedIdx((n) => Math.max(0, n - 1))}
-              className="w-7 h-7 rounded-lg flex items-center justify-center bg-white/80 dark:bg-white/[0.08] disabled:opacity-35 text-neutral-700 dark:text-neutral-200 hover:bg-white cursor-pointer"
+              className="w-7 h-7 [@media(max-height:540px)]:w-6 [@media(max-height:540px)]:h-6 rounded-lg flex items-center justify-center bg-white/80 dark:bg-white/[0.08] disabled:opacity-35 text-neutral-700 dark:text-neutral-200 hover:bg-white cursor-pointer"
               aria-label={isZh ? '上一个月' : 'Previous month'}
             >
               <ChevronLeft className="w-4 h-4" />
@@ -946,7 +949,7 @@ export const PmiPanoramaModal: React.FC<PmiPanoramaModalProps> = ({
             <select
               value={snapshot.year}
               onChange={(e) => handleYearChange(Number(e.target.value))}
-              className="h-7 px-2 rounded-lg bg-white dark:bg-[#2C2C2E] border border-black/[0.06] dark:border-white/[0.1] text-xs font-mono font-bold text-neutral-900 dark:text-neutral-50 outline-none cursor-pointer"
+              className="h-7 [@media(max-height:540px)]:h-6 px-2 rounded-lg bg-white dark:bg-[#2C2C2E] border border-black/[0.06] dark:border-white/[0.1] text-xs [@media(max-height:540px)]:text-[11px] font-mono font-bold text-neutral-900 dark:text-neutral-50 outline-none cursor-pointer"
             >
               {availableYears.map((y) => (
                 <option key={y} value={y}>
@@ -964,7 +967,7 @@ export const PmiPanoramaModal: React.FC<PmiPanoramaModalProps> = ({
                     key={item.ym}
                     type="button"
                     onClick={() => setSelectedIdx(idx)}
-                    className={`shrink-0 px-2 py-1 rounded-lg text-[11px] font-mono font-bold transition-all cursor-pointer ${
+                    className={`shrink-0 px-2 py-1 [@media(max-height:540px)]:py-0.5 rounded-lg text-[11px] [@media(max-height:540px)]:text-[10px] font-mono font-bold transition-all cursor-pointer ${
                       active
                         ? 'bg-white dark:bg-[#2C2C2E] text-neutral-900 dark:text-neutral-50 shadow-xs'
                         : 'text-neutral-500 dark:text-neutral-400 hover:text-neutral-800 dark:hover:text-neutral-200'
@@ -981,16 +984,16 @@ export const PmiPanoramaModal: React.FC<PmiPanoramaModalProps> = ({
               type="button"
               disabled={selectedIdx >= timeline.length - 1}
               onClick={() => setSelectedIdx((n) => Math.min(timeline.length - 1, n + 1))}
-              className="w-7 h-7 rounded-lg flex items-center justify-center bg-white/80 dark:bg-white/[0.08] disabled:opacity-35 text-neutral-700 dark:text-neutral-200 hover:bg-white cursor-pointer"
+              className="w-7 h-7 [@media(max-height:540px)]:w-6 [@media(max-height:540px)]:h-6 rounded-lg flex items-center justify-center bg-white/80 dark:bg-white/[0.08] disabled:opacity-35 text-neutral-700 dark:text-neutral-200 hover:bg-white cursor-pointer"
               aria-label={isZh ? '下一个月' : 'Next month'}
             >
               <ChevronRight className="w-4 h-4" />
             </button>
           </div>
 
-          {/* Landscape 6:6 Split Body (exact portrait stack preserved via contents/order) */}
+          {/* Landscape 7:5 Split Body (exact portrait stack preserved via contents/order) */}
           <div className="flex flex-col gap-2 landscape:flex-1 landscape:grid landscape:grid-cols-12 landscape:min-h-0 landscape:gap-2.5 lg:landscape:gap-3.5 landscape:items-stretch landscape:overflow-hidden">
-            <div className="contents landscape:flex landscape:flex-col landscape:justify-start landscape:gap-2.5 landscape:col-span-5 landscape:h-full landscape:min-h-0 landscape:max-h-full landscape:overflow-y-auto landscape:overscroll-contain landscape:order-2 landscape:pb-1">
+            <div className="contents landscape:flex landscape:flex-col landscape:justify-between landscape:gap-2 landscape:col-span-5 landscape:h-full landscape:min-h-0 landscape:max-h-full landscape:overflow-y-auto landscape:overscroll-contain landscape:order-2 landscape:pb-1">
               {/* Dynamic KPI Strip */}
               <div className="shrink-0 order-1 grid grid-cols-4 landscape:grid-cols-2 gap-1.5 [@media(max-height:540px)]:gap-1 tabular-nums">
             <div className="rounded-xl bg-white/85 dark:bg-white/[0.05] border border-black/[0.05] dark:border-white/[0.07] px-2 py-1.5">
@@ -1083,9 +1086,9 @@ export const PmiPanoramaModal: React.FC<PmiPanoramaModalProps> = ({
             </div>
 
             {/* Four-Quadrant Panorama Scatter Chart Card */}
-            <div className="order-2 landscape:order-1 landscape:col-span-7 landscape:min-h-0 landscape:h-full landscape:flex landscape:flex-col landscape:overflow-hidden rounded-2xl bg-white/90 dark:bg-white/[0.04] border border-black/[0.05] dark:border-white/[0.07] p-2 sm:p-3">
+            <div className="order-2 landscape:order-1 landscape:col-span-7 landscape:min-h-0 landscape:h-full landscape:flex landscape:flex-col landscape:overflow-hidden rounded-2xl bg-white/90 dark:bg-white/[0.04] border border-black/[0.05] dark:border-white/[0.07] p-2 sm:p-3 [@media(max-height:540px)]:p-1.5">
             {/* Compact legend + zoom / fullscreen toolbar */}
-            <div className="flex flex-wrap items-center justify-between gap-2 text-[10.5px] sm:text-[11px] mb-1.5 px-0.5">
+            <div className="shrink-0 flex flex-wrap items-center justify-between gap-2 text-[10.5px] sm:text-[11px] [@media(max-height:540px)]:text-[10px] mb-1.5 [@media(max-height:540px)]:mb-1 px-0.5">
               <div className="flex flex-wrap items-center gap-x-2.5 gap-y-0.5 font-medium text-neutral-600 dark:text-neutral-300">
                 <span className="inline-flex items-center gap-1">
                   <span className="w-2.5 h-2.5 rounded-full" style={{ backgroundColor: palette.up.hex }} />
@@ -1106,9 +1109,13 @@ export const PmiPanoramaModal: React.FC<PmiPanoramaModalProps> = ({
               {renderZoomToolbar(false)}
             </div>
 
-            {!isExpanded && renderSvgChart(false)}
+            {!isExpanded && (
+              <div className="econ-chart-cq landscape:flex-1 landscape:min-h-0 landscape:flex landscape:items-center landscape:justify-center landscape:overflow-hidden">
+                {renderSvgChart(false)}
+              </div>
+            )}
 
-            <div className="mt-1 flex items-center justify-between text-[10px] text-neutral-400 dark:text-neutral-500 px-0.5">
+            <div className="shrink-0 mt-1 flex items-center justify-between text-[10px] [@media(max-height:540px)]:text-[9.5px] text-neutral-400 dark:text-neutral-500 px-0.5">
               <span>
                 {view.zoom > 1.01
                   ? isZh
