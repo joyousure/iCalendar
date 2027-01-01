@@ -1,6 +1,37 @@
+import fs from 'node:fs';
+import path from 'node:path';
 import { defineConfig, type PluginOption } from 'vite';
 import react from '@vitejs/plugin-react';
 import tailwindcss from '@tailwindcss/vite';
+
+function minifyDistJsonPlugin(): PluginOption {
+  const minifyDir = (dir: string) => {
+    if (!fs.existsSync(dir)) return;
+    for (const entry of fs.readdirSync(dir, { withFileTypes: true })) {
+      const fullPath = path.join(dir, entry.name);
+      if (entry.isDirectory()) {
+        minifyDir(fullPath);
+      } else if (entry.name.endsWith('.json')) {
+        try {
+          const raw = fs.readFileSync(fullPath, 'utf8');
+          const compact = JSON.stringify(JSON.parse(raw));
+          if (compact.length < raw.length) {
+            fs.writeFileSync(fullPath, compact, 'utf8');
+          }
+        } catch {
+          // Leave unreadable/non-JSON files untouched
+        }
+      }
+    }
+  };
+  return {
+    name: 'minify-dist-data-json',
+    apply: 'build',
+    closeBundle() {
+      minifyDir(path.resolve(process.cwd(), 'dist', 'data'));
+    },
+  };
+}
 
 export default defineConfig(async ({ command, mode }) => {
   const isCapacitorBuild = mode === 'capacitor' || process.env.CAPACITOR_BUILD === '1';
@@ -50,16 +81,63 @@ export default defineConfig(async ({ command, mode }) => {
           ],
         },
         workbox: {
-          globPatterns: ['**/*.{js,css,html,ico,png,svg,woff,woff2}'],
-          globIgnores: [
-            'data/k12/**',
-            'data/life-guide/**',
-            '**/data/k12/**',
-            '**/data/life-guide/**',
+          // Precache only the lightweight app shell & icons so PWA install finishes fast;
+          // heavy lazy chunks and data packs are cached on demand via runtimeCaching.
+          globPatterns: [
+            'index.html',
+            'assets/index-*.{js,css}',
+            'assets/vendor-react-*.js',
+            'assets/rolldown-runtime-*.js',
+            'assets/icons-*.js',
+            'assets/i18n-*.js',
+            'assets/storage-*.js',
+            'assets/lunar-weather-*.js',
+            'assets/holidayCn-*.js',
           ],
-          maximumFileSizeToCacheInBytes: 8 * 1024 * 1024,
+          globIgnores: [
+            'data/**',
+            '**/data/**',
+            'assets/MajorMacroMatrixModal-*.js',
+            'assets/finance-core-*.js',
+            'assets/i18n-extra-*.js',
+          ],
+          maximumFileSizeToCacheInBytes: 2 * 1024 * 1024,
           navigateFallback: 'index.html',
           navigateFallbackDenylist: [/^\/api\//],
+          runtimeCaching: [
+            {
+              urlPattern: /\/api\//,
+              handler: 'NetworkOnly',
+            },
+            {
+              urlPattern: /\/assets\/.*\.(?:js|css)$/,
+              handler: 'StaleWhileRevalidate',
+              options: {
+                cacheName: 'ical-lazy-assets',
+                expiration: {
+                  maxEntries: 80,
+                  maxAgeSeconds: 60 * 60 * 24 * 30,
+                },
+                cacheableResponse: {
+                  statuses: [0, 200],
+                },
+              },
+            },
+            {
+              urlPattern: /\/data\/.*\.json$/,
+              handler: 'StaleWhileRevalidate',
+              options: {
+                cacheName: 'ical-data-json',
+                expiration: {
+                  maxEntries: 40,
+                  maxAgeSeconds: 60 * 60 * 24 * 7,
+                },
+                cacheableResponse: {
+                  statuses: [0, 200],
+                },
+              },
+            },
+          ],
           cleanupOutdatedCaches: true,
           clientsClaim: true,
           skipWaiting: true,
@@ -90,6 +168,7 @@ export default defineConfig(async ({ command, mode }) => {
       },
       react(),
       tailwindcss(),
+      minifyDistJsonPlugin(),
       ...pwaPlugins,
     ],
     resolve: {
