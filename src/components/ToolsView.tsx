@@ -1580,6 +1580,7 @@ export const ToolsView: React.FC<ToolsViewProps> = ({
   );
 
   const isOpinionsDetail = viewMode === 'detail' && activeTab === 'opinions';
+  const isMacroDetail = viewMode === 'detail' && activeTab === 'macro';
   const isSpeedtestDetail = viewMode === 'detail' && activeTab === 'speedtest';
   const isFullWidthEmbeddedDetail =
     viewMode === 'detail' && (activeTab === 'explore' || activeTab === 'laws');
@@ -1602,6 +1603,8 @@ export const ToolsView: React.FC<ToolsViewProps> = ({
           ? `h-dvh overflow-hidden gap-1.5 sm:gap-2 pt-0 px-0 pb-0 bg-[#F2F2F7] dark:bg-black [.amoled-mode_&]:bg-black ${
               isFullWidthEmbeddedDetail ? 'max-w-none' : 'max-w-7xl'
             } select-none`
+          : isMacroDetail
+          ? 'h-dvh overflow-hidden gap-1 pt-[max(0.35rem,var(--safe-top,env(safe-area-inset-top)))] sm:pt-2 [@media(max-height:580px)]:pt-[max(0.25rem,var(--safe-top,env(safe-area-inset-top)))] px-2 sm:px-4 pb-0 bg-[#F2F2F7] dark:bg-black [.amoled-mode_&]:bg-black max-w-[1440px] select-none'
           : `h-dvh overflow-hidden gap-1.5 sm:gap-2 pt-[max(0.5rem,var(--safe-top,env(safe-area-inset-top)))] sm:pt-3 [@media(max-height:580px)]:pt-[max(0.35rem,var(--safe-top,env(safe-area-inset-top)))] px-3 sm:px-5 pb-1.5 md:pb-2 bg-[#F2F2F7] dark:bg-black [.amoled-mode_&]:bg-black ${
               isOpinionsDetail ? 'max-w-[1440px] select-text' : isStocksSplitDetail ? 'max-w-[1440px] select-none' : 'max-w-7xl select-none'
             }`
@@ -1682,7 +1685,7 @@ export const ToolsView: React.FC<ToolsViewProps> = ({
           key={activeTab}
           className={`flex-1 min-h-0 flex flex-col animate-tool-expand ${
             activeTab === 'macro'
-              ? 'pb-[max(0.25rem,env(safe-area-inset-bottom))] [@media(max-height:600px)]:pb-0'
+              ? 'pb-[max(0.15rem,env(safe-area-inset-bottom))] [@media(max-height:600px)]:pb-0'
               : activeTab === 'stocks'
               ? 'pb-0 md:pb-0'
               : activeTab === 'travel' ||

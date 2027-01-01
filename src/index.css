@@ -514,20 +514,20 @@ html.tv-mode textarea:focus-visible {
   width: 100%;
   min-width: 0;
   min-height: 0;
-  --matrix-font: clamp(9px, 1.42dvh, 12.5px);
-  --matrix-head-font: clamp(8px, 1.24dvh, 11px);
-  --matrix-cell-py: clamp(1.5px, 0.42dvh, 7px);
-  --matrix-head-py: clamp(1.5px, 0.36dvh, 5.5px);
+  --matrix-font: clamp(8.5px, 1.38dvh, 12.5px);
+  --matrix-head-font: clamp(8px, 1.2dvh, 11px);
+  --matrix-cell-py: clamp(1px, 0.3dvh, 6.5px);
+  --matrix-head-py: clamp(1px, 0.28dvh, 5px);
   --matrix-spacing-x: 1.5px;
-  --matrix-spacing-y: clamp(0.75px, 0.18dvh, 2px);
-  --matrix-group-title: clamp(8.5px, 1.38dvh, 12px);
-  --matrix-group-cadence: clamp(7px, 1.02dvh, 9.5px);
+  --matrix-spacing-y: clamp(0.5px, 0.14dvh, 1.75px);
+  --matrix-group-title: clamp(8px, 1.32dvh, 12px);
+  --matrix-group-cadence: clamp(6.75px, 0.96dvh, 9.5px);
 }
 
 .econ-matrix-table {
   border-spacing: var(--matrix-spacing-x) var(--matrix-spacing-y);
   font-size: var(--matrix-font);
-  line-height: 1.12;
+  line-height: 1.08;
   min-height: 100%;
   height: 100%;
 }
@@ -539,22 +539,22 @@ html.tv-mode textarea:focus-visible {
 .econ-matrix-head-cell {
   padding-block: var(--matrix-head-py);
   font-size: var(--matrix-head-font);
-  line-height: 1.1;
+  line-height: 1.06;
 }
 
 .econ-matrix-cell {
   padding-block: var(--matrix-cell-py);
-  line-height: 1.12;
+  line-height: 1.08;
 }
 
 .econ-matrix-group-title {
   font-size: var(--matrix-group-title);
-  line-height: 1.1;
+  line-height: 1.05;
 }
 
 .econ-matrix-group-cadence {
   font-size: var(--matrix-group-cadence);
-  line-height: 1.05;
+  line-height: 1.02;
 }
 
 .econ-matrix-sticky-1 {
@@ -584,25 +584,36 @@ html.tv-mode textarea:focus-visible {
   box-shadow: -4px 0 10px -6px rgba(0, 0, 0, 0.65);
 }
 
-@media (max-height: 650px) {
+@media (max-height: 780px) {
   .econ-matrix-cq {
-    --matrix-font: clamp(8px, 1.55dvh, 10.5px);
-    --matrix-head-font: clamp(7.5px, 1.35dvh, 9.5px);
+    --matrix-cell-py: clamp(0.75px, 0.22dvh, 2.5px);
+    --matrix-head-py: clamp(1px, 0.2dvh, 2.25px);
+    --matrix-spacing-y: clamp(0.5px, 0.11dvh, 1px);
+  }
+}
+
+@media (max-height: 680px) {
+  .econ-matrix-cq {
+    --matrix-font: clamp(8px, 1.48dvh, 10.5px);
+    --matrix-head-font: clamp(7.5px, 1.3dvh, 9.5px);
     --matrix-cell-py: 1px;
     --matrix-head-py: 1px;
     --matrix-spacing-y: 0.5px;
-    --matrix-group-title: clamp(7.5px, 1.4dvh, 10px);
+    --matrix-group-title: clamp(7.5px, 1.36dvh, 10px);
+  }
+  .econ-matrix-group-cadence-single {
+    display: none;
   }
 }
 
 @media (max-height: 540px) {
   .econ-matrix-cq {
-    --matrix-font: clamp(7.5px, 1.72dvh, 9.5px);
-    --matrix-head-font: clamp(7px, 1.45dvh, 8.75px);
+    --matrix-font: clamp(7.25px, 1.65dvh, 9.25px);
+    --matrix-head-font: clamp(6.75px, 1.4dvh, 8.5px);
     --matrix-cell-py: 0.5px;
     --matrix-head-py: 0.5px;
     --matrix-spacing-y: 0.5px;
-    --matrix-group-title: clamp(7.5px, 1.55dvh, 9.5px);
+    --matrix-group-title: clamp(7.25px, 1.5dvh, 9.25px);
   }
   .econ-matrix-group-cadence-single {
     display: none;
