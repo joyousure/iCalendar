@@ -1,15 +1,15 @@
 {
   "ok": true,
-  "syncedAt": 1798812664242,
+  "syncedAt": 1798844423914,
   "sourcesUsed": [
     "WSJ Markets",
     "WSJ Economy",
     "WSJ World",
     "Federal Reserve",
-    "Google Business",
+    "Eastmoney/NBS",
     "CNBC Economy",
-    "第一财经 Yicai",
-    "Eastmoney/NBS"
+    "Google Business",
+    "第一财经 Yicai"
   ],
   "series": {
     "ind_va": [
@@ -1455,26 +1455,6 @@
       "pubDate": "2027-01-01"
     },
     {
-      "media": "Google Business",
-      "title": "China calls for strict controls on AI to curb 'extreme risks' in new draft law - ABC News - Breaking News, Latest News and Videos",
-      "pubDate": "2027-01-01"
-    },
-    {
-      "media": "Google Business",
-      "title": "OpenAI, Anthropic, Google, Meta and other AI companies will be regulated under New York's RAISE Act, which goes into effect Jan. 1 - CNBC",
-      "pubDate": "2027-01-01"
-    },
-    {
-      "media": "Google Business",
-      "title": "Prediction: Nvidia Stock Will Trade at This Price by the End of 2027 - Yahoo Finance",
-      "pubDate": "2026-12-31"
-    },
-    {
-      "media": "Google Business",
-      "title": "The US Benchmark Yield Is Set to End the Year at 25-Year Peak - Bloomberg.com",
-      "pubDate": "2026-12-31"
-    },
-    {
       "media": "CNBC Economy",
       "title": "China's factory activity contracts for a third straight month",
       "pubDate": "2026-12-31"
@@ -1495,34 +1475,54 @@
       "pubDate": "2026-12-28"
     },
     {
-      "media": "第一财经 Yicai",
-      "title": "长城汽车：2026年12月销售新车13.5万辆，同比增长8.56%",
+      "media": "Google Business",
+      "title": "NVIDIA Has Lost Nearly 26% This Year. Anyone Investing in the Stock Should Circle Jan. 15 - Yahoo Finance",
+      "pubDate": "2027-01-01"
+    },
+    {
+      "media": "Google Business",
+      "title": "‘Get ready for Monday’ as data point to New Year’s swings - Jim Bianco (SPY) - Seeking Alpha",
+      "pubDate": "2027-01-01"
+    },
+    {
+      "media": "Google Business",
+      "title": "I tried Tesla's Cybercab. It was pretty impressive — with a few hiccups. - Business Insider",
+      "pubDate": "2027-01-01"
+    },
+    {
+      "media": "Google Business",
+      "title": "I never thought a Toyota RAV4 could drive like this - USA Today",
       "pubDate": "2027-01-01"
     },
     {
       "media": "第一财经 Yicai",
-      "title": "特朗普回应是否向古巴派地面部队",
-      "pubDate": "2027-01-01"
+      "title": "美国延长对古巴东部部分空域的飞行禁令",
+      "pubDate": "2027-01-02"
     },
     {
       "media": "第一财经 Yicai",
-      "title": "周五重大事件汇总",
-      "pubDate": "2027-01-01"
+      "title": "伊朗马什哈德传出若干爆炸声",
+      "pubDate": "2027-01-02"
     },
     {
       "media": "第一财经 Yicai",
-      "title": "2027元旦节票房1.85亿元",
-      "pubDate": "2027-01-01"
+      "title": "消息人士称以色列进入“最高戒备状态” 将跟随美方行动",
+      "pubDate": "2027-01-02"
     },
     {
       "media": "第一财经 Yicai",
-      "title": "土耳其伊斯坦布尔举行大规模集会声援巴勒斯坦",
-      "pubDate": "2027-01-01"
+      "title": "伊朗高级官员：如敌人发动新的侵略 将面临伊朗的反击",
+      "pubDate": "2027-01-02"
     },
     {
       "media": "第一财经 Yicai",
-      "title": "第四次全国农业普查现场登记正式启动",
-      "pubDate": "2027-01-01"
+      "title": "哥伦比亚称打死约29名非法武装人员",
+      "pubDate": "2027-01-02"
+    },
+    {
+      "media": "第一财经 Yicai",
+      "title": "英国外交部暂时撤离驻伊朗工作人员",
+      "pubDate": "2027-01-02"
     }
   ]
 }
