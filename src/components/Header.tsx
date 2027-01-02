@@ -376,9 +376,9 @@ export const Header: React.FC<HeaderProps> = ({
 
   return (
     <header className="sticky top-0 z-40 pt-[var(--safe-top,env(safe-area-inset-top))] bg-[#F2F2F7]/75 dark:bg-black/75 backdrop-blur-2xl backdrop-saturate-[180%] border-b border-black/[0.06] dark:border-white/[0.09] transition-colors select-none">
-      <div className="flex items-center justify-between gap-1.5 sm:gap-3 px-3 sm:px-5 h-12 sm:h-14 [@media(orientation:landscape)_and_(max-height:500px)]:h-10 max-w-7xl mx-auto w-full flex-nowrap">
+      <div className="flex items-center justify-between gap-1 sm:gap-3 px-2 sm:px-5 h-12 sm:h-14 [@media(orientation:landscape)_and_(max-height:500px)]:h-10 max-w-7xl mx-auto w-full flex-nowrap">
         {/* 1. Left: Icon-only 34px Back + Interactive Month/View Selector */}
-        <div className="relative flex items-center gap-1 shrink-0 min-w-0" ref={viewMenuRef}>
+        <div className="relative flex items-center gap-0.5 sm:gap-1 shrink min-w-0" ref={viewMenuRef}>
           {canGoBack && onSystemBack && (
             <CircleBackButton
               onClick={onSystemBack}
@@ -392,11 +392,11 @@ export const Header: React.FC<HeaderProps> = ({
               setIsSettingsMenuOpen(false);
               setIsViewMenuOpen((prev) => !prev);
             }}
-            className="flex items-center gap-1 min-h-[34px] py-1 px-1.5 -ms-0.5 rounded-xl hover:bg-black/[0.05] dark:hover:bg-white/[0.08] transition-colors cursor-pointer whitespace-nowrap min-w-0 shrink"
+            className="flex items-center gap-1 min-h-[34px] py-1 px-1 sm:px-1.5 -ms-0.5 rounded-xl hover:bg-black/[0.05] dark:hover:bg-white/[0.08] transition-colors cursor-pointer whitespace-nowrap min-w-0 shrink"
             aria-expanded={isViewMenuOpen}
             aria-label={getDisplayTitle()}
           >
-            <h1 className="text-[16px] sm:text-xl font-bold tracking-tight text-neutral-950 dark:text-[#F5F5F7] whitespace-nowrap truncate max-w-[132px] xs:max-w-[164px] sm:max-w-none leading-none">
+            <h1 className="text-[15.5px] sm:text-xl font-bold tracking-tight text-neutral-950 dark:text-[#F5F5F7] whitespace-nowrap truncate max-w-[116px] xs:max-w-[148px] sm:max-w-none leading-none">
               {getDisplayTitle()}
             </h1>
             <span
@@ -462,7 +462,7 @@ export const Header: React.FC<HeaderProps> = ({
           onTouchEnd={handleTouchEnd}
           onMouseDown={handleMouseDown}
           onMouseUp={handleMouseUp}
-          className={`flex items-center justify-center gap-1 sm:gap-1.5 px-2 py-1 rounded-full cursor-grab active:cursor-grabbing select-none min-w-0 overflow-hidden whitespace-nowrap ${
+          className={`flex items-center justify-center gap-1 sm:gap-1.5 px-1 sm:px-2 py-1 rounded-full cursor-grab active:cursor-grabbing select-none shrink-0 whitespace-nowrap ${
             activeMode === 'hud'
               ? 'bg-neutral-950 text-cyan-400'
               : 'hover:bg-black/[0.04] dark:hover:bg-white/[0.07]'
@@ -493,7 +493,7 @@ export const Header: React.FC<HeaderProps> = ({
                   onOpenWorldClock?.(c.city);
                 }}
                 aria-label={`${c.title} ${c.weekday} ${c.time}`}
-                className="inline-flex items-baseline gap-1 cursor-pointer transition-opacity hover:opacity-80 active:scale-[0.98] shrink-0 whitespace-nowrap"
+                className="inline-flex items-baseline gap-0.5 sm:gap-1 cursor-pointer transition-opacity hover:opacity-80 active:scale-[0.98] shrink-0 whitespace-nowrap"
               >
                 <span
                   className={`text-[9.5px] sm:text-[10.5px] font-semibold tracking-wide leading-none ${
@@ -518,12 +518,12 @@ export const Header: React.FC<HeaderProps> = ({
           ))}
         </div>
 
-        {/* 3. Right: Compact Weather Chip + 34px Frosted Circular Controls (+ / Search / MoreVertical / Offline Shield) */}
-        <div className="flex items-center gap-1.5 shrink-0 z-20">
+        {/* 3. Right: Compact Weather Chip + Borderless Icon Controls (Search / MoreVertical / Offline Shield) */}
+        <div className="flex items-center gap-0.5 sm:gap-1 shrink-0 z-20">
           <button
             type="button"
             onClick={onOpenWeather}
-            className="flex items-center gap-1 px-1.5 sm:px-2 py-1 rounded-full bg-transparent hover:bg-black/[0.05] dark:hover:bg-white/[0.08] transition-colors active:scale-95 text-[11px] font-semibold text-neutral-800 dark:text-neutral-100 cursor-pointer shrink-0 whitespace-nowrap"
+            className="flex items-center gap-0.5 sm:gap-1 px-1 sm:px-1.5 py-1 rounded-full bg-transparent hover:bg-black/[0.04] dark:hover:bg-white/[0.08] transition-colors active:scale-95 text-[11px] font-semibold text-neutral-800 dark:text-neutral-100 cursor-pointer shrink-0 whitespace-nowrap"
             title={`${location?.name || ui.currentLocationDefault} · ${ui.weatherBtnTooltip}`}
             aria-label={ui.weatherBtnTooltip}
           >
@@ -533,18 +533,18 @@ export const Header: React.FC<HeaderProps> = ({
             </span>
           </button>
 
-          {/* Search 34px Circular Frosted Button */}
+          {/* Search Icon-Only Button (No Resting Halo) */}
           <button
             type="button"
             onClick={onOpenSearch}
-            className="w-[34px] h-[34px] rounded-full bg-black/[0.06] dark:bg-white/[0.10] hover:bg-black/[0.11] dark:hover:bg-white/[0.16] text-neutral-900 dark:text-white flex items-center justify-center transition-all active:scale-92 cursor-pointer shrink-0"
+            className="w-7 h-7 sm:w-8 sm:h-8 rounded-full bg-transparent hover:bg-black/[0.04] dark:hover:bg-white/[0.08] active:bg-black/[0.06] dark:active:bg-white/[0.10] text-neutral-900 dark:text-white flex items-center justify-center transition-all active:scale-92 cursor-pointer shrink-0"
             title={ui.searchBtnTooltip}
             aria-label={ui.searchBtnTooltip}
           >
-            <Search className="w-[16px] h-[16px] stroke-[1.9]" />
+            <Search className="w-[16px] h-[16px] stroke-[1.85]" />
           </button>
 
-          {/* Settings Vertical 3-Dots 34px Circular Frosted Button */}
+          {/* Settings Vertical 3-Dots Icon-Only Button (No Resting Halo) */}
           <div className="relative shrink-0" ref={settingsMenuRef}>
             <button
               type="button"
@@ -552,17 +552,17 @@ export const Header: React.FC<HeaderProps> = ({
                 setIsViewMenuOpen(false);
                 setIsSettingsMenuOpen((prev) => !prev);
               }}
-              className={`relative w-[34px] h-[34px] rounded-full flex items-center justify-center transition-all active:scale-92 cursor-pointer shrink-0 ${
+              className={`relative w-7 h-7 sm:w-8 sm:h-8 rounded-full flex items-center justify-center transition-all active:scale-92 cursor-pointer shrink-0 ${
                 isSettingsMenuOpen
-                  ? 'bg-black/[0.12] dark:bg-white/[0.18] text-neutral-950 dark:text-white'
-                  : 'bg-black/[0.06] dark:bg-white/[0.10] hover:bg-black/[0.11] dark:hover:bg-white/[0.16] text-neutral-900 dark:text-white'
+                  ? 'bg-black/[0.06] dark:bg-white/[0.10] text-neutral-950 dark:text-white'
+                  : 'bg-transparent hover:bg-black/[0.04] dark:hover:bg-white/[0.08] active:bg-black/[0.06] dark:active:bg-white/[0.10] text-neutral-900 dark:text-white'
               }`}
               title={t.navSettings}
               aria-label={t.navSettings}
               aria-expanded={isSettingsMenuOpen}
               aria-haspopup="menu"
             >
-              <MoreVertical className="w-[16px] h-[16px] stroke-[1.9]" />
+              <MoreVertical className="w-[16px] h-[16px] stroke-[1.85]" />
             </button>
 
             {isSettingsMenuOpen && (
@@ -605,7 +605,7 @@ export const Header: React.FC<HeaderProps> = ({
             <button
               type="button"
               onClick={() => (onOpenPrivacy ? onOpenPrivacy() : onOpenSettings())}
-              className="w-[34px] h-[34px] flex items-center justify-center rounded-full bg-emerald-500/12 dark:bg-emerald-500/20 text-emerald-600 dark:text-emerald-400 border border-emerald-500/25 transition-all active:scale-92 cursor-pointer shrink-0 animate-fade-in"
+              className="w-7 h-7 sm:w-8 sm:h-8 flex items-center justify-center rounded-full bg-emerald-500/12 dark:bg-emerald-500/20 text-emerald-600 dark:text-emerald-400 border border-emerald-500/25 transition-all active:scale-92 cursor-pointer shrink-0 animate-fade-in"
               title={ui.offlineModeActive}
               aria-label={ui.offlineModeActive}
             >
