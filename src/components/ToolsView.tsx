@@ -1495,7 +1495,7 @@ export const ToolsView: React.FC<ToolsViewProps> = ({
           {
             id: 'tax_customs' as ToolSubTab,
             label: isChinese ? '财税关务' : 'Tax & Customs',
-            desc: isChinese ? '依法缴税跨境合规' : 'Tax & cross-border',
+            desc: isChinese ? '纳税与关务合规' : 'Tax & cross-border',
           },
           {
             id: 'laws' as ToolSubTab,

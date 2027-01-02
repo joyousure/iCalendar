@@ -228,13 +228,13 @@ export const BottomDock: React.FC<BottomDockProps> = ({
     <nav
       aria-label="Bottom Navigation"
       aria-hidden={hideDock}
-      className={`fixed inset-x-4 bottom-[calc(10px+env(safe-area-inset-bottom))] mx-auto max-w-[440px] z-40 select-none transition-all duration-240 ease-[cubic-bezier(0.32,0.72,0,1)] [@media(orientation:landscape)_and_(max-height:500px)]:inset-y-0 [@media(orientation:landscape)_and_(max-height:500px)]:my-auto [@media(orientation:landscape)_and_(max-height:500px)]:inset-x-auto [@media(orientation:landscape)_and_(max-height:500px)]:start-0 [@media(orientation:landscape)_and_(max-height:500px)]:ms-3 [@media(orientation:landscape)_and_(max-height:500px)]:w-[70px] [@media(orientation:landscape)_and_(max-height:500px)]:h-auto [@media(orientation:landscape)_and_(max-height:500px)]:max-w-none [@media(orientation:landscape)_and_(max-height:500px)]:mx-0 [@media(orientation:landscape)_and_(max-height:500px)]:z-30 ${
+      className={`fixed inset-x-4 bottom-[calc(10px+env(safe-area-inset-bottom))] mx-auto max-w-[440px] z-40 select-none transition-all duration-240 ease-[cubic-bezier(0.32,0.72,0,1)] [@media(orientation:landscape)_and_(max-height:500px)]:inset-y-0 [@media(orientation:landscape)_and_(max-height:500px)]:my-auto [@media(orientation:landscape)_and_(max-height:500px)]:inset-x-auto [@media(orientation:landscape)_and_(max-height:500px)]:start-0 [@media(orientation:landscape)_and_(max-height:500px)]:ms-3 [@media(orientation:landscape)_and_(max-height:500px)]:w-[70px] [@media(orientation:landscape)_and_(max-height:500px)]:h-fit [@media(orientation:landscape)_and_(max-height:500px)]:max-w-none [@media(orientation:landscape)_and_(max-height:500px)]:mx-0 [@media(orientation:landscape)_and_(max-height:500px)]:z-30 ${
         hideDock
           ? 'pointer-events-none opacity-0 translate-y-[120%] [@media(orientation:landscape)_and_(max-height:500px)]:translate-y-0 [@media(orientation:landscape)_and_(max-height:500px)]:-translate-x-[130%]'
           : 'pointer-events-auto opacity-100 translate-y-0 [@media(orientation:landscape)_and_(max-height:500px)]:translate-x-0'
       }`}
     >
-      <div className="w-full h-full px-1.5 py-1.5 rounded-full bg-white/82 dark:bg-[#1C1C1E]/82 backdrop-blur-2xl backdrop-saturate-[180%] border border-black/[0.06] dark:border-white/[0.10] shadow-[0_8px_32px_rgba(0,0,0,0.08)] dark:shadow-[0_12px_36px_rgba(0,0,0,0.48)] [@media(orientation:landscape)_and_(max-height:500px)]:rounded-[28px] [@media(orientation:landscape)_and_(max-height:500px)]:px-2 [@media(orientation:landscape)_and_(max-height:500px)]:py-3 [@media(orientation:landscape)_and_(max-height:500px)]:flex [@media(orientation:landscape)_and_(max-height:500px)]:flex-col [@media(orientation:landscape)_and_(max-height:500px)]:justify-center transition-colors">
+      <div className="w-full h-full px-1.5 py-1.5 rounded-full bg-white/82 dark:bg-[#1C1C1E]/82 backdrop-blur-2xl backdrop-saturate-[180%] border border-black/[0.06] dark:border-white/[0.10] shadow-[0_8px_32px_rgba(0,0,0,0.08)] dark:shadow-[0_12px_36px_rgba(0,0,0,0.48)] [@media(orientation:landscape)_and_(max-height:500px)]:h-fit [@media(orientation:landscape)_and_(max-height:500px)]:rounded-[26px] [@media(orientation:landscape)_and_(max-height:500px)]:px-1.5 [@media(orientation:landscape)_and_(max-height:500px)]:py-2 [@media(orientation:landscape)_and_(max-height:500px)]:flex [@media(orientation:landscape)_and_(max-height:500px)]:flex-col [@media(orientation:landscape)_and_(max-height:500px)]:justify-center transition-colors">
         <div
           ref={trackRef}
           role="tablist"
@@ -242,7 +242,7 @@ export const BottomDock: React.FC<BottomDockProps> = ({
           onPointerMove={handleTrackPointerMove}
           onPointerUp={(e) => finishScrub(e, true)}
           onPointerCancel={(e) => finishScrub(e, false)}
-          className="relative w-full grid grid-cols-3 [@media(orientation:landscape)_and_(max-height:500px)]:grid-cols-1 [@media(orientation:landscape)_and_(max-height:500px)]:grid-rows-3 [@media(orientation:landscape)_and_(max-height:500px)]:gap-2 items-center touch-pan-y"
+          className="relative w-full grid grid-cols-3 [@media(orientation:landscape)_and_(max-height:500px)]:grid-cols-1 [@media(orientation:landscape)_and_(max-height:500px)]:grid-rows-3 [@media(orientation:landscape)_and_(max-height:500px)]:gap-1 items-center touch-pan-y"
         >
           {/* Floating Liquid-Glass Droplet Slider (Portrait Pill Dock) */}
           {displayIndex >= 0 && (
@@ -284,7 +284,7 @@ export const BottomDock: React.FC<BottomDockProps> = ({
                 tabIndex={hideDock ? -1 : 0}
                 aria-selected={currentTab === tab.id}
                 onClick={() => handleTabActivate(tab.id)}
-                className={`relative z-10 group flex flex-col items-center justify-center min-h-[46px] [@media(orientation:landscape)_and_(max-height:500px)]:min-h-[52px] py-1 px-1.5 [@media(orientation:landscape)_and_(max-height:500px)]:px-1 rounded-full [@media(orientation:landscape)_and_(max-height:500px)]:rounded-[20px] cursor-pointer active:scale-[0.94] transition-all duration-150 ${
+                className={`relative z-10 group flex flex-col items-center justify-center min-h-[46px] [@media(orientation:landscape)_and_(max-height:500px)]:min-h-[48px] py-1 px-1.5 [@media(orientation:landscape)_and_(max-height:500px)]:px-1 rounded-full [@media(orientation:landscape)_and_(max-height:500px)]:rounded-[19px] cursor-pointer active:scale-[0.94] transition-all duration-150 ${
                   isSelected
                     ? '[@media(orientation:landscape)_and_(max-height:500px)]:bg-black/[0.07] dark:[@media(orientation:landscape)_and_(max-height:500px)]:bg-white/[0.14] [@media(orientation:landscape)_and_(max-height:500px)]:shadow-[inset_0_1px_0_rgba(255,255,255,0.75)] dark:[@media(orientation:landscape)_and_(max-height:500px)]:shadow-[inset_0_1px_0_rgba(255,255,255,0.14)]'
                     : ''

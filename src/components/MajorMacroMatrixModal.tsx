@@ -432,7 +432,20 @@ export const MajorMacroMatrixModal: React.FC<MajorMacroMatrixModalProps> = ({
                 ? ` · ${isZh ? '已同步' : 'Synced'} ${dataset.syncedAt}`
                 : ''}
             </span>
-            <span className="hidden landscape:sm:inline shrink-0 text-[9.5px] lg:text-[10px] font-semibold text-neutral-600 dark:text-neutral-300 whitespace-nowrap leading-none">
+          </div>
+
+          <div className="sm:hidden text-[9px] text-neutral-500 dark:text-neutral-400 leading-tight truncate">
+            {dataset.sourceLine}
+            {dataset.syncedAt
+              ? ` · ${isZh ? '已同步' : 'Synced'} ${dataset.syncedAt}`
+              : ''}
+          </div>
+
+          <div className="flex items-center gap-x-1.5 min-w-0 text-[10px] portrait:sm:text-xs portrait:[@media(max-height:680px)]:text-[9.5px] landscape:text-[9px] lg:landscape:text-[10.5px] font-semibold text-neutral-700 dark:text-neutral-200 leading-tight">
+            <span className="min-w-0 portrait:[@media(max-height:680px)]:truncate landscape:truncate break-words">
+              {dataset.headlineNote}
+            </span>
+            <span className="hidden landscape:inline shrink-0 text-[9px] lg:text-[10px] font-semibold text-neutral-500 dark:text-neutral-400 whitespace-nowrap leading-none">
               <span className="hidden lg:inline">
                 {'· '}
                 {matrixSpan === 'trailing13m'
@@ -444,21 +457,6 @@ export const MajorMacroMatrixModal: React.FC<MajorMacroMatrixModalProps> = ({
                 {matrixSpan === 'trailing13m' ? '新高/新低=近1年' : `新高/新低=${matrixSpan}年`}
               </span>
             </span>
-          </div>
-
-          <div className="sm:hidden text-[9px] text-neutral-500 dark:text-neutral-400 leading-tight truncate">
-            {dataset.sourceLine}
-            {dataset.syncedAt
-              ? ` · ${isZh ? '已同步' : 'Synced'} ${dataset.syncedAt}`
-              : ''}
-            <span className="hidden landscape:inline font-semibold text-neutral-600 dark:text-neutral-300">
-              {' · '}
-              {matrixSpan === 'trailing13m' ? '新高/新低=近1年' : `新高/新低=${matrixSpan}年`}
-            </span>
-          </div>
-
-          <div className="text-[10px] portrait:sm:text-xs portrait:[@media(max-height:680px)]:text-[9.5px] portrait:[@media(max-height:680px)]:truncate landscape:text-[9px] lg:landscape:text-[10.5px] landscape:truncate font-semibold text-neutral-700 dark:text-neutral-200 leading-tight break-words">
-            {dataset.headlineNote}
           </div>
         </div>
 
@@ -733,7 +731,7 @@ export const MajorMacroMatrixModal: React.FC<MajorMacroMatrixModalProps> = ({
                   {formatMatrixCell(selectedContext.evalData.low, selectedContext.row)} ·{' '}
                   {selectedContext.evalData.positionLabel}
                 </span>
-                <span className="text-neutral-800 dark:text-neutral-200 font-medium whitespace-normal leading-snug landscape:leading-tight [@media(orientation:landscape)_and_(max-height:520px)]:truncate break-words">
+                <span className="text-neutral-800 dark:text-neutral-200 font-medium whitespace-normal leading-snug landscape:leading-tight break-words">
                   {selectedContext.evalData.commentary}
                 </span>
               </div>
@@ -760,7 +758,7 @@ export const MajorMacroMatrixModal: React.FC<MajorMacroMatrixModalProps> = ({
             </>
           ) : (
             <div className="min-w-0 flex-1 flex flex-col sm:flex-row sm:items-center justify-between gap-0.5 sm:gap-2 leading-snug landscape:leading-tight">
-              <span className="text-neutral-800 dark:text-neutral-100 font-medium whitespace-normal [@media(orientation:landscape)_and_(max-height:520px)]:truncate break-words">
+              <span className="text-neutral-800 dark:text-neutral-100 font-medium whitespace-normal break-words">
                 {dataset.regimeSummary}
               </span>
             </div>
@@ -905,7 +903,7 @@ export const MajorMacroMatrixModal: React.FC<MajorMacroMatrixModalProps> = ({
 
   const standaloneModal = (
     <div
-      className="fixed inset-0 z-50 flex items-center justify-center overflow-hidden px-2 sm:px-3 pt-[max(0.6rem,calc(env(safe-area-inset-top)+0.25rem))] pb-[max(0.45rem,calc(env(safe-area-inset-bottom)+0.2rem))] portrait:sm:pt-[max(0.8rem,calc(env(safe-area-inset-top)+0.35rem))] portrait:sm:pb-[max(0.6rem,calc(env(safe-area-inset-bottom)+0.25rem))] portrait:[@media(max-height:560px)]:py-1.5 portrait:[@media(max-height:560px)]:px-2 landscape:pt-[max(0.5rem,calc(var(--safe-top,env(safe-area-inset-top))+0.25rem))] landscape:pb-[max(0.25rem,calc(env(safe-area-inset-bottom)+0.15rem))] landscape:pl-[max(0.5rem,calc(env(safe-area-inset-left)+0.25rem))] landscape:pr-[max(0.5rem,calc(env(safe-area-inset-right)+0.25rem))] bg-black/55 backdrop-blur-md select-none animate-modal-backdrop"
+      className="fixed inset-0 z-50 flex items-center justify-center overflow-hidden px-2 sm:px-3 pt-[max(0.6rem,calc(env(safe-area-inset-top)+0.25rem))] pb-[max(0.45rem,calc(env(safe-area-inset-bottom)+0.2rem))] portrait:sm:pt-[max(0.8rem,calc(env(safe-area-inset-top)+0.35rem))] portrait:sm:pb-[max(0.6rem,calc(env(safe-area-inset-bottom)+0.25rem))] portrait:[@media(max-height:560px)]:py-1.5 portrait:[@media(max-height:560px)]:px-2 landscape:pt-[max(2px,calc(var(--safe-top,env(safe-area-inset-top))-11px))] landscape:pb-[max(0.25rem,calc(env(safe-area-inset-bottom)+0.15rem))] landscape:pl-[max(0.5rem,calc(env(safe-area-inset-left)+0.25rem))] landscape:pr-[max(0.5rem,calc(env(safe-area-inset-right)+0.25rem))] bg-black/55 backdrop-blur-md select-none animate-modal-backdrop"
       onClick={(e) => {
         if (e.target === e.currentTarget) handleClose();
       }}
