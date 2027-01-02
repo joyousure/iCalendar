@@ -2008,7 +2008,7 @@ export const MetalArbitrageTerminal: React.FC<MetalArbitrageTerminalProps> = ({
                     <div className={`text-[10px] font-bold mb-1 ${theme.textMuted}`}>
                       进口关税税制
                     </div>
-                    <div className={`h-8 [@media(orientation:landscape)_and_(max-height:580px)]:h-7 grid grid-cols-2 items-center gap-0.5 p-0.5 rounded-full ${d ? 'bg-white/[0.065] border border-white/[0.07]' : 'bg-black/[0.045] border border-black/[0.04]'}`}>
+                    <div className={`h-8 [@media(orientation:landscape)_and_(max-height:600px)]:h-7 grid grid-cols-2 items-center gap-0.5 p-0.5 rounded-full ${d ? 'bg-white/[0.065] border border-white/[0.07]' : 'bg-black/[0.045] border border-black/[0.04]'}`}>
                       {(['FTA', 'MFN'] as TaxRegime[]).map((regime) => (
                         <button
                           key={regime}
@@ -2036,7 +2036,7 @@ export const MetalArbitrageTerminal: React.FC<MetalArbitrageTerminalProps> = ({
                     <div className={`text-[10px] font-bold mb-1 ${theme.textMuted}`}>
                       国际定价主锚 / 次锚
                     </div>
-                    <div className={`h-8 [@media(orientation:landscape)_and_(max-height:580px)]:h-7 grid grid-cols-2 items-center gap-0.5 p-0.5 rounded-full ${d ? 'bg-white/[0.065] border border-white/[0.07]' : 'bg-black/[0.045] border border-black/[0.04]'}`}>
+                    <div className={`h-8 [@media(orientation:landscape)_and_(max-height:600px)]:h-7 grid grid-cols-2 items-center gap-0.5 p-0.5 rounded-full ${d ? 'bg-white/[0.065] border border-white/[0.07]' : 'bg-black/[0.045] border border-black/[0.04]'}`}>
                       {(
                         [
                           { id: 'PRIMARY', label: '伦敦主锚 (调期)' },

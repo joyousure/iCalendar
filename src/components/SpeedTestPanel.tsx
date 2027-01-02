@@ -829,11 +829,11 @@ export const SpeedTestPanel: React.FC<SpeedTestPanelProps> = ({
     'bg-white/95 dark:bg-[#1C1C1E]/95 [.amoled-mode_&]:bg-[#111113] border border-black/[0.06] dark:border-white/[0.09] shadow-[0_1px_2px_rgba(0,0,0,0.03),0_10px_28px_rgba(0,0,0,0.025)] dark:shadow-none';
 
   return (
-    <div className="h-full landscape:h-[100dvh] landscape:min-h-0 w-full flex flex-col overflow-hidden bg-[#F2F2F7] dark:bg-black [.amoled-mode_&]:bg-black pl-[max(0.75rem,env(safe-area-inset-left))] pr-[max(0.75rem,env(safe-area-inset-right))] sm:px-6 pt-[max(0.45rem,var(--safe-top,env(safe-area-inset-top)))] sm:pt-3.5 landscape:pt-[max(0.3rem,var(--safe-top,env(safe-area-inset-top)))] pb-[max(0.6rem,env(safe-area-inset-bottom))] sm:pb-4 landscape:pb-[max(0.35rem,env(safe-area-inset-bottom))]">
+    <div className="h-full landscape:h-[100dvh] landscape:min-h-0 w-full flex flex-col overflow-hidden bg-[#F2F2F7] dark:bg-black [.amoled-mode_&]:bg-black pl-[max(0.75rem,env(safe-area-inset-left))] pr-[max(0.75rem,env(safe-area-inset-right))] portrait:sm:px-6 landscape:pl-[max(1rem,env(safe-area-inset-left))] landscape:pr-[max(1rem,env(safe-area-inset-right))] pt-[max(0.45rem,var(--safe-top,env(safe-area-inset-top)))] portrait:sm:pt-3.5 landscape:pt-[max(0.3rem,var(--safe-top,env(safe-area-inset-top)))] pb-[max(0.6rem,env(safe-area-inset-bottom))] portrait:sm:pb-4 landscape:pb-[max(0.35rem,env(safe-area-inset-bottom))]">
       {/* 1. Apple Minimal Single-Line Header */}
-      <header className="shrink-0 min-h-[40px] sm:min-h-[46px] landscape:min-h-[34px] flex items-center justify-between gap-3 mb-2 sm:mb-3 landscape:mb-1.5">
+      <header className="shrink-0 min-h-[40px] portrait:sm:min-h-[46px] landscape:min-h-[32px] flex items-center justify-between gap-3 mb-2 portrait:sm:mb-3 landscape:mb-1">
         <div className="flex items-baseline gap-2.5 min-w-0">
-          <h2 className="text-[18px] sm:text-[22px] landscape:text-[16px] font-bold tracking-[-0.025em] text-neutral-950 dark:text-white whitespace-nowrap shrink-0">
+          <h2 className="text-[18px] portrait:sm:text-[22px] landscape:text-[15.5px] font-bold tracking-[-0.025em] text-neutral-950 dark:text-white whitespace-nowrap shrink-0">
             网络测速
           </h2>
           <div className="inline-flex items-center gap-1.5 text-[12px] landscape:text-[11px] font-medium text-neutral-500 dark:text-neutral-400 tabular-nums truncate">
@@ -854,6 +854,7 @@ export const SpeedTestPanel: React.FC<SpeedTestPanelProps> = ({
         <CircleCloseButton
           dataBack
           ariaLabel="关闭"
+          className="landscape:min-w-[32px] landscape:min-h-[32px] landscape:w-8 landscape:h-8"
           onClick={() => {
             abortAllSpeedRequests();
             onClose();
@@ -862,11 +863,11 @@ export const SpeedTestPanel: React.FC<SpeedTestPanelProps> = ({
       </header>
 
       {/* 2. Single-Screen Layout: Vertical Stack (Portrait) / 5:7 Two-Column Split (Landscape & lg+) */}
-      <main className="flex-1 min-h-0 flex flex-col gap-2.5 sm:gap-3.5 landscape:grid landscape:grid-cols-12 lg:grid lg:grid-cols-12 landscape:gap-4 lg:gap-4 landscape:items-center lg:items-center max-w-4xl landscape:max-w-5xl lg:max-w-5xl w-full mx-auto overflow-y-auto landscape:overflow-hidden md:overflow-hidden">
+      <main className="flex-1 min-h-0 flex flex-col gap-2.5 sm:gap-3.5 landscape:grid landscape:grid-cols-12 lg:grid lg:grid-cols-12 landscape:gap-3.5 lg:gap-4 landscape:items-center lg:items-center max-w-4xl landscape:max-w-5xl lg:max-w-5xl w-full mx-auto overflow-y-auto portrait:md:overflow-hidden landscape:overflow-y-auto overscroll-contain">
         {/* Tier 1 / Left 5 Cols: Optical Speedometer Card + Action CTA */}
         <section
           aria-label="速率仪表盘"
-          className={`shrink-0 landscape:col-span-5 lg:col-span-5 relative overflow-hidden rounded-[22px] sm:rounded-[26px] ${surfaceClass} px-3 sm:px-6 landscape:px-3.5 lg:px-5 py-3 sm:py-4 landscape:py-2 [@media(orientation:landscape)_and_(min-height:541px)]:py-3.5 select-none`}
+          className={`shrink-0 landscape:col-span-5 lg:col-span-5 relative overflow-hidden rounded-[22px] sm:rounded-[26px] ${surfaceClass} px-3 portrait:sm:px-6 landscape:px-3 lg:px-5 py-3 portrait:sm:py-4 landscape:py-2 [@media(orientation:landscape)_and_(max-height:460px)]:py-1.5 [@media(orientation:landscape)_and_(min-height:541px)]:py-3.5 select-none`}
         >
           {/* Ambient radial aura matching active phase */}
           <div
@@ -879,10 +880,10 @@ export const SpeedTestPanel: React.FC<SpeedTestPanelProps> = ({
             }}
           />
 
-          <div className="relative z-10 grid grid-cols-12 landscape:flex landscape:flex-col lg:flex lg:flex-col items-center landscape:items-stretch lg:items-stretch gap-2 sm:gap-6 landscape:gap-2 lg:gap-3">
+          <div className="relative z-10 grid grid-cols-12 landscape:flex landscape:flex-col lg:flex lg:flex-col items-center landscape:items-stretch lg:items-stretch gap-2 portrait:sm:gap-6 landscape:gap-1.5 [@media(orientation:landscape)_and_(min-height:541px)]:gap-2.5 portrait:lg:gap-3">
             {/* Optical Arc Gauge Dial */}
             <div className="col-span-5 landscape:w-full lg:w-full flex flex-col items-center justify-center">
-              <div className="relative w-full max-w-[152px] sm:max-w-[230px] landscape:max-w-[180px] [@media(orientation:landscape)_and_(max-height:540px)]:max-w-[144px] lg:max-w-[230px] aspect-[220/152] pb-1 flex items-center justify-center">
+              <div className="relative w-full max-w-[152px] portrait:sm:max-w-[230px] portrait:lg:max-w-[230px] landscape:max-w-[168px] [@media(orientation:landscape)_and_(min-height:600px)]:max-w-[210px] [@media(orientation:landscape)_and_(max-height:540px)]:max-w-[136px] [@media(orientation:landscape)_and_(max-height:440px)]:max-w-[120px] aspect-[220/152] pb-1 [@media(orientation:landscape)_and_(max-height:440px)]:pb-0.5 flex items-center justify-center">
                 {(() => {
                   const optCx = 110;
                   const optCy = 104;
@@ -1037,9 +1038,9 @@ export const SpeedTestPanel: React.FC<SpeedTestPanelProps> = ({
                 })()}
 
                 {/* Centered giant tabular-nums digital readout */}
-                <div className="pointer-events-none absolute inset-x-0 top-[43%] flex flex-col items-center text-center">
+                <div className="pointer-events-none absolute inset-x-0 top-[43%] [@media(orientation:landscape)_and_(max-height:440px)]:top-[40%] flex flex-col items-center text-center">
                   <span
-                    className={`text-[28px] sm:text-[36px] font-semibold font-mono tabular-nums tracking-[-0.03em] leading-none transition-colors ${
+                    className={`text-[28px] portrait:sm:text-[36px] landscape:text-[26px] [@media(orientation:landscape)_and_(min-height:600px)]:text-[32px] [@media(orientation:landscape)_and_(max-height:440px)]:text-[22px] font-semibold font-mono tabular-nums tracking-[-0.03em] leading-none transition-colors ${
                       isSpeedTesting || speedPhase === 'done' || activeMbps > 0
                         ? 'text-neutral-950 dark:text-white'
                         : 'text-neutral-300 dark:text-neutral-600'
@@ -1049,13 +1050,13 @@ export const SpeedTestPanel: React.FC<SpeedTestPanelProps> = ({
                       ? centerDisplay.val
                       : '0.0'}
                   </span>
-                  <span className="text-[10.5px] sm:text-[11.5px] font-medium text-neutral-500 dark:text-neutral-400 mt-0.5 tabular-nums">
+                  <span className="text-[10.5px] portrait:sm:text-[11.5px] landscape:text-[10px] [@media(orientation:landscape)_and_(max-height:440px)]:text-[9.5px] font-medium text-neutral-500 dark:text-neutral-400 mt-0.5 tabular-nums">
                     {centerDisplay.unit}
                   </span>
                 </div>
               </div>
 
-              <div className="w-full max-w-[168px] h-[16px] landscape:h-[12px] flex items-center justify-center mt-2 landscape:mt-1 overflow-hidden">
+              <div className="w-full max-w-[168px] h-[16px] landscape:h-[12px] [@media(orientation:landscape)_and_(max-height:440px)]:h-[11px] flex items-center justify-center mt-2 landscape:mt-0.5 overflow-hidden">
                 {sparkline ? (
                   <svg
                     className="w-full h-full block"
@@ -1092,18 +1093,18 @@ export const SpeedTestPanel: React.FC<SpeedTestPanelProps> = ({
               <div className="space-y-1.5 landscape:space-y-1">
                 {/* Download */}
                 <div
-                  className={`flex items-center justify-between gap-1.5 px-2 sm:px-3 py-1.5 landscape:py-1 rounded-[12px] bg-[#F8F8FA] dark:bg-[#2C2C2E] border transition-colors ${
+                  className={`flex items-center justify-between gap-1.5 px-2 sm:px-3 landscape:px-2.5 py-1.5 landscape:py-1 [@media(orientation:landscape)_and_(max-height:440px)]:py-[3px] rounded-[12px] bg-[#F8F8FA] dark:bg-[#2C2C2E] border transition-colors ${
                     isSpeedTesting && speedPhase === 'download'
                       ? 'border-[#007AFF]/50'
                       : 'border-black/[0.04] dark:border-white/[0.09]'
                   }`}
                 >
-                  <span className="inline-flex items-center gap-1 sm:gap-1.5 text-[11px] sm:text-[12px] font-medium text-neutral-500 dark:text-neutral-400 whitespace-nowrap shrink-0">
+                  <span className="inline-flex items-center gap-1 sm:gap-1.5 text-[11px] sm:text-[12px] landscape:text-[11px] font-medium text-neutral-500 dark:text-neutral-400 whitespace-nowrap shrink-0">
                     <Download className="w-3.5 h-3.5 text-[#007AFF] dark:text-[#0A84FF]" strokeWidth={2} />
                     <span>下载</span>
                   </span>
                   <div className="flex items-baseline gap-1 font-mono tabular-nums whitespace-nowrap shrink-0">
-                    <span className="text-[14px] sm:text-[18px] landscape:text-[14px] font-semibold text-neutral-950 dark:text-white leading-none">
+                    <span className="text-[14px] portrait:sm:text-[18px] landscape:text-[14px] [@media(orientation:landscape)_and_(max-height:440px)]:text-[13px] font-semibold text-neutral-950 dark:text-white leading-none">
                       {dlDisplay.val}
                     </span>
                     <span className="text-[10px] text-neutral-400">{dlDisplay.unit}</span>
@@ -1112,18 +1113,18 @@ export const SpeedTestPanel: React.FC<SpeedTestPanelProps> = ({
 
                 {/* Upload */}
                 <div
-                  className={`flex items-center justify-between gap-1.5 px-2 sm:px-3 py-1.5 landscape:py-1 rounded-[12px] bg-[#F8F8FA] dark:bg-[#2C2C2E] border transition-colors ${
+                  className={`flex items-center justify-between gap-1.5 px-2 sm:px-3 landscape:px-2.5 py-1.5 landscape:py-1 [@media(orientation:landscape)_and_(max-height:440px)]:py-[3px] rounded-[12px] bg-[#F8F8FA] dark:bg-[#2C2C2E] border transition-colors ${
                     isSpeedTesting && speedPhase === 'upload'
                       ? 'border-[#30D158]/50'
                       : 'border-black/[0.04] dark:border-white/[0.09]'
                   }`}
                 >
-                  <span className="inline-flex items-center gap-1 sm:gap-1.5 text-[11px] sm:text-[12px] font-medium text-neutral-500 dark:text-neutral-400 whitespace-nowrap shrink-0">
+                  <span className="inline-flex items-center gap-1 sm:gap-1.5 text-[11px] sm:text-[12px] landscape:text-[11px] font-medium text-neutral-500 dark:text-neutral-400 whitespace-nowrap shrink-0">
                     <Upload className="w-3.5 h-3.5 text-emerald-600 dark:text-[#30D158]" strokeWidth={2} />
                     <span>上传</span>
                   </span>
                   <div className="flex items-baseline gap-1 font-mono tabular-nums whitespace-nowrap shrink-0">
-                    <span className="text-[14px] sm:text-[18px] landscape:text-[14px] font-semibold text-neutral-950 dark:text-white leading-none">
+                    <span className="text-[14px] portrait:sm:text-[18px] landscape:text-[14px] [@media(orientation:landscape)_and_(max-height:440px)]:text-[13px] font-semibold text-neutral-950 dark:text-white leading-none">
                       {ulDisplay.val}
                     </span>
                     <span className="text-[10px] text-neutral-400">{ulDisplay.unit}</span>
@@ -1132,30 +1133,30 @@ export const SpeedTestPanel: React.FC<SpeedTestPanelProps> = ({
 
                 {/* Ping & Jitter */}
                 <div
-                  className={`flex flex-wrap items-center justify-between gap-x-1.5 gap-y-1 px-2 sm:px-3 py-1.5 landscape:py-1 rounded-[12px] bg-[#F8F8FA] dark:bg-[#2C2C2E] border transition-colors ${
+                  className={`flex flex-wrap landscape:flex-nowrap items-center justify-between gap-x-1.5 landscape:gap-x-1 gap-y-1 px-2 sm:px-3 landscape:px-2 py-1.5 landscape:py-1 [@media(orientation:landscape)_and_(max-height:440px)]:py-[3px] rounded-[12px] bg-[#F8F8FA] dark:bg-[#2C2C2E] border transition-colors ${
                     isSpeedTesting && speedPhase === 'ping'
                       ? 'border-[#FF9F0A]/50'
                       : 'border-black/[0.04] dark:border-white/[0.09]'
                   }`}
                 >
-                  <span className="inline-flex items-center gap-1 text-[11px] sm:text-[12px] font-medium text-neutral-500 dark:text-neutral-400 whitespace-nowrap min-w-0">
+                  <span className="inline-flex items-center gap-1 text-[11px] sm:text-[12px] landscape:text-[11px] font-medium text-neutral-500 dark:text-neutral-400 whitespace-nowrap min-w-0">
                     <Activity className={`w-3.5 h-3.5 shrink-0 ${pingStatus.iconClass}`} strokeWidth={2} />
                     <span>延迟/抖动</span>
                     {pingStatus.showBadge && (
-                      <span className={`inline-flex items-center gap-1 px-1.5 py-[1px] rounded-full text-[9.5px] font-medium leading-tight shrink-0 ${pingStatus.badgeClass}`}>
+                      <span className={`inline-flex items-center gap-1 px-1.5 landscape:px-1 py-[1px] rounded-full text-[9.5px] landscape:text-[9px] font-medium leading-tight shrink-0 ${pingStatus.badgeClass}`}>
                         <span className={`w-1.5 h-1.5 rounded-full shrink-0 ${pingStatus.badgeDotClass}`} aria-hidden="true" />
                         {pingStatus.label}
                       </span>
                     )}
                   </span>
                   <div className="flex items-baseline gap-0.5 sm:gap-1 font-mono tabular-nums whitespace-nowrap shrink-0 ml-auto">
-                    <span className="text-[12px] sm:text-[14px] landscape:text-[12.5px] font-semibold leading-none text-[#1D1D1F] dark:text-white tabular-nums">
+                    <span className="text-[12px] portrait:sm:text-[14px] landscape:text-[12px] font-semibold leading-none text-[#1D1D1F] dark:text-white tabular-nums">
                       {effectivePing > 0 ? `${effectivePing}ms` : '--'}
                     </span>
                     <span className="text-[10.5px] sm:text-[11.5px] font-medium text-neutral-400 dark:text-neutral-500">
                       /
                     </span>
-                    <span className="text-[12px] sm:text-[14px] landscape:text-[12.5px] font-semibold leading-none text-[#1D1D1F] dark:text-white tabular-nums">
+                    <span className="text-[12px] portrait:sm:text-[14px] landscape:text-[12px] font-semibold leading-none text-[#1D1D1F] dark:text-white tabular-nums">
                       {effectivePing > 0 || hasEffectiveJitter ? `${effectiveJitter}ms` : '--'}
                     </span>
                   </div>
@@ -1163,12 +1164,12 @@ export const SpeedTestPanel: React.FC<SpeedTestPanelProps> = ({
               </div>
 
               {/* Action CTA & Status Meta */}
-              <div className="flex flex-col gap-1 pt-0.5">
+              <div className="flex flex-col gap-1 landscape:gap-0.5 pt-0.5 landscape:pt-0">
                 {isSpeedTesting ? (
                   <button
                     type="button"
                     onClick={abortAllSpeedRequests}
-                    className="w-full cursor-pointer active:scale-[0.97] transition-all duration-150 min-h-[40px] landscape:min-h-[34px] px-4 py-1.5 landscape:py-1 rounded-full bg-rose-500/12 hover:bg-rose-500/18 text-rose-600 dark:text-rose-400 border border-rose-500/20 text-[13px] font-semibold inline-flex items-center justify-center gap-1.5 whitespace-nowrap"
+                    className="w-full cursor-pointer active:scale-[0.97] transition-all duration-150 min-h-[40px] landscape:min-h-[32px] [@media(orientation:landscape)_and_(max-height:440px)]:min-h-[30px] px-4 py-1.5 landscape:py-1 rounded-full bg-rose-500/12 hover:bg-rose-500/18 text-rose-600 dark:text-rose-400 border border-rose-500/20 text-[13px] landscape:text-[12.5px] font-semibold inline-flex items-center justify-center gap-1.5 whitespace-nowrap"
                   >
                     <Square className="w-3.5 h-3.5 fill-current" />
                     <span>停止测速</span>
@@ -1179,7 +1180,7 @@ export const SpeedTestPanel: React.FC<SpeedTestPanelProps> = ({
                     onClick={() => {
                       void runSpeedTest();
                     }}
-                    className="w-full cursor-pointer active:scale-[0.97] transition-all duration-150 min-h-[40px] landscape:min-h-[34px] px-4 py-1.5 landscape:py-1 rounded-full bg-[#007AFF] hover:brightness-105 dark:bg-[#0A84FF] text-white text-[13px] font-semibold inline-flex items-center justify-center gap-1.5 whitespace-nowrap shadow-[inset_0_1px_0_rgba(255,255,255,0.28),0_4px_14px_rgba(0,122,255,0.28)]"
+                    className="w-full cursor-pointer active:scale-[0.97] transition-all duration-150 min-h-[40px] landscape:min-h-[32px] [@media(orientation:landscape)_and_(max-height:440px)]:min-h-[30px] px-4 py-1.5 landscape:py-1 rounded-full bg-[#007AFF] hover:brightness-105 dark:bg-[#0A84FF] text-white text-[13px] landscape:text-[12.5px] font-semibold inline-flex items-center justify-center gap-1.5 whitespace-nowrap shadow-[inset_0_1px_0_rgba(255,255,255,0.28),0_4px_14px_rgba(0,122,255,0.28)]"
                   >
                     {speedPhase === 'done' ? (
                       <>
@@ -1195,7 +1196,7 @@ export const SpeedTestPanel: React.FC<SpeedTestPanelProps> = ({
                   </button>
                 )}
 
-                <div className="flex items-center justify-between gap-2 text-[10px] font-medium text-neutral-400 dark:text-neutral-500 px-0.5 tabular-nums">
+                <div className="flex items-center justify-between gap-2 text-[10px] landscape:text-[9.5px] landscape:leading-tight font-medium text-neutral-400 dark:text-neutral-500 px-0.5 tabular-nums">
                   <span className="truncate">
                     {speedPhase === 'done'
                       ? `${downloadTag} · ${uploadTag}`
@@ -1220,10 +1221,10 @@ export const SpeedTestPanel: React.FC<SpeedTestPanelProps> = ({
         {/* Tier 2 / Right 7 Cols: Masked Exit Diagnostics + 2×3 Node Latency Micro-Pill Grid */}
         <section
           aria-label="链路诊断与节点延迟"
-          className="flex-1 landscape:flex-none lg:flex-none landscape:col-span-7 lg:col-span-7 min-h-0 flex flex-col gap-2.5 sm:gap-3 landscape:gap-2"
+          className="flex-1 landscape:flex-none lg:flex-none landscape:col-span-7 lg:col-span-7 min-h-0 flex flex-col gap-2.5 portrait:sm:gap-3 landscape:gap-1.5 [@media(orientation:landscape)_and_(min-height:541px)]:gap-2.5"
         >
           {/* Card 1: Masked Exit & Route Diagnostics */}
-          <div className={`shrink-0 rounded-[20px] sm:rounded-[22px] ${surfaceClass} px-3.5 sm:px-5 landscape:px-4 py-2.5 sm:py-3 landscape:py-1.5`}>
+          <div className={`shrink-0 rounded-[20px] sm:rounded-[22px] ${surfaceClass} px-3.5 portrait:sm:px-5 landscape:px-3.5 py-2.5 portrait:sm:py-3 landscape:py-1.5 [@media(orientation:landscape)_and_(min-height:541px)]:py-2.5`}>
             <div className="flex items-center justify-between gap-2 pb-1.5 landscape:pb-1 border-b border-black/[0.06] dark:border-white/[0.09]">
               <h3 className="text-[12px] sm:text-[13px] font-semibold text-neutral-900 dark:text-neutral-100 tracking-tight whitespace-nowrap">
                 出口与分流诊断
@@ -1237,7 +1238,7 @@ export const SpeedTestPanel: React.FC<SpeedTestPanelProps> = ({
                   onClick={() => setIsIpMasked((prev) => !prev)}
                   aria-label={isIpMasked ? '显示完整 IP' : '隐藏完整 IP'}
                   title={isIpMasked ? '显示完整 IP' : '隐藏完整 IP'}
-                  className="w-7 h-7 rounded-full text-neutral-500 dark:text-neutral-400 hover:text-[#007AFF] dark:hover:text-[#0A84FF] hover:bg-black/[0.04] dark:hover:bg-white/[0.08] flex items-center justify-center transition-colors cursor-pointer"
+                  className="w-7 h-7 landscape:w-6 landscape:h-6 rounded-full text-neutral-500 dark:text-neutral-400 hover:text-[#007AFF] dark:hover:text-[#0A84FF] hover:bg-black/[0.04] dark:hover:bg-white/[0.08] flex items-center justify-center transition-colors cursor-pointer"
                 >
                   {isIpMasked ? (
                     <EyeOff className="w-3.5 h-3.5" strokeWidth={1.85} />
@@ -1250,7 +1251,7 @@ export const SpeedTestPanel: React.FC<SpeedTestPanelProps> = ({
                   onClick={handleRefreshDiagnostics}
                   aria-label="刷新出口与节点诊断"
                   title="刷新出口与节点诊断"
-                  className="w-7 h-7 rounded-full text-neutral-500 dark:text-neutral-400 hover:text-[#007AFF] dark:hover:text-[#0A84FF] hover:bg-black/[0.04] dark:hover:bg-white/[0.08] flex items-center justify-center transition-colors cursor-pointer"
+                  className="w-7 h-7 landscape:w-6 landscape:h-6 rounded-full text-neutral-500 dark:text-neutral-400 hover:text-[#007AFF] dark:hover:text-[#0A84FF] hover:bg-black/[0.04] dark:hover:bg-white/[0.08] flex items-center justify-center transition-colors cursor-pointer"
                 >
                   <RefreshCw
                     className={`w-3.5 h-3.5 ${isAnyProbing ? 'animate-spin text-[#007AFF] dark:text-[#0A84FF]' : ''}`}
@@ -1260,7 +1261,7 @@ export const SpeedTestPanel: React.FC<SpeedTestPanelProps> = ({
               </div>
             </div>
 
-            <div className="divide-y divide-black/[0.05] dark:divide-white/[0.06] text-[11.5px] sm:text-[12.5px]">
+            <div className="divide-y divide-black/[0.05] dark:divide-white/[0.06] text-[11.5px] sm:text-[12.5px] landscape:leading-tight">
               {/* 公网 IP */}
               <div className="flex items-center justify-between gap-2 py-1.5 landscape:py-1">
                 <span className="text-neutral-500 dark:text-neutral-400 shrink-0 whitespace-nowrap w-[62px] sm:w-[74px]">
@@ -1278,7 +1279,7 @@ export const SpeedTestPanel: React.FC<SpeedTestPanelProps> = ({
                       }}
                       aria-label="复制公网 IP"
                       title="复制公网 IP"
-                      className="w-6 h-6 rounded-full text-neutral-400 hover:text-neutral-800 dark:hover:text-neutral-100 hover:bg-black/[0.05] dark:hover:bg-white/[0.08] flex items-center justify-center transition-colors cursor-pointer shrink-0"
+                      className="w-6 h-6 landscape:w-5 landscape:h-5 rounded-full text-neutral-400 hover:text-neutral-800 dark:hover:text-neutral-100 hover:bg-black/[0.05] dark:hover:bg-white/[0.08] flex items-center justify-center transition-colors cursor-pointer shrink-0"
                     >
                       {ipCopied ? (
                         <Check className="w-3 h-3 text-emerald-500" strokeWidth={2.2} />
@@ -1326,7 +1327,7 @@ export const SpeedTestPanel: React.FC<SpeedTestPanelProps> = ({
           </div>
 
           {/* Card 2: 2×3 Isolated Node Latency Micro-Capsule Grid */}
-          <div className={`shrink-0 md:flex-1 landscape:flex-none lg:flex-none rounded-[20px] sm:rounded-[22px] ${surfaceClass} px-3.5 sm:px-5 landscape:px-4 py-2.5 sm:py-3 landscape:py-1.5 flex flex-col`}>
+          <div className={`shrink-0 md:flex-1 landscape:flex-none lg:flex-none rounded-[20px] sm:rounded-[22px] ${surfaceClass} px-3.5 portrait:sm:px-5 landscape:px-3.5 py-2.5 portrait:sm:py-3 landscape:py-1.5 [@media(orientation:landscape)_and_(min-height:541px)]:py-2.5 flex flex-col`}>
             <div className="grid grid-cols-2 gap-2 mb-2 landscape:mb-1 text-[11px] font-semibold text-neutral-500 dark:text-neutral-400">
               <div className={`px-0.5 whitespace-nowrap ${isGlobalProxy ? 'text-[#007AFF] dark:text-[#0A84FF]' : ''}`}>
                 {domesticColumnTitle}
@@ -1345,7 +1346,7 @@ export const SpeedTestPanel: React.FC<SpeedTestPanelProps> = ({
                     onClick={() => {
                       void probeNodeIsolated(node.id);
                     }}
-                    className="min-h-[40px] sm:min-h-[44px] landscape:min-h-[34px] [@media(orientation:landscape)_and_(max-height:540px)]:min-h-[30px] rounded-[14px] bg-[#F8F8FA] dark:bg-[#2C2C2E] hover:bg-black/[0.06] dark:hover:bg-white/[0.11] border border-black/[0.04] dark:border-white/[0.09] px-2.5 py-1.5 landscape:py-1 active:scale-[0.98] transition-all duration-150 flex items-center justify-between gap-1.5 cursor-pointer text-left min-w-0"
+                    className="min-h-[40px] portrait:sm:min-h-[44px] landscape:min-h-[34px] [@media(orientation:landscape)_and_(max-height:540px)]:min-h-[29px] [@media(orientation:landscape)_and_(max-height:440px)]:min-h-[28px] rounded-[14px] landscape:rounded-[12px] bg-[#F8F8FA] dark:bg-[#2C2C2E] hover:bg-black/[0.06] dark:hover:bg-white/[0.11] border border-black/[0.04] dark:border-white/[0.09] px-2.5 py-1.5 landscape:py-0.5 active:scale-[0.98] transition-all duration-150 flex items-center justify-between gap-1.5 cursor-pointer text-left min-w-0"
                     title={`点击单测 ${node.label}`}
                   >
                     <div className="flex items-center gap-1.5 min-w-0">

@@ -1832,7 +1832,7 @@ export const PolymarketPulsePanel: React.FC<PolymarketPulsePanelProps> = ({
 
       {/* 5-Category Bar: Hot | Politics | Economy | Tech | Sports */}
       <div className="shrink-0 flex items-center justify-between gap-2">
-        <div className="h-8 [@media(orientation:landscape)_and_(max-height:580px)]:h-7 flex items-center gap-0.5 overflow-x-auto [scrollbar-width:none] [&::-webkit-scrollbar]:hidden p-0.5 rounded-full bg-black/[0.045] dark:bg-white/[0.065] border border-black/[0.04] dark:border-white/[0.07] flex-1 min-w-0">
+        <div className="h-8 [@media(orientation:landscape)_and_(max-height:600px)]:h-7 flex items-center gap-0.5 overflow-x-auto [scrollbar-width:none] [&::-webkit-scrollbar]:hidden p-0.5 rounded-full bg-black/[0.045] dark:bg-white/[0.065] border border-black/[0.04] dark:border-white/[0.07] flex-1 min-w-0">
           {copy.cats.map((cat) => {
             const isActive = activeCategory === cat.id;
             return (

@@ -66,14 +66,13 @@ html.amoled-mode {
   }
 }
 
-.mask-fade-x {
+@utility mask-fade-x {
   -webkit-mask-image: linear-gradient(90deg, #000 0%, #000 calc(100% - 26px), transparent 100%);
   mask-image: linear-gradient(90deg, #000 0%, #000 calc(100% - 26px), transparent 100%);
-}
-
-[dir="rtl"] .mask-fade-x {
-  -webkit-mask-image: linear-gradient(270deg, #000 0%, #000 calc(100% - 26px), transparent 100%);
-  mask-image: linear-gradient(270deg, #000 0%, #000 calc(100% - 26px), transparent 100%);
+  &:where([dir="rtl"], [dir="rtl"] *) {
+    -webkit-mask-image: linear-gradient(270deg, #000 0%, #000 calc(100% - 26px), transparent 100%);
+    mask-image: linear-gradient(270deg, #000 0%, #000 calc(100% - 26px), transparent 100%);
+  }
 }
 
 .ios-list-cv {

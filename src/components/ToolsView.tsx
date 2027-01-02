@@ -1576,6 +1576,11 @@ export const ToolsView: React.FC<ToolsViewProps> = ({
       onClick={closeToolDetail}
       ariaLabel="关闭"
       dataBack={!suppressToolCloseDataBack}
+      className={
+        activeTab === 'stocks'
+          ? '[@media(orientation:landscape)_and_(max-height:600px)]:min-w-[36px] [@media(orientation:landscape)_and_(max-height:600px)]:min-h-[36px] [@media(orientation:landscape)_and_(max-height:600px)]:w-9 [@media(orientation:landscape)_and_(max-height:600px)]:h-9'
+          : ''
+      }
     />
   );
 
@@ -1605,7 +1610,7 @@ export const ToolsView: React.FC<ToolsViewProps> = ({
             } select-none`
           : isMacroDetail
           ? 'h-dvh overflow-hidden gap-1 pt-[max(0.35rem,var(--safe-top,env(safe-area-inset-top)))] sm:pt-2 [@media(max-height:580px)]:pt-[max(0.25rem,var(--safe-top,env(safe-area-inset-top)))] px-2 sm:px-4 pb-0 bg-[#F2F2F7] dark:bg-black [.amoled-mode_&]:bg-black max-w-[1440px] select-none'
-          : `h-dvh overflow-hidden gap-1.5 sm:gap-2 pt-[max(0.5rem,var(--safe-top,env(safe-area-inset-top)))] sm:pt-3 [@media(max-height:580px)]:pt-[max(0.35rem,var(--safe-top,env(safe-area-inset-top)))] px-3 sm:px-5 pb-1.5 md:pb-2 bg-[#F2F2F7] dark:bg-black [.amoled-mode_&]:bg-black ${
+          : `h-dvh overflow-hidden gap-1.5 sm:gap-2 pt-[max(0.5rem,var(--safe-top,env(safe-area-inset-top)))] portrait:sm:pt-3 landscape:pt-[max(0.35rem,var(--safe-top,env(safe-area-inset-top)))] [@media(max-height:580px)]:pt-[max(0.35rem,var(--safe-top,env(safe-area-inset-top)))] px-3 sm:px-5 landscape:pl-[max(0.75rem,env(safe-area-inset-left))] landscape:pr-[max(0.75rem,env(safe-area-inset-right))] pb-1.5 md:pb-2 bg-[#F2F2F7] dark:bg-black [.amoled-mode_&]:bg-black ${
               isOpinionsDetail ? 'max-w-[1440px] select-text' : isStocksSplitDetail ? 'max-w-[1440px] select-none' : 'max-w-7xl select-none'
             }`
       }`}
@@ -1707,9 +1712,9 @@ export const ToolsView: React.FC<ToolsViewProps> = ({
         {/* ================= TAB 1: 📈 股市能源 (3大独立分类卡片 + 点击展开Google财经交互图表) ================= */}
         {activeTab === 'stocks' && (
           <div className="h-full flex flex-col justify-between overflow-hidden gap-1.5 md:gap-2">
-            {/* Unified Header: <768px 2-row | >=768px single 44px row */}
-            <div className="flex flex-col md:flex-row md:items-center md:justify-between md:min-h-[44px] [@media(orientation:landscape)_and_(max-height:600px)]:flex-row [@media(orientation:landscape)_and_(max-height:600px)]:items-center [@media(orientation:landscape)_and_(max-height:600px)]:justify-between gap-1.5 md:gap-3 border-b border-black/[0.06] dark:border-white/[0.09] pb-2 [@media(max-height:580px)]:pb-1.5 md:pb-2 shrink-0">
-              <div className="flex items-center justify-between gap-2 min-w-0">
+            {/* Unified Header: <768px portrait 2-row | >=768px or short landscape single row */}
+            <div className="flex flex-col md:flex-row md:items-center md:justify-between md:min-h-[44px] [@media(orientation:landscape)_and_(max-height:600px)]:flex-row [@media(orientation:landscape)_and_(max-height:600px)]:items-center [@media(orientation:landscape)_and_(max-height:600px)]:justify-between [@media(orientation:landscape)_and_(max-height:600px)]:min-h-[38px] gap-1.5 md:gap-3 [@media(orientation:landscape)_and_(max-height:600px)]:gap-2 border-b border-black/[0.06] dark:border-white/[0.09] pb-2 [@media(orientation:landscape)_and_(max-height:600px)]:pb-1.5 md:pb-2 shrink-0 min-w-0">
+              <div className="flex items-center justify-between gap-2 min-w-0 shrink-0">
                 <div className="flex items-center gap-2 min-w-0">
                   <h2 className="text-base sm:text-lg font-extrabold tracking-tight text-neutral-950 dark:text-neutral-50 flex items-center gap-2 truncate">
                     <Activity className="w-4 h-4 text-[var(--ios-accent)] shrink-0" strokeWidth={1.75} />
@@ -1749,11 +1754,11 @@ export const ToolsView: React.FC<ToolsViewProps> = ({
               </div>
 
               {/* 4-Segment Category Switcher (股市 | 能源 | 金属 | 风向) */}
-              <div className="h-9 [@media(orientation:landscape)_and_(max-height:580px)]:h-8 flex items-center gap-0.5 overflow-x-auto [scrollbar-width:none] [&::-webkit-scrollbar]:hidden p-1 rounded-full bg-black/[0.055] dark:bg-white/[0.08] border border-black/[0.05] dark:border-white/[0.09] w-full md:w-auto md:min-w-[360px] [@media(orientation:landscape)_and_(max-height:600px)]:w-auto [@media(orientation:landscape)_and_(max-height:600px)]:min-w-[320px] shrink-0">
+              <div className="h-9 [@media(orientation:landscape)_and_(max-height:600px)]:h-8 flex items-center gap-0.5 overflow-x-auto [scrollbar-width:none] [&::-webkit-scrollbar]:hidden p-1 rounded-full bg-black/[0.055] dark:bg-white/[0.08] border border-black/[0.05] dark:border-white/[0.09] w-full min-w-0 md:flex-1 md:max-w-[420px] [@media(orientation:landscape)_and_(max-height:600px)]:flex-1 [@media(orientation:landscape)_and_(max-height:600px)]:max-w-[420px]">
                 <button
                   type="button"
                   onClick={() => setMarketCategoryTab('index')}
-                  className={`flex-1 h-full min-w-max whitespace-nowrap shrink-0 flex items-center justify-center gap-1 px-2.5 sm:px-3 rounded-full text-xs sm:text-[13px] transition-all cursor-pointer ${
+                  className={`flex-1 h-full min-w-max whitespace-nowrap shrink-0 flex items-center justify-center gap-1 px-2.5 sm:px-3 [@media(orientation:landscape)_and_(max-height:600px)]:px-2 rounded-full text-xs sm:text-[13px] transition-all cursor-pointer ${
                     marketCategoryTab === 'index'
                       ? 'bg-white text-[#1D1D1F] dark:bg-[#3A3A3C] dark:text-white shadow-[0_1px_4px_rgba(0,0,0,0.08),0_0_0_0.5px_rgba(0,0,0,0.04)] dark:shadow-[0_1px_4px_rgba(0,0,0,0.35),inset_0_1px_0_rgba(255,255,255,0.12)] font-semibold'
                       : 'text-[#6E6E73] dark:text-[#98989D] hover:text-[#1D1D1F] dark:hover:text-white font-medium'
@@ -1765,7 +1770,7 @@ export const ToolsView: React.FC<ToolsViewProps> = ({
                 <button
                   type="button"
                   onClick={() => setMarketCategoryTab('energy')}
-                  className={`flex-1 h-full min-w-max whitespace-nowrap shrink-0 flex items-center justify-center gap-1 px-2.5 sm:px-3 rounded-full text-xs sm:text-[13px] transition-all cursor-pointer ${
+                  className={`flex-1 h-full min-w-max whitespace-nowrap shrink-0 flex items-center justify-center gap-1 px-2.5 sm:px-3 [@media(orientation:landscape)_and_(max-height:600px)]:px-2 rounded-full text-xs sm:text-[13px] transition-all cursor-pointer ${
                     marketCategoryTab === 'energy'
                       ? 'bg-white text-[#1D1D1F] dark:bg-[#3A3A3C] dark:text-white shadow-[0_1px_4px_rgba(0,0,0,0.08),0_0_0_0.5px_rgba(0,0,0,0.04)] dark:shadow-[0_1px_4px_rgba(0,0,0,0.35),inset_0_1px_0_rgba(255,255,255,0.12)] font-semibold'
                       : 'text-[#6E6E73] dark:text-[#98989D] hover:text-[#1D1D1F] dark:hover:text-white font-medium'
@@ -1777,7 +1782,7 @@ export const ToolsView: React.FC<ToolsViewProps> = ({
                 <button
                   type="button"
                   onClick={() => setMarketCategoryTab('metal')}
-                  className={`flex-1 h-full min-w-max whitespace-nowrap shrink-0 flex items-center justify-center gap-1 px-2.5 sm:px-3 rounded-full text-xs sm:text-[13px] transition-all cursor-pointer ${
+                  className={`flex-1 h-full min-w-max whitespace-nowrap shrink-0 flex items-center justify-center gap-1 px-2.5 sm:px-3 [@media(orientation:landscape)_and_(max-height:600px)]:px-2 rounded-full text-xs sm:text-[13px] transition-all cursor-pointer ${
                     marketCategoryTab === 'metal'
                       ? 'bg-white text-[#1D1D1F] dark:bg-[#3A3A3C] dark:text-white shadow-[0_1px_4px_rgba(0,0,0,0.08),0_0_0_0.5px_rgba(0,0,0,0.04)] dark:shadow-[0_1px_4px_rgba(0,0,0,0.35),inset_0_1px_0_rgba(255,255,255,0.12)] font-semibold'
                       : 'text-[#6E6E73] dark:text-[#98989D] hover:text-[#1D1D1F] dark:hover:text-white font-medium'
@@ -1789,7 +1794,7 @@ export const ToolsView: React.FC<ToolsViewProps> = ({
                 <button
                   type="button"
                   onClick={() => setMarketCategoryTab('wind')}
-                  className={`flex-1 h-full min-w-max whitespace-nowrap shrink-0 flex items-center justify-center gap-1 px-2.5 sm:px-3 rounded-full text-xs sm:text-[13px] transition-all cursor-pointer ${
+                  className={`flex-1 h-full min-w-max whitespace-nowrap shrink-0 flex items-center justify-center gap-1 px-2.5 sm:px-3 [@media(orientation:landscape)_and_(max-height:600px)]:px-2 rounded-full text-xs sm:text-[13px] transition-all cursor-pointer ${
                     marketCategoryTab === 'wind'
                       ? 'bg-white text-[#1D1D1F] dark:bg-[#3A3A3C] dark:text-white shadow-[0_1px_4px_rgba(0,0,0,0.08),0_0_0_0.5px_rgba(0,0,0,0.04)] dark:shadow-[0_1px_4px_rgba(0,0,0,0.35),inset_0_1px_0_rgba(255,255,255,0.12)] font-semibold'
                       : 'text-[#6E6E73] dark:text-[#98989D] hover:text-[#1D1D1F] dark:hover:text-white font-medium'
@@ -1801,7 +1806,7 @@ export const ToolsView: React.FC<ToolsViewProps> = ({
               </div>
 
               <div className="hidden md:flex [@media(orientation:landscape)_and_(max-height:600px)]:flex items-center gap-2 shrink-0">
-                <span className="text-[11px] font-mono tabular-nums text-neutral-500 dark:text-neutral-400 font-semibold">
+                <span className="hidden sm:inline text-[11px] font-mono tabular-nums text-neutral-500 dark:text-neutral-400 font-semibold">
                   {marketCategoryTab === 'energy' && lastEnergyUpdateTime
                     ? lastEnergyUpdateTime
                     : marketCategoryTab === 'metal' && lastMetalUpdateTime
@@ -1816,7 +1821,7 @@ export const ToolsView: React.FC<ToolsViewProps> = ({
 
             {/* Regional Filter Row for Stocks (Level-2: h-8 slimmer than Level-1 h-9) */}
             {marketCategoryTab === 'index' && (
-              <div className="h-8 [@media(orientation:landscape)_and_(max-height:580px)]:h-7 grid grid-cols-4 gap-0.5 p-0.5 rounded-full bg-black/[0.045] dark:bg-white/[0.065] border border-black/[0.04] dark:border-white/[0.07] w-full shrink-0">
+              <div className="h-8 [@media(orientation:landscape)_and_(max-height:600px)]:h-7 grid grid-cols-4 gap-0.5 p-0.5 rounded-full bg-black/[0.045] dark:bg-white/[0.065] border border-black/[0.04] dark:border-white/[0.07] w-full shrink-0">
                 {(
                   [
                     { id: 'cn', label: ui.marketRegionCn },

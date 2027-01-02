@@ -507,7 +507,7 @@ export const MarketAnalysisModal: React.FC<MarketAnalysisModalProps> = ({
 
           {/* Timeframe Selector Row (single horizontal row on all viewports) */}
           <div className="w-full">
-            <div className="mask-fade-x flex items-center justify-between gap-0.5 p-1 rounded-full bg-black/[0.055] dark:bg-white/[0.08] border border-black/[0.05] dark:border-white/[0.09] w-full overflow-x-auto no-scrollbar">
+            <div className="max-sm:mask-fade-x flex items-center justify-between gap-0.5 p-1 rounded-full bg-black/[0.055] dark:bg-white/[0.08] border border-black/[0.05] dark:border-white/[0.09] w-full overflow-x-auto no-scrollbar">
               {TIMEFRAMES.map((tf) => {
                 const isActive = timeframe === tf;
                 return (
