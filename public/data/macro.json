@@ -1,15 +1,15 @@
 {
   "ok": true,
-  "syncedAt": 1798844423914,
+  "syncedAt": 1798862549641,
   "sourcesUsed": [
     "WSJ Markets",
     "WSJ Economy",
     "WSJ World",
     "Federal Reserve",
-    "Eastmoney/NBS",
-    "CNBC Economy",
     "Google Business",
-    "第一财经 Yicai"
+    "CNBC Economy",
+    "第一财经 Yicai",
+    "Eastmoney/NBS"
   ],
   "series": {
     "ind_va": [
@@ -1437,21 +1437,41 @@
     {
       "media": "Federal Reserve",
       "title": "Minutes of the Federal Open Market Committee, December 8-9, 2026",
-      "pubDate": "2027-01-01"
+      "pubDate": "2027-01-02"
     },
     {
       "media": "Federal Reserve",
       "title": "Agencies release annual asset-size thresholds under Community Reinvestment Act regulations",
-      "pubDate": "2027-01-01"
+      "pubDate": "2027-01-02"
     },
     {
       "media": "Federal Reserve",
       "title": "Federal Reserve Board announces that its additional capital requirement for the largest and most complex banks will be maintained at 2026 levels through December 31, 2027, until its final rule revising the requirement takes effect",
-      "pubDate": "2027-01-01"
+      "pubDate": "2027-01-02"
     },
     {
       "media": "Federal Reserve",
       "title": "Federal Reserve Board invites comment on proposal to update more than 20 fixed-dollar thresholds across its banking regulations to reflect changes in the economy",
+      "pubDate": "2027-01-02"
+    },
+    {
+      "media": "Google Business",
+      "title": "JetBlue Plane Evacuated in Florida After Landing With Its Nose Gear Up - The New York Times",
+      "pubDate": "2027-01-02"
+    },
+    {
+      "media": "Google Business",
+      "title": "Nvidia Is at 9.3 Times Forward Earnings, and Wall Street Is Losing Interest - Yahoo Finance",
+      "pubDate": "2027-01-01"
+    },
+    {
+      "media": "Google Business",
+      "title": "US-Israel Strikes on Iran Wipe Out Bitcoin’s New Year Recovery - BeInCrypto",
+      "pubDate": "2027-01-01"
+    },
+    {
+      "media": "Google Business",
+      "title": "Vercel's CEO Sparks SpaceX Speculation With 4 Words and an Emoji - Business Insider",
       "pubDate": "2027-01-01"
     },
     {
@@ -1475,53 +1495,33 @@
       "pubDate": "2026-12-28"
     },
     {
-      "media": "Google Business",
-      "title": "NVIDIA Has Lost Nearly 26% This Year. Anyone Investing in the Stock Should Circle Jan. 15 - Yahoo Finance",
-      "pubDate": "2027-01-01"
-    },
-    {
-      "media": "Google Business",
-      "title": "‘Get ready for Monday’ as data point to New Year’s swings - Jim Bianco (SPY) - Seeking Alpha",
-      "pubDate": "2027-01-01"
-    },
-    {
-      "media": "Google Business",
-      "title": "I tried Tesla's Cybercab. It was pretty impressive — with a few hiccups. - Business Insider",
-      "pubDate": "2027-01-01"
-    },
-    {
-      "media": "Google Business",
-      "title": "I never thought a Toyota RAV4 could drive like this - USA Today",
-      "pubDate": "2027-01-01"
-    },
-    {
       "media": "第一财经 Yicai",
-      "title": "美国延长对古巴东部部分空域的飞行禁令",
+      "title": "江苏：对个人消费者购置1级能效的燃气灶具、燃气热水器，按产品售价15%给予补助",
       "pubDate": "2027-01-02"
     },
     {
       "media": "第一财经 Yicai",
-      "title": "伊朗马什哈德传出若干爆炸声",
+      "title": "江苏：对个人消费者报废个人名下乘用车、皮卡车并购置新能源乘用车、新能源皮卡车给予补助",
       "pubDate": "2027-01-02"
     },
     {
       "media": "第一财经 Yicai",
-      "title": "消息人士称以色列进入“最高戒备状态” 将跟随美方行动",
+      "title": "约旦称拦截并摧毁7枚从伊朗发射的弹道导弹",
       "pubDate": "2027-01-02"
     },
     {
       "media": "第一财经 Yicai",
-      "title": "伊朗高级官员：如敌人发动新的侵略 将面临伊朗的反击",
+      "title": "伊朗要求联合国安理会召开紧急会议",
       "pubDate": "2027-01-02"
     },
     {
       "media": "第一财经 Yicai",
-      "title": "哥伦比亚称打死约29名非法武装人员",
+      "title": "伊朗议长称“为保卫祖国战斗至最后一口气”",
       "pubDate": "2027-01-02"
     },
     {
       "media": "第一财经 Yicai",
-      "title": "英国外交部暂时撤离驻伊朗工作人员",
+      "title": "摩萨德公开策反伊朗民众",
       "pubDate": "2027-01-02"
     }
   ]
